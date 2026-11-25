@@ -61,8 +61,20 @@ class AppRepository(context: Context) {
     @Volatile
     private var cache: List<AppEntry> = emptyList()
 
+    /**
+     * componentKey -> updateToken, rebuilt with [cache]. `IconCache.get` runs on
+     * the main thread once per visible icon and used to walk the whole list for
+     * this one Long; with the platform and UI threads merged that walk is paid
+     * in front of every frame that requests icons.
+     */
+    @Volatile
+    private var tokens: Map<String, Long> = emptyMap()
+
     /** Last known list without touching the system. Empty until [refresh]. */
     fun cached(): List<AppEntry> = cache
+
+    /** The entry's updateToken, or 0 when the key is not in the last list. */
+    fun updateToken(componentKey: String): Long = tokens[componentKey] ?: 0L
 
     /**
      * Blocking. Call from a worker thread — on a Tecno with ~200 apps this is
@@ -105,6 +117,7 @@ class AppRepository(context: Context) {
         )
 
         Log.i(TAG, "TOTAL=${entries.size}")
+        tokens = entries.associate { it.componentKey to it.updateToken }
         cache = entries
 
         // ─── PHASE L4: PUBLISH WHAT WE ALREADY KNOW ─────────────────────────

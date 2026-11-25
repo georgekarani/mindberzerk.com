@@ -89,9 +89,21 @@ object ContactsBridge {
                     }
                 }
 
+                // The lookup is a ContentResolver query, so it goes to the
+                // worker like [search]: the first query after a while can wait
+                // on the contacts provider's process starting, and that wait
+                // used to sit on the main thread, which also draws the UI.
+                // The Activity start itself comes back to main.
                 "open" -> {
                     val uri = call.argument<String>("uri")
-                    result.success(uri != null && open(app, uri))
+                    if (uri == null) {
+                        result.success(false)
+                    } else {
+                        worker.post {
+                            val target = resolve(app, uri)
+                            main.post { result.success(target != null && open(app, target)) }
+                        }
+                    }
                 }
 
                 else -> result.notImplemented()
@@ -152,13 +164,23 @@ object ContactsBridge {
         return null
     }
 
-    /** Open the contact card in whatever app handles contacts. */
-    private fun open(context: Context, uri: String): Boolean = try {
+    /**
+     * The contact uri to open for a lookup uri, or null when it cannot be
+     * parsed. Blocking: call it on [worker].
+     *
+     * A lookup uri survives the contact being merged or re-synced, which an
+     * _ID alone does not, so it is what Dart holds on to.
+     */
+    private fun resolve(context: Context, uri: String): android.net.Uri? = try {
         val parsed = android.net.Uri.parse(uri)
-        // A lookup uri survives the contact being merged or re-synced, which
-        // an _ID alone does not, so it is what Dart holds on to.
-        val target = ContactsContract.Contacts.lookupContact(context.contentResolver, parsed)
-            ?: parsed
+        ContactsContract.Contacts.lookupContact(context.contentResolver, parsed) ?: parsed
+    } catch (e: Exception) {
+        Log.w(TAG, "could not resolve contact", e)
+        null
+    }
+
+    /** Open the contact card in whatever app handles contacts. Main thread. */
+    private fun open(context: Context, target: android.net.Uri): Boolean = try {
         context.startActivity(
             Intent(Intent.ACTION_VIEW, target).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         )
