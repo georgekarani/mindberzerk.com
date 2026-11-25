@@ -4,6 +4,8 @@ import android.app.ActivityManager
 import android.app.ApplicationExitInfo
 import android.content.Context
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import androidx.annotation.RequiresApi
 import io.flutter.plugin.common.BinaryMessenger
@@ -65,6 +67,8 @@ object ExitInfoBridge {
     /** Enough of an ANR trace to name the blocking frame. The full dump is MBs. */
     private const val TRACE_BYTES = 16 * 1024
 
+    private val main = Handler(Looper.getMainLooper())
+
     fun setUp(context: Context, messenger: BinaryMessenger) {
         val appContext = context.applicationContext
         MethodChannel(messenger, CHANNEL).setMethodCallHandler { call, result ->
@@ -72,9 +76,21 @@ object ExitInfoBridge {
                 // `commit` defaults TRUE, so an older Dart side that sends no
                 // argument keeps the original behaviour rather than silently
                 // re-reporting the same exits on every launch forever.
+                //
+                // OFF THE MAIN THREAD. Dart calls this right after Crashlytics
+                // comes up, during startup, and with the platform and UI
+                // threads merged the main thread is the one drawing the first
+                // frame. `getHistoricalProcessExitReasons` is a binder call into
+                // system_server, and each ANR record's `traceInputStream` opens
+                // and reads a trace file the system keeps on disk: up to sixteen
+                // of them on a device that has been churning, which is exactly
+                // the device this exists for.
                 "drain" -> {
                     val commit = (call.argument<Boolean>("commit")) ?: true
-                    result.success(drain(appContext, commit))
+                    Thread({
+                        val rows = drain(appContext, commit)
+                        main.post { result.success(rows) }
+                    }, "g_launcher-exit-info").start()
                 }
 
                 else -> result.notImplemented()

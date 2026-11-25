@@ -247,6 +247,25 @@ object BadgeBridge {
 
     private val main = Handler(Looper.getMainLooper())
 
+    /** One thread, so a set followed by a list still apply in send order. */
+    private val io by lazy { java.util.concurrent.Executors.newSingleThreadExecutor() }
+
+    /**
+     * Run [work] on [io] and answer on main. A throw is answered as an error
+     * rather than left unanswered, which would hang the Dart future forever.
+     */
+    private fun offMain(result: MethodChannel.Result, work: () -> Any?) {
+        io.execute {
+            val out = runCatching(work)
+            main.post {
+                out.fold(
+                    onSuccess = { result.success(it) },
+                    onFailure = { result.error("history", it.message, null) },
+                )
+            }
+        }
+    }
+
     fun setUp(context: Context, messenger: BinaryMessenger) {
         val app = context.applicationContext
         val ch = MethodChannel(messenger, CHANNEL)
@@ -271,21 +290,32 @@ object BadgeBridge {
                 "refresh" -> result.success(counts)
 
                 // ── PHASE 9: NOTIFICATION HISTORY, OPT-IN, ON THE PHONE ──
-                "historyEnabled" -> result.success(NotificationHistory.enabled(app))
+                //
+                // All four OFF THE MAIN THREAD. Each reads or deletes a file in
+                // filesDir and every NotificationHistory method is
+                // @Synchronized, so on the main thread these also waited for
+                // whatever `record` was doing on the badge worker: a read,
+                // parse and rewrite of up to 200 entries per notification
+                // posted. With the platform and UI threads merged, that wait
+                // was a frozen home screen.
+                "historyEnabled" -> offMain(result) { NotificationHistory.enabled(app) }
 
                 "historySet" -> {
-                    NotificationHistory.setEnabled(app, call.argument<Boolean>("on") == true)
-                    result.success(null)
+                    val on = call.argument<Boolean>("on") == true
+                    offMain(result) {
+                        NotificationHistory.setEnabled(app, on)
+                        null
+                    }
                 }
 
-                "historyClear" -> {
+                "historyClear" -> offMain(result) {
                     NotificationHistory.clear(app)
-                    result.success(null)
+                    null
                 }
 
                 "history" -> {
                     val limit = call.argument<Int>("limit") ?: 100
-                    result.success(NotificationHistory.list(app, limit))
+                    offMain(result) { NotificationHistory.list(app, limit) }
                 }
 
                 else -> result.notImplemented()

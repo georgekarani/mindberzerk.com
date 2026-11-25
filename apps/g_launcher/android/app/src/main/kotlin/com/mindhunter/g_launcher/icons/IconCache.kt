@@ -269,10 +269,8 @@ class IconCache(
 
     /** Callback fires on an IO thread. Marshal to main yourself. */
     fun get(componentKey: String, sizePx: Int, callback: (ByteArray?) -> Unit) {
-        val token = repository.cached()
-            .firstOrNull { it.componentKey == componentKey }
-            ?.updateToken
-            ?: 0L
+        // O(1) lookup: this runs on the main thread once per icon requested.
+        val token = repository.updateToken(componentKey)
 
         val key = cacheKey(componentKey, token, sizePx)
 
