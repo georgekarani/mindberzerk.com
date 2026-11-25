@@ -1,13 +1,13 @@
 name: g_design
-description: "Immersive minimalism for every Mindberzerk app: floating chrome, one raised sheet, edge-to-edge rows and one big figure per screen."
+description: "The Mindberzerk design language: Apple's system (type, materials on chrome, springs, haptics) with Airbnb's layout (photos lead, cards, category bar, one accent)."
 publish_to: 'none'
-version: 0.1.0
+version: 0.2.0
 
 environment:
   sdk: ^3.12.1
 
-# Flutter only. Each app supplies its own palette and type through
-# GDesignTheme, so nothing here knows which app it is drawing.
+# Flutter only. Each app supplies its accent and base styles through
+# GDesignTheme; the neutrals, type scale, icons and motion live here.
 dependencies:
   flutter:
     sdk: flutter
@@ -16,3 +16,23 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+
+flutter:
+  fonts:
+    # Inter 4.1, SIL OFL 1.1 (assets/fonts/Inter-OFL.txt). Bundled so the
+    # first launch never spends a metered connection on a font download.
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Inter-Bold.ttf
+          weight: 700
+    # Lucide 1.76.0 icon font, ISC (assets/fonts/Lucide-LICENSE.txt). Release
+    # builds keep only the glyphs GIcons references (icon tree shaking).
+    - family: Lucide
+      fonts:
+        - asset: assets/fonts/lucide.ttf

@@ -51,10 +51,7 @@ class FloatHeader extends StatelessWidget {
       child: SizedBox(
         height: GDesign.headerHeight,
         child: Padding(
-          padding: EdgeInsetsDirectional.only(
-            start: back ? 0 : 18,
-            end: 18,
-          ),
+          padding: EdgeInsetsDirectional.only(start: back ? 0 : 18, end: 18),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[

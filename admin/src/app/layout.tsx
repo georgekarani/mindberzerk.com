@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Bricolage_Grotesque, Geist, Geist_Mono, Plus_Jakarta_Sans } from 'next/font/google';
+import { Bricolage_Grotesque, Geist, Geist_Mono, Inter, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import { ToastProvider } from '@/components/console';
 
@@ -25,6 +25,8 @@ const mono = Geist_Mono({ variable: '--font-geist-mono', subsets: ['latin'] });
  */
 const siteSans = Plus_Jakarta_Sans({ variable: '--font-jakarta', subsets: ['latin'] });
 const siteDisplay = Bricolage_Grotesque({ variable: '--font-bricolage', subsets: ['latin'] });
+// The studio's dashboard face, in the Apple and Airbnb register.
+const inter = Inter({ variable: '--font-inter', subsets: ['latin'] });
 
 export const metadata: Metadata = {
   title: 'Mindberzerk',
@@ -88,7 +90,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${sans.variable} ${mono.variable} ${siteSans.variable} ${siteDisplay.variable}`}
+      className={`${sans.variable} ${mono.variable} ${siteSans.variable} ${siteDisplay.variable} ${inter.variable}`}
       suppressHydrationWarning
     >
       <head>

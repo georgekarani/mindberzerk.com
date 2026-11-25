@@ -144,21 +144,21 @@ export default async function PacksPage({
       >
         {/* THE INDEX, AS ONE LINE, in the header rather than at the bottom of
             the page. On this screen the index is the subject. */}
-        <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 font-mono text-[11px] text-white/45">
+        <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 rounded-xl bg-site-card px-4 py-3 font-mono text-[12px] text-site-ink-3 shadow-site-soft">
           <span>
             index{' '}
-            <span className={signed ? 'text-[#5ee0a8]' : live.exists ? 'text-[#ff8b83]' : 'text-white/70'}>
+            <span className={signed ? 'text-site-ok' : live.exists ? 'text-site-bad' : 'text-site-ink-2'}>
               {signed ? 'signed' : live.exists ? 'unsigned' : 'none'}
             </span>
           </span>
           <span>
-            key <span className="text-white/75">{live.keyId || '-'}</span>
+            key <span className="text-site-ink-2">{live.keyId || '-'}</span>
           </span>
           <span>
-            generatedAt <span className="text-white/75 tnum">{live.generatedAt || '-'}</span>
+            generatedAt <span className="text-site-ink-2 tnum">{live.generatedAt || '-'}</span>
           </span>
           <span>
-            prefix <span className="text-white/75">{app}/</span>
+            prefix <span className="text-site-ink-2">{app}/</span>
           </span>
         </div>
       </AppSlab>

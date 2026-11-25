@@ -37,10 +37,10 @@ class HeroFigure extends StatelessWidget {
   final HeroSize size;
 
   double get _points => switch (size) {
-        HeroSize.large => GDesign.displayLarge,
-        HeroSize.display => GDesign.display,
-        HeroSize.compact => GDesign.compact,
-      };
+    HeroSize.large => GDesign.displayLarge,
+    HeroSize.display => GDesign.display,
+    HeroSize.compact => GDesign.compact,
+  };
 
   @override
   Widget build(BuildContext context) {

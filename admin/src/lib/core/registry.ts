@@ -119,7 +119,7 @@ export const REGISTRY: AppMeta[] = [
     name: 'G Recovery',
     pkg: 'com.mindhunter.g_recovery',
     mark: 'R',
-    tint: '#4c8dff',
+    tint: '#D93D00',
     managed: true,
     state: 'build',
     blurb:

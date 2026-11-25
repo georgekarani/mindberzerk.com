@@ -77,11 +77,11 @@ class SheetHandle extends StatelessWidget {
     return Center(
       child: Container(
         width: 36,
-        height: 4,
-        margin: const EdgeInsets.only(top: 10, bottom: GDesign.space8),
+        height: 5,
+        margin: const EdgeInsets.only(top: 6, bottom: GDesign.space8),
         decoration: BoxDecoration(
-          color: g.muted.withValues(alpha: 0.4),
-          borderRadius: BorderRadius.circular(2),
+          color: g.faint,
+          borderRadius: BorderRadius.circular(2.5),
         ),
       ),
     );

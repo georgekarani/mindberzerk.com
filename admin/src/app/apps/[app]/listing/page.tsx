@@ -79,8 +79,8 @@ export default async function ListingPage({
             />
             <SlabCell
               label="Track"
-              value="none"
-              note="nothing uploaded yet"
+              value="production"
+              note="2.0.0 live, 3.0.0 next"
               measured={false}
             />
             <SlabCell
@@ -199,9 +199,17 @@ const ITEMS: Item[] = [
   {
     title: 'Retake the screenshots',
     why:
-      'They show an app with no files in it. There is now a hero with a real ' +
-      'count, a mosaic with thumbnails, a before and after compression viewer ' +
-      'and a home server page, and none of them appear.',
+      'Phone, tablet and foldable sets, one short line each, built from ' +
+      'apps/g_recovery/store/play/build.py and uploaded on 20 Nov 2026.',
+    done: true,
+    blocking: false,
+  },
+  {
+    title: 'Turn off in-app purchases',
+    why:
+      'Pro was retired in 3.0.0 and the billing library is gone. A listing ' +
+      'that still says it offers purchases promises something the app no ' +
+      'longer sells.',
     done: false,
     blocking: false,
   },

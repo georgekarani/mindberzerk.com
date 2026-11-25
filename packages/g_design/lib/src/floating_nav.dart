@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'glass.dart';
+import 'motion.dart';
 import 'theme.dart';
 import 'tokens.dart';
 
@@ -12,16 +13,11 @@ class FloatingNavItem {
   final String label;
 }
 
-/// Glass pill nav, [GDesign.navInset] above the system gesture area.
+/// The floating tab bar: one material capsule, every tab labelled, the
+/// selected tab in the accent.
 ///
-/// Meant for `Scaffold.bottomNavigationBar` with `extendBody: true`. The
-/// scaffold then adds this widget's height to the body's bottom padding, so
-/// content can run underneath while anything that respects the padding stops
-/// above the pill. The empty space either side of the pill passes touches
-/// through to the content below.
-///
-/// The selected tab shows its label; the others are icons with the label kept
-/// for screen readers.
+/// Meant for `Scaffold.bottomNavigationBar` with `extendBody: true`, so the
+/// body runs underneath and its bottom padding stops above the capsule.
 class FloatingNav extends StatelessWidget {
   const FloatingNav({
     required this.items,
@@ -34,36 +30,43 @@ class FloatingNav extends StatelessWidget {
   final int index;
   final ValueChanged<int> onSelected;
 
-  /// Height the nav takes from the bottom of the screen, gesture area
+  /// Height the bar takes from the bottom of the screen, gesture area
   /// included.
   static double reserve(BuildContext context) =>
-      GDesign.navHeight +
-      GDesign.navInset +
+      GDesign.tabBarHeight +
+      GDesign.tabBarInset +
       MediaQuery.viewPaddingOf(context).bottom;
 
   @override
   Widget build(BuildContext context) {
     final double gesture = MediaQuery.viewPaddingOf(context).bottom;
-
     return Padding(
-      padding: EdgeInsets.only(bottom: gesture + GDesign.navInset),
-      child: Center(
-        heightFactor: 1,
-        child: GlassSurface(
-          borderRadius: BorderRadius.circular(GDesign.navHeight / 2),
+      padding: EdgeInsets.fromLTRB(
+        GDesign.gutter,
+        0,
+        GDesign.gutter,
+        gesture + GDesign.tabBarInset,
+      ),
+      child: GlassSurface(
+        borderRadius: BorderRadius.circular(GDesign.tabBarHeight / 2),
+        shadow: true,
+        child: SizedBox(
+          height: GDesign.tabBarHeight,
           child: Padding(
-            padding: const EdgeInsets.all(GDesign.space4),
+            padding: const EdgeInsets.symmetric(horizontal: GDesign.space8),
             child: Row(
-              mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                for (int i = 0; i < items.length; i++) ...<Widget>[
-                  if (i > 0) const SizedBox(width: GDesign.space4),
-                  _Cell(
-                    item: items[i],
-                    selected: i == index,
-                    onTap: () => onSelected(i),
+                for (int i = 0; i < items.length; i++)
+                  Expanded(
+                    child: _Cell(
+                      item: items[i],
+                      selected: i == index,
+                      onTap: () {
+                        if (i != index) Haptics.select();
+                        onSelected(i);
+                      },
+                    ),
                   ),
-                ],
               ],
             ),
           ),
@@ -87,55 +90,47 @@ class _Cell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final GDesignTheme g = GDesignTheme.of(context);
-    final Color tone = selected ? g.accent : g.muted;
-    final Duration duration = GDesign.motion(context, GDesign.normal);
-    final BorderRadius radius = BorderRadius.circular(GDesign.touch / 2);
+    final Color tone = selected ? g.accentText : g.muted;
+    final Duration duration = GDesign.motion(context, GDesign.fast);
 
-    return Semantics(
-      button: true,
+    return Pressable(
+      onTap: onTap,
       selected: selected,
-      label: item.label,
-      excludeSemantics: true,
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          borderRadius: radius,
-          onTap: onTap,
-          child: AnimatedContainer(
-            duration: duration,
-            curve: GDesign.enter,
-            height: GDesign.touch,
-            // 13 + 22 + 13 keeps an unselected cell exactly 48 dp wide.
-            padding: EdgeInsets.symmetric(horizontal: selected ? 16 : 13),
-            decoration: BoxDecoration(
-              color:
-                  selected ? g.accentSoft : g.accentSoft.withValues(alpha: 0),
-              borderRadius: radius,
-            ),
-            child: AnimatedSize(
-              duration: duration,
-              curve: GDesign.enter,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Icon(item.icon, size: 22, color: tone),
-                  if (selected) ...<Widget>[
-                    const SizedBox(width: GDesign.space8),
-                    Text(
-                      item.label,
-                      maxLines: 1,
-                      softWrap: false,
-                      style: g.sans.copyWith(
-                        fontSize: GDesign.caption,
-                        fontWeight: FontWeight.w600,
-                        color: tone,
-                      ),
-                    ),
-                  ],
-                ],
+      semanticLabel: item.label,
+      scale: 0.92,
+      child: SizedBox.expand(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: <Widget>[
+            // The chosen icon pops on a spring: a quick dip, then home.
+            TweenAnimationBuilder<double>(
+              key: ValueKey<bool>(selected),
+              tween: Tween<double>(begin: selected ? 0.72 : 1, end: 1),
+              duration: GDesign.motion(context, Springs.snappyCurve.settle),
+              curve: Springs.snappyCurve,
+              builder: (BuildContext context, double scale, Widget? child) =>
+                  Transform.scale(scale: scale, child: child),
+              child: TweenAnimationBuilder<Color?>(
+                tween: ColorTween(end: tone),
+                duration: duration,
+                builder: (BuildContext context, Color? color, Widget? _) =>
+                    Icon(item.icon, size: 24, color: color),
               ),
             ),
-          ),
+            const SizedBox(height: GDesign.space4),
+            AnimatedDefaultTextStyle(
+              duration: duration,
+              style: g.footnote(
+                color: tone,
+                weight: selected ? FontWeight.w600 : FontWeight.w500,
+              ),
+              // Long translations shrink to fit rather than being cut off.
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(item.label, maxLines: 1, softWrap: false),
+              ),
+            ),
+          ],
         ),
       ),
     );

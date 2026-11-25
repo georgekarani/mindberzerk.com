@@ -93,6 +93,13 @@ const STUDIO_NAV = [
  * navigation rather than a list bolted under a menu.
  */
 const GLYPH: Record<string, React.ReactNode> = {
+  gauge: (
+    <>
+      <path d="M2.5 11.5a5.5 5.5 0 1111 0" />
+      <path d="M8 11.5l2.6-3.4" />
+      <circle cx="8" cy="11.5" r="0.9" />
+    </>
+  ),
   overview: (
     <>
       <rect x="2" y="2.5" width="12" height="11" rx="2" />
@@ -280,6 +287,8 @@ function sectionsFor(app: string): { label: string; items: Section[] }[] {
               // floor disagreed with itself across two call sites until it was
               // made shared.
               { label: 'Tunables', href: `/apps/${app}/tunables`, icon: 'config' },
+              // The phones a benchmark run is ranked among, and the tiers.
+              { label: 'Benchmarks', href: `/apps/${app}/benchmarks`, icon: 'gauge' },
             ]
           : []),
       ],
@@ -291,9 +300,11 @@ function sectionsFor(app: string): { label: string; items: Section[] }[] {
         // An escape hatch that publishes any pack type by hand, so it belongs
         // beside the objects rather than beside the editors.
         { label: 'Upload pack', href: `/apps/${app}/publish`, icon: 'upload' },
-        { label: 'Commerce', href: `/apps/${app}/commerce`, icon: 'commerce' },
-        // BUNDLES IS LAUNCHER ONLY. A bundle grants a named list of paid packs.
-        // G Recovery sells one unlock and no packs.
+        // G Recovery sells nothing: Pro was retired in 3.0.0, so it has no
+        // Commerce page. Bundles are launcher only, a named list of paid packs.
+        ...(app !== 'g-recovery'
+          ? [{ label: 'Commerce', href: `/apps/${app}/commerce`, icon: 'commerce' }]
+          : []),
         ...(app === 'g-launcher'
           ? [{ label: 'Bundles', href: `/apps/${app}/bundles`, icon: 'bundles' }]
           : []),
@@ -351,267 +362,208 @@ export function StudioShell({ app, children }: { app?: string; children: React.R
     router.refresh();
   }
 
-  const item = (active: boolean) =>
-    `flex items-center gap-2.5 rounded-[9px] px-2.5 py-[7px] text-[13.5px] transition ${
-      active
-        ? 'bg-site-accent-soft font-semibold text-site-accent-deep'
-        : 'font-medium text-site-ink-2 hover:bg-site-sunk'
-    }`;
-
   /**
-   * PREFIX MATCH, not equality. With `pathname === href`, opening a pack detail
-   * at `/apps/g-launcher/packs/kali-theme` highlighted nothing in the rail: the
-   * one moment you most want to know where you are is two levels deep. The
-   * trailing slash matters, or `/packs` would light for `/packs-archive`.
+   * PREFIX MATCH, not equality, so a pack detail two levels deep still lights
+   * its section. An app's Overview is the parent of every other app page, so
+   * it lights only on an exact match.
    */
-  // An app's Overview is the PARENT of every other app page, so it lights
-  // only on an exact match; otherwise it stayed lit beside the real page.
   const active = (href: string) =>
     pathname === href || (!/^\/apps\/[^/]+$/.test(href) && pathname.startsWith(`${href}/`));
 
   const meta = app ? appMeta(app) : undefined;
 
+  const item = (on: boolean) =>
+    `flex h-10 items-center gap-3 rounded-[10px] px-3 text-[14px] transition ${
+      on
+        ? 'bg-site-sunk font-semibold text-site-ink'
+        : 'font-medium text-site-ink-2 hover:bg-site-sunk/60 hover:text-site-ink'
+    }`;
+
+  const glyph = (node: React.ReactNode) => (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="shrink-0"
+      aria-hidden
+    >
+      {node}
+    </svg>
+  );
+
   /**
-   * THE RAIL'S CONTENT, ONCE, RENDERED TWICE.
-   *
-   * ─── THE BUG THIS FIXES IS NOT `not responsive` ─────────────────────────
-   *
-   * Below `lg` the aside was `hidden`, full stop. Not collapsed, not behind a
-   * button: gone. Every link in the studio, the whole per-app section and the
-   * sign-out row simply did not exist on a phone or a narrow window, leaving
-   * a logo that goes to the dashboard and nothing else. The admin was
-   * desktop-only and said so by omission.
-   *
-   * ─── AND WHY IT IS A VARIABLE RATHER THAN A SECOND COPY ─────────────────
-   *
-   * The rail reads `pathname`, `app`, `meta`, `item`, `active` and
-   * `sectionsFor`, and its per-app section is forty lines of nesting. A
-   * duplicate for the drawer would drift on the first nav change, and the
-   * drift would be invisible on the desktop the author is working at.
+   * THE TOP BAR'S PLACES: the studio, then one tab per managed app. The app a
+   * page belongs to is underlined, the way Airbnb marks the section a host is
+   * in. Rendered in the bar from md up and at the top of the drawer below it.
    */
-  const rail = (
-    <>
-        <Link href="/dashboard" className="flex items-center gap-2.5 px-5 pb-4 pt-4">
-          <span
-            aria-hidden
-            className="relative size-7 shrink-0 rounded-[9px]"
-            style={{
-              background: 'conic-gradient(from 210deg at 60% 40%, #6d4ae8, #a04ae8, #e8703a, #6d4ae8)',
-            }}
-          >
-            <span className="absolute inset-2 rounded-[3px] bg-site-card" />
-          </span>
-          <span className="min-w-0">
-            <span className="block text-sm font-bold tracking-tight text-site-ink">Mindberzerk</span>
-            <span className="block truncate font-mono text-[11px] text-site-ink-3">
-              {meta?.pkg ?? 'mindberzerk.com'}
+  const places = [
+    { id: 'studio', label: 'Studio', href: '/dashboard', on: !app },
+    ...MANAGED.map((a) => ({ id: a.id, label: a.name, href: `/apps/${a.id}`, on: a.id === app })),
+  ];
+
+  /**
+   * THE SIDEBAR: the current app's sections, or the studio's pages. Written
+   * once and rendered twice, docked from lg up and in the drawer below it, so
+   * the two can never drift.
+   */
+  const sidebar = (
+    <nav aria-label={meta ? `${meta.name} sections` : 'Studio'} className="flex flex-col gap-0.5">
+      {meta ? (
+        <>
+          <Link href={`/apps/${meta.id}`} className="mb-4 flex items-center gap-3 px-3">
+            <span
+              aria-hidden
+              className="grid size-10 shrink-0 place-items-center rounded-[11px] text-[15px] font-bold text-white"
+              style={{ background: meta.tint }}
+            >
+              {meta.mark}
             </span>
-          </span>
-        </Link>
-
-        <div className="min-h-0 flex-1 overflow-y-auto px-3">
-        {STUDIO_NAV.map((n) => (
-          <Link key={n.href} href={n.href} className={item(pathname === n.href)}>
-            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden>
-              {n.icon}
-            </svg>
-            {n.label}
+            <span className="min-w-0">
+              <span className="block text-[15px] font-bold text-site-ink">{meta.name}</span>
+              <span className="block truncate text-[12px] text-site-ink-3">{meta.pkg}</span>
+            </span>
           </Link>
-        ))}
-
-        <div className="mt-4 px-2.5 pb-1.5 text-[10.5px] font-bold uppercase tracking-[0.08em] text-site-ink-3">
-          Apps
-        </div>
-
-        {MANAGED.map((a) => {
-          const current = a.id === app;
-          return (
-            <div key={a.id}>
-              <Link
-                href={`/apps/${a.id}`}
-                className={`flex items-center gap-2.5 rounded-[9px] px-2.5 py-[7px] text-[13.5px] transition ${
-                  current ? 'font-semibold text-site-ink' : 'font-medium text-site-ink-2 hover:bg-site-sunk'
-                }`}
-              >
-                <span className="size-1.5 shrink-0 rounded-full" style={{ background: a.tint }} />
-                {a.name}
-              </Link>
-
-              {current && (
-                <div className="mb-1.5 ml-3 pl-1">
-                  {sectionsFor(a.id).map((group, gi) => (
-                    <div key={group.label || `g${gi}`}>
-                      {group.label && (
-                        <div className="px-2.5 pb-1 pt-2.5 text-[9.5px] font-bold uppercase tracking-[0.09em] text-site-ink-3">
-                          {group.label}
-                        </div>
-                      )}
-                      {group.items.map((s) => {
-                        const on = !!s.href && active(s.href);
-                        const body = (
-                          <>
-                            {/* THE ACTIVE MARK IS A BAR, NOT A FILL.
-
-                                A filled block read as a separate widget sitting
-                                inside the group rather than as one item in it,
-                                and it was heavier than the app row above it,
-                                which is its parent. A 2px bar in the app tint
-                                says "you are here" without outweighing the
-                                thing it belongs to. */}
-                            <span
-                              aria-hidden
-                              className="absolute inset-y-[3px] left-0 w-[2px] rounded-full"
-                              style={{ background: on ? a.tint : 'transparent' }}
-                            />
-                            <svg
-                              width="15"
-                              height="15"
-                              viewBox="0 0 16 16"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="1.6"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              className="shrink-0"
-                              aria-hidden
-                            >
-                              {GLYPH[s.icon] ?? GLYPH.overview}
-                            </svg>
-                            <span className="truncate">{s.label}</span>
-                          </>
-                        );
-
-                        const shell =
-                          'relative flex items-center gap-2.5 rounded-lg py-[6px] pl-3 pr-2.5 text-[13px] transition';
-
-                        return s.href ? (
-                          <Link
-                            key={s.label}
-                            href={s.href}
-                            className={`${shell} ${
-                              on
-                                ? 'font-semibold text-site-ink'
-                                : 'text-site-ink-2 hover:bg-site-sunk hover:text-site-ink'
-                            }`}
-                            style={
-                              on
-                                ? { background: `color-mix(in srgb, ${a.tint} 10%, transparent)` }
-                                : undefined
-                            }
-                          >
-                            {body}
-                          </Link>
-                        ) : (
-                          <span
-                            key={s.label}
-                            title="Not built yet"
-                            className={`${shell} cursor-default text-site-ink-3/60`}
-                          >
-                            {body}
-                          </span>
-                        );
-                      })}
-                    </div>
-                  ))}
+          {sectionsFor(meta.id).map((group, gi) => (
+            <div key={group.label || `g${gi}`} className="flex flex-col gap-0.5">
+              {group.label && (
+                <div className="px-3 pb-1.5 pt-5 text-[12px] font-semibold text-site-ink-3">
+                  {group.label}
                 </div>
               )}
+              {group.items.map((s) =>
+                s.href ? (
+                  <Link key={s.label} href={s.href} className={item(active(s.href))}>
+                    {glyph(GLYPH[s.icon] ?? GLYPH.overview)}
+                    <span className="truncate">{s.label}</span>
+                  </Link>
+                ) : (
+                  <span
+                    key={s.label}
+                    title="Not built yet"
+                    className={`${item(false)} cursor-default opacity-50`}
+                  >
+                    {glyph(GLYPH[s.icon] ?? GLYPH.overview)}
+                    <span className="truncate">{s.label}</span>
+                  </span>
+                ),
+              )}
             </div>
-          );
-        })}
+          ))}
+        </>
+      ) : (
+        STUDIO_NAV.map((n) => (
+          <Link key={n.href} href={n.href} className={item(active(n.href))}>
+            {glyph(n.icon)}
+            {n.label}
+          </Link>
+        ))
+      )}
+    </nav>
+  );
 
-        </div>
-
-        <div className="border-t border-site-line p-3">
-          <a href="/" target="_blank" rel="noreferrer" className={item(false)}>
-            View the site
-          </a>
-          <button onClick={out} className={`${item(false)} w-full text-left`}>
-            Sign out
-          </button>
-        </div>
-
-    </>
+  const logo = (
+    <Link href="/dashboard" className="flex shrink-0 items-center gap-2.5">
+      <span
+        aria-hidden
+        className="relative size-8 shrink-0 rounded-[9px]"
+        style={{
+          background: 'conic-gradient(from 210deg at 60% 40%, #6d4ae8, #a04ae8, #e8703a, #6d4ae8)',
+        }}
+      >
+        <span className="absolute inset-[9px] rounded-[3px] bg-site-card" />
+      </span>
+      <span className="text-[16px] font-bold tracking-tight text-site-ink">Mindberzerk</span>
+    </Link>
   );
 
   return (
     <div
       data-surface="soft"
-      className="flex min-h-[100dvh] bg-site-page font-site-sans text-site-ink-2"
+      className="min-h-[100dvh] bg-site-page font-site-sans text-site-ink-2"
     >
-      {/* THE FOOTER IS PINNED AND THE MIDDLE SCROLLS.
+      <header className="sticky top-0 z-40 flex h-[72px] items-center gap-4 border-b border-site-line bg-site-card px-4 sm:px-8">
+        <button
+          type="button"
+          onClick={() => setNavOpen(true)}
+          aria-label="Open navigation"
+          aria-expanded={navOpen}
+          className="flex size-10 items-center justify-center rounded-[10px] text-site-ink-2 transition hover:bg-site-sunk lg:hidden"
+        >
+          <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden>
+            <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" />
+          </svg>
+        </button>
+        {logo}
+        <nav aria-label="Places" className="ml-6 hidden h-full items-stretch gap-1 md:flex">
+          {places.map((p) => (
+            <Link
+              key={p.id}
+              href={p.href}
+              aria-current={p.on ? 'page' : undefined}
+              className={`flex items-center px-3.5 text-[14px] font-semibold transition ${
+                p.on
+                  ? 'text-site-ink shadow-[inset_0_-2px_0_var(--color-site-ink)]'
+                  : 'text-site-ink-3 hover:text-site-ink'
+              }`}
+            >
+              {p.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="flex-1" />
+        <a
+          href="/"
+          target="_blank"
+          rel="noreferrer"
+          className="hidden h-10 items-center rounded-full px-4 text-[14px] font-semibold text-site-ink-2 transition hover:bg-site-sunk sm:flex"
+        >
+          View the site
+        </a>
+        <ThemeToggle />
+        <button
+          onClick={out}
+          className="h-10 rounded-full border border-site-line px-4 text-[14px] font-semibold text-site-ink transition hover:border-site-ink"
+        >
+          Sign out
+        </button>
+      </header>
 
-          It used to be one scrolling column with `mt-auto` on the footer, which
-          works right up until the list is taller than the viewport. For G
-          Recovery it was: fifteen lines pushed Sign out below the fold, and the
-          notification badge landed on top of what was left of it. A nav you
-          have to scroll to sign out of is a nav with a bug in it. */}
-      {/* DOCKED, from lg up. Unchanged behaviour at the width the studio was
-          designed for. */}
-      <aside className="sticky top-0 hidden h-[100dvh] w-[236px] shrink-0 flex-col border-r border-site-line bg-site-card lg:flex">
-        {rail}
-      </aside>
-
-      {/* ─── THE DRAWER, BELOW lg ────────────────────────────────────────
-
-          OVER the content, not pushing it. At 390px there is no room to push
-          into, and a rail that reflows the page under your thumb loses your
-          place in whatever you were reading.
-
-          Mounted only while open, so the rail's links are not duplicated in
-          the accessibility tree at desktop widths, where this branch renders
-          nothing at all. */}
+      {/* Below lg the sidebar is a drawer OVER the content: at phone width
+          there is no room to push into. Mounted only while open. */}
       {navOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <button
             type="button"
             aria-label="Close navigation"
             onClick={() => setNavOpen(false)}
-            className="absolute inset-0 bg-black/45"
+            className="absolute inset-0 bg-black/40"
           />
-          <div className="absolute inset-y-0 left-0 flex w-[min(86vw,300px)] flex-col border-r border-site-line bg-site-card shadow-2xl">
-            {rail}
+          <div className="absolute inset-y-0 left-0 flex w-[min(86vw,300px)] flex-col gap-5 overflow-y-auto bg-site-card p-4 shadow-2xl">
+            {logo}
+            <div className="flex flex-col gap-0.5 md:hidden">
+              {places.map((p) => (
+                <Link key={p.id} href={p.href} className={item(p.on)}>
+                  {p.label}
+                </Link>
+              ))}
+            </div>
+            {sidebar}
           </div>
         </div>
       )}
 
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2.5 px-5 py-3.5 sm:px-6">
-          {/* 40dp of tap target, ahead of the wordmark, which is where a
-              phone user's thumb already goes. */}
-          <button
-            type="button"
-            onClick={() => setNavOpen(true)}
-            aria-label="Open navigation"
-            aria-expanded={navOpen}
-            className="-ml-1 flex size-10 items-center justify-center rounded-lg text-site-ink-2 transition hover:bg-site-sunk lg:hidden"
-          >
-            <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden>
-              <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" />
-            </svg>
-          </button>
-          <Link href="/dashboard" className="flex items-center gap-2 lg:hidden">
-            <span
-              aria-hidden
-              className="relative size-6 shrink-0 rounded-lg"
-              style={{
-                background: 'conic-gradient(from 210deg at 60% 40%, #6d4ae8, #a04ae8, #e8703a, #6d4ae8)',
-              }}
-            >
-              <span className="absolute inset-[7px] rounded-[2px] bg-site-page" />
-            </span>
-            <span className="text-sm font-bold tracking-tight text-site-ink">Mindberzerk</span>
-          </Link>
-          <div className="flex-1" />
-          <ThemeToggle />
-          <button
-            onClick={out}
-            className="rounded-lg border border-site-line bg-site-card px-3 py-1.5 text-xs font-semibold text-site-ink transition hover:border-site-ink-3/45 lg:hidden"
-          >
-            Sign out
-          </button>
-        </div>
-
-        <main className="flex flex-col gap-4 px-5 pb-16 sm:px-6">{children}</main>
+      <div className="flex">
+        <aside className="sticky top-[72px] hidden h-[calc(100dvh-72px)] w-[256px] shrink-0 overflow-y-auto px-4 py-7 lg:block">
+          {sidebar}
+        </aside>
+        <main className="flex min-w-0 max-w-[1320px] flex-1 flex-col gap-6 px-4 pb-16 pt-8 sm:px-8 lg:px-10">
+          {children}
+        </main>
       </div>
     </div>
   );
