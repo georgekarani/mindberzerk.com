@@ -85,7 +85,8 @@ export default async function CommercePage({
   if (gate) return gate;
 
   const { app } = await params;
-  if (!isAppId(app)) notFound();
+  // G Recovery has nothing to sell since 3.0.0.
+  if (!isAppId(app) || app === 'g-recovery') notFound();
 
   const { sel, filter } = await searchParams;
   const active: FilterName = isFilter(filter) ? filter : 'all';

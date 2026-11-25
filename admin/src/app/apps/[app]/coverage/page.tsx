@@ -6,6 +6,9 @@ import { StudioShell } from '@/components/studio/shell';
 import { AppSlab, SlabButton } from '@/components/studio/ui';
 import { appMeta, appName, isAppId } from '@/lib/core/registry';
 import { readPublishedContent } from '@/lib/g-recovery/content-read';
+// The map compiled into the APK, so a first publish starts from what phones
+// already run instead of an empty table.
+import bundledTrashmap from '@/lib/g-recovery/seeds/trashmap.json';
 
 /**
  * Recovery coverage: the trashmap registry.
@@ -51,7 +54,7 @@ export default async function CoveragePage({
         meta={
           published.version > 0
             ? `registries/trashmap, live at v${published.version}`
-            : 'not published'
+            : 'not published, starting from the copy in the app'
         }
         actions={<SlabButton href={`/apps/${app}/guides`}>Brand guidance</SlabButton>}
       />
@@ -66,7 +69,9 @@ export default async function CoveragePage({
       </div>
 
       <CoverageEditor
-        initial={published.document}
+        // Never seed over an unreadable bucket: publishing then would
+        // overwrite a live pack with the APK copy.
+        initial={published.document ?? (published.unreachable ? null : bundledTrashmap)}
         liveVersion={published.version}
         unreachable={published.unreachable}
       />

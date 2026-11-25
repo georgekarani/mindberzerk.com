@@ -54,16 +54,11 @@ class EdgeRow extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: selected ? g.accentSoft : null,
-        border: divider
-            ? Border(bottom: BorderSide(color: g.hairline))
-            : null,
+        border: divider ? Border(bottom: BorderSide(color: g.hairline)) : null,
       ),
       child: Row(
         children: <Widget>[
-          if (leading != null) ...<Widget>[
-            leading!,
-            const SizedBox(width: 14),
-          ],
+          if (leading != null) ...<Widget>[leading!, const SizedBox(width: 14)],
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -95,10 +90,7 @@ class EdgeRow extends StatelessWidget {
               value!,
               maxLines: 1,
               softWrap: false,
-              style: g.mono.copyWith(
-                fontSize: 14,
-                color: valueTone ?? g.text,
-              ),
+              style: g.mono.copyWith(fontSize: 14, color: valueTone ?? g.text),
             ),
           ],
           if (trailing != null) ...<Widget>[

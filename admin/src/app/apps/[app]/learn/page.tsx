@@ -6,6 +6,8 @@ import { StudioShell } from '@/components/studio/shell';
 import { AppSlab, SlabButton } from '@/components/studio/ui';
 import { appMeta, appName, isAppId } from '@/lib/core/registry';
 import { readPublishedContent } from '@/lib/g-recovery/content-read';
+// The guide compiled into the APK, so a first publish starts from it.
+import bundledLearn from '@/lib/g-recovery/seeds/learn-en.json';
 
 export const dynamic = 'force-dynamic';
 
@@ -60,7 +62,9 @@ export default async function LearnPage({
         crumb={appName(app)}
         title="Learn"
         meta={
-          published.version > 0 ? `articles/learn-en, live at v${published.version}` : 'not published'
+          published.version > 0
+            ? `articles/learn-en, live at v${published.version}`
+            : 'not published, starting from the copy in the app'
         }
         actions={<SlabButton href={`/apps/${app}/storage`}>Storage</SlabButton>}
       />
@@ -77,7 +81,7 @@ export default async function LearnPage({
 
       <DocumentEditor
         packId="learn-en"
-        initial={published.document}
+        initial={published.document ?? (published.unreachable ? null : bundledLearn)}
         liveVersion={published.version}
         unreachable={published.unreachable}
       />

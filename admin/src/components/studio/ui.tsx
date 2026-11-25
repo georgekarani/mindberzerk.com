@@ -50,48 +50,21 @@ export function Slab({
   sub?: string;
   children: React.ReactNode;
 }) {
+  // A page header in the App Store Connect register: a quiet eyebrow, one
+  // large title, one line, and the figures as tiles underneath.
   return (
-    <section
-      className="relative overflow-hidden rounded-[24px] shadow-[0_20px_50px_rgba(23,16,31,0.24)]"
-      style={{
-        background:
-          'radial-gradient(680px 340px at 8% -20%, rgba(141,101,255,0.42), transparent 62%), radial-gradient(520px 320px at 96% 120%, rgba(233,84,32,0.30), transparent 60%), linear-gradient(150deg, #221a33 0%, #16101f 52%, #100b17 100%)',
-      }}
-    >
-      {/* A faint grid, masked so it fades out before it becomes wallpaper. */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-50"
-        style={{
-          backgroundImage:
-            'linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px)',
-          backgroundSize: '46px 46px',
-          maskImage: 'radial-gradient(760px 340px at 20% 0%, #000 0%, transparent 75%)',
-          WebkitMaskImage: 'radial-gradient(760px 340px at 20% 0%, #000 0%, transparent 75%)',
-        }}
-      />
-      <div className="relative z-10 px-6 pb-6 pt-7 sm:px-7">
-        <span className="inline-flex items-center gap-2 text-[10.5px] font-bold uppercase tracking-[0.1em] text-[#c3b2ff]">
-          <span className="size-1.5 rounded-full bg-[#5ee0a8] shadow-[0_0_0_3px_rgba(94,224,168,0.18)]" />
-          {eyebrow}
-        </span>
-        <h1 className="mt-3 font-site-display text-[26px] font-extrabold tracking-[-0.03em] text-[#f4f0fb]">
-          {title}
-        </h1>
-        {sub && <p className="mt-1.5 max-w-[52ch] text-[13px] leading-relaxed text-[#a99cc4]">{sub}</p>}
-        {children}
-      </div>
+    <section className="pt-2">
+      <span className="text-[13px] font-semibold text-site-ink-3">{eyebrow}</span>
+      <h1 className="mt-1 text-[32px] font-bold tracking-[-0.02em] text-site-ink">{title}</h1>
+      {sub && <p className="mt-1 max-w-[60ch] text-[15px] text-site-ink-3">{sub}</p>}
+      {children}
     </section>
   );
 }
 
 /** The four headline figures, hairline-separated inside the slab. */
 export function SlabGrid({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/[0.09] lg:grid-cols-4">
-      {children}
-    </div>
-  );
+  return <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">{children}</div>;
 }
 
 export function SlabCell({
@@ -114,19 +87,19 @@ export function SlabCell({
   measured?: boolean;
 }) {
   return (
-    <div className="bg-[rgba(18,12,26,0.72)] px-4 py-4">
-      <div className="text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#9a8cb8]">{label}</div>
+    <div className="rounded-2xl bg-site-card p-5 shadow-site-soft">
+      <div className="text-[13px] font-medium text-site-ink-3">{label}</div>
       <div
         className={
           measured
-            ? 'mt-2 font-site-display text-[34px] font-extrabold leading-none tracking-[-0.045em] text-[#f4f0fb]'
-            : 'mt-2 font-site-display text-[19px] font-semibold leading-none tracking-[-0.02em] text-[#8d80ab]'
+            ? 'mt-1.5 text-[30px] font-bold leading-tight tracking-[-0.02em] text-site-ink tabular-nums'
+            : 'mt-1.5 text-[19px] font-semibold leading-tight text-site-ink-3'
         }
       >
         {value}
-        {of && <span className="text-[17px] font-semibold tracking-[-0.02em] text-[#7e719c]"> {of}</span>}
+        {of && <span className="text-[17px] font-semibold text-site-ink-3"> {of}</span>}
       </div>
-      {note && <div className="mt-1.5 text-[11.5px] font-medium text-[#8d80ab]">{note}</div>}
+      {note && <div className="mt-1 text-[13px] text-site-ink-3">{note}</div>}
     </div>
   );
 }
@@ -134,21 +107,20 @@ export function SlabCell({
 /** One condition in the ribbon. Blockers first is the caller's job. */
 export function Cond({ tone, children }: { tone: 'ok' | 'warn' | 'bad'; children: React.ReactNode }) {
   const styles = {
-    ok: 'border-white/12 bg-white/5 text-[#c8bce0]',
-    warn: 'border-[rgba(255,178,122,0.26)] bg-[rgba(255,178,122,0.09)] text-[#ffc79a]',
-    bad: 'border-[rgba(255,139,131,0.28)] bg-[rgba(255,139,131,0.10)] text-[#ffb0a8]',
+    ok: 'bg-site-ok-soft text-site-ok',
+    warn: 'bg-site-plan-soft text-site-plan',
+    bad: 'bg-site-bad-soft text-site-bad',
   }[tone];
-  const dot = { ok: 'bg-[#5ee0a8]', warn: 'bg-[#ffb27a]', bad: 'bg-[#ff8b83]' }[tone];
   return (
-    <span className={`inline-flex items-center gap-2 rounded-full border py-1.5 pl-2.5 pr-3 text-[11.5px] font-semibold ${styles}`}>
-      <span className={`size-1.5 rounded-full ${dot}`} />
+    <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-[12.5px] font-semibold ${styles}`}>
+      <span className="size-1.5 rounded-full bg-current" />
       {children}
     </span>
   );
 }
 
 export function Ribbon({ children }: { children: React.ReactNode }) {
-  return <div className="mt-5 flex flex-wrap gap-2">{children}</div>;
+  return <div className="mt-4 flex flex-wrap gap-2">{children}</div>;
 }
 
 // ── panels ──────────────────────────────────────────────────────────────────
@@ -168,13 +140,13 @@ export function SoftPanel({
   children: React.ReactNode;
 }) {
   return (
-    <section className="overflow-hidden rounded-[18px] border border-site-line bg-site-card shadow-site-soft">
-      <header className="flex items-center gap-2.5 px-[18px] py-3.5">
-        <h2 className="font-site-display text-[15px] font-bold tracking-[-0.015em] text-site-ink">{title}</h2>
-        {note && <span className="text-[11.5px] text-site-ink-3">{note}</span>}
+    <section className="overflow-hidden rounded-2xl bg-site-card shadow-site-soft">
+      <header className="flex flex-wrap items-center gap-x-3 gap-y-1 px-6 py-4">
+        <h2 className="text-[18px] font-bold tracking-[-0.01em] text-site-ink">{title}</h2>
+        {note && <span className="text-[13px] text-site-ink-3">{note}</span>}
         {right && <div className="ml-auto flex items-center gap-2">{right}</div>}
       </header>
-      <div className={flush ? '' : 'px-[18px] pb-[18px]'}>{children}</div>
+      <div className={flush ? '' : 'px-6 pb-6'}>{children}</div>
     </section>
   );
 }
@@ -190,17 +162,17 @@ export function SoftButton({
   variant?: 'plain' | 'primary';
   external?: boolean;
 }) {
-  const cls =
+  const cls = `inline-flex h-10 items-center gap-1.5 rounded-[10px] border px-4 text-[14px] font-semibold transition ${
     variant === 'primary'
-      ? 'border-site-accent bg-site-accent text-white hover:bg-site-accent-deep'
-      : 'border-site-line bg-site-card text-site-ink hover:border-site-ink-3/45';
-  const inner = `inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${cls}`;
+      ? 'border-site-solid bg-site-solid text-site-solid-ink hover:bg-site-solid-hover'
+      : 'border-site-line bg-site-card text-site-ink hover:border-site-ink'
+  }`;
   return external ? (
-    <a className={inner} href={href} target="_blank" rel="noreferrer">
+    <a className={cls} href={href} target="_blank" rel="noreferrer">
       {children}
     </a>
   ) : (
-    <Link className={inner} href={href}>
+    <Link className={cls} href={href}>
       {children}
     </Link>
   );
@@ -381,9 +353,9 @@ export function AppRow({
  * a surface that inverts with the theme cannot do that.
  */
 export function AppSlab({
-  tint,
-  mark,
-  crumb,
+  tint: _tint,
+  mark: _mark,
+  crumb: _crumb,
   title,
   meta,
   actions,
@@ -392,75 +364,28 @@ export function AppSlab({
 }: {
   tint: string;
   mark: string;
-  /** The parent label, e.g. the app name. The title is the current screen. */
   crumb: string;
   title: string;
-  /** One short line under the title. Absent on working screens. */
   meta?: React.ReactNode;
   actions?: React.ReactNode;
-  /** Pass SlabCells to get the tall variant. */
   metrics?: React.ReactNode;
-  /** Anything below the metrics, e.g. a Ribbon. */
   children?: React.ReactNode;
 }) {
+  // The app, its tint and mark live in the sidebar header now, so the page
+  // header is only what this page is: a title, one line, its actions, and
+  // its figures as tiles.
   return (
-    <section
-      className="relative overflow-hidden rounded-[20px] shadow-[0_14px_34px_rgba(23,16,31,0.2)]"
-      style={{
-        // BOTH GLOWS COME FROM THE TINT NOW, and the base is neutral.
-        //
-        // The second radial was a fixed aubergine and the base leaned warm, so
-        // every app's header rendered as the launcher's with a different mark
-        // on it. On a screen whose one job is telling you which app you are
-        // publishing into, that is the wrong thing to be decorative about. The
-        // launcher keeps its own look because its tint is the same orange it
-        // always was; G Recovery finally reads as blue.
-        background: `radial-gradient(520px 220px at 3% -40%, color-mix(in srgb, ${tint} 52%, transparent), transparent 64%), radial-gradient(380px 200px at 99% 150%, color-mix(in srgb, ${tint} 34%, transparent), transparent 62%), linear-gradient(140deg, color-mix(in srgb, ${tint} 12%, #1b1720), #16121c 58%, #100c14)`,
-      }}
-    >
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-45"
-        style={{
-          backgroundImage:
-            'linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px)',
-          backgroundSize: '40px 40px',
-          maskImage: 'radial-gradient(560px 220px at 10% 0%, #000, transparent 78%)',
-          WebkitMaskImage: 'radial-gradient(560px 220px at 10% 0%, #000, transparent 78%)',
-        }}
-      />
-      <div className={`relative z-10 px-5 sm:px-6 ${metrics ? 'pb-6 pt-5' : 'py-4'}`}>
-        <div className="flex flex-wrap items-center gap-3.5">
-          <span
-            aria-hidden
-            className="grid size-9 shrink-0 place-items-center rounded-[11px] font-site-display text-[14px] font-extrabold text-white"
-            style={{
-              background: `linear-gradient(140deg, color-mix(in srgb, ${tint} 76%, #fff 24%), ${tint})`,
-              boxShadow: `0 5px 14px color-mix(in srgb, ${tint} 38%, transparent)`,
-            }}
-          >
-            {mark}
-          </span>
-          <div className="min-w-0">
-            <div className="font-mono text-[11px] text-white/50">
-              {crumb} <span className="opacity-40">/</span>{' '}
-              <span className="text-white/80">{title}</span>
-            </div>
-            <h1 className="mt-0.5 font-site-display text-[21px] font-extrabold text-[#f6f2fd]">
-              {title}
-            </h1>
-            {meta && <div className="mt-1 text-[12px] text-white/55">{meta}</div>}
-          </div>
-          <div className="flex-1" />
-          {actions}
+    <section className="pt-2">
+      <div className="flex flex-wrap items-end gap-4">
+        <div className="min-w-0">
+          <h1 className="text-[32px] font-bold tracking-[-0.02em] text-site-ink">{title}</h1>
+          {meta && <div className="mt-1 text-[15px] text-site-ink-3">{meta}</div>}
         </div>
-        {metrics && (
-          <div className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/[0.09] lg:grid-cols-4">
-            {metrics}
-          </div>
-        )}
-        {children}
+        <div className="flex-1" />
+        {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>
+      {metrics && <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">{metrics}</div>}
+      {children}
     </section>
   );
 }
@@ -477,10 +402,10 @@ export function SlabButton({
   primary?: boolean;
   external?: boolean;
 }) {
-  const cls = `inline-flex items-center gap-1.5 rounded-[10px] border px-3.5 py-2 text-[13px] font-semibold transition ${
+  const cls = `inline-flex h-10 items-center gap-1.5 rounded-[10px] border px-4 text-[14px] font-semibold transition ${
     primary
-      ? 'border-white bg-white text-[#1a1226] hover:bg-white/90'
-      : 'border-white/20 bg-white/10 text-[#f4f0fb] hover:bg-white/15'
+      ? 'border-site-solid bg-site-solid text-site-solid-ink hover:bg-site-solid-hover'
+      : 'border-site-line bg-site-card text-site-ink hover:border-site-ink'
   }`;
   return external ? (
     <a className={cls} href={href} target="_blank" rel="noreferrer">
@@ -515,59 +440,24 @@ export function TaskRow({
   href?: string;
   where?: string;
 }) {
-  const edge = { bad: 'bg-site-plan', warn: 'bg-site-plan', ok: 'bg-site-ok' }[level];
-  const chip = {
-    bad: 'bg-site-plan-soft text-site-plan',
-    warn: 'bg-site-plan-soft text-site-plan',
-    ok: 'bg-site-ok-soft text-site-ok',
-  }[level];
-  const heading = {
-    bad: 'text-site-plan',
-    warn: 'text-site-ink',
-    ok: 'text-site-ok',
-  }[level];
-
-  const glyph =
-    level === 'ok' ? (
-      <path d="M3 8.5l3.2 3L13 5" />
-    ) : level === 'bad' ? (
-      <>
-        <path d="M8 2.5l6 11H2l6-11z" />
-        <path d="M8 6.6v3M8 11.7v.01" />
-      </>
-    ) : (
-      <>
-        <circle cx="8" cy="8" r="6" />
-        <path d="M8 5v3.4M8 10.9v.01" />
-      </>
-    );
-
+  const dot = { bad: 'bg-site-bad', warn: 'bg-site-plan', ok: 'bg-site-ok' }[level];
   const body = (
     <>
-      <span aria-hidden className={`absolute inset-y-0 left-0 w-[3px] ${edge} ${level === 'ok' ? 'opacity-55' : ''}`} />
-      <span className={`grid size-[26px] shrink-0 place-items-center rounded-lg ${chip}`}>
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-          {glyph}
-        </svg>
-      </span>
+      <span aria-hidden className={`size-2 shrink-0 rounded-full ${dot}`} />
       <span className="min-w-0 flex-1">
-        <span className={`block text-[13.5px] font-semibold ${heading}`}>{title}</span>
-        <span className="mt-0.5 block text-[11.5px] leading-relaxed text-site-ink-3">{detail}</span>
+        <span className="block text-[15px] font-medium text-site-ink">{title}</span>
+        <span className="mt-0.5 block text-[13px] leading-relaxed text-site-ink-3">{detail}</span>
       </span>
       {where && (
-        <span className="hidden shrink-0 items-center gap-1.5 text-[11.5px] font-semibold text-site-ink-3 sm:inline-flex">
+        <span className="hidden h-9 shrink-0 items-center rounded-[10px] border border-site-line px-3.5 text-[13px] font-semibold text-site-ink sm:inline-flex">
           {where}
-          <svg width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-            <path d="M3 7h8M8 3.5L11.5 7 8 10.5" />
-          </svg>
         </span>
       )}
     </>
   );
-
-  const shell = 'relative flex items-center gap-3.5 border-t border-site-line px-[18px] py-3';
+  const shell = 'flex items-center gap-4 border-t border-site-line px-6 py-3.5';
   return href ? (
-    <Link href={href} className={`${shell} transition hover:bg-site-sunk`}>
+    <Link href={href} className={`${shell} transition hover:bg-site-page`}>
       {body}
     </Link>
   ) : (

@@ -91,6 +91,7 @@ export interface ContentPackPlan {
 export const READ_BY_APP: ReadonlySet<string> = new Set<string>([
   'trashmap',
   'learn-en',
+  'bench-ladder',
 ]);
 
 /** The packs this panel can author, keyed by the id the device asks for. */
@@ -174,6 +175,24 @@ export const CONTENT_PACKS: Record<string, ContentPackPlan> = {
    * packs screen shows it as unreadable rather than letting somebody publish
    * into a void and wonder why nothing changed.
    */
+  /**
+   * THE BENCHMARK RANKING: the phones a run is placed among, the reference
+   * phone that converts their public scores to the app's scale, and the tier
+   * cut-offs.
+   *
+   * Public scores move as new phones ship and chart averages settle, and a
+   * ranking that needs a Play release to add a phone goes stale within a
+   * month. The app falls back to the copy built into it, so a bad publish
+   * can never empty the screen, only make it wrong until the next one.
+   */
+  'bench-ladder': {
+    packId: 'bench-ladder',
+    packType: 'registry' as PackType,
+    fileName: 'bench-ladder.json',
+    title: 'Benchmark ranking',
+    summary: 'Phones, reference and tiers for the benchmark ranking.',
+    minAppVersion: 0,
+  },
   tunables: {
     packId: 'tunables',
     packType: 'registry' as PackType,
@@ -217,6 +236,18 @@ export const TUNABLES = {
     help:
       'Really encoded, then scaled by duration. Longer is more accurate and ' +
       'makes every row in the list slower to fill.',
+  },
+  videoFloorPercent: {
+    label: 'Worth-it threshold, video',
+    group: 'Video',
+    min: 5,
+    max: 50,
+    step: 1,
+    fallback: 20,
+    help:
+      'A clip is replaced only if the new file is at least this much smaller. ' +
+      'A clip that misses it, on a real run or on the Smaller sample, is ' +
+      'remembered and leaves the Make smaller count.',
   },
   compressFloorBytes: {
     label: 'Smallest file worth offering',
@@ -671,8 +702,79 @@ function validateTunables(doc: unknown): void {
   }
 }
 
+/** Bounds for one phone's public scores. Wide enough for any real phone. */
+export const LADDER_BOUNDS = {
+  lenses: { min: 1, max: 4 },
+  gbSingle: { min: 100, max: 10_000 },
+  gbMulti: { min: 300, max: 40_000 },
+  wildLifeExtreme: { min: 10, max: 20_000 },
+} as const;
+
+/** Most phones the ranking screen is designed to list. */
+export const LADDER_MAX_PHONES = 60;
+
+function checkLadderPhone(raw: unknown, where: string): string {
+  const phone = asObject(raw, where);
+  const name = asString(phone.name, `${where}.name`);
+  if (name.length > 40) fail(`${where}.name is longer than 40 characters`);
+  asString(phone.chip, `${where}.chip`);
+  for (const [key, bound] of Object.entries(LADDER_BOUNDS)) {
+    const value = phone[key];
+    if (typeof value !== 'number' || !Number.isInteger(value)) {
+      fail(`${where}.${key} must be a whole number`);
+    }
+    const n = value as number;
+    if (n < bound.min || n > bound.max) {
+      fail(`${where}.${key} is ${n}, outside ${bound.min} to ${bound.max}`);
+    }
+  }
+  return name;
+}
+
+/**
+ * Validate the benchmark ranking.
+ *
+ * The app drops a bad row on its own, but a dropped row is a phone missing
+ * from the ranking with nothing to say why. Refusing at publish names it.
+ */
+function validateBenchLadder(doc: unknown): void {
+  const root = asObject(doc, 'bench-ladder');
+  if (root.id !== 'bench-ladder') fail("bench-ladder 'id' must be \"bench-ladder\"");
+  if (typeof root.version !== 'number' || !Number.isInteger(root.version) || root.version < 1) {
+    fail("bench-ladder 'version' must be an integer >= 1");
+  }
+
+  const reference = checkLadderPhone(root.reference, 'reference');
+
+  const phones = asArray(root.phones, 'bench-ladder.phones');
+  if (phones.length === 0) fail('a ranking with no phones is not a ranking');
+  if (phones.length > LADDER_MAX_PHONES) {
+    fail(`${phones.length} phones, the screen is built for ${LADDER_MAX_PHONES} at most`);
+  }
+  const seen = new Set<string>([reference.toLowerCase()]);
+  phones.forEach((raw, i) => {
+    const name = checkLadderPhone(raw, `phones[${i}]`).toLowerCase();
+    if (seen.has(name)) fail(`'${name}' is listed twice (the reference counts)`);
+    seen.add(name);
+  });
+
+  const tiers = asObject(root.tiers, 'bench-ladder.tiers');
+  const cuts = ['s', 'a', 'b', 'c'].map((k) => {
+    const v = tiers[k];
+    if (typeof v !== 'number' || !Number.isFinite(v) || v <= 0) {
+      fail(`tiers.${k} must be a positive number`);
+    }
+    return v as number;
+  });
+  for (let i = 1; i < cuts.length; i++) {
+    if (cuts[i] >= cuts[i - 1]) fail('tier cut-offs must fall from S to C');
+  }
+}
+
 export function validateContent(packId: string, doc: unknown): void {
   switch (packId) {
+    case 'bench-ladder':
+      return validateBenchLadder(doc);
     case 'trashmap':
       return validateTrashmap(doc);
     case 'learn-en':
