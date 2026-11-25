@@ -558,7 +558,7 @@ export async function expandArchive(picked: File[]): Promise<ArchiveIntake> {
   const refused = st.refused;
 
   // ── the answer key, before anything is matched ───────────────────────────
-  let filter = new Map<string, string>();
+  const filter = new Map<string, string>();
   for (const f of st.out) {
     if (baseName(f.path).toLowerCase() !== 'appfilter.xml') continue;
     const parsed = parseAppFilter(new TextDecoder().decode(f.bytes));
