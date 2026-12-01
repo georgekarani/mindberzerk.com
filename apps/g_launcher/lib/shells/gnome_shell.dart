@@ -193,11 +193,12 @@ class _GnomeShellState extends ConsumerState<GnomeShell> {
     final theme = widget.theme;
     final notifier = ref.read(prefsProvider(theme.spec.id).notifier);
     final apps = ref.read(appListProvider.notifier);
-    final host = context;
-
     // Shortcuts and whether Play installed it, before the menu opens.
     final extras = await loadAppMenuExtras(ref, app);
     if (!mounted) return;
+    // Taken after the wait, behind the State's own mounted check, so it is
+    // never a context from before the gap.
+    final host = context;
     final play = playStoreAction(host, app, extras);
 
     // Built from the theme rather than read from a scope, the same reason
