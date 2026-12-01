@@ -3,9 +3,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:g_launcher/i18n/i18n.dart';
 
+import '../../data/prefs/prefs_repository.dart';
 import '../../data/prefs/recent_searches.dart';
 import '../../data/repositories/app_repository.dart';
+import '../../data/search/search_text.dart';
 import '../../design/branded_message.dart';
+import '../../platform/launcher_api.g.dart' show AppEntry;
 import 'bangs.dart';
 import 'calc.dart';
 import 'command_router.dart';
@@ -205,8 +208,38 @@ class CommandFallbackRows extends ConsumerWidget {
 
     final engine = ref.watch(searchEngineProvider);
 
+    // ─── A HIDDEN APP'S FULL NAME OPENS ITS OWN LISTING ────────────────────
+    //
+    // Whoever types a hidden app's whole name already knows it is there, so
+    // the Play row takes them to that app's own page rather than a search.
+    // The row looks exactly as it does for any other query: nothing on the
+    // screen says the app is installed.
+    final hiddenKeys =
+        ref.watch(globalPrefsProvider).asData?.value.hiddenApps ??
+            const <String>{};
+    String? hiddenPackage;
+    if (hiddenKeys.isNotEmpty) {
+      final q = query.trim();
+      for (final a
+          in ref.watch(appListProvider).asData?.value ?? const <AppEntry>[]) {
+        if (hiddenKeys.contains(a.componentKey) &&
+            (SearchText.sameName(a.label, q) ||
+                q.toLowerCase() == a.packageName.toLowerCase())) {
+          hiddenPackage = a.packageName;
+          break;
+        }
+      }
+    }
+    final playUrl = hiddenPackage != null
+        ? 'market://details?id=$hiddenPackage'
+        : CommandRouter.playSearchUrl(query);
+
     Future<void> open(String url) async {
-      ref.read(recentSearchesProvider.notifier).record(query);
+      // A hidden app's name is never kept in recent searches, which the
+      // search page shows to anyone who opens it.
+      if (hiddenPackage == null) {
+        ref.read(recentSearchesProvider.notifier).record(query);
+      }
       if (await openCommandUrl(context, ref, url)) onOpened();
     }
 
@@ -229,7 +262,7 @@ class CommandFallbackRows extends ConsumerWidget {
           ),
         ),
         _Row(
-          onTap: () => open(CommandRouter.playSearchUrl(query)),
+          onTap: () => open(playUrl),
           leading: Icon(Icons.shop_outlined, color: s.muted),
           title: Text(
             context.t('command.searchPlay', {'query': query.trim()}),

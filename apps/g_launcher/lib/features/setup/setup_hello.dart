@@ -72,9 +72,6 @@ class SetupHello extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
-                // The product name, kept out of i18n because it is a name.
-                SetupKicker('G Launcher', ink: ink),
-                const SizedBox(height: 12),
                 Text(
                   ref.t('setup.hello.title'),
                   style: TextStyle(

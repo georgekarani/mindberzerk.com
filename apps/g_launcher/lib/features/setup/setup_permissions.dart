@@ -43,6 +43,43 @@ class SetupPermissions extends ConsumerWidget {
   bool get _offersBadges =>
       theme.shell != ShellKind.tui && theme.shell != ShellKind.tiling;
 
+  /// Why Android asks for each of these, on demand.
+  void _showWhy(BuildContext context, WidgetRef ref, SetupInk ink) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: ink.scrim,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheet) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SetupGrip(),
+              const SizedBox(height: 16),
+              _Why(
+                ink: ink,
+                title: ref.t('setup.perm.homeTitle'),
+                body: ref.t('setup.perm.homeBody', {'name': theme.spec.name}),
+              ),
+              if (_offersBadges) ...[
+                const SizedBox(height: 16),
+                _Why(
+                  ink: ink,
+                  title: ref.t('setup.perm.badgesTitle'),
+                  body: ref.t('setup.perm.badgesBody'),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ink = SetupInk.forSpec(theme.spec);
@@ -76,10 +113,14 @@ class SetupPermissions extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 14),
               child: SetupHeading(
                 ink: ink,
-                kicker: ref.t('setup.perm.kicker'),
-                title: _offersBadges
-                    ? ref.t('setup.perm.title')
-                    : ref.t('setup.perm.titleHomeOnly'),
+                title: ref.t('setup.almostThere'),
+                // What each of these is for lives behind this button, not on
+                // the sheet: the rows say what they are, the button says why.
+                trailing: IconButton(
+                  tooltip: ref.t('setup.perm.why'),
+                  icon: Icon(Icons.info_outline, color: ink.textMuted),
+                  onPressed: () => _showWhy(context, ref, ink),
+                ),
               ),
             ),
             Expanded(
@@ -91,10 +132,6 @@ class SetupPermissions extends ConsumerWidget {
                     icon: Icons.home_outlined,
                     highlight: !isDefault,
                     title: ref.t('setup.perm.homeTitle'),
-                    body: ref.t(
-                      'setup.perm.homeBody',
-                      {'name': theme.spec.name},
-                    ),
                     footer: _Status(
                       ink: ink,
                       done: isDefault,
@@ -108,7 +145,6 @@ class SetupPermissions extends ConsumerWidget {
                       ink: ink,
                       icon: Icons.notifications_none_rounded,
                       title: ref.t('setup.perm.badgesTitle'),
-                      body: ref.t('setup.perm.badgesBody'),
                       footer: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
@@ -184,7 +220,6 @@ class _Card extends StatelessWidget {
     required this.ink,
     required this.icon,
     required this.title,
-    required this.body,
     required this.footer,
     this.highlight = false,
   });
@@ -192,7 +227,6 @@ class _Card extends StatelessWidget {
   final SetupInk ink;
   final IconData icon;
   final String title;
-  final String body;
   final Widget footer;
 
   /// Tints the icon plate in the accent: the one the user still has to act on.
@@ -224,27 +258,16 @@ class _Card extends StatelessWidget {
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w500,
-                          color: ink.text,
-                        ),
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 9),
+                    child: Text(
+                      title,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                        color: ink.text,
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        body,
-                        style: TextStyle(
-                          fontSize: 13,
-                          height: 1.4,
-                          color: ink.textMuted,
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ],
@@ -300,6 +323,35 @@ class _Status extends StatelessWidget {
               label,
               style: TextStyle(fontSize: 13, height: 1.4, color: ink.textMuted),
             ),
+          ),
+        ],
+      );
+}
+
+/// One explanation in the why sheet: what it is, and what it is for.
+class _Why extends StatelessWidget {
+  const _Why({required this.ink, required this.title, required this.body});
+
+  final SetupInk ink;
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: ink.text,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            body,
+            style: TextStyle(fontSize: 14, height: 1.45, color: ink.textMuted),
           ),
         ],
       );

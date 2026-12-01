@@ -228,6 +228,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               final moving = ref.read(stageMovingProvider.notifier);
               if (n is ScrollEndNotification) {
                 moving.set(false);
+              } else if (n is ScrollUpdateNotification &&
+                  n.dragDetails == null &&
+                  _pageNearlySettled(n.metrics as PageMetrics)) {
+                // ─── SHOW THE WIDGETS BEFORE THE SETTLE TAIL ENDS ─────────
+                //
+                // A released page eases into place, and its last pixel takes
+                // a long tail of frames. Waiting for ScrollEnd kept hosted
+                // widgets hidden through all of it, which reads as widgets
+                // appearing late after a swipe (a Play review on 6.1.0). Once
+                // the finger is off and the page is within a pixel of rest,
+                // the shear native could show is below what an eye can see.
+                moving.set(false);
               } else if (n is ScrollStartNotification ||
                   n is ScrollUpdateNotification) {
                 moving.set(true);
@@ -572,4 +584,14 @@ class _PackUpdateMessenger extends ConsumerWidget {
 
     return child;
   }
+}
+
+/// Is a workspace page within one logical pixel of resting on a whole page?
+///
+/// Measured along the pager's own axis, so it holds for the vertical pagers
+/// as well as the horizontal ones.
+bool _pageNearlySettled(PageMetrics m) {
+  final page = m.page;
+  if (page == null) return false;
+  return (page - page.roundToDouble()).abs() * m.viewportDimension < 1.0;
 }

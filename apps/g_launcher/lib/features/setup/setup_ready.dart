@@ -154,7 +154,7 @@ class _SetupReadyState extends ConsumerState<SetupReady> {
   /// The sheet frame: grip, heading, scrolling content, pinned actions.
   Widget _frame(
     SetupInk ink, {
-    required String kicker,
+    String? kicker,
     required String title,
     String? subtitle,
     required List<Widget> children,
@@ -206,9 +206,7 @@ class _SetupReadyState extends ConsumerState<SetupReady> {
         folders.where((f) => !widget.skippedFolders.contains(f.name)).length;
     return _frame(
       ink,
-      kicker: ref.t('setup.ready.kicker'),
-      title: ref.t('setup.ready.title', {'name': _theme.spec.name}),
-      subtitle: ref.t('setup.ready.subtitle'),
+      title: ref.t('setup.ready.kicker'),
       children: [
         SetupValueRow(
           ink: ink,
@@ -265,8 +263,7 @@ class _SetupReadyState extends ConsumerState<SetupReady> {
 
   Widget _iconsSheet(SetupInk ink) => _frame(
         ink,
-        kicker: ref.t('setup.ready.icons'),
-        title: ref.t('setup.ready.iconsTitle'),
+        title: ref.t('setup.ready.icons'),
         children: [
           SetupChoiceRow(
             ink: ink,
@@ -297,8 +294,7 @@ class _SetupReadyState extends ConsumerState<SetupReady> {
         );
     return _frame(
       ink,
-      kicker: ref.t('setup.ready.dock'),
-      title: ref.t('setup.ready.dockTitle'),
+      title: ref.t('setup.ready.dock'),
       children: [
         row('left', ref.t('setup.ready.dockLeftSub')),
         row('bottom', ref.t('setup.ready.dockBottomSub')),
@@ -319,8 +315,7 @@ class _SetupReadyState extends ConsumerState<SetupReady> {
         );
     return _frame(
       ink,
-      kicker: ref.t('setup.ready.drawer'),
-      title: ref.t('setup.ready.drawerTitle'),
+      title: ref.t('setup.ready.drawer'),
       children: [
         row(_DrawerLayout.pages, ref.t('setup.ready.drawerPagesSub')),
         row(_DrawerLayout.list, ref.t('setup.ready.drawerListSub')),
@@ -359,11 +354,9 @@ class _SetupReadyState extends ConsumerState<SetupReady> {
 
     return _frame(
       ink,
-      kicker: ref.t('setup.ready.folders'),
-      title: ref.t('setup.ready.foldersTitle'),
-      subtitle: ordered.isEmpty
-          ? ref.t('setup.nothingWorthGroupingYet')
-          : ref.t('setup.ready.foldersSub'),
+      title: ref.t('setup.ready.folders'),
+      // Only the empty case needs words; a list of folders explains itself.
+      subtitle: ordered.isEmpty ? ref.t('setup.nothingWorthGroupingYet') : null,
       children: [
         for (final sg in ordered)
           Builder(

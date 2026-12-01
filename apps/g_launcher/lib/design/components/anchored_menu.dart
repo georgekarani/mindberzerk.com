@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:g_launcher/i18n/i18n.dart';
 
+import '../../engine/theme_spec.dart' show ChromeFamily;
 import 'chrome_theme.dart';
 import 'glass_panel.dart';
 import 'themed_list_row.dart';
@@ -201,6 +202,14 @@ class AnchoredMenu {
     /// without its title would be a blank line.
     bool showActionLabels = true,
 
+    /// The caller's rows above the action strip rather than below it.
+    ///
+    /// The app menu leads with the app's own shortcuts (New chat, Camera),
+    /// which are what a long press is most often for, and keeps the launcher's
+    /// actions as a strip underneath. On a list-shaped family the same order
+    /// holds: the rows, then the actions as rows.
+    bool rowsFirst = false,
+
     /// The (i) button beside the title. Null draws no button and no spacer.
     VoidCallback? onInfo,
     double width = 240,
@@ -236,6 +245,18 @@ class AnchoredMenu {
         // See [ChromeMenu] for what each one now decides and why.
         final style = chrome.menu;
         final asList = style.shape == MenuShape.list;
+
+        // ─── AN APP MENU KEEPS ITS ICON STRIP ON LIST FAMILIES TOO ────────
+        //
+        // Design C (6.2) puts the app's shortcuts first and the launcher's own
+        // actions as a strip of icons under them. GNOME, Xfce and the window
+        // managers draw ordinary menus as lists, but an app menu reads better
+        // as icons on every one of them. The two phone-like families keep the
+        // list, because that is how an iPhone and a Mac answer a long press.
+        final iosList = chrome.family == ChromeFamily.pocket ||
+            chrome.family == ChromeFamily.aqua;
+        final stripFirst = rowsFirst && !iosList;
+        final listActions = asList && !stripFirst;
 
         return ChromeScope(
           // MARKED, so a row knows it is in a menu. [ChromeMenu.rowIcons] has
@@ -290,13 +311,49 @@ class AnchoredMenu {
                     // would be the single least Mac-like thing on that shell.
                     // The actions are not lost: they fall into the rows below
                     // in the same order.
-                    if (actions.isNotEmpty && !asList)
+                    if (actions.isNotEmpty && !asList && !rowsFirst)
                       _Actions(
                         actions: actions,
                         chrome: chrome,
                         menuContext: menuContext,
                         showLabels: showActionLabels,
                       ),
+                    if (rowsFirst) ...[
+                      ..._ruled(
+                        rowWidgets,
+                        [
+                          if (actions.isNotEmpty && listActions)
+                            for (final a in actions)
+                              ThemedListRow(
+                                icon: a.icon,
+                                title: a.label,
+                                danger: a.danger,
+                                onTap: () {
+                                  Navigator.pop(menuContext);
+                                  a.onTap();
+                                },
+                              ),
+                        ],
+                        style: style,
+                        groupRule: actions.isNotEmpty && style.separators,
+                        color: chrome.colors.line,
+                      ),
+                      if (actions.isNotEmpty && !listActions) ...[
+                        if (rowWidgets.isNotEmpty)
+                          Divider(
+                            height: 1,
+                            thickness: 0.5,
+                            color: chrome.colors.line,
+                          ),
+                        const SizedBox(height: 10),
+                        _Actions(
+                          actions: actions,
+                          chrome: chrome,
+                          menuContext: menuContext,
+                          showLabels: showActionLabels,
+                        ),
+                      ],
+                    ] else
                     ..._ruled(
                       [
                         if (actions.isNotEmpty && asList)

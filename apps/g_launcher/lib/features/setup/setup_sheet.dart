@@ -414,13 +414,20 @@ class SetupHeading extends StatelessWidget {
   const SetupHeading({
     super.key,
     required this.ink,
-    required this.kicker,
     required this.title,
+    this.kicker,
     this.subtitle,
+    this.trailing,
   });
 
   final SetupInk ink;
-  final String kicker;
+
+  /// The small label above the title. Most sheets go without one now: the
+  /// title says where you are.
+  final String? kicker;
+
+  /// Beside the title, at its end: the info button on the last sheet.
+  final Widget? trailing;
   final String title;
   final String? subtitle;
 
@@ -431,17 +438,26 @@ class SetupHeading extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            SetupKicker(kicker, ink: ink),
-            const SizedBox(height: 4),
-            Text(
-              title,
-              style: TextStyle(
-                fontSize: 24,
-                height: 1.15,
-                letterSpacing: -0.3,
-                fontWeight: FontWeight.w700,
-                color: ink.text,
-              ),
+            if (kicker != null) ...[
+              SetupKicker(kicker!, ink: ink),
+              const SizedBox(height: 4),
+            ],
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 24,
+                      height: 1.15,
+                      letterSpacing: -0.3,
+                      fontWeight: FontWeight.w700,
+                      color: ink.text,
+                    ),
+                  ),
+                ),
+                if (trailing != null) trailing!,
+              ],
             ),
             if (subtitle != null) ...[
               const SizedBox(height: 4),
@@ -737,11 +753,21 @@ Widget _lookHeading(SetupHeading w) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        _lookKicker(SetupKicker(w.kicker, ink: w.ink)),
-        const SizedBox(height: 6),
-        Text(
-          w.title,
-          style: w.ink.monoStyle(20, w.ink.text, weight: FontWeight.w700),
+        if (w.kicker != null) ...[
+          _lookKicker(SetupKicker(w.kicker!, ink: w.ink)),
+          const SizedBox(height: 6),
+        ],
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                w.title,
+                style:
+                    w.ink.monoStyle(20, w.ink.text, weight: FontWeight.w700),
+              ),
+            ),
+            if (w.trailing != null) w.trailing!,
+          ],
         ),
         if (w.subtitle != null) ...[
           const SizedBox(height: 4),

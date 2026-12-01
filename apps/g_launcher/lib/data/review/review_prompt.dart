@@ -17,6 +17,9 @@
 ///     the launcher rather than merely having it installed;
 ///   * never twice for the same version code, and never within [kReviewGap] of
 ///     the last ask, whatever the version;
+///   * OR, sooner, a paid distro: [kReviewAfterPaid] after a bought distro is
+///     first seen in use, which is the moment someone is happiest with it.
+///     Every other rule above still holds;
 ///   * a quiet moment: [kReviewSettle] after the launcher comes back to the
 ///     front, and only if it is still in front then. Never on cold start, never
 ///     mid-gesture.
@@ -41,6 +44,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:in_app_review/in_app_review.dart';
 
+import '../cdn/pack_repository.dart';
 import '../prefs/prefs_repository.dart';
 import '../repositories/app_repository.dart';
 
@@ -49,6 +53,14 @@ const kReviewAfter = Duration(days: 3);
 
 /// Returns to the home screen on that version before asking.
 const kReviewMinOpens = 5;
+
+/// How long a bought distro has been in use before it can bring the ask
+/// forward. Long enough to have looked around it, short enough to still be
+/// the moment it was bought.
+const kReviewAfterPaid = Duration(hours: 2);
+
+/// Returns to the home screen before a paid distro can bring the ask forward.
+const kReviewMinOpensPaid = 2;
 
 /// The shortest time between two asks, across versions.
 const kReviewGap = Duration(days: 120);
@@ -68,6 +80,7 @@ class _Record {
     this.opens = 0,
     this.askedCode,
     this.askedAt,
+    this.paidSince,
   });
 
   final int code;
@@ -76,12 +89,22 @@ class _Record {
   final int? askedCode;
   final DateTime? askedAt;
 
-  _Record copyWith({int? opens, int? askedCode, DateTime? askedAt}) => _Record(
+  /// When a bought distro was first seen in use, or null.
+  final DateTime? paidSince;
+
+  _Record copyWith({
+    int? opens,
+    int? askedCode,
+    DateTime? askedAt,
+    DateTime? paidSince,
+  }) =>
+      _Record(
         code: code,
         since: since,
         opens: opens ?? this.opens,
         askedCode: askedCode ?? this.askedCode,
         askedAt: askedAt ?? this.askedAt,
+        paidSince: paidSince ?? this.paidSince,
       );
 
   /// A new version starts its own count but keeps when we last asked.
@@ -90,13 +113,19 @@ class _Record {
         since: now,
         askedCode: askedCode,
         askedAt: askedAt,
+        paidSince: paidSince,
       );
 
-  bool due(DateTime now) =>
-      askedCode != code &&
-      opens >= kReviewMinOpens &&
-      now.difference(since) >= kReviewAfter &&
-      (askedAt == null || now.difference(askedAt!) >= kReviewGap);
+  bool due(DateTime now) {
+    if (askedCode == code) return false;
+    if (askedAt != null && now.difference(askedAt!) < kReviewGap) return false;
+    final lived =
+        opens >= kReviewMinOpens && now.difference(since) >= kReviewAfter;
+    final bought = paidSince != null &&
+        opens >= kReviewMinOpensPaid &&
+        now.difference(paidSince!) >= kReviewAfterPaid;
+    return lived || bought;
+  }
 
   Map<String, Object?> toJson() => {
         'code': code,
@@ -104,6 +133,7 @@ class _Record {
         'opens': opens,
         if (askedCode != null) 'askedCode': askedCode,
         if (askedAt != null) 'askedAt': askedAt!.toIso8601String(),
+        if (paidSince != null) 'paidSince': paidSince!.toIso8601String(),
       };
 
   static _Record? fromJson(String raw) {
@@ -117,6 +147,9 @@ class _Record {
         askedAt: m['askedAt'] == null
             ? null
             : DateTime.tryParse(m['askedAt'] as String),
+        paidSince: m['paidSince'] == null
+            ? null
+            : DateTime.tryParse(m['paidSince'] as String),
       );
     } catch (_) {
       // A corrupt record means a fresh count, never an immediate ask.
@@ -173,12 +206,24 @@ class ReviewPrompt {
           ? _Record(code: code, since: now)
           : (record.code == code ? record : record.forVersion(code, now));
       record = record.copyWith(opens: record.opens + 1);
+      if (record.paidSince == null && _paidDistroInUse()) {
+        record = record.copyWith(paidSince: now);
+      }
       await store.write(kReviewRecordKey, jsonEncode(record.toJson()));
       return record;
     } catch (e) {
       debugPrint('Review prompt count skipped: $e');
       return null;
     }
+  }
+
+  /// The distro on screen is one the user bought: its pack carries a SKU and
+  /// is unlocked. The free distros carry no SKU.
+  bool _paidDistroInUse() {
+    final id = _ref.read(selectedThemeIdProvider).asData?.value;
+    if (id == null) return false;
+    final pack = _ref.read(packProvider(id));
+    return pack != null && pack.sku != null && pack.unlocked;
   }
 
   Future<void> _ask() async {

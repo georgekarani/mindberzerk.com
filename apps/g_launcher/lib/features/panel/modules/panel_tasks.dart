@@ -236,6 +236,15 @@ class _TaskButton extends ConsumerWidget {
       child: Center(child: AppIcon(entry: entry, size: icon)),
     );
 
+    // ─── NOTIFIERS TAKEN AT BUILD, NOT AT DRAG END ──────────────────────
+    //
+    // Dragging an icon off this strip unpins it, which unmounts this widget
+    // before `onDragEnd` runs. Reading `ref` there threw "Using ref when a
+    // widget is about to or has been unmounted" (Crashlytics, 6.0.15 to
+    // 6.1.0). The notifier itself outlives the widget, so holding it is safe
+    // and the dock still unfreezes when the drag ends.
+    final dragActive = ref.read(dockDragActiveProvider.notifier);
+
     // ─── DOCK ORIGIN, NOT A PANEL ONE ────────────────────────────────────
     //
     // What this strip holds IS the dock's list, so a target reading the origin
@@ -249,11 +258,11 @@ class _TaskButton extends ConsumerWidget {
       // for the drag. See `dockDragActiveProvider`.
       onDragStarted: () {
         HapticFeedback.mediumImpact();
-        ref.read(dockDragActiveProvider.notifier).set(true);
+        dragActive.set(true);
       },
-      onDragEnd: (_) => ref.read(dockDragActiveProvider.notifier).set(false),
+      onDragEnd: (_) => dragActive.set(false),
       onDraggableCanceled: (_, __) =>
-          ref.read(dockDragActiveProvider.notifier).set(false),
+          dragActive.set(false),
       feedback: Material(
         color: Colors.transparent,
         child: Opacity(
