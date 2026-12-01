@@ -25,6 +25,7 @@ import 'folder_overlay.dart';
 import 'hidden_folder_overlay.dart';
 import '../desklets/layout_lock.dart';
 import 'app_edit_sheet.dart';
+import 'app_menu_parts.dart';
 
 /// Everything a drawer DOES, independent of how it looks.
 ///
@@ -231,7 +232,7 @@ Future<void> showDrawerAppMenu(
   /// offering "Remove from home" on a distro whose desktop is a separate
   /// surface would be describing the wrong thing entirely.
   String removeLabelKey = 'drawer.removeFromHome',
-}) {
+}) async {
   HapticFeedback.mediumImpact();
   final notifier = ref.read(appListProvider.notifier);
   final prefs = ref.read(prefsProvider(theme.spec.id).notifier);
@@ -270,6 +271,12 @@ Future<void> showDrawerAppMenu(
   // families; only the word changes. See [AppMenuWords].
   final words = AppMenuWords.forTheme(theme);
 
+  // Shortcuts and whether Play installed it, read before the menu opens so it
+  // appears whole. Bounded and cached, see `loadAppMenuExtras`.
+  final extras = await loadAppMenuExtras(ref, entry);
+  if (!context.mounted) return;
+  final play = playStoreAction(context, entry, extras);
+
   // ── THE THREE YOU CAME FOR, AND THE REST UNDERNEATH ─────────────────
   //
   // This was five list rows in a flat panel, which made pinning and hiding
@@ -295,6 +302,8 @@ Future<void> showDrawerAppMenu(
     // The user's answer, read the same way the folder menu reads it, so the
     // two panels cannot disagree about whether the strip carries words.
     showActionLabels: theme.menuActionLabels,
+    // Design C: the app's own shortcuts first, the strip of icons under them.
+    rowsFirst: true,
     actions: [
       // ─── ADD TO HOME IS BACK, WHERE THERE IS A HOME TO ADD TO ────────────
       //
@@ -467,82 +476,52 @@ Future<void> showDrawerAppMenu(
       //
       // On a distro with no desktop grid nothing moves: three actions, same
       // three glyphs, same order as before this change.
-      if (!entry.isWorkProfile && !theme.desktopIcons)
-        MenuAction(
-          icon: Icons.delete_outline,
-          label: context.t('drawer.uninstall'),
-          danger: true,
-          onTap: uninstall,
-        )
-      else if (entry.isWorkProfile)
-        MenuAction(
-          icon: Icons.info_outline,
-          label: context.t('shell.appInfo'),
-          onTap: () => notifier.openInfo(entry),
-        ),
-    ],
-    rows: (sheet) => [
-      // ─── MOVE TO, WHICH IS THE ONLY WAY MOST PEOPLE WILL EVER FILE ──────
-      //
-      // The tool drawer files by DRAGGING an app onto a rail slot, and that is
-      // the right gesture: it is direct, it is reversible, and `_Rail` is built
-      // around it. It is also completely invisible. Nothing on the screen says
-      // a shelf will accept a drop, and a paid distro whose headline feature is
-      // thirteen shelves cannot depend on the buyer guessing.
-      //
-      // ─── AND IT IS HERE RATHER THAN IN THE TOOL DRAWER ──────────────────
-      //
-      // This menu serves every drawer, so the row appears on all of them. That
-      // is deliberate rather than spillover: dragging is equally undiscoverable
-      // on Zorin's rail and in the folder grid, and a distro that authors no
-      // categories still has the built-in buckets to file into. One row, one
-      // sheet, every surface.
-      //
-      // In `rows` and not in the action strip, because the strip holds THREE
-      // and `AnchoredMenu` says why: a fourth column forces the labels to an
-      // ellipsis at 360dp.
-      ThemedListRow(
-        icon: Icons.drive_file_move_outline,
-        title: context.t('drawer.moveTo'),
-        // Where it lives NOW, so the menu answers "which shelf is this on"
-        // without anything being opened. A user folder shows its own name
-        // rather than a shelf, which is honest: that is where the app is.
-        subtitle:
-            DrawerLayout.folderOf(theme.prefs, entry.componentKey)?.name ??
-                CategorySet.forTheme(theme).fallback,
-        trailing: const Icon(Icons.chevron_right, size: 20),
-        onTap: () {
-          Navigator.pop(sheet);
-          showMoveToSheet(host, ref, theme, entry);
-        },
+      if (play != null) play,
+      // Everything else, in a second menu where this one was. Uninstall is
+      // last there and red, rather than a glyph beside Pin in the strip.
+      moreAction(
+        host,
+        theme: theme,
+        entry: entry,
+        anchor: anchor,
+        rows: (sheet) => [
+          ThemedListRow(
+            icon: Icons.drive_file_move_outline,
+            title: sheet.t('drawer.moveTo'),
+            subtitle:
+                DrawerLayout.folderOf(theme.prefs, entry.componentKey)?.name ??
+                    CategorySet.forTheme(theme).fallback,
+            trailing: const Icon(Icons.chevron_right, size: 20),
+            onTap: () {
+              Navigator.pop(sheet);
+              showMoveToSheet(host, ref, theme, entry);
+            },
+          ),
+          if (!entry.isWorkProfile)
+            ThemedListRow(
+              icon: Icons.edit_outlined,
+              title: sheet.t('appEdit.title'),
+              trailing: const Icon(Icons.chevron_right, size: 20),
+              onTap: () {
+                Navigator.pop(sheet);
+                showAppEditSheet(host, ref, theme, entry);
+              },
+            ),
+          if (shareRow(sheet, entry, extras) case final share?) share,
+          if (!entry.isWorkProfile)
+            ThemedListRow(
+              icon: Icons.delete_outline,
+              title: sheet.t('drawer.uninstall'),
+              danger: true,
+              onTap: () {
+                Navigator.pop(sheet);
+                uninstall();
+              },
+            ),
+        ],
       ),
-
-      // ─── EDIT: THE NAME AND THE COUNT, ON EVERY DISTRO (G2) ────────────
-      //
-      // A row and not a strip glyph, for the strip's own rule: three across.
-      // Work profile apps are left out, since their names are the profile's.
-      if (!entry.isWorkProfile)
-        ThemedListRow(
-          icon: Icons.edit_outlined,
-          title: context.t('appEdit.title'),
-          trailing: const Icon(Icons.chevron_right, size: 20),
-          onTap: () {
-            Navigator.pop(sheet);
-            showAppEditSheet(host, ref, theme, entry);
-          },
-        ),
-
-      if (!entry.isWorkProfile && theme.desktopIcons)
-        ThemedListRow(
-          icon: Icons.delete_outline,
-          title: context.t('drawer.uninstall'),
-          danger: true,
-          onTap: () {
-            Navigator.pop(sheet);
-            uninstall();
-          },
-        ),
     ],
+    rows: (sheet) => appShortcutRows(sheet, ref, entry, extras),
   );
 }
 

@@ -506,7 +506,10 @@ class EffectiveTheme {
   /// with no words out of the box. That is this one expression becoming
   /// `prefs.menuActionLabels ?? _labelsForFamily(chromeFamily)`, with the
   /// prefs arm still winning. Nothing else moves.
-  bool get menuActionLabels => prefs.menuActionLabels ?? true;
+  ///
+  /// Off by default since 6.2: the icons speak for themselves, a long press on
+  /// one names it, and no language can crowd a strip that carries no words.
+  bool get menuActionLabels => prefs.menuActionLabels ?? false;
 
   /// The palette actually on screen.
   ///
@@ -1110,7 +1113,30 @@ String defaultLinePackFor(String themeId) =>
 /// Also pushes the resolved icon style down to native on every change — which
 /// is what makes changing the icon shape in Settings actually repaint the grid.
 final effectiveThemeProvider = FutureProvider<EffectiveTheme>((ref) async {
+  // ─── EVERY REF THAT CAN BE TAKEN EARLY IS TAKEN BEFORE THE FIRST await ───
+  //
+  // This provider awaits fonts, prefs and native calls, and any of those is
+  // long enough for a prefs write to rebuild it. The run that was waiting is
+  // then disposed, and touching `ref` from it throws "Cannot use the Ref of
+  // FutureProvider<EffectiveTheme> after it has been disposed", a FATAL that
+  // reached 38% of 6.1.0 users. So the spec-independent reads move up here,
+  // and every await below is followed by a `ref.mounted` check.
+  //
+  // Watched, so flipping Android's own dark mode repaints the desktop under
+  // the user's thumb rather than on next launch.
+  final systemDark = ref.watch(systemDarkProvider);
+
+  // Watched, so a new wallpaper re-tints the Wallpaper accent without a
+  // restart. Empty while it loads, which leaves the distro's own accent for
+  // that first frame rather than holding the whole theme back. PHASE 6.
+  final wallpaperColors =
+      ref.watch(wallpaperColorsProvider).asData?.value ?? const <Color>[];
+
+  final api_ = ref.read(launcherHostApiProvider);
+  final store = ref.read(prefsStoreProvider);
+
   final spec = await ref.watch(activeThemeSpecProvider.future);
+  if (!ref.mounted) return _superseded();
 
   // ─── FONTS BEFORE ANYTHING IS PUBLISHED ──────────────────────────────────
   //
@@ -1123,7 +1149,10 @@ final effectiveThemeProvider = FutureProvider<EffectiveTheme>((ref) async {
   // theme with no fonts of its own returns immediately, which is every bundled
   // theme today.
   await FontRegistry.ensure(spec);
+  if (!ref.mounted) return _superseded();
   final prefs = await ref.watch(prefsProvider(spec.id).future);
+  if (!ref.mounted) return _superseded();
+  final prefsNotifier = ref.read(prefsProvider(spec.id).notifier);
 
   // ─── AND THE USER'S OWN CHOICE, ON THE SAME SIDE OF THE LINE ─────────────
   //
@@ -1147,16 +1176,7 @@ final effectiveThemeProvider = FutureProvider<EffectiveTheme>((ref) async {
     FontRegistry.ensureFamily(prefs.displayFont),
     FontRegistry.ensureFamily(prefs.monoFont),
   ]);
-
-  // Watched, so flipping Android's own dark mode repaints the desktop under
-  // the user's thumb rather than on next launch.
-  final systemDark = ref.watch(systemDarkProvider);
-
-  // Watched, so a new wallpaper re-tints the Wallpaper accent without a
-  // restart. Empty while it loads, which leaves the distro's own accent for
-  // that first frame rather than holding the whole theme back. PHASE 6.
-  final wallpaperColors =
-      ref.watch(wallpaperColorsProvider).asData?.value ?? const <Color>[];
+  if (!ref.mounted) return _superseded();
 
   final effective = EffectiveTheme.resolve(
     spec,
@@ -1165,9 +1185,8 @@ final effectiveThemeProvider = FutureProvider<EffectiveTheme>((ref) async {
     wallpaperColors: wallpaperColors,
   );
 
-  final api_ = ref.read(launcherHostApiProvider);
-
   await api_.setIconTheme(effective.iconCacheId, effective.icons);
+  if (!ref.mounted) return _superseded();
 
   // ── THE THIRD-PARTY ICON PACK ───────────────────────────────────────────
   //
@@ -1194,6 +1213,7 @@ final effectiveThemeProvider = FutureProvider<EffectiveTheme>((ref) async {
   // under the key that names it. Cheap: native returns at once when the map
   // is unchanged, which is every emit but the one after an edit.
   await api_.setIconOverrides(prefs.iconOverrides);
+  if (!ref.mounted) return _superseded();
 
   // ── HOW APPS OPEN (PHASE 6) ─────────────────────────────────────────────
   //
@@ -1248,15 +1268,16 @@ final effectiveThemeProvider = FutureProvider<EffectiveTheme>((ref) async {
   // CDN changes its wallpapers without changing its id or the mode, so this
   // key matched, this branch was skipped, and the phone kept the artwork from
   // the copy it downloaded last month. See [wallpaperContentStamp] for what
-  // the digest does and does not notice.
-  final store = ref.read(prefsStoreProvider);
+  // the digest does and does not notice. (`store` is read at the top.)
   final appliedToken = wallpaperAppliedToken(
     spec.id,
     dark: effective.dark,
     stamp: wallpaperContentStamp(spec.wallpapers, spec.wallpapersLight),
   );
 
-  if (await store.read(wallpaperAppliedForKey) != appliedToken) {
+  final wallpaperAppliedFor = await store.read(wallpaperAppliedForKey);
+  if (!ref.mounted) return _superseded();
+  if (wallpaperAppliedFor != appliedToken) {
     // ── WHOSE WALLPAPER IS THIS ─────────────────────────────────────────
     //
     // A preset the theme ships is THEME-MANAGED and follows the mode. Anything
@@ -1376,15 +1397,18 @@ final effectiveThemeProvider = FutureProvider<EffectiveTheme>((ref) async {
         // whole branch is gated on that token and the theme would seed again
         // on every launch.
         final applied = await push('home');
+        if (!ref.mounted) return _superseded();
         if (applied && (prefs.wallpaperLock ?? false)) await push('lock');
+        if (!ref.mounted) return _superseded();
         if (applied) {
           await store.write(wallpaperAppliedForKey, appliedToken);
+          if (!ref.mounted) return _superseded();
           // The seeded picture has new colours for the Wallpaper accent.
           // Deferred by the helper, so this provider is not re-entered from
           // inside its own build. PHASE 6.
-          refreshWallpaperColorsSoon(
-            () => ref.invalidate(wallpaperColorsProvider),
-          );
+          refreshWallpaperColorsSoon(() {
+            if (ref.mounted) ref.invalidate(wallpaperColorsProvider);
+          });
         }
       }
     }
@@ -1444,14 +1468,16 @@ final effectiveThemeProvider = FutureProvider<EffectiveTheme>((ref) async {
         starterSig,
         prefs.desklets,
       )) {
-    await ref.read(prefsProvider(spec.id).notifier).edit(
+    await prefsNotifier.edit(
           (p) => p.copyWith(desklets: const [], deskletsInitialized: false),
         );
+    if (!ref.mounted) return _superseded();
   }
 
   if ((prefs.deskletGridVersion ?? 0) < DeskletLayout.gridVersion) {
     final reset = DeskletLayout.resetDesklets(prefs);
-    await ref.read(prefsProvider(spec.id).notifier).edit((_) => reset);
+    await prefsNotifier.edit((_) => reset);
+    if (!ref.mounted) return _superseded();
   }
 
   if (!prefs.deskletsInitialized) {
@@ -1490,8 +1516,7 @@ final effectiveThemeProvider = FutureProvider<EffectiveTheme>((ref) async {
       // people installing the same pack must not end up sharing desklet ids.
       newId: () => 'dk${DateTime.now().microsecondsSinceEpoch}',
     );
-    await ref
-        .read(prefsProvider(spec.id).notifier)
+    await prefsNotifier
         // .edit, never .update. See the wallpaper note above: `.update` mutates
         // state without writing to disk, so the flag would flip in memory and
         // revert on the next cold start, re-laying the starter desktop over the
@@ -1521,6 +1546,7 @@ final effectiveThemeProvider = FutureProvider<EffectiveTheme>((ref) async {
   // from also landing on the grid.
   if (!prefs.dockInitialized && effective.dockSeed.isNotEmpty) {
     final apps = await ref.read(appListProvider.future);
+    if (!ref.mounted) return _superseded();
     final keyByPackage = <String, String>{};
     for (final a in apps) {
       if (a.isWorkProfile || prefs.hiddenApps.contains(a.componentKey)) {
@@ -1539,7 +1565,7 @@ final effectiveThemeProvider = FutureProvider<EffectiveTheme>((ref) async {
         packages.add(null);
       }
     }
-    await ref.read(prefsProvider(spec.id).notifier).edit(
+    await prefsNotifier.edit(
           (p) => HomeLayout.seedDock(
             p,
             packages: packages,
@@ -1566,6 +1592,7 @@ final effectiveThemeProvider = FutureProvider<EffectiveTheme>((ref) async {
   // empty list and quietly place nothing.
   if (!prefs.homeInitialized && spec.home.fill > 0) {
     final apps = await ref.read(appListProvider.future);
+    if (!ref.mounted) return _superseded();
 
     // The same list the desktop itself reads: hidden apps already dropped,
     // already sorted by label. Re-deriving either here would be a second
@@ -1599,8 +1626,7 @@ final effectiveThemeProvider = FutureProvider<EffectiveTheme>((ref) async {
       // is why this is `rows * cols` and the desklet seed above is not.
       capacity: effective.rows * effective.cols,
     );
-    await ref
-        .read(prefsProvider(spec.id).notifier)
+    await prefsNotifier
         // .edit for the reason the branch above states: `.update` would flip
         // the flag in memory only, and the seed would re-lay itself over the
         // user's arrangement on every cold start.
@@ -1609,6 +1635,14 @@ final effectiveThemeProvider = FutureProvider<EffectiveTheme>((ref) async {
 
   return effective;
 });
+
+/// What a superseded run of [effectiveThemeProvider] hands back.
+///
+/// A run that finds `ref.mounted` false has been replaced by a newer one, and
+/// Riverpod discards whatever it returns. It may not have an [EffectiveTheme]
+/// to return yet, so it returns a future that never completes: nothing awaits
+/// a disposed run, so nothing waits on it, and it is collected with the run.
+Future<EffectiveTheme> _superseded() => Completer<EffectiveTheme>().future;
 
 /// Is the PHONE in dark mode right now?
 ///

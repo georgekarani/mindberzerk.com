@@ -8,6 +8,7 @@ import android.os.Build
 import android.os.Bundle
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
+import com.mindhunter.g_launcher.system.AppSourceBridge
 import com.mindhunter.g_launcher.system.ContactsBridge
 import com.mindhunter.g_launcher.system.WallpaperOffsets
 import com.mindhunter.g_launcher.widgets.StageBridge
@@ -322,6 +323,9 @@ class LauncherActivity : FlutterActivity() {
         ContactsBridge.setUp(this, flutterEngine.dartExecutor.binaryMessenger) {
             if (isFinishing || isDestroyed) null else this
         }
+
+        // ── WHERE AN APP CAME FROM, FOR THE APP MENU'S PLAY STORE AND SHARE ──
+        AppSourceBridge.setUp(this, flutterEngine.dartExecutor.binaryMessenger)
     }
 
     /**

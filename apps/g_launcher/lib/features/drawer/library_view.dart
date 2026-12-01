@@ -16,6 +16,7 @@ import '../command/command_rows.dart';
 import '../search/unified_search.dart';
 import 'app_icon.dart';
 import 'drawer_actions.dart';
+import '../home/jiggle.dart';
 import 'drawer_items.dart';
 import 'folder_overlay.dart';
 
@@ -183,10 +184,7 @@ class _LibraryViewState extends ConsumerState<LibraryView>
   /// shared animation drives every icon, and the phase offset that stops them
   /// moving in lockstep comes from the tile's own index rather than from its
   /// own clock.
-  late final AnimationController _jiggle = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 240),
-  );
+  late final AnimationController _jiggle = Jiggle.controller(this);
 
   @override
   void initState() {
@@ -310,7 +308,7 @@ class _LibraryViewState extends ConsumerState<LibraryView>
     if (_editing) return;
     HapticFeedback.mediumImpact();
     setState(() => _editing = true);
-    _jiggle.repeat(reverse: true);
+    _jiggle.repeat();
   }
 
   void _exitEdit() {
@@ -556,10 +554,9 @@ class _LibraryViewState extends ConsumerState<LibraryView>
             size: cell,
             editing: _editing,
             jiggle: _jiggle,
-            // The phase offset that stops 261 icons moving in lockstep. Index
-            // based, so it is stable across rebuilds: a random phase would
-            // resettle every icon on every frame that rebuilds the grid.
-            phase: i.isEven ? 0.0 : 0.5,
+            // The jiggle seed. Index based, so it is stable across rebuilds;
+            // `Jiggle.phaseFor` spreads neighbouring indexes far apart.
+            phase: i.toDouble(),
             onUninstall: _uninstall,
           ),
         ),
@@ -685,23 +682,12 @@ class _Cell extends ConsumerWidget {
 
     if (!editing) return content;
 
-    // ─── ONE ANIMATION, APPLIED PER CELL ────────────────────────────────
+    // ─── ONE CLOCK, APPLIED PER CELL ────────────────────────────────────
     //
-    // 0.012 radians is about 0.7 degrees. It reads as alive at a glance and
-    // stays legible: a bigger angle makes labels visibly wobble and turns a
-    // 261-tile grid into something unpleasant to look at for more than a
-    // second.
-    return AnimatedBuilder(
-      animation: jiggle,
-      builder: (context, child) {
-        final t = (jiggle.value + phase) % 1.0;
-        return Transform.rotate(
-          angle: (t < 0.5 ? t * 2 - 0.5 : 1.5 - t * 2) * 0.024,
-          child: child,
-        );
-      },
-      child: content,
-    );
+    // The iOS jiggle, see [Jiggle]. Its motions are 0.4dp and 1.72° on three
+    // periods that never line up, so a 261-tile grid reads as alive without
+    // any two tiles marching together.
+    return Jiggle.wrap(clock: jiggle, seed: phase, on: true, child: content);
   }
 }
 

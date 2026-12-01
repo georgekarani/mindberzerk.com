@@ -1185,10 +1185,9 @@ class _SetupScreenState extends ConsumerState<SetupScreen>
       body = SetupDesktopPager(
         free: specs,
         activeId: theme.spec.id,
-        describe: (spec) {
-          final tagline = ref.t(_taglineKeyFor(spec.shell));
-          return spec.version.isEmpty ? tagline : '${spec.version}. $tagline';
-        },
+        // The version alone. The preview above already shows the layout, so a
+        // line describing it was saying the same thing twice.
+        describe: (spec) => spec.version,
         onSelected: _ensurePacksFor,
         // Leaving the pager commits the desktop page exactly as Continue did,
         // which is what writes the icon choice and starts the icon download.

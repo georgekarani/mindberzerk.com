@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -45,6 +47,7 @@ import 'kinds/pane_desklets.dart';
 import 'kinds/stack_desklet.dart';
 import 'kinds/stat_desklets.dart';
 import 'kinds/welcome_desklet.dart';
+import '../home/jiggle.dart';
 
 /// Turn one stored placement into a widget. PHASE D3.
 ///
@@ -493,8 +496,11 @@ class DeskletSurfaceView extends ConsumerWidget {
                           // every stats tick. Its own layer keeps that redraw
                           // to the tile instead of the whole desktop, which
                           // on a transparent TextureView is a full composite.
-                          child: RepaintBoundary(
-                            child: _Tile(theme: theme, desklet: d),
+                          child: _DeskletJiggle(
+                            desklet: d,
+                            child: RepaintBoundary(
+                              child: _Tile(theme: theme, desklet: d),
+                            ),
                           ),
                         ),
                       ),
@@ -1070,5 +1076,49 @@ class _RenderReportNatural extends RenderProxyBox {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (attached) onSize(s);
     });
+  }
+}
+
+/// A desklet jiggling with the apps while the home grid is in edit mode.
+///
+/// The iOS rule: a widget tilts 1.72° divided by its size, so a 4x4 widget
+/// moves 0.43° while the icons around it move the full amount. Each desklet
+/// keeps its own clock and is seeded by its id, so none moves with another.
+/// Hosted app widgets are hidden while editing, so only the launcher's own
+/// desklets are ever seen moving.
+class _DeskletJiggle extends ConsumerStatefulWidget {
+  const _DeskletJiggle({required this.desklet, required this.child});
+
+  final Desklet desklet;
+  final Widget child;
+
+  @override
+  ConsumerState<_DeskletJiggle> createState() => _DeskletJiggleState();
+}
+
+class _DeskletJiggleState extends ConsumerState<_DeskletJiggle>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _clock = Jiggle.controller(this);
+
+  @override
+  void dispose() {
+    _clock.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final editing = ref.watch(
+      deskletEditProvider.select((s) => s.editingApps),
+    );
+    Jiggle.sync(_clock, editing: editing);
+    final d = widget.desklet;
+    return Jiggle.wrap(
+      clock: _clock,
+      seed: 'desklet${d.id}',
+      on: editing,
+      span: math.max(1, math.max(d.spanX, d.spanY)),
+      child: widget.child,
+    );
   }
 }

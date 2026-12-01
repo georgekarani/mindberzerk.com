@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:g_launcher/i18n/i18n.dart';
 
+import 'app_menu_parts.dart';
 import '../../data/prefs/drawer_layout.dart';
 import '../../data/prefs/folder_behaviour.dart';
 import '../../data/prefs/hidden_apps.dart';
@@ -1801,8 +1802,14 @@ Future<void> showFolderMemberMenu(
   /// which is why this menu was already almost store-agnostic and why the seam
   /// costs one parameter rather than a rewrite. See [FolderStore].
   required FolderStore store,
-}) {
+}) async {
   HapticFeedback.mediumImpact();
+
+  // Shortcuts and whether Play installed it, before the menu opens.
+  final extras = await loadAppMenuExtras(ref, entry);
+  if (!context.mounted) return;
+  final play = playStoreAction(context, entry, extras);
+  final anchor = Rect.fromCenter(center: at, width: 1, height: 1);
 
 // Captured before pushing, exactly as ThemedSheet and ThemedDialog do: the
 // menu's route is not a descendant of this screen's scope.
@@ -1858,7 +1865,7 @@ Future<void> showFolderMemberMenu(
   return AnchoredMenu.show(
     context: context,
     chrome: chrome,
-    anchor: Rect.fromCenter(center: at, width: 1, height: 1),
+    anchor: anchor,
     width: 236,
     // A HEADER, which this menu never had.
     //
@@ -1889,6 +1896,8 @@ Future<void> showFolderMemberMenu(
     // `showDrawerAppMenu` argues Hide belongs. It was missing for no reason
     // other than this menu predating the strip.
     showActionLabels: theme.menuActionLabels,
+    // Design C: the app's own shortcuts first, the strip of icons under them.
+    rowsFirst: true,
     actions: [
       if (showPinRow)
         MenuAction(
@@ -1955,39 +1964,13 @@ Future<void> showFolderMemberMenu(
       // native, which distinguishes "preinstalled and never updated" from
       // "preinstalled and updated", and anything it refuses comes back as a
       // status and gets a sentence.
-      if (canUninstall)
-        MenuAction(
-          icon: Icons.delete_outline,
-          label: context.t('drawer.uninstall'),
-          danger: true,
-          onTap: () async {
-            final status = await notifier.uninstall(entry);
-            if (UninstallStatus.succeeded(status)) return;
-            if (!context.mounted) return;
-            context.showMessage(context.t(uninstallRefusalKey(status)));
-          },
-        )
-      else
-        // The third slot, on the one entry that can never take Uninstall. Same
-        // substitution `showDrawerAppMenu` makes, so a work-profile app gets the
-        // same panel on both surfaces rather than a strip with a gap in it.
-        MenuAction(
-          icon: Icons.info_outline,
-          label: context.t('shell.appInfo'),
-          onTap: () => notifier.openInfo(entry),
-        ),
-    ],
-    rows: (ctx) {
-      // ─── WHAT IS LEFT IS WHAT IS ABOUT THE FOLDER ───────────────────────
-      //
-      // Pin, Hide and Uninstall moved into the strip above, where the drawer's
-      // menu already keeps them. Remove and Move are the two verbs that only
-      // mean anything because this app is filed somewhere, so they stay rows.
-      //
-      // The App info row went with them and did not come back: `onInfo` above
-      // draws the (i) button beside the title, and a menu offering the same
-      // destination twice teaches that one of the two does something else.
-      return [
+      if (play != null) play,
+      moreAction(
+        context,
+        theme: theme,
+        entry: entry,
+        anchor: anchor,
+        rows: (ctx) => [
         ThemedListRow(
           icon: Icons.folder_off_outlined,
           title: ctx.t('drawer.removeFromFolder'),
@@ -2014,8 +1997,24 @@ Future<void> showFolderMemberMenu(
             await _moveTo(context, ref, theme, folderId, entry);
           },
         ),
-      ];
-    },
+          if (shareRow(ctx, entry, extras) case final share?) share,
+          if (canUninstall)
+            ThemedListRow(
+              icon: Icons.delete_outline,
+              title: ctx.t('drawer.uninstall'),
+              danger: true,
+              onTap: () async {
+                Navigator.pop(ctx);
+                final status = await notifier.uninstall(entry);
+                if (UninstallStatus.succeeded(status)) return;
+                if (!context.mounted) return;
+                context.showMessage(context.t(uninstallRefusalKey(status)));
+              },
+            ),
+        ],
+      ),
+    ],
+    rows: (ctx) => appShortcutRows(ctx, ref, entry, extras),
   );
 }
 

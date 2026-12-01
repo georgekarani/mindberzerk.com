@@ -652,6 +652,30 @@ class _DockSlotState extends ConsumerState<_DockSlot> {
     open(AnchoredMenu.anchorOf(context));
   }
 
+  // ─── THE MENU A STILL RELEASE OPENS, TAKEN WHEN THE ICON LIFTS ─────────
+  //
+  // Lifting an icon stands the dock's motion down, and the dock rebuilds this
+  // slot as a new element. By the time the finger comes up, THIS State is
+  // unmounted, so reading `context` then threw "This widget has been
+  // unmounted" and the menu never opened: long press on the dock did nothing.
+  // The anchor and the opener are read while the slot is still mounted, and
+  // the release uses them. The opener belongs to the shell, which outlives
+  // the slot.
+  Rect? _liftAnchor;
+  void Function(Rect? anchor)? _liftOpen;
+
+  void _rememberLift() {
+    _liftOpen = widget.entry.onLongPress;
+    _liftAnchor = mounted ? AnchoredMenu.anchorOf(context) : null;
+  }
+
+  void _openLiftedMenu() {
+    final open = _liftOpen;
+    _liftOpen = null;
+    if (open == null) return;
+    open(_liftAnchor);
+  }
+
   @override
   Widget build(BuildContext context) {
     final entry = widget.entry;
@@ -724,6 +748,15 @@ class _DockSlotState extends ConsumerState<_DockSlot> {
         ),
       );
     }
+
+    // ─── NOTIFIERS TAKEN AT BUILD, NOT AT DRAG END ──────────────────────
+    //
+    // Dragging an icon off this strip unpins it, which unmounts this widget
+    // before `onDragEnd` runs. Reading `ref` there threw "Using ref when a
+    // widget is about to or has been unmounted" (Crashlytics, 6.0.15 to
+    // 6.1.0). The notifier itself outlives the widget, so holding it is safe
+    // and the dock still unfreezes when the drag ends.
+    final dragActive = ref.read(dockDragActiveProvider.notifier);
 
     final marker = _dropAfter;
     final caret = widget.caretColor ?? widget.accent;
@@ -800,10 +833,11 @@ class _DockSlotState extends ConsumerState<_DockSlot> {
                 // either would leave the dock frozen until the next drag.
                 onDragStarted: () {
                   HapticFeedback.mediumImpact();
-                  ref.read(dockDragActiveProvider.notifier).set(true);
+                  _rememberLift();
+                  dragActive.set(true);
                 },
                 onDragEnd: (_) =>
-                    ref.read(dockDragActiveProvider.notifier).set(false),
+                    dragActive.set(false),
                 // ─── THE DOCK IS A SOURCE NOW ─────────────────────────────
                 //
                 // This sent a bare `String`, the entry id, which only this
@@ -823,10 +857,10 @@ class _DockSlotState extends ConsumerState<_DockSlot> {
                 // never really travelled. Doing it differently here would make
                 // one gesture mean different things on three surfaces.
                 onDraggableCanceled: (_, offset) {
-                  ref.read(dockDragActiveProvider.notifier).set(false);
+                  dragActive.set(false);
                   final from = _downAt;
                   if (from == null || (offset - from).distance < _slop) {
-                    _openMenu();
+                    _openLiftedMenu();
                   }
                 },
                 feedback: FractionalTranslation(

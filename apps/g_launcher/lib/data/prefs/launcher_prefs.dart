@@ -1690,7 +1690,10 @@ class LauncherPrefs {
         if (badgeMuted.isNotEmpty) 'badgeMuted': badgeMuted.toList()..sort(),
         if (iconOverrides.isNotEmpty) 'iconOverrides': iconOverrides,
         if (hiddenAppsSearchable != null)
-          'hiddenAppsSearchable': hiddenAppsSearchable,
+          // Stored under a new name in 6.2, so a value saved under the old
+          // default (on) does not carry over: finding hidden apps by name now
+          // starts off on every phone, and only the user turns it back on.
+          'hiddenFindByName': hiddenAppsSearchable,
         'favourites': favourites,
         'dockExcluded': dockExcluded.toList(),
         'homeItems': homeItems.map((e) => e.toJson()).toList(),
@@ -1815,7 +1818,7 @@ class LauncherPrefs {
       hiddenApps: ((j['hiddenApps'] as List?) ?? const [])
           .map((e) => e as String)
           .toSet(),
-      hiddenAppsSearchable: j['hiddenAppsSearchable'] as bool?,
+      hiddenAppsSearchable: j['hiddenFindByName'] as bool?,
       appLabels: ((j['appLabels'] as Map?) ?? const {})
           .map((k, v) => MapEntry(k.toString(), v.toString())),
       badgeMuted: ((j['badgeMuted'] as List?) ?? const [])

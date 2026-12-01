@@ -20,6 +20,7 @@ import '../../drawer/drawer_drag.dart';
 import '../gnome/gnome_dock.dart' show DockEntry;
 import '../workspaces/edge_paging.dart' show homeDragActiveProvider;
 import '../../desklets/layout_lock.dart';
+import '../jiggle.dart';
 
 /// The magnifying dock.
 ///
@@ -268,10 +269,7 @@ class _AquaDockState extends State<AquaDock> with TickerProviderStateMixin {
 
   /// The same wobble the home grid draws, on its own ticker. One ticker for
   /// the whole dock, phase from each slot's index, for the grid's reason.
-  late final AnimationController _jiggle = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 240),
-  );
+  late final AnimationController _jiggle = Jiggle.controller(this);
 
   /// The refusal: a short shake when a full dock is offered one more.
   late final AnimationController _shake = AnimationController(
@@ -374,13 +372,7 @@ class _AquaDockState extends State<AquaDock> with TickerProviderStateMixin {
   bool _editingAtDown = false;
 
   void _syncJiggle() {
-    if (widget.editing && !_jiggle.isAnimating) {
-      _jiggle.repeat(reverse: true);
-    } else if (!widget.editing && _jiggle.isAnimating) {
-      _jiggle
-        ..stop()
-        ..value = 0;
-    }
+    Jiggle.sync(_jiggle, editing: widget.editing);
   }
 
   void _setFocusFrom(Offset globalPosition) {
@@ -534,7 +526,12 @@ class _AquaDockState extends State<AquaDock> with TickerProviderStateMixin {
     final room = _roomFor(drag);
     setState(_resetDrag);
 
-    HapticFeedback.mediumImpact();
+    // A folder made is the firmer tap; the ring arming it was the light one.
+    if (onto != null && armed) {
+      HapticFeedback.heavyImpact();
+    } else {
+      HapticFeedback.mediumImpact();
+    }
     if (onto != null && armed) {
       widget.onDropOnto?.call(drag, onto);
     } else if (onto != null && order.contains(onto)) {
@@ -953,17 +950,12 @@ class _AquaDockState extends State<AquaDock> with TickerProviderStateMixin {
     );
   }
 
-  /// The home grid's wobble: a triangle wave, odd slots half a cycle out.
-  Widget _wobble(int index, Widget child, {required bool on}) =>
-      AnimatedBuilder(
-        animation: _jiggle,
-        builder: (context, c) {
-          final t = (_jiggle.value + (index.isEven ? 0.0 : 0.5)) % 1.0;
-          return Transform.rotate(
-            angle: on ? (t < 0.5 ? t * 2 - 0.5 : 1.5 - t * 2) * 0.024 : 0,
-            child: c,
-          );
-        },
+  /// The home grid's jiggle. Seeded apart from the grid's own indexes so a
+  /// dock icon never moves in step with the icon above it. See [Jiggle].
+  Widget _wobble(int index, Widget child, {required bool on}) => Jiggle.wrap(
+        clock: _jiggle,
+        seed: 'dock$index',
+        on: on,
         child: child,
       );
 
@@ -1145,11 +1137,26 @@ class _AquaSlotView extends ConsumerWidget {
         ? FolderDrag(folderId, from: DragOrigin.dock)
         : AppDrag(entry.id, from: DragOrigin.dock);
 
+    // ─── NOTIFIERS TAKEN AT BUILD, NOT AT DRAG END ──────────────────────
+    //
+    // Dragging an icon off the dock unpins it, which unmounts this widget
+    // before `onDragEnd` runs. Reading `ref` there threw "Using ref when a
+    // widget is about to or has been unmounted" (Crashlytics, 6.0.15 to
+    // 6.1.0). The notifier itself outlives the widget, so holding it is safe
+    // and the dock still unfreezes when the drag ends.
+    final dragActive = ref.read(dockDragActiveProvider.notifier);
+    final homeDragActive = ref.read(homeDragActiveProvider.notifier);
+
     void settle() {
-      ref.read(dockDragActiveProvider.notifier).set(false);
-      ref.read(homeDragActiveProvider.notifier).set(false);
+      dragActive.set(false);
+      homeDragActive.set(false);
       onSettle();
     }
+
+    // Where the icon was when it lifted. Read while it is still mounted: the
+    // dock rebuilds under a drag, and a still release that asked this slot's
+    // context afterwards found it gone and opened no menu.
+    Rect? liftAnchor;
 
     return Semantics(
       button: true,
@@ -1164,13 +1171,17 @@ class _AquaSlotView extends ConsumerWidget {
         // for the drag. See `dockDragActiveProvider`.
         onDragStarted: () {
           HapticFeedback.mediumImpact();
-          ref.read(dockDragActiveProvider.notifier).set(true);
-          ref.read(homeDragActiveProvider.notifier).set(true);
+          liftAnchor = AnchoredMenu.anchorOf(context);
+          dragActive.set(true);
+          homeDragActive.set(true);
           onLift();
         },
         onDragEnd: (d) {
           settle();
-          onStillRelease(d.offset, AnchoredMenu.anchorOf(context));
+          onStillRelease(
+            d.offset,
+            context.mounted ? AnchoredMenu.anchorOf(context) : liftAnchor,
+          );
         },
         // onDragEnd runs for a cancelled drag too, so the menu check and the
         // settle both live there alone; here they would run twice.

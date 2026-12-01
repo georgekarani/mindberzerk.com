@@ -209,15 +209,17 @@ class _SetupDesktopPagerState extends ConsumerState<SetupDesktopPager> {
                               color: ink.text,
                             ),
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            meta,
-                            style: TextStyle(
-                              fontSize: 13,
-                              height: 1.35,
-                              color: ink.textMuted,
+                          if (meta.isNotEmpty) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              meta,
+                              style: TextStyle(
+                                fontSize: 13,
+                                height: 1.35,
+                                color: ink.textMuted,
+                              ),
                             ),
-                          ),
+                          ],
                         ],
                       ),
                     ),

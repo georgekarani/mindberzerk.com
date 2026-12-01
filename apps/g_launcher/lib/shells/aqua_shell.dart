@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:g_launcher/i18n/i18n.dart';
 
+import '../features/drawer/app_menu_parts.dart';
 import '../data/prefs/hidden_apps.dart';
 import '../data/prefs/home_layout.dart';
 import '../data/prefs/launcher_prefs.dart';
@@ -116,11 +117,16 @@ class _AquaShellState extends ConsumerState<AquaShell> {
     bool isPinned,
     int capacity,
     Rect? anchor,
-  ) {
+  ) async {
     final theme = widget.theme;
     final notifier = ref.read(prefsProvider(theme.spec.id).notifier);
     final apps = ref.read(appListProvider.notifier);
     final host = context;
+
+    // Shortcuts and whether Play installed it, before the menu opens.
+    final extras = await loadAppMenuExtras(ref, app);
+    if (!mounted) return;
+    final play = playStoreAction(host, app, extras);
 
     // Built from the theme rather than read from a scope, the same reason
     // `drawer_actions` and `desklet_menu` build their own: the desktop is not
@@ -155,6 +161,8 @@ class _AquaShellState extends ConsumerState<AquaShell> {
       // the setting too. A menu that keeps its words while the other two drop
       // theirs reads as the setting having missed one.
       showActionLabels: theme.menuActionLabels,
+      // Design C: the app's own shortcuts first, the actions under them.
+      rowsFirst: true,
       actions: [
         if (isPinned)
           MenuAction(
@@ -206,37 +214,40 @@ class _AquaShellState extends ConsumerState<AquaShell> {
               );
             },
           ),
-        // A system app cannot be uninstalled, so the third slot takes App info
-        // rather than leaving a hole: two glyphs in a three-column row look
-        // like one failed to draw.
-        if (!app.isSystem && !app.isWorkProfile)
-          MenuAction(
-            icon: Icons.delete_outline,
-            label: host.t('drawer.uninstall'),
-            danger: true,
-            onTap: () => apps.uninstall(app),
-          )
-        else
-          MenuAction(
-            icon: Icons.info_outline,
-            label: host.t('shell.appInfo'),
-            onTap: () => apps.openInfo(app),
-          ),
+        // Play Store when Play installed it, then More. App info is the (i) in
+        // the header; Uninstall is in More, last and red.
+        if (play != null) play,
+        moreAction(
+          host,
+          theme: theme,
+          entry: app,
+          anchor: anchor,
+          rows: (menu) => [
+            if (!app.isWorkProfile)
+              ThemedListRow(
+                icon: Icons.edit_outlined,
+                title: menu.t('appEdit.title'),
+                trailing: const Icon(Icons.chevron_right, size: 20),
+                onTap: () {
+                  Navigator.pop(menu);
+                  showAppEditSheet(host, ref, theme, app);
+                },
+              ),
+            if (shareRow(menu, app, extras) case final share?) share,
+            if (!app.isSystem && !app.isWorkProfile)
+              ThemedListRow(
+                icon: Icons.delete_outline,
+                title: menu.t('drawer.uninstall'),
+                danger: true,
+                onTap: () {
+                  Navigator.pop(menu);
+                  apps.uninstall(app);
+                },
+              ),
+          ],
+        ),
       ],
-      // Edit, as every other app menu offers it (G2): a row, because the
-      // strip above holds three. Work profile apps keep the profile's names.
-      rows: (menu) => [
-        if (!app.isWorkProfile)
-          ThemedListRow(
-            icon: Icons.edit_outlined,
-            title: host.t('appEdit.title'),
-            trailing: const Icon(Icons.chevron_right, size: 20),
-            onTap: () {
-              Navigator.pop(menu);
-              showAppEditSheet(host, ref, theme, app);
-            },
-          ),
-      ],
+      rows: (menu) => appShortcutRows(menu, ref, app, extras),
     );
   }
 
@@ -349,6 +360,24 @@ class _AquaShellState extends ConsumerState<AquaShell> {
     Map<String, AppEntry> byKey,
     double size,
   ) {
+    // ─── THE PREVIEW LEADS WITH WHAT YOU OPEN MOST ───────────────────────
+    //
+    // Only the glass tile's thumbnails are ranked. The folder itself keeps the
+    // order the user arranged when it opens. Apps never opened keep their
+    // folder order behind the used ones.
+    final frequent = ref.watch(frequentAppsProvider);
+    final rank = {for (var i = 0; i < frequent.length; i++) frequent[i]: i};
+    final present = [
+      for (final m in folder.members)
+        if (byKey[m] case final app?) app,
+    ];
+    final order = {for (var i = 0; i < present.length; i++) present[i]: i};
+    final members = [...present]..sort((a, b) {
+        final ra = rank[a.componentKey] ?? (1 << 30);
+        final rb = rank[b.componentKey] ?? (1 << 30);
+        return ra != rb ? ra.compareTo(rb) : order[a]!.compareTo(order[b]!);
+      });
+
     return DockEntry(
       id: key,
       folderId: folder.id,
@@ -356,10 +385,7 @@ class _AquaShellState extends ConsumerState<AquaShell> {
       isPinned: true,
       icon: _DockFolderIcon(
         theme: widget.theme,
-        members: [
-          for (final m in folder.members)
-            if (byKey[m] case final app?) app,
-        ],
+        members: members,
         // The app icons' size, so a folder never stands out from them.
         size: size,
       ),

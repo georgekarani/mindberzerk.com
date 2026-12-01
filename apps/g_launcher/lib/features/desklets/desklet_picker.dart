@@ -654,7 +654,23 @@ class _AppWidgetSection extends ConsumerWidget {
           _Note(theme: theme, text: tr('desklets.lookingForAppWidgets')),
       error: (_, __) =>
           _Note(theme: theme, text: tr('desklets.couldNotReadApp')),
-      data: (groups) {
+      data: (all) {
+        // A hidden app's widgets stay out of the picker too, or the picker
+        // becomes the one place that lists what the user chose to hide.
+        //
+        // Read live from the global set, not from the theme this sheet was
+        // opened with, and matched by PACKAGE straight from the key
+        // (`package/class#user`), so it holds even before the app list loads.
+        final hiddenKeys =
+            ref.watch(globalPrefsProvider).asData?.value.hiddenApps ??
+                theme.prefs.hiddenApps;
+        final hiddenPkgs = {
+          for (final k in hiddenKeys) k.split('/').first,
+        };
+        final groups = hiddenPkgs.isEmpty
+            ? all
+            : all.where((g) => !hiddenPkgs.contains(g.packageName)).toList();
+
         // Filter by app label or any of the app's widget labels, so typing
         // "clock" surfaces the app whose widget is a clock even if the app is
         // not called that.

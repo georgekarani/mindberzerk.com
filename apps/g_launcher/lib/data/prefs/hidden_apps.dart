@@ -35,7 +35,7 @@ abstract final class HiddenApps {
   /// chosen", and every caller must resolve it through this function rather
   /// than writing `?? true` at the call site — the moment two places spell the
   /// default, one of them is eventually wrong.
-  static bool searchable(LauncherPrefs p) => p.hiddenAppsSearchable ?? true;
+  static bool searchable(LauncherPrefs p) => p.hiddenAppsSearchable ?? false;
 
   static bool isHidden(LauncherPrefs p, String componentKey) =>
       p.hiddenApps.contains(componentKey);

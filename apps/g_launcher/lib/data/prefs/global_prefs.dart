@@ -405,7 +405,10 @@ class GlobalPrefs {
         if (workspaceCount != null) 'workspaceCount': workspaceCount,
         if (verboseBoot != null) 'verboseBoot': verboseBoot,
         if (hiddenAppsSearchable != null)
-          'hiddenAppsSearchable': hiddenAppsSearchable,
+          // Stored under a new name in 6.2, so a value saved under the old
+          // default (on) does not carry over: finding hidden apps by name now
+          // starts off on every phone, and only the user turns it back on.
+          'hiddenFindByName': hiddenAppsSearchable,
         if (themeMode != null) 'themeMode': themeMode,
         if (surfaceOpacity != null) 'surfaceOpacity': surfaceOpacity,
         if (dockOpacity != null) 'dockOpacity': dockOpacity,
@@ -445,7 +448,7 @@ class GlobalPrefs {
         drawerSortMode: j['drawerSortMode'] as String?,
         workspaceCount: (j['workspaceCount'] as num?)?.toInt(),
         verboseBoot: j['verboseBoot'] as bool?,
-        hiddenAppsSearchable: j['hiddenAppsSearchable'] as bool?,
+        hiddenAppsSearchable: j['hiddenFindByName'] as bool?,
         themeMode: j['themeMode'] as String?,
         surfaceOpacity: (j['surfaceOpacity'] as num?)?.toDouble(),
         dockOpacity: (j['dockOpacity'] as num?)?.toDouble(),

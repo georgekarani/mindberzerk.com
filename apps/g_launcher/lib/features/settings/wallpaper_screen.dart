@@ -287,6 +287,11 @@ Future<bool> applyWallpaper(
   final api = ref.read(launcherHostApiProvider);
   final notifier = ref.read(prefsProvider(theme.spec.id).notifier);
   final store = ref.read(prefsStoreProvider);
+  // The accent refresh below fires 800ms after the apply, by which time the
+  // wallpaper screen is often gone. The CONTAINER outlives every widget, so
+  // the refresh goes through it rather than through this widget's `ref`, which
+  // is what still reached Crashlytics as a FATAL in 6.1.0.
+  final container = ProviderScope.containerOf(context, listen: false);
 
   // ─── ASKED ONCE, BEFORE ANYTHING IS TOUCHED ───────────────────────────────
   //
@@ -441,7 +446,7 @@ Future<bool> applyWallpaper(
     // wallpaper's colours a moment after it is set, so ask again shortly
     // rather than at once. PHASE 6.
     refreshWallpaperColorsSoon(
-      () => ref.invalidate(wallpaperColorsProvider),
+      () => container.invalidate(wallpaperColorsProvider),
     );
   }
   if (context.mounted) {

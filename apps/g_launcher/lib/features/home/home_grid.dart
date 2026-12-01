@@ -33,6 +33,7 @@ import '../drawer/drawer_drag.dart';
 import '../drawer/folder_overlay.dart';
 import 'workspaces/edge_paging.dart' show homeDragActiveProvider;
 import '../desklets/layout_lock.dart';
+import 'jiggle.dart';
 
 /// The home workspace: apps, folders, drag-and-drop.
 ///
@@ -95,10 +96,7 @@ const double _rowGap = 8.0;
 
 class _HomeGridState extends ConsumerState<HomeGrid>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _jiggle = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 240),
-  );
+  late final AnimationController _jiggle = Jiggle.controller(this);
 
   @override
   void dispose() {
@@ -130,12 +128,7 @@ class _HomeGridState extends ConsumerState<HomeGrid>
     // would also have to remember to stop this. Following the state means the
     // animation cannot be left running by a path nobody thought of.
     final editing = ref.watch(deskletEditProvider).editingApps;
-    if (editing && !_jiggle.isAnimating) {
-      _jiggle.repeat(reverse: true);
-    } else if (!editing && _jiggle.isAnimating) {
-      _jiggle.stop();
-      _jiggle.value = 0;
-    }
+    Jiggle.sync(_jiggle, editing: editing);
 
     final apps = ref.watch(shellAppsProvider(theme));
     final byKey = {for (final a in apps) a.componentKey: a};
@@ -783,20 +776,15 @@ class _Slot extends ConsumerWidget {
   /// home screen, and a grid where half the tiles were still would read as
   /// half of it being locked.
   ///
-  /// The angle is the same curve `library_view` uses: a triangle rather than a
-  /// sine, because a sine spends most of its time near the extremes and turns
-  /// a full grid into something unpleasant to look at for more than a second.
+  /// The motion is the shared iOS jiggle, see [Jiggle]: small enough (0.4dp,
+  /// 1.72°) that a sine stays calm, and seeded per slot so no two cells move
+  /// together.
   Widget _wobble(Widget child) {
     // Always mounted, still when not editing: see [_Removable].
-    return AnimatedBuilder(
-      animation: jiggle,
-      builder: (context, c) {
-        final t = (jiggle.value + (index.isEven ? 0.0 : 0.5)) % 1.0;
-        return Transform.rotate(
-          angle: editing ? (t < 0.5 ? t * 2 - 0.5 : 1.5 - t * 2) * 0.024 : 0,
-          child: c,
-        );
-      },
+    return Jiggle.wrap(
+      clock: jiggle,
+      seed: index,
+      on: editing,
       child: child,
     );
   }
