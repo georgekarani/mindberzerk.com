@@ -190,14 +190,24 @@ class _GnomeShellState extends ConsumerState<GnomeShell> {
     int capacity,
     Rect? anchor,
   ) async {
+    // Shortcuts and whether Play installed it, read before the menu opens so
+    // it appears whole. The menu itself is built in [_showDockMenu], with no
+    // await in it, so every context it touches is current.
+    final extras = await loadAppMenuExtras(ref, app);
+    if (!mounted) return;
+    _showDockMenu(app, isPinned, capacity, anchor, extras);
+  }
+
+  void _showDockMenu(
+    AppEntry app,
+    bool isPinned,
+    int capacity,
+    Rect? anchor,
+    AppMenuExtras extras,
+  ) {
     final theme = widget.theme;
     final notifier = ref.read(prefsProvider(theme.spec.id).notifier);
     final apps = ref.read(appListProvider.notifier);
-    // Shortcuts and whether Play installed it, before the menu opens.
-    final extras = await loadAppMenuExtras(ref, app);
-    if (!mounted) return;
-    // Taken after the wait, behind the State's own mounted check, so it is
-    // never a context from before the gap.
     final host = context;
     final play = playStoreAction(host, app, extras);
 
