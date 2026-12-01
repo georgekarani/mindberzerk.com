@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/app_info.dart';
+import '../core/crash.dart';
 import '../core/logging.dart';
 import '../core/prefs/prefs_keys.dart';
 import '../core/prefs/prefs_store.dart';
@@ -29,6 +30,9 @@ const Duration _fontWarmup = Duration(seconds: 2);
 /// and then snaps to the user's choice, which reads as a bug on a slow device.
 Future<Widget> bootstrapGRecovery() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // First, so a failure anywhere below is reported rather than lost.
+  await GCrash.start();
 
   await SystemChrome.setPreferredOrientations(<DeviceOrientation>[
     DeviceOrientation.portraitUp,
