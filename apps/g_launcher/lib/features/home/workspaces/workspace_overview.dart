@@ -72,18 +72,34 @@ import '../../desklets/layout_lock.dart';
 /// because it is what separates one card from the next, and the run is
 /// sideways on a horizontally-paging distro.
 const _cardWidth = 0.75;
-const _cardHeight = 0.64;
-const _cardTop = 0.135;
 const _cardGap = 0.05;
-const _homeMarkTop = 0.103;
-const _rowTop = 0.818;
+const _rowTop = 0.842;
 
 /// How far the pager's band stops short of the control row.
 ///
 /// Without it the band's edge and the row's top are the same line, and a card
 /// scrolling past leaves a hairline of itself under the dots.
-const _rowClearance = 0.015;
-const _barTop = 0.884;
+const _rowClearance = 0.006;
+const _barTop = 0.891;
+
+/// The card as a share of the screen, on each axis at once, so it keeps the
+/// phone's own aspect. Down: a vertical distro, where neighbours peek above
+/// and below. Across: a horizontal one, where they peek at the sides.
+const _zoomDown = 0.79;
+const _zoomAcross = 0.80;
+
+/// Where the band of cards starts, as a share of the screen's height.
+const _bandTopDown = 0.03;
+const _bandTopAcross = 0.035;
+
+/// The space between one card and the next, along the run.
+const _gapDown = 0.006;
+const _gapAcross = 0.03;
+
+/// A phone's own screen corner, before the card's zoom is applied. Scaled by
+/// the same factor as the card, so the outline matches the device's at any
+/// size rather than being a fixed rounding.
+const _deviceRadius = 44.0;
 
 /// Is the overview open?
 ///
@@ -179,36 +195,32 @@ class _WorkspaceOverviewState extends ConsumerState<WorkspaceOverview> {
       );
     }
 
-    // ─── THE BAND IS BOUNDED BY THE ROW, AND IT WAS NOT ─────────────────
+    // ─── THE CARD IS THE PHONE, SMALLER ─────────────────────────────────
     //
-    // The band was sized to card-plus-two-gaps from [_cardTop] downward, which
-    // put its bottom edge at 82.8% while the control row sits at 80%. On the
-    // device the next card carried on straight through the dots and behind the
-    // bar, which reads as the pager having escaped its box.
+    // The card was 75% of the width and whatever height the band allowed,
+    // so on a vertical distro it came out taller and narrower than the phone
+    // and read as a panel rather than as the screen seen from further away.
+    // One UI's cards are the screen itself, scaled: the same aspect, the same
+    // rounded outline. So both sides here take one factor of the screen, and
+    // the miniature inside fits exactly with nothing cropped.
     //
-    // The cause is not a bad number, it is that the reference cannot be copied
-    // exactly on this axis. Samsung's gap runs SIDEWAYS, across a dimension
-    // nothing else competes for. Ours runs down the screen on a vertical distro
-    // and the row is already standing there, so the card, its two gaps and the
-    // row all want the same band. Something has to give, and it is the card:
-    // shortened until it and its gaps fit above the row.
-    //
-    // A horizontal distro keeps the measured 65% exactly, because there the gap
-    // costs width instead.
-    final bandTop = screen.height * (_cardTop - _cardGap);
+    // The factor is smaller on a vertical distro because the neighbours peek
+    // above and below, where the row and the bar already stand.
+    final zoom = horizontal ? _zoomAcross : _zoomDown;
+    final cardW = screen.width * zoom;
+    final cardH = screen.height * zoom;
+    final bandTop =
+        screen.height * (horizontal ? _bandTopAcross : _bandTopDown);
     final bandBottom = screen.height * (_rowTop - _rowClearance);
-    final bandHeight = bandBottom - bandTop;
-    final cardHeightPx = horizontal
-        ? screen.height * _cardHeight
-        : bandHeight - screen.height * _cardGap * 2;
+    final bandHeight = horizontal ? cardH : bandBottom - bandTop;
 
-    // Derived, not chosen: the card's share of the run. Move [_cardWidth],
-    // [_cardGap] or [_rowTop] and this follows, which is what the previous
-    // hand-picked number could never do.
+    // Each page is the card plus one gap, so the neighbour shows by exactly
+    // what is left of the band either side.
     _pages ??= PageController(
       initialPage: active.clamp(0, count - 1),
-      viewportFraction:
-          horizontal ? _cardWidth + _cardGap * 2 : cardHeightPx / bandHeight,
+      viewportFraction: horizontal
+          ? (cardW + screen.width * _gapAcross) / screen.width
+          : (cardH + screen.height * _gapDown) / bandHeight,
     );
 
     return Material(
@@ -221,14 +233,7 @@ class _WorkspaceOverviewState extends ConsumerState<WorkspaceOverview> {
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () => ref.read(workspaceOverviewProvider.notifier).close(),
-              child: ColoredBox(
-                // 0.82 let the live desktop through clearly enough that a
-                // desklet appeared twice, once behind the wash and once in the
-                // card, which reads as the overview having failed to cover the
-                // screen rather than as translucency.
-                color: palette.bgBottom.withValues(alpha: 0.98),
-                child: const SizedBox.expand(),
-              ),
+              child: const _Backdrop(),
             ),
           ),
           // ─── POSITIONED, NOT STACKED IN A COLUMN ────────────────────────
@@ -240,27 +245,6 @@ class _WorkspaceOverviewState extends ConsumerState<WorkspaceOverview> {
           // No SafeArea. These fractions are of the whole screen, which is what
           // was measured, and insetting them by the status bar would shift
           // every one of them by a different amount on every device.
-          Positioned(
-            top: screen.height * _homeMarkTop,
-            left: 0,
-            right: 0,
-            child: Center(
-              // ─── A MARK, NOT A TITLE ──────────────────────────────────
-              //
-              // The word WORKSPACES in accent caps sat here and the reference
-              // has nothing like it: a mode that took over the whole screen
-              // does not need to announce itself, and the label was the
-              // loudest thing on a surface whose subject is a card.
-              //
-              // Decorative on purpose, so nothing here competes with the card
-              // for the tap.
-              child: Icon(
-                Icons.home_outlined,
-                size: 20,
-                color: palette.onDark.withValues(alpha: 0.7),
-              ),
-            ),
-          ),
           // The band is the card plus one gap either side. It is what CLIPS the
           // neighbours: they are full size and simply run out of it, which is
           // the shape the reference has and the reason nothing here is scaled
@@ -302,7 +286,8 @@ class _WorkspaceOverviewState extends ConsumerState<WorkspaceOverview> {
               itemBuilder: (context, page) => page >= count
                   ? _AddCard(
                       theme: theme,
-                      height: cardHeightPx,
+                      height: cardH,
+                      width: cardW,
                       onTap: () {
                         HapticFeedback.selectionClick();
                         ref
@@ -313,7 +298,19 @@ class _WorkspaceOverviewState extends ConsumerState<WorkspaceOverview> {
                   : _Card(
                       theme: theme,
                       page: page,
-                      height: cardHeightPx,
+                      height: cardH,
+                      width: cardW,
+                      glass: true,
+                      head: _CardHead(
+                        theme: theme,
+                        page: page,
+                        count: count,
+                        onMadeHome: () => _pages?.animateToPage(
+                          0,
+                          duration: const Duration(milliseconds: 320),
+                          curve: Curves.easeOutCubic,
+                        ),
+                      ),
                       onTap: () {
                         HapticFeedback.selectionClick();
                         ref.read(activeWorkspaceProvider.notifier).goTo(page);
@@ -808,9 +805,23 @@ class _Card extends StatelessWidget {
     required this.height,
     required this.onTap,
     this.wallpaper,
+    this.head,
+    this.width,
+    this.glass = false,
   });
 
+  /// The card's width. Null keeps the GNOME overview's share of the screen.
+  final double? width;
+
+  /// Draw the card as clear glass over the real wallpaper, in the phone's own
+  /// outline. False keeps the GNOME overview's quiet plate.
+  final bool glass;
+
   final EffectiveTheme theme;
+
+  /// The page's own actions, drawn across the top of the card. Null on
+  /// GNOME's overview, which has none.
+  final Widget? head;
 
   /// The desktop's picture, drawn inside the card on GNOME's overview. Null
   /// keeps the quiet plate the Spatial Desktop uses.
@@ -827,34 +838,46 @@ class _Card extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = theme.palette;
     final screen = MediaQuery.sizeOf(context);
+    // The device's corner at the card's zoom, so the outline follows the phone.
+    final radius = glass ? _deviceRadius * (width ?? 0) / screen.width : 18.0;
 
     return Center(
       // BOTH DIMENSIONS FROM THE SCREEN. Width was already measured this way;
       // height used to be whatever the pager handed down, which is what made it
       // depend on the size of the bar underneath it.
       child: SizedBox(
-        width: screen.width * _cardWidth,
+        width: width ?? screen.width * _cardWidth,
         height: height,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              // Quiet. At this size the card is the subject, and a strong plate
-              // with a bright edge reads as a panel laid over the desktop
-              // rather than as the desktop seen from further away.
-              color: palette.bgTop.withValues(alpha: 0.30),
+              // Glass: the real wallpaper shows through, lifted by a thin
+              // veil and a bright edge, which is what makes it read as a
+              // screen seen from further away rather than a panel over one.
+              color: glass
+                  ? palette.onDark.withValues(alpha: 0.07)
+                  : palette.bgTop.withValues(alpha: 0.30),
               image: wallpaper == null
                   ? null
                   : DecorationImage(image: wallpaper!, fit: BoxFit.cover),
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(radius),
               border: Border.all(
-                color: palette.onDark.withValues(alpha: 0.10),
+                color: palette.onDark.withValues(alpha: glass ? 0.26 : 0.10),
               ),
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(18),
-              child: _Miniature(theme: theme, page: page),
+              borderRadius: BorderRadius.circular(radius),
+              // The actions lie OVER the page's top edge, where its status bar
+              // would be, so the miniature keeps the whole screen uncropped.
+              child: Stack(
+                children: [
+                  Positioned.fill(child: _Miniature(theme: theme, page: page)),
+                  if (head != null)
+                    Positioned(top: 0, left: 0, right: 0, child: head!),
+                ],
+              ),
             ),
           ),
         ),
@@ -879,9 +902,13 @@ class _AddCard extends StatelessWidget {
     required this.theme,
     required this.height,
     required this.onTap,
+    this.width,
   });
 
   final EffectiveTheme theme;
+
+  /// The same width the real cards get. Null keeps the GNOME overview's.
+  final double? width;
 
   /// The same height the real cards get, so the strip does not change size when
   /// you swipe onto the end of it.
@@ -897,7 +924,7 @@ class _AddCard extends StatelessWidget {
       padding: EdgeInsets.zero,
       child: Center(
         child: SizedBox(
-          width: MediaQuery.sizeOf(context).width * _cardWidth,
+          width: width ?? MediaQuery.sizeOf(context).width * _cardWidth,
           height: height,
           child: Semantics(
             button: true,
@@ -1002,103 +1029,203 @@ class _Miniature extends StatelessWidget {
   }
 }
 
-/// Delete the workspace you are looking at.
+/// The wash behind the cards: the real wallpaper, dimmed.
 ///
-/// ─── TWO TAPS, NOT A DIALOG ─────────────────────────────────────────────────
+/// ─── THE DESKTOP IS HIDDEN, SO THE WASH CAN BE CLEAR ────────────────────────
 ///
-/// This is the only destructive action in the launcher that takes content with
-/// it, so it cannot be a single tap. It is also sitting on top of a surface
-/// that is itself a mode, and a modal dialog over a zoomed-out desktop puts a
-/// third layer on the screen to ask one question.
-///
-/// So the target arms itself. The first tap turns it red and says what the next
-/// one will do; the second does it. Tapping anything else, or leaving, disarms
-/// it, because an armed delete that survives being ignored is worse than the
-/// dialog it replaced.
-///
-/// ─── AND IT DISARMS WHEN THE PAGE CHANGES ───────────────────────────────────
-///
-/// Arming names a specific workspace. Swiping to another one while armed would
-/// leave a red button pointing at a page the user is no longer looking at, and
-/// the second tap would delete the wrong thing.
-class _Trash extends ConsumerStatefulWidget {
-  const _Trash({required this.theme});
-
-  final EffectiveTheme theme;
-
-  @override
-  ConsumerState<_Trash> createState() => _TrashState();
-}
-
-class _TrashState extends ConsumerState<_Trash> {
-  bool _armed = false;
+/// This was the distro's colour at 0.98, and the last two percent still let the
+/// live desktop through: the clock, the dock and Activities showed as ghosts
+/// behind the card, and the wallpaper was gone. `home_screen` now takes the
+/// shell off the screen while the overview is open, so nothing live is left
+/// under this and it only has to dim. What shows through is Android's own
+/// wallpaper, the one the user is arranging around, as One UI shows it.
+class _Backdrop extends StatelessWidget {
+  const _Backdrop();
 
   @override
   Widget build(BuildContext context) {
-    final theme = widget.theme;
-    final palette = theme.palette;
-    final count = ref.watch(workspaceCountProvider);
-    final active = ref.watch(activeWorkspaceProvider).clamp(0, count - 1);
+    // theme-exempt: a neutral dim over a picture the palette did not choose,
+    // so the cards and glyphs keep their contrast on any wallpaper.
+    return ColoredBox(
+      color: const Color(0xFF000000).withValues(alpha: 0.30),
+      child: const SizedBox.expand(),
+    );
+  }
+}
 
-    // Disarm on any move between pages. `listen` rather than a comparison in
-    // build: this has to fire on the change itself, not on whatever else
-    // rebuilt this widget. It matters more now that the pager retargets on
-    // scroll, so swiping is the common way to change the answer.
+/// The card's own actions: make it home, and remove it.
+///
+/// ─── ON THE CARD, BECAUSE THEY ARE ABOUT THE CARD ───────────────────────────
+///
+/// The house was a mark floating above the stack, and on a vertical distro it
+/// sat inside the previous card's edge, so it read as belonging to the page
+/// above. The trash sat beside the dots, where a tap meant for a dot could land
+/// on it. Both now live in a strip across the top of the page they act on,
+/// which is the One UI arrangement and the only one with no ambiguity.
+///
+/// ─── HOME IS INDEX ZERO ─────────────────────────────────────────────────────
+///
+/// Cold start and the Home button both land on page one, so "home" is not a
+/// flag on a page, it is a position. A filled house says this card is in it;
+/// an outlined one moves this card there. Home cannot be removed: make another
+/// page home first.
+///
+/// ─── EMPTY GOES ON ONE TAP, FULL KEEPS TWO ──────────────────────────────────
+///
+/// An empty page has nothing to lose, so it goes at once with an Undo. A page
+/// with icons or widgets on it arms first and deletes on the second tap, and
+/// disarms if the user swipes away, so the second tap can never land on a
+/// different page than the first.
+class _CardHead extends ConsumerStatefulWidget {
+  const _CardHead({
+    required this.theme,
+    required this.page,
+    required this.count,
+    required this.onMadeHome,
+  });
+
+  final EffectiveTheme theme;
+  final int page;
+  final int count;
+
+  /// Bring the pager to the front after this card moves there.
+  final VoidCallback onMadeHome;
+
+  @override
+  ConsumerState<_CardHead> createState() => _CardHeadState();
+}
+
+class _CardHeadState extends ConsumerState<_CardHead> {
+  bool _armed = false;
+
+  bool get _isHome => widget.page == 0;
+
+  Future<void> _makeHome() async {
+    if (_isHome) return;
+    if (layoutLockRefuses(context)) return;
+    HapticFeedback.selectionClick();
+    final workspaces = ref.read(workspaceCountProvider.notifier);
+    final active = ref.read(activeWorkspaceProvider.notifier);
+    await workspaces.makeHome(widget.page);
+    active.goTo(0);
+    widget.onMadeHome();
+  }
+
+  void _remove() {
+    if (layoutLockRefuses(context)) return;
+    final workspaces = ref.read(workspaceCountProvider.notifier);
+    final page = widget.page;
+
+    if (workspaces.isEmpty(page)) {
+      HapticFeedback.mediumImpact();
+      // Captured now: this card is gone by the time Undo is tapped, and
+      // `ref` dies with it.
+      final container = ProviderScope.containerOf(context, listen: false);
+      workspaces.removePage(page);
+      context.showMessage(
+        context.t('home.pageRemoved'),
+        actionLabel: context.t('common.undo'),
+        onAction: () => container
+            .read(workspaceCountProvider.notifier)
+            .insertEmptyPage(page),
+      );
+      return;
+    }
+
+    if (!_armed) {
+      HapticFeedback.selectionClick();
+      setState(() => _armed = true);
+      context.showMessage(context.t('home.deleteWorkspaceConfirm'));
+      return;
+    }
+    HapticFeedback.mediumImpact();
+    workspaces.removePage(page);
+    setState(() => _armed = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = widget.theme.palette;
+
     ref.listen<int>(activeWorkspaceProvider, (_, __) {
       if (_armed) setState(() => _armed = false);
     });
 
-    // The last workspace cannot go. Greyed rather than hidden, so the row does
-    // not change width when you reach the floor.
-    final on = count > WorkspaceCount.min;
-    final tint = !on
+    final canRemove = !_isHome && widget.count > WorkspaceCount.min;
+    final trashTint = !canRemove
         ? palette.onDark.withValues(alpha: 0.28)
         : _armed
-            // theme-exempt: ThemePalette carries bgTop, bgBottom, bar, dock,
-            // accent and onDark, and no danger colour. The accent is wrong here
-            // on purpose: on Ubuntu it is the orange the active dot uses two
-            // glyphs away, so an armed delete would read as a selection.
+            // theme-exempt: the palette carries no danger colour, and the
+            // accent is the home pill's orange, so an armed delete would read
+            // as a selection.
             ? const Color(0xFFE06C75)
-            : palette.onDark.withValues(alpha: 0.75);
+            : palette.onDark.withValues(alpha: 0.85);
 
-    return Semantics(
-      button: true,
-      label: _armed
-          ? context.t('home.deleteWorkspaceConfirm')
-          : context.t('home.deleteWorkspace'),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: !on
-            ? null
-            : () {
-                // Deleting a workspace deletes what sits on it. Adding one
-                // is left alone: an empty page moves nothing.
-                if (layoutLockRefuses(context)) return;
-                if (!_armed) {
-                  HapticFeedback.selectionClick();
-                  setState(() => _armed = true);
-                  // ─── THE WARNING IS A MESSAGE, NOT A LABEL ───────────
-                  //
-                  // Armed state used to grow a line of text under the glyph,
-                  // which changed the height of the row and pushed the card
-                  // up. In the row there is no space for a word at all, so the
-                  // sentence goes through the branded message the rest of the
-                  // app uses and the glyph only changes colour.
-                  context.showMessage(
-                    context.t('home.deleteWorkspaceConfirm'),
-                  );
-                  return;
-                }
-                HapticFeedback.mediumImpact();
-                ref.read(workspaceCountProvider.notifier).removePage(active);
-                setState(() => _armed = false);
-              },
-        // 44 square, the same target every other glyph in this row gets.
-        child: SizedBox(
-          width: 44,
-          height: 44,
-          child: Icon(Icons.delete_outline, size: 18, color: tint),
+    return Container(
+      height: 44,
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: palette.onDark.withValues(alpha: 0.12)),
         ),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Semantics(
+            button: !_isHome,
+            selected: _isHome,
+            label: _isHome
+                ? context.t('home.homePage')
+                : context.t('home.makeHome'),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: _isHome ? null : _makeHome,
+              child: SizedBox(
+                width: 44,
+                height: 44,
+                child: Center(
+                  child: _isHome
+                      ? DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: palette.accent,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(6),
+                            child: Icon(
+                              Icons.home_rounded,
+                              size: 16,
+                              color: palette.onDark,
+                            ),
+                          ),
+                        )
+                      : Icon(
+                          Icons.home_outlined,
+                          size: 20,
+                          color: palette.onDark.withValues(alpha: 0.85),
+                        ),
+                ),
+              ),
+            ),
+          ),
+          Semantics(
+            button: true,
+            enabled: canRemove,
+            label: _armed
+                ? context.t('home.deleteWorkspaceConfirm')
+                : context.t('home.deleteWorkspace'),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: canRemove ? _remove : null,
+              child: SizedBox(
+                width: 44,
+                height: 44,
+                child: Icon(Icons.delete_outline, size: 19, color: trashTint),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -1131,20 +1258,14 @@ class _Pages extends ConsumerWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        // ─── THE TRASH SITS IN THE ROW NOW ────────────────────────────────
+        // ─── THE TRASH MOVED TO THE CARD ─────────────────────────────────
         //
-        // It was a glyph and a hairline above the card, which is the busiest
-        // thing on the screen and the one piece the reference has no equivalent
-        // for: there, a page is deleted by dragging it, and nothing is shown
-        // until you do.
-        //
-        // Dragging fights the pager on a vertically-paging distro, so the
-        // target stays. In the row it is the same three-group shape the
-        // reference has, and it takes the position that was holding a glyph
-        // with no job in this app.
-        _Trash(theme: theme),
-        const SizedBox(width: 14),
+        // It sat here, beside the dots, where a tap meant for a dot could land
+        // on it. It now lives on the card it removes (see [_CardHead]), and
+        // page one draws as a house, so the row says which page is home.
         WorkspaceDots(
+          firstIcon: Icons.home_rounded,
+          onAccent: palette.onDark,
           axis: Axis.horizontal,
           count: count,
           active: active.clamp(0, count - 1),

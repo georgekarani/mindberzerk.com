@@ -81,8 +81,10 @@ Color? deskletBackgroundColour(
 }) =>
     switch (id) {
       'accent' => accent,
-      'dark' => const Color(0xFF0E0E12), // theme-exempt: a colour the person chose
-      'light' => const Color(0xFFFFFFFF), // theme-exempt: a colour the person chose
+      'dark' =>
+        const Color(0xFF0E0E12), // theme-exempt: a colour the person chose
+      'light' =>
+        const Color(0xFFFFFFFF), // theme-exempt: a colour the person chose
       'wallpaper' => wallpaper ?? accent,
       _ => null,
     };
@@ -172,7 +174,8 @@ class _Body extends ConsumerWidget {
             labels: [for (final c in _cornerChoices) context.t(c.labelKey)],
             // A hosted widget untouched keeps the app's own corners, which
             // is Square here; a drawn card's default is the distro's rounding.
-            selected: _nearestCorner(config['radius'], fallback: hosted ? 0 : 10),
+            selected:
+                _nearestCorner(config['radius'], fallback: hosted ? 0 : 10),
             onPick: (i) => write({'radius': _cornerChoices[i].radius}),
           ),
           _Label(text: context.t('desklets.contentSize')),
@@ -287,7 +290,9 @@ DeskletSkin skinOverridesFor(
   final bgId = c['bgColor'] is String ? c['bgColor'] as String : null;
   final bg = deskletBackgroundColour(
     bgId,
-    accent: (c['accentHex'] is String ? parseColor(c['accentHex'] as String) : null) ??
+    accent: (c['accentHex'] is String
+            ? parseColor(c['accentHex'] as String)
+            : null) ??
         accent,
     wallpaper: wallpaper,
   );
@@ -326,9 +331,8 @@ List<Widget> _clockRows(
       // Picking the distro's own default clears the key, so the clock keeps
       // following the distro if its default ever changes.
       onPick: (i) => write({
-        'face': ClockFace.values[i].id == skinFace
-            ? null
-            : ClockFace.values[i].id,
+        'face':
+            ClockFace.values[i].id == skinFace ? null : ClockFace.values[i].id,
       }),
     ),
   ];
@@ -601,8 +605,8 @@ class _FillSwatches extends StatelessWidget {
                         ),
                       ),
                       child: switch (id) {
-                        null => Icon(Icons.auto_awesome,
-                            size: 14, color: c.onAccent),
+                        null =>
+                          Icon(Icons.auto_awesome, size: 14, color: c.onAccent),
                         'wallpaper' => WallpaperAccentMark(colour: colour),
                         _ => null,
                       },

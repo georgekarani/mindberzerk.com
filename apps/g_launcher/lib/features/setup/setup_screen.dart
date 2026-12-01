@@ -410,8 +410,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen>
   Future<void> _offerFoundBackup() async {
     if (_offeredFound || !mounted) return;
     _offeredFound = true;
-    final record =
-        await ref.read(backupsProvider.notifier).findAutomatically();
+    final record = await ref.read(backupsProvider.notifier).findAutomatically();
     if (record == null || !mounted) return;
     await _restore(record);
   }
@@ -2906,7 +2905,8 @@ class _StepDock extends ConsumerWidget {
           style: d.text.caption.copyWith(color: d.colors.textMuted),
         ),
         // Only where a dock draws the button (GNOME); see `hasActivitiesButton`.
-        if (theme.dock != DockSide.off && theme.hasActivitiesButton.available) ...[
+        if (theme.dock != DockSide.off &&
+            theme.hasActivitiesButton.available) ...[
           const SizedBox(height: 16),
           _MiniLabel(text: ref.t('setup.appGridButton')),
           const SizedBox(height: 8),

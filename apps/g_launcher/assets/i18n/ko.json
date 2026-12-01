@@ -1697,5 +1697,9 @@
   "settings.notificationHistory": "알림 기록",
   "notifHistory.open": "기록 보기",
   "notifHistory.clear": "지우기",
-  "notifHistory.empty": "알림 없음"
+  "notifHistory.empty": "알림 없음",
+  "home.style": "스타일",
+  "home.makeHome": "홈으로 설정",
+  "home.homePage": "홈 페이지",
+  "home.pageRemoved": "페이지 삭제됨"
 }

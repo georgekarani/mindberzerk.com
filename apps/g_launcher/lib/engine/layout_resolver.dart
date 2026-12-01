@@ -969,7 +969,6 @@ abstract final class LayoutResolver {
   }
 }
 
-
 /// The side this shell can actually draw a dock on.
 ///
 /// Plasma's dock is the magnifying one and it only runs along the bottom, so

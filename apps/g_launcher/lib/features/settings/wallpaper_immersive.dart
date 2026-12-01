@@ -115,7 +115,8 @@ class _Kit {
       );
 
   ShapeBorder shape(double r, [BorderSide side = BorderSide.none]) =>
-      RoundedRectangleBorder(borderRadius: BorderRadius.circular(r), side: side);
+      RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(r), side: side);
 }
 
 /// A 44dp icon button over the photo.
@@ -199,7 +200,8 @@ class _KitButton extends StatelessWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 48),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -445,8 +447,7 @@ class _KitSegment extends StatelessWidget {
 /// file. The same resolution the old strip used, shared by grid and preview.
 Widget _wallpaperImage(String src, ThemeSource source) {
   final isRemote = src.startsWith('http');
-  final themed =
-      !isRemote && isThemeAssetRef(src) ? source.asset(src) : null;
+  final themed = !isRemote && isThemeAssetRef(src) ? source.asset(src) : null;
   if (themed != null) {
     return Image(
       image: themed.image,
@@ -545,7 +546,9 @@ class _WallpaperGrid extends StatelessWidget {
         children: [
           _wallpaperImage(src, sourceFor(src)),
           if (isHidden)
-            ColoredBox(color: Colors.black.withValues(alpha: 0.6)), // theme-exempt: dims a photo
+            ColoredBox(
+                color: Colors.black
+                    .withValues(alpha: 0.6)), // theme-exempt: dims a photo
           if (editing && reorder != null)
             Positioned(
               left: 0,
@@ -553,8 +556,10 @@ class _WallpaperGrid extends StatelessWidget {
               bottom: 0,
               child: Container(
                 height: 30,
-                color: Colors.black.withValues(alpha: 0.42), // theme-exempt: scrim
-                child: const Icon(Icons.drag_indicator, size: 18, color: _Kit._ink),
+                color:
+                    Colors.black.withValues(alpha: 0.42), // theme-exempt: scrim
+                child: const Icon(Icons.drag_indicator,
+                    size: 18, color: _Kit._ink),
               ),
             ),
         ],
@@ -628,7 +633,8 @@ class _WallpaperGrid extends StatelessWidget {
                                 : Icons.visibility_off_outlined),
                         label: remove != null
                             ? context.t('desklets.remove')
-                            : context.t(isHidden ? 'wallpaper.show' : 'wallpaper.hide'),
+                            : context.t(
+                                isHidden ? 'wallpaper.show' : 'wallpaper.hide'),
                         onTap: badgeAction,
                       ),
                     ),
@@ -797,7 +803,8 @@ class _CollectionsGrid extends StatelessWidget {
               face: Stack(
                 fit: StackFit.expand,
                 children: [
-                  _Mosaic(paths: col.paths, empty: c.surfaceAlt, ink: c.textMuted),
+                  _Mosaic(
+                      paths: col.paths, empty: c.surfaceAlt, ink: c.textMuted),
                   if (rotationSource == RotationSource.collections ||
                       rotationSource == RotationSource.collection(col.id))
                     Positioned(
@@ -810,7 +817,8 @@ class _CollectionsGrid extends StatelessWidget {
                           color: kit.accent,
                           shape: BoxShape.circle,
                         ),
-                        child: Icon(Icons.shuffle, size: 16, color: kit.onAccent),
+                        child:
+                            Icon(Icons.shuffle, size: 16, color: kit.onAccent),
                       ),
                     ),
                 ],
@@ -824,7 +832,8 @@ class _CollectionsGrid extends StatelessWidget {
                   const SizedBox(width: 8),
                   Text(
                     '${col.paths.length}',
-                    style: kit.label(c.textMuted, size: 13, weight: FontWeight.w500),
+                    style: kit.label(c.textMuted,
+                        size: 13, weight: FontWeight.w500),
                   ),
                 ],
               ),
@@ -925,7 +934,8 @@ class _LiveGrid extends ConsumerWidget {
         excludeSemantics: true,
         child: DecoratedBox(
           position: DecorationPosition.foreground,
-          decoration: ShapeDecoration(shape: kit.shape(kit.tileRadius, kit.ring)),
+          decoration:
+              ShapeDecoration(shape: kit.shape(kit.tileRadius, kit.ring)),
           child: Material(
             color: c.surfaceAlt,
             shape: kit.shape(kit.tileRadius),
@@ -1016,7 +1026,8 @@ class _LiveGrid extends ConsumerWidget {
           sized(_AddCell(
             kit: kit,
             icon: active ? Icons.swap_horiz : Icons.video_call_outlined,
-            label: context.t(active ? 'settings.replace' : 'settings.addAVideo'),
+            label:
+                context.t(active ? 'settings.replace' : 'settings.addAVideo'),
             onTap: onPick,
           )),
           if (active && !lockSet)
@@ -1052,7 +1063,8 @@ class _WallpaperPreviewPage extends ConsumerStatefulWidget {
 }
 
 class _WallpaperPreviewPageState extends ConsumerState<_WallpaperPreviewPage> {
-  late final PageController _pages = PageController(initialPage: widget.initial);
+  late final PageController _pages =
+      PageController(initialPage: widget.initial);
   late int _index = widget.initial;
 
   /// 0 home, 1 lock, 2 both. Starts on both when the launcher already owns
@@ -1126,7 +1138,8 @@ class _WallpaperPreviewPageState extends ConsumerState<_WallpaperPreviewPage> {
                                 for (var i = 0; i < many; i++)
                                   AnimatedContainer(
                                     duration: const Duration(milliseconds: 180),
-                                    margin: const EdgeInsets.symmetric(horizontal: 2.5),
+                                    margin: const EdgeInsets.symmetric(
+                                        horizontal: 2.5),
                                     width: i == _index ? 16 : 6,
                                     height: 6,
                                     decoration: BoxDecoration(
@@ -1153,9 +1166,11 @@ class _WallpaperPreviewPageState extends ConsumerState<_WallpaperPreviewPage> {
                 child: Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.42), // theme-exempt: scrim
+                    color: Colors.black
+                        .withValues(alpha: 0.42), // theme-exempt: scrim
                     borderRadius: BorderRadius.circular(kit.sheetRadius - 4),
-                    border: Border.all(color: _Kit._ink.withValues(alpha: 0.14)),
+                    border:
+                        Border.all(color: _Kit._ink.withValues(alpha: 0.14)),
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -1176,18 +1191,18 @@ class _WallpaperPreviewPageState extends ConsumerState<_WallpaperPreviewPage> {
                         children: [
                           Flexible(
                             child: _KitButton(
-                            kit: kit,
-                            icon: Icons.crop_free,
-                            label: context.t('wallpaper.frame'),
-                            onTap: () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => WallpaperFramingScreen(
-                                  theme: widget.theme,
-                                  source: widget.sources[_index],
+                              kit: kit,
+                              icon: Icons.crop_free,
+                              label: context.t('wallpaper.frame'),
+                              onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => WallpaperFramingScreen(
+                                    theme: widget.theme,
+                                    source: widget.sources[_index],
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
                           ),
                           const SizedBox(width: 8),
                           Expanded(

@@ -277,8 +277,8 @@ class _Look {
       family: family,
       surface: p.bar,
       text: family == _Family.tui ? p.accent : p.onDark,
-      muted: (family == _Family.tui ? p.accent : p.onDark)
-          .withValues(alpha: 0.66),
+      muted:
+          (family == _Family.tui ? p.accent : p.onDark).withValues(alpha: 0.66),
       accent: p.accent,
       onAccent:
           ThemeData.estimateBrightnessForColor(p.accent) == Brightness.dark
@@ -328,8 +328,7 @@ class _Look {
   /// Tiling and terminal desktops speak in lowercase.
   String say(String s) => mono ? s.toLowerCase() : s;
 
-  TextStyle style(double size, {FontWeight? weight, Color? color}) =>
-      TextStyle(
+  TextStyle style(double size, {FontWeight? weight, Color? color}) => TextStyle(
         fontFamily: font,
         fontSize: size * scale,
         fontWeight: weight,
@@ -414,7 +413,8 @@ List<_Toggle> _toggles(BuildContext context, WidgetRef ref, EffectiveTheme t) {
       active: statusOn,
       onTap: () {
         tap();
-        prefs.edit((p) => p.copyWith(statusBar: hasPanel ? statusOn : !statusOn));
+        prefs.edit(
+            (p) => p.copyWith(statusBar: hasPanel ? statusOn : !statusOn));
       },
     ),
     if (vpn != null && vpnShown)
@@ -445,21 +445,21 @@ List<_Toggle> _toggles(BuildContext context, WidgetRef ref, EffectiveTheme t) {
     // permanently disabled tile here, drawn "on" at 45% opacity, which read as
     // a rendering fault on Arch and EndeavourOS rather than as a setting.
     if (hasLight)
-    _Toggle(
-      icon: t.dark ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
-      label: context.t('qs.appearance'),
-      state: context.t(switch (mode) {
-        'light' => 'settings.light',
-        'dark' => 'settings.dark',
-        _ => 'settings.badges.auto',
-      }),
-      active: t.dark,
-      onTap: () {
-        tap();
-        final next = modes[(modes.indexOf(mode) + 1) % modes.length];
-        prefs.edit((p) => p.copyWith(themeMode: next));
-      },
-    ),
+      _Toggle(
+        icon: t.dark ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
+        label: context.t('qs.appearance'),
+        state: context.t(switch (mode) {
+          'light' => 'settings.light',
+          'dark' => 'settings.dark',
+          _ => 'settings.badges.auto',
+        }),
+        active: t.dark,
+        onTap: () {
+          tap();
+          final next = modes[(modes.indexOf(mode) + 1) % modes.length];
+          prefs.edit((p) => p.copyWith(themeMode: next));
+        },
+      ),
     // Xfce, GNOME, KDE on Kali; Zorin's layouts on Zorin. A tap moves to the
     // next one, the same write Appearance makes (see [applyLayoutPreset]).
     if (layouts.length > 1 && currentLayout != null)
@@ -703,10 +703,12 @@ class _Sheet extends ConsumerWidget {
   Widget _aqua(BuildContext context, WidgetRef ref, List<_Toggle> toggles,
       _Actions actions, List<Widget> extras) {
     // Absent on a distro with no light palette; see the toggle list.
-    final appearance = toggles
-        .where((t) => t.label == context.t('qs.appearance'))
-        .firstOrNull;
-    final rest = [for (final t in toggles) if (t != appearance) t];
+    final appearance =
+        toggles.where((t) => t.label == context.t('qs.appearance')).firstOrNull;
+    final rest = [
+      for (final t in toggles)
+        if (t != appearance) t
+    ];
 
     Widget module(Widget child, {EdgeInsets? padding}) => _Module(
           look: look,
@@ -807,7 +809,8 @@ class _Sheet extends ConsumerWidget {
             Flexible(
               child: Text(
                 look.say(context.t('qs.title')),
-                style: look.style(13, weight: FontWeight.w700, color: look.accent),
+                style:
+                    look.style(13, weight: FontWeight.w700, color: look.accent),
               ),
             ),
             const SizedBox(width: 8),
@@ -1081,7 +1084,8 @@ class _PillTile extends StatelessWidget {
                         Icon(toggle.icon, size: 20, color: ink),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: _Labels(look: look, toggle: toggle, color: ink),
+                          child:
+                              _Labels(look: look, toggle: toggle, color: ink),
                         ),
                       ],
                     ),
@@ -1092,9 +1096,7 @@ class _PillTile extends StatelessWidget {
                 VerticalDivider(
                   width: 1,
                   thickness: 1,
-                  color: on
-                      ? look.onAccent.withValues(alpha: 0.18)
-                      : look.line,
+                  color: on ? look.onAccent.withValues(alpha: 0.18) : look.line,
                 ),
                 InkWell(
                   onTap: toggle.onMore,
@@ -1194,7 +1196,8 @@ class _CircleToggle extends StatelessWidget {
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: _Labels(look: look, toggle: toggle, color: look.text, size: 13),
+              child: _Labels(
+                  look: look, toggle: toggle, color: look.text, size: 13),
             ),
           ],
         ),
@@ -1310,7 +1313,8 @@ class _CellTile extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Icon(toggle.icon, size: 20, color: on ? look.onAccent : look.accent),
+              Icon(toggle.icon,
+                  size: 20, color: on ? look.onAccent : look.accent),
               const SizedBox(height: 10),
               _Labels(
                 look: look,
@@ -1465,14 +1469,17 @@ class _ClockHeader extends ConsumerWidget {
     final now = ref.watch(clockProvider).asData?.value ?? DateTime.now();
     final time = Text(
       formatClock(context, now),
-      style: look.style(
-        size,
-        weight: look.mono ? FontWeight.w700 : FontWeight.w300,
-      ).copyWith(height: 1, letterSpacing: light ? -1 : 0),
+      style: look
+          .style(
+            size,
+            weight: look.mono ? FontWeight.w700 : FontWeight.w300,
+          )
+          .copyWith(height: 1, letterSpacing: light ? -1 : 0),
     );
     final date = Text(
       look.say(formatDateLong(now)),
-      style: look.style(13, color: look.muted, weight: light ? FontWeight.w500 : null),
+      style: look.style(13,
+          color: look.muted, weight: light ? FontWeight.w500 : null),
     );
 
     final clock = inline
@@ -1553,50 +1560,52 @@ class _Workspaces extends ConsumerWidget {
     final active = ref.watch(activeWorkspaceProvider);
     final radius = look.family == _Family.gnome ? 14.0 : look.cardRadius * 0.6;
 
-    return _framed(look, Row(
-      children: [
-        for (var i = 0; i < count; i++) ...[
-          if (i > 0) const SizedBox(width: 8),
-          Expanded(
-            child: Semantics(
-              button: true,
-              selected: i == active,
-              label: context.t('home.workspaceN', {'n': '${i + 1}'}),
-              excludeSemantics: true,
-              child: SizedBox(
-                height: 44,
-                child: _Surface(
-                  color: i == active
-                      ? look.accent
-                      : look.family == _Family.tiling
-                          ? Colors.transparent
-                          : look.fill,
-                  radius: radius,
-                  border: look.family == _Family.tiling && i != active
-                      ? BorderSide(color: look.line)
-                      : null,
-                  onTap: () {
-                    HapticFeedback.selectionClick();
-                    ref.read(activeWorkspaceProvider.notifier).goTo(i);
-                    ref.read(quickSettingsProvider.notifier).close();
-                  },
-                  child: Center(
-                    child: Text(
-                      '${i + 1}',
-                      style: look.style(
-                        14,
-                        weight: FontWeight.w700,
-                        color: i == active ? look.onAccent : look.text,
+    return _framed(
+        look,
+        Row(
+          children: [
+            for (var i = 0; i < count; i++) ...[
+              if (i > 0) const SizedBox(width: 8),
+              Expanded(
+                child: Semantics(
+                  button: true,
+                  selected: i == active,
+                  label: context.t('home.workspaceN', {'n': '${i + 1}'}),
+                  excludeSemantics: true,
+                  child: SizedBox(
+                    height: 44,
+                    child: _Surface(
+                      color: i == active
+                          ? look.accent
+                          : look.family == _Family.tiling
+                              ? Colors.transparent
+                              : look.fill,
+                      radius: radius,
+                      border: look.family == _Family.tiling && i != active
+                          ? BorderSide(color: look.line)
+                          : null,
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        ref.read(activeWorkspaceProvider.notifier).goTo(i);
+                        ref.read(quickSettingsProvider.notifier).close();
+                      },
+                      child: Center(
+                        child: Text(
+                          '${i + 1}',
+                          style: look.style(
+                            14,
+                            weight: FontWeight.w700,
+                            color: i == active ? look.onAccent : look.text,
+                          ),
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ),
-        ],
-      ],
-    ));
+            ],
+          ],
+        ));
   }
 }
 
@@ -1616,20 +1625,22 @@ class _Readouts extends StatelessWidget {
     ];
     if (show.isEmpty) return const SizedBox.shrink();
 
-    return _framed(look, Container(
-      constraints: const BoxConstraints(minHeight: 44),
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: look.fill,
-        borderRadius: BorderRadius.circular(look.cardRadius * 0.6),
-      ),
-      child: PanelReadouts(
-        palette: theme.palette,
-        fontFamily: look.font,
-        stacked: false,
-        show: show,
-      ),
-    ));
+    return _framed(
+        look,
+        Container(
+          constraints: const BoxConstraints(minHeight: 44),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: look.fill,
+            borderRadius: BorderRadius.circular(look.cardRadius * 0.6),
+          ),
+          child: PanelReadouts(
+            palette: theme.palette,
+            fontFamily: look.font,
+            stacked: false,
+            show: show,
+          ),
+        ));
   }
 }
 
@@ -1663,72 +1674,76 @@ class _Swatches extends ConsumerWidget {
 
     // As many fit per row as the sheet allows, the gap stretched so every row
     // lines up on the same columns. Mint ships ten; they wrap, never squeeze.
-    return _framed(look, Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: look.family == _Family.tui ? 12 : 6,
-        vertical: 6,
-      ),
-      child: LayoutBuilder(builder: (context, box) {
-        const minGap = 10.0;
-        final perRow =
-            ((box.maxWidth + minGap) / (swatch + minGap)).floor().clamp(1, 99);
-        // BALANCED rows: as few rows as fit, then as even as they can be.
-        // Mint's ten at nine a row left one swatch alone on a second row;
-        // two rows of five read as a palette.
-        final rowCount = (accents.length / perRow).ceil().clamp(1, 99);
-        final cols =
-            (accents.length / rowCount).ceil().clamp(1, accents.length);
-        final gap = cols > 1 ? (box.maxWidth - cols * swatch) / (cols - 1) : 0.0;
-        return Wrap(
-          spacing: (gap - 0.5).clamp(minGap, 999.0),
-          runSpacing: minGap,
-          children: [
-            for (final a in accents)
-              Semantics(
-                button: true,
-                selected: a.id == chosen,
-                label: a.name,
-                excludeSemantics: true,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () {
-                    HapticFeedback.selectionClick();
-                    notifier.edit(
-                      (p) => a.id == chosen
-                          ? p.clearing(accentId: true)
-                          : p.copyWith(accentId: a.id),
-                    );
-                  },
-                  // 44dp target around a smaller swatch.
-                  child: SizedBox(
-                    width: swatch,
-                    height: 44,
-                    child: Center(
-                      child: Container(
+    return _framed(
+        look,
+        Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: look.family == _Family.tui ? 12 : 6,
+            vertical: 6,
+          ),
+          child: LayoutBuilder(builder: (context, box) {
+            const minGap = 10.0;
+            final perRow = ((box.maxWidth + minGap) / (swatch + minGap))
+                .floor()
+                .clamp(1, 99);
+            // BALANCED rows: as few rows as fit, then as even as they can be.
+            // Mint's ten at nine a row left one swatch alone on a second row;
+            // two rows of five read as a palette.
+            final rowCount = (accents.length / perRow).ceil().clamp(1, 99);
+            final cols =
+                (accents.length / rowCount).ceil().clamp(1, accents.length);
+            final gap =
+                cols > 1 ? (box.maxWidth - cols * swatch) / (cols - 1) : 0.0;
+            return Wrap(
+              spacing: (gap - 0.5).clamp(minGap, 999.0),
+              runSpacing: minGap,
+              children: [
+                for (final a in accents)
+                  Semantics(
+                    button: true,
+                    selected: a.id == chosen,
+                    label: a.name,
+                    excludeSemantics: true,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        notifier.edit(
+                          (p) => a.id == chosen
+                              ? p.clearing(accentId: true)
+                              : p.copyWith(accentId: a.id),
+                        );
+                      },
+                      // 44dp target around a smaller swatch.
+                      child: SizedBox(
                         width: swatch,
-                        height: swatch,
-                        decoration: BoxDecoration(
-                          color: a.value,
-                          borderRadius: BorderRadius.circular(radius),
-                          border: Border.all(
-                            color: a.id == chosen ? look.text : look.line,
-                            width: a.id == chosen ? 3 : 0.5,
+                        height: 44,
+                        child: Center(
+                          child: Container(
+                            width: swatch,
+                            height: swatch,
+                            decoration: BoxDecoration(
+                              color: a.value,
+                              borderRadius: BorderRadius.circular(radius),
+                              border: Border.all(
+                                color: a.id == chosen ? look.text : look.line,
+                                width: a.id == chosen ? 3 : 0.5,
+                              ),
+                            ),
+                            // The wallpaper's swatch carries a mark, or it reads
+                            // as one more fixed colour that happens to match.
+                            child: a.id == wallpaperAccentId
+                                ? WallpaperAccentMark(colour: a.value)
+                                : null,
                           ),
                         ),
-                        // The wallpaper's swatch carries a mark, or it reads
-                        // as one more fixed colour that happens to match.
-                        child: a.id == wallpaperAccentId
-                            ? WallpaperAccentMark(colour: a.value)
-                            : null,
                       ),
                     ),
                   ),
-                ),
-              ),
-          ],
-        );
-      }),
-    ));
+              ],
+            );
+          }),
+        ));
   }
 }
 
@@ -1766,7 +1781,8 @@ class _Media extends ConsumerWidget {
       width: big ? 60 : 52,
       height: big ? 60 : 52,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(look.family == _Family.tiling ? 4 : 14),
+        borderRadius:
+            BorderRadius.circular(look.family == _Family.tiling ? 4 : 14),
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -1860,7 +1876,11 @@ class _Media extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(children: [art, const SizedBox(width: 12), Expanded(child: titles)]),
+          Row(children: [
+            art,
+            const SizedBox(width: 12),
+            Expanded(child: titles)
+          ]),
           const SizedBox(height: 8),
           Align(alignment: Alignment.centerRight, child: transport),
         ],
@@ -1929,7 +1949,9 @@ class _Notes extends ConsumerWidget {
         look: look,
         label: total == 0
             ? look.say(label)
-            : '${look.say(label)}  ${context.t('qs.newCount', {'n': '$total'})}',
+            : '${look.say(label)}  ${context.t('qs.newCount', {
+                    'n': '$total'
+                  })}',
         onTap: open,
       );
     }
@@ -1946,7 +1968,8 @@ class _Notes extends ConsumerWidget {
                 top: -6,
                 right: -7,
                 child: Container(
-                  constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+                  constraints:
+                      const BoxConstraints(minWidth: 18, minHeight: 18),
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
@@ -1971,46 +1994,49 @@ class _Notes extends ConsumerWidget {
             ? Colors.transparent
             : look.fill;
 
-    return _framed(look, Semantics(
-      button: true,
-      label: total == 0
-          ? label
-          : '$label, ${context.t('qs.newCount', {'n': '$total'})}',
-      excludeSemantics: true,
-      child: _Surface(
-        color: tile,
-        radius: look.cardRadius,
-        border: look.family == _Family.tiling || look.family == _Family.plasma
-            ? BorderSide(color: look.line)
-            : null,
-        onTap: open,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 32),
-          child: Row(
-            children: [
-              Icon(
-                access
-                    ? Icons.notifications_outlined
-                    : Icons.notifications_off_outlined,
-                size: 20,
-                color: look.text,
+    return _framed(
+        look,
+        Semantics(
+          button: true,
+          label: total == 0
+              ? label
+              : '$label, ${context.t('qs.newCount', {'n': '$total'})}',
+          excludeSemantics: true,
+          child: _Surface(
+            color: tile,
+            radius: look.cardRadius,
+            border:
+                look.family == _Family.tiling || look.family == _Family.plasma
+                    ? BorderSide(color: look.line)
+                    : null,
+            onTap: open,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 32),
+              child: Row(
+                children: [
+                  Icon(
+                    access
+                        ? Icons.notifications_outlined
+                        : Icons.notifications_off_outlined,
+                    size: 20,
+                    color: look.text,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      look.say(label),
+                      style: look.style(14, weight: FontWeight.w600),
+                    ),
+                  ),
+                  ...badges,
+                  const SizedBox(width: 6),
+                  Icon(Icons.chevron_right, size: 18, color: look.muted),
+                ],
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  look.say(label),
-                  style: look.style(14, weight: FontWeight.w600),
-                ),
-              ),
-              ...badges,
-              const SizedBox(width: 6),
-              Icon(Icons.chevron_right, size: 18, color: look.muted),
-            ],
+            ),
           ),
-        ),
-      ),
-    ));
+        ));
   }
 }
 

@@ -169,7 +169,8 @@ class _RenderHugWidth extends RenderProxyBox {
 
   @override
   double computeMaxIntrinsicWidth(double height) =>
-      (child?.getMaxIntrinsicWidth(height) ?? 0).clamp(_widest, double.infinity);
+      (child?.getMaxIntrinsicWidth(height) ?? 0)
+          .clamp(_widest, double.infinity);
 
   @override
   void performLayout() {
@@ -668,46 +669,47 @@ class _Tile extends ConsumerWidget {
         child: _fillWhen(
           grows && !window,
           child: FittedBox(
-          // ─── A WINDOW'S OUTPUT GROWS A LITTLE, NOT TO FILL ──────────────
-          //
-          // On the desktop a desklet only ever shrinks. Inside a window that
-          // left three lines of `date` small in the corner, and scaling it to
-          // fill the window (the first fix) blew `date` and `htop` up to
-          // poster size. So a window's output may grow, but by at most
-          // [_windowGrowth]: the content is given a floor of the window's size
-          // divided by that, so `contain` can never scale past it. A terminal
-          // with a larger font, not a different picture.
-          fit: window || grows ? BoxFit.contain : BoxFit.scaleDown,
-          alignment: alignment,
-          child: _ReportNatural(
-            // A window fills its tile, so it has no content box to report.
-            enabled: !window,
-            token: (grows, alignment),
-            onSize: (natural) => content.set(
-              desklet.id,
-              DeskletContentBox(
-                natural: natural,
-                alignment: alignment,
-                grows: grows,
+            // ─── A WINDOW'S OUTPUT GROWS A LITTLE, NOT TO FILL ──────────────
+            //
+            // On the desktop a desklet only ever shrinks. Inside a window that
+            // left three lines of `date` small in the corner, and scaling it to
+            // fill the window (the first fix) blew `date` and `htop` up to
+            // poster size. So a window's output may grow, but by at most
+            // [_windowGrowth]: the content is given a floor of the window's size
+            // divided by that, so `contain` can never scale past it. A terminal
+            // with a larger font, not a different picture.
+            fit: window || grows ? BoxFit.contain : BoxFit.scaleDown,
+            alignment: alignment,
+            child: _ReportNatural(
+              // A window fills its tile, so it has no content box to report.
+              enabled: !window,
+              token: (grows, alignment),
+              onSize: (natural) => content.set(
+                desklet.id,
+                DeskletContentBox(
+                  natural: natural,
+                  alignment: alignment,
+                  grows: grows,
+                ),
+              ),
+              child: _floorForWindow(
+                window: window,
+                box: constraints,
+                child: ContentScale(
+                  scale: scale,
+                  child: bounded
+                      ? ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth:
+                                (layoutWidth ?? constraints.maxWidth) / scale,
+                          ),
+                          child: hugDeskletWidth(hug: hug, child: child),
+                        )
+                      : child,
+                ),
               ),
             ),
-            child: _floorForWindow(
-            window: window,
-            box: constraints,
-            child: ContentScale(
-              scale: scale,
-              child: bounded
-                  ? ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxWidth: (layoutWidth ?? constraints.maxWidth) / scale,
-                      ),
-                      child: hugDeskletWidth(hug: hug, child: child),
-                    )
-                  : child,
-            ),
           ),
-          ),
-        ),
         ),
       ),
     );

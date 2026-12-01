@@ -1697,5 +1697,9 @@
   "settings.notificationHistory": "Історія сповіщень",
   "notifHistory.open": "Переглянути історію",
   "notifHistory.clear": "Очистити",
-  "notifHistory.empty": "Сповіщень немає"
+  "notifHistory.empty": "Сповіщень немає",
+  "home.style": "Стиль",
+  "home.makeHome": "Зробити головною",
+  "home.homePage": "Головна сторінка",
+  "home.pageRemoved": "Сторінку видалено"
 }

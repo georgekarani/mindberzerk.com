@@ -762,8 +762,7 @@ Widget _lookHeading(SetupHeading w) => Column(
             Expanded(
               child: Text(
                 w.title,
-                style:
-                    w.ink.monoStyle(20, w.ink.text, weight: FontWeight.w700),
+                style: w.ink.monoStyle(20, w.ink.text, weight: FontWeight.w700),
               ),
             ),
             if (w.trailing != null) w.trailing!,

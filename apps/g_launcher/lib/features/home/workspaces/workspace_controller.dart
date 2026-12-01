@@ -135,6 +135,72 @@ class WorkspaceCount extends Notifier<int> {
         );
   }
 
+  /// Whether nothing stands on [page]: no icons, no folders, no desklets.
+  ///
+  /// An empty page can go on one tap with an Undo, because there is nothing on
+  /// it to lose. A page with content keeps the two-tap delete.
+  bool isEmpty(int page) {
+    final specId = ref.read(activeThemeSpecProvider).value?.id;
+    if (specId == null) return false;
+    final prefs = ref.read(prefsProvider(specId)).value;
+    if (prefs == null) return false;
+    return !prefs.desklets.any((d) => d.page == page) &&
+        !prefs.homeItems.any((i) => i.page == page);
+  }
+
+  /// Make [page] the home page.
+  ///
+  /// Home is always index 0: cold start and the Home button both land there.
+  /// So making a page home MOVES it to the front, and the pages that stood
+  /// before it each shift one along. Nothing is lost and the order of the rest
+  /// is kept.
+  Future<void> makeHome(int page) async {
+    if (page <= 0 || page >= state) return;
+    await _remap(
+      (old) => old == page ? 0 : (old < page ? old + 1 : old),
+      count: state,
+    );
+  }
+
+  /// Put an empty page back at [at]: the Undo for removing an empty page.
+  ///
+  /// [removePage] shifted every later page down by one, so shifting them back
+  /// up restores the exact order the user had.
+  Future<void> insertEmptyPage(int at) async {
+    if (state >= max) return;
+    final target = at.clamp(0, state);
+    await _remap((old) => old >= target ? old + 1 : old, count: state + 1);
+  }
+
+  /// Renumber every page through [to] and set the count, in one write, for
+  /// the reason [removePage] gives: no frame may see a half-moved layout.
+  Future<void> _remap(int Function(int page) to, {required int count}) async {
+    final specId = ref.read(activeThemeSpecProvider).value?.id;
+    if (specId == null) return;
+
+    await ref.read(prefsProvider(specId).notifier).edit(
+          (p) => p.copyWith(
+            desklets: [
+              for (final d in p.desklets)
+                to(d.page) == d.page ? d : d.copyWith(page: to(d.page)),
+            ],
+            homeItems: [
+              for (final i in p.homeItems)
+                if (to(i.page) == i.page)
+                  i
+                else
+                  HomeItem(
+                    page: to(i.page),
+                    index: i.index,
+                    componentKey: i.componentKey,
+                    folderId: i.folderId,
+                  ),
+            ],
+            workspaceCount: count,
+          ),
+        );
+  }
+
   /// Persists to the active theme's prefs; state follows by rebuild once the
   /// write lands (optimistically, so it feels instant). A stepper commits once
   /// per tap — discrete, not the 60Hz drag §8 warns about — so writing straight

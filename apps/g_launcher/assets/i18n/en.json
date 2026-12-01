@@ -1742,5 +1742,9 @@
   "settings.notificationHistory": "Notification history",
   "notifHistory.open": "View history",
   "notifHistory.clear": "Clear",
-  "notifHistory.empty": "No notifications"
+  "notifHistory.empty": "No notifications",
+  "home.style": "Style",
+  "home.makeHome": "Make this home",
+  "home.homePage": "Home page",
+  "home.pageRemoved": "Page removed"
 }

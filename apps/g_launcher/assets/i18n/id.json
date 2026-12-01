@@ -1697,5 +1697,9 @@
   "settings.notificationHistory": "Riwayat notifikasi",
   "notifHistory.open": "Lihat riwayat",
   "notifHistory.clear": "Hapus",
-  "notifHistory.empty": "Tidak ada notifikasi"
+  "notifHistory.empty": "Tidak ada notifikasi",
+  "home.style": "Gaya",
+  "home.makeHome": "Jadikan beranda",
+  "home.homePage": "Halaman beranda",
+  "home.pageRemoved": "Halaman dihapus"
 }

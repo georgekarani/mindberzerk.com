@@ -1697,5 +1697,9 @@
   "settings.notificationHistory": "Histórico de notificações",
   "notifHistory.open": "Ver histórico",
   "notifHistory.clear": "Limpar",
-  "notifHistory.empty": "Nenhuma notificação"
+  "notifHistory.empty": "Nenhuma notificação",
+  "home.style": "Estilo",
+  "home.makeHome": "Definir como início",
+  "home.homePage": "Página inicial",
+  "home.pageRemoved": "Página removida"
 }

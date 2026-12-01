@@ -209,7 +209,8 @@ class _EditBodyState extends ConsumerState<_EditBody> {
     final base = await getApplicationSupportDirectory();
     final dir = Directory('${base.path}/app_icons');
     if (!dir.existsSync()) dir.createSync(recursive: true);
-    final safe = widget.entry.componentKey.replaceAll(RegExp('[^A-Za-z0-9]'), '_');
+    final safe =
+        widget.entry.componentKey.replaceAll(RegExp('[^A-Za-z0-9]'), '_');
     final path = '${dir.path}/${safe}_${DateTime.now().millisecondsSinceEpoch}';
     await picked.saveTo(path);
     if (mounted) setState(() => _icon = '${AppIdentity.iconImagePrefix}$path');
@@ -231,8 +232,8 @@ class _EditBodyState extends ConsumerState<_EditBody> {
       );
     }
 
-    final photo = _icon != null &&
-        _icon!.startsWith(AppIdentity.iconImagePrefix);
+    final photo =
+        _icon != null && _icon!.startsWith(AppIdentity.iconImagePrefix);
 
     // ─── iOS: THE OPTIONS ON CARDS, NOT ON THE GLASS ──────────────────────
     //
@@ -240,9 +241,9 @@ class _EditBodyState extends ConsumerState<_EditBody> {
     // it read as faint text floating over icons. iOS puts a sheet's choices
     // on inset grouped cards with a solid fill, which is what makes them
     // read as controls; the other distros keep their own flat rows.
-    final grouped = (SheetLookScope.of(context) ??
-            SettingsLook.resolve(context)) ==
-        SettingsLook.grouped;
+    final grouped =
+        (SheetLookScope.of(context) ?? SettingsLook.resolve(context)) ==
+            SettingsLook.grouped;
     Widget section(List<Widget> rows) {
       if (grouped) return ThemedListCard(children: rows);
       return Column(

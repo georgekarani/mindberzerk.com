@@ -180,7 +180,8 @@ class ClockFaceView extends StatelessWidget {
               children: [
                 TextSpan(
                   text: '~ ❯ ',
-                  style: TextStyle(color: p.accent, fontWeight: FontWeight.w700),
+                  style:
+                      TextStyle(color: p.accent, fontWeight: FontWeight.w700),
                 ),
                 TextSpan(
                   text: face.command,
@@ -504,7 +505,8 @@ class _DigitsPainter extends CustomPainter {
   static int columnsFor(String text) {
     var w = 0;
     for (var i = 0; i < text.length; i++) {
-      w += (_glyphs[text[i]]?.first.length ?? 0) + (i == text.length - 1 ? 0 : 1);
+      w += (_glyphs[text[i]]?.first.length ?? 0) +
+          (i == text.length - 1 ? 0 : 1);
     }
     return w;
   }

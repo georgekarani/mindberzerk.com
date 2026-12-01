@@ -65,25 +65,25 @@ class NotesDesklet extends ConsumerWidget {
                   ),
                 )
               : Text(
-                text,
-                style: TextStyle(
-                  fontFamily: skin.font == DeskletFont.mono
-                      ? theme.typography.mono
-                      : theme.typography.display,
-                  fontSize: skin.num_('rowSize', 13),
-                  height: 1.45,
-                  color: p.onDark.withValues(alpha: 0.92),
-                  shadows: skin.surface == DeskletSurface.bare
-                      ? [
-                          Shadow(
-                            color: p.bgBottom.withValues(alpha: 0.55),
-                            blurRadius: 10,
-                            offset: const Offset(0, 2),
-                          ),
-                        ]
-                      : null,
+                  text,
+                  style: TextStyle(
+                    fontFamily: skin.font == DeskletFont.mono
+                        ? theme.typography.mono
+                        : theme.typography.display,
+                    fontSize: skin.num_('rowSize', 13),
+                    height: 1.45,
+                    color: p.onDark.withValues(alpha: 0.92),
+                    shadows: skin.surface == DeskletSurface.bare
+                        ? [
+                            Shadow(
+                              color: p.bgBottom.withValues(alpha: 0.55),
+                              blurRadius: 10,
+                              offset: const Offset(0, 2),
+                            ),
+                          ]
+                        : null,
+                  ),
                 ),
-              ),
         ),
       ),
     );

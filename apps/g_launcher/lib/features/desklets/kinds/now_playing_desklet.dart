@@ -230,7 +230,8 @@ class _NowPlayingDeskletState extends ConsumerState<NowPlayingDesklet> {
       command: 'playerctl metadata',
       rows: [
         if (noAccess) const DeskletRow('status', value: 'no access'),
-        if (s != null && s.title.isNotEmpty) DeskletRow('title', value: s.title),
+        if (s != null && s.title.isNotEmpty)
+          DeskletRow('title', value: s.title),
         if (s != null && s.artist.isNotEmpty)
           DeskletRow('artist', value: s.artist),
         if (s != null)
@@ -350,7 +351,8 @@ class _Player extends StatelessWidget {
 
     final head = Row(
       children: [
-        _PlayerIcon(theme: theme, skin: skin, entry: view.entry, size: iconSize),
+        _PlayerIcon(
+            theme: theme, skin: skin, entry: view.entry, size: iconSize),
         const SizedBox(width: 10),
         Expanded(child: titles),
         if (compact) ...[

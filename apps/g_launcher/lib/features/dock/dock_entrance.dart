@@ -148,8 +148,8 @@ class _DockEntranceState extends State<DockEntrance>
 
   /// Opaque up to [e] of the way along the dock, with a soft leading edge.
   Shader _wipe(Rect rect, double e) {
-    final horizontal = widget.from == AxisDirection.up ||
-        widget.from == AxisDirection.down;
+    final horizontal =
+        widget.from == AxisDirection.up || widget.from == AxisDirection.down;
     final edge = (e * 1.2).clamp(0.0, 1.2);
     return LinearGradient(
       begin: horizontal ? Alignment.centerLeft : Alignment.topCenter,

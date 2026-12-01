@@ -10,7 +10,6 @@ import '../../../engine/effective_theme.dart';
 import '../../../engine/theme_spec.dart';
 import '../../desklets/desklet_edit.dart';
 import '../../desklets/desklet_picker.dart';
-import '../../icons/icon_theme_screen.dart';
 import '../pocket/customize_sheet.dart';
 import '../../settings/settings_screen.dart';
 import '../../settings/wallpaper_screen.dart';
@@ -172,26 +171,16 @@ List<DesktopAction> desktopActions({
           showCustomizeSheet(context, theme);
         },
       ),
+    // ─── STYLE: THEMES AND ICONS, ONE DOOR ──────────────────
+    //
+    // These were two peers, Themes and Icons, and the bar ran to six labels
+    // that crowded the edges at 360dp. Both answer "how does it look", so
+    // they share one target. Style opens on the distros, and icon packs sit
+    // one tab over in that screen's header.
     DesktopAction(
-      icon: Icons.format_paint_outlined,
-      label: context.t('home.themes'),
+      icon: Icons.palette_outlined,
+      label: context.t('home.style'),
       onTap: () => open(const ThemesScreen()),
-    ),
-    // ─── ICONS, A PEER OF THEMES ────────────────────────────
-    //
-    // It sat three taps inside Settings, which put "change how every
-    // icon looks" below "change how the desktop looks" in a way
-    // nothing about the product supports. Choosing an icon pack is
-    // the same KIND of decision as choosing a theme, and there are
-    // now fourteen packs behind it.
-    //
-    // Between Themes and Widgets: the two appearance actions sit
-    // together and the two content actions sit together, so the bar
-    // reads in pairs rather than as four unrelated glyphs.
-    DesktopAction(
-      icon: Icons.apps_outlined,
-      label: context.t('settings.icons'),
-      onTap: () => open(const IconThemeScreen()),
     ),
     DesktopAction(
       icon: Icons.widgets_outlined,
@@ -246,7 +235,9 @@ List<DesktopAction> desktopActions({
       )
     else if (theme.desktopIcons)
       DesktopAction(
-        icon: Icons.dashboard_customize_outlined,
+        // A move glyph. The old one was a grid with a plus, which read as a
+        // second Widgets button sitting beside the first.
+        icon: Icons.open_with_rounded,
         label: context.t('home.arrange'),
         // Pop FIRST, for the reason Widgets gives above: the menu's
         // own route is dead by the time anything downstream runs, and

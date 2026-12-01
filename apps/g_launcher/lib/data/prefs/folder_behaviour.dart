@@ -25,10 +25,10 @@ abstract final class FolderAuto {
   /// flag) plus the explicit social list. Nothing is guessed from a name.
   static bool matches(String kind, AppEntry app) => switch (kind) {
         games => app.isGame || app.category == FolderSuggestions.categoryGame,
-        social => !(app.isGame ||
-                app.category == FolderSuggestions.categoryGame) &&
-            (FolderSuggestions.socialPackages.contains(app.packageName) ||
-                app.category == FolderSuggestions.categorySocial),
+        social =>
+          !(app.isGame || app.category == FolderSuggestions.categoryGame) &&
+              (FolderSuggestions.socialPackages.contains(app.packageName) ||
+                  app.category == FolderSuggestions.categorySocial),
         _ => false,
       };
 

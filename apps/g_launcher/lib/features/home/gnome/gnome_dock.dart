@@ -836,8 +836,7 @@ class _DockSlotState extends ConsumerState<_DockSlot> {
                   _rememberLift();
                   dragActive.set(true);
                 },
-                onDragEnd: (_) =>
-                    dragActive.set(false),
+                onDragEnd: (_) => dragActive.set(false),
                 // ─── THE DOCK IS A SOURCE NOW ─────────────────────────────
                 //
                 // This sent a bare `String`, the entry id, which only this

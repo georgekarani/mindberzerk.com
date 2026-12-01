@@ -179,7 +179,8 @@ class _GestureServiceCard extends ConsumerWidget {
     final q = query.trim().toLowerCase();
     if (q.isNotEmpty &&
         !const FilterRow(_terms, SizedBox()).matches(q) &&
-        !SearchText.contains(context.t('settings.shadeQuickSettingsRecents'), q)) {
+        !SearchText.contains(
+            context.t('settings.shadeQuickSettingsRecents'), q)) {
       return const SizedBox.shrink();
     }
 

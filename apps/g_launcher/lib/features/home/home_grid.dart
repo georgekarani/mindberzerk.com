@@ -70,7 +70,6 @@ class HomeGrid extends ConsumerStatefulWidget {
   /// and would overwrite the real desktop's answer with its own.
   final bool reportsIconCells;
 
-
   final EffectiveTheme theme;
 
   /// ─── WHICH WORKSPACE THIS GRID IS ─────────────────────────────────────

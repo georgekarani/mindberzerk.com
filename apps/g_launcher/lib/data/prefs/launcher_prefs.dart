@@ -1289,7 +1289,8 @@ class LauncherPrefs {
       dockPress: dockPress ?? this.dockPress,
       dockEntrance: dockEntrance ?? this.dockEntrance,
       launchAnimation: launchAnimation ?? this.launchAnimation,
-      wallpaperFollowsPages: wallpaperFollowsPages ?? this.wallpaperFollowsPages,
+      wallpaperFollowsPages:
+          wallpaperFollowsPages ?? this.wallpaperFollowsPages,
       edgeHandleSide: edgeHandleSide ?? this.edgeHandleSide,
       iconTint: iconTint ?? this.iconTint,
       edgeHandlePosition: edgeHandlePosition ?? this.edgeHandlePosition,
@@ -1479,7 +1480,8 @@ class LauncherPrefs {
       dockPress: dockPress ? null : this.dockPress,
       dockEntrance: dockEntrance ? null : this.dockEntrance,
       launchAnimation: launchAnimation ? null : this.launchAnimation,
-      wallpaperFollowsPages: wallpaperFollowsPages ? null : this.wallpaperFollowsPages,
+      wallpaperFollowsPages:
+          wallpaperFollowsPages ? null : this.wallpaperFollowsPages,
       edgeHandleSide: edgeHandleSide ? null : this.edgeHandleSide,
       iconTint: iconTint ? null : this.iconTint,
       edgeHandlePosition: edgeHandlePosition ? null : this.edgeHandlePosition,
@@ -1540,7 +1542,8 @@ class LauncherPrefs {
       workspaceDots: workspaceDots ? null : this.workspaceDots,
       layoutLocked: layoutLocked ? null : this.layoutLocked,
       contactsSearch: contactsSearch ? null : this.contactsSearch,
-      notificationHistory: notificationHistory ? null : this.notificationHistory,
+      notificationHistory:
+          notificationHistory ? null : this.notificationHistory,
       iconSizeDp: iconSizeDp ? null : this.iconSizeDp,
       iconTreatment: iconTreatment ? null : this.iconTreatment,
       iconPackId: iconPackId ? null : this.iconPackId,
@@ -1623,10 +1626,12 @@ class LauncherPrefs {
         if (dockPress != null) 'dockPress': dockPress,
         if (dockEntrance != null) 'dockEntrance': dockEntrance,
         if (launchAnimation != null) 'launchAnimation': launchAnimation,
-        if (wallpaperFollowsPages != null) 'wallpaperFollowsPages': wallpaperFollowsPages,
+        if (wallpaperFollowsPages != null)
+          'wallpaperFollowsPages': wallpaperFollowsPages,
         if (edgeHandleSide != null) 'edgeHandleSide': edgeHandleSide,
         if (iconTint != null) 'iconTint': iconTint,
-        if (edgeHandlePosition != null) 'edgeHandlePosition': edgeHandlePosition,
+        if (edgeHandlePosition != null)
+          'edgeHandlePosition': edgeHandlePosition,
         if (edgeHandleVisible != null) 'edgeHandleVisible': edgeHandleVisible,
         if (topBar != null) 'topBar': topBar,
         if (statusBar != null) 'statusBar': statusBar,
@@ -1672,7 +1677,8 @@ class LauncherPrefs {
         if (workspaceDots != null) 'workspaceDots': workspaceDots,
         if (layoutLocked != null) 'layoutLocked': layoutLocked,
         if (contactsSearch != null) 'contactsSearch': contactsSearch,
-        if (notificationHistory != null) 'notificationHistory': notificationHistory,
+        if (notificationHistory != null)
+          'notificationHistory': notificationHistory,
         if (iconSizeDp != null) 'iconSizeDp': iconSizeDp,
         if (iconTreatment != null) 'iconTreatment': iconTreatment,
         if (iconPackId != null) 'iconPackId': iconPackId,
@@ -1821,9 +1827,8 @@ class LauncherPrefs {
       hiddenAppsSearchable: j['hiddenFindByName'] as bool?,
       appLabels: ((j['appLabels'] as Map?) ?? const {})
           .map((k, v) => MapEntry(k.toString(), v.toString())),
-      badgeMuted: ((j['badgeMuted'] as List?) ?? const [])
-          .whereType<String>()
-          .toSet(),
+      badgeMuted:
+          ((j['badgeMuted'] as List?) ?? const []).whereType<String>().toSet(),
       iconOverrides: ((j['iconOverrides'] as Map?) ?? const {})
           .map((k, v) => MapEntry(k.toString(), v.toString())),
       dockExcluded: ((j['dockExcluded'] as List?) ?? const [])
@@ -1991,7 +1996,8 @@ class LauncherPrefs {
         const MapEquality<String, String>().equals(other.gestures, gestures) &&
         const SetEquality<String>().equals(other.hiddenApps, hiddenApps) &&
         other.hiddenAppsSearchable == hiddenAppsSearchable &&
-        const MapEquality<String, String>().equals(other.appLabels, appLabels) &&
+        const MapEquality<String, String>()
+            .equals(other.appLabels, appLabels) &&
         const SetEquality<String>().equals(other.badgeMuted, badgeMuted) &&
         const MapEquality<String, String>()
             .equals(other.iconOverrides, iconOverrides) &&

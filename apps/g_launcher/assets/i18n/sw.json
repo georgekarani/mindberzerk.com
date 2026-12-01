@@ -1580,5 +1580,9 @@
   "why.theTerminalPaintsItsOwn": "Kituo kinaonyesha background yake mwenyewe",
   "why.thisDistroDrawsItsOwnMenu": "Plugin hii inatoa orodha yake mwenyewe",
   "why.thisDistroStaysDark": "{name} yaendelea kuwa giza",
-  "why.toolMenuIsCategories": "Chombo cha menu files kwa kategoria"
+  "why.toolMenuIsCategories": "Chombo cha menu files kwa kategoria",
+  "home.style": "Mtindo",
+  "home.makeHome": "Ifanye ya nyumbani",
+  "home.homePage": "Ukurasa wa nyumbani",
+  "home.pageRemoved": "Ukurasa umeondolewa"
 }

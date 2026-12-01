@@ -1024,8 +1024,8 @@ class _EditableDeskletState extends ConsumerState<EditableDesklet> {
                               .value;
                           if (prefs == null) return;
                           HapticFeedback.selectionClick();
-                          notifier.togglePick(
-                              DeskletLayout.groupOf(prefs, _d.id));
+                          notifier
+                              .togglePick(DeskletLayout.groupOf(prefs, _d.id));
                           return;
                         }
                         notifier.select(selected ? null : _d.id);

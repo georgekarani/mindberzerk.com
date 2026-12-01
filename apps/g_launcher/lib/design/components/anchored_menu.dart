@@ -354,33 +354,33 @@ class AnchoredMenu {
                         ),
                       ],
                     ] else
-                    ..._ruled(
-                      [
-                        if (actions.isNotEmpty && asList)
-                          for (final a in actions)
-                            ThemedListRow(
-                              // Passed ALWAYS. Whether it draws is the row's
-                              // own decision, taken from the scope above, so a
-                              // caller's row and this one answer the family
-                              // the same way.
-                              icon: a.icon,
-                              title: a.label,
-                              danger: a.danger,
-                              // Popped here too, so the list and the glyph row
-                              // give an action the same contract.
-                              onTap: () {
-                                Navigator.pop(menuContext);
-                                a.onTap();
-                              },
-                            ),
-                      ],
-                      rowWidgets,
-                      style: style,
-                      // Between the action block and the caller's rows: the
-                      // family's [ChromeMenu.separators] rule, on both shapes.
-                      groupRule: actions.isNotEmpty && style.separators,
-                      color: chrome.colors.line,
-                    ),
+                      ..._ruled(
+                        [
+                          if (actions.isNotEmpty && asList)
+                            for (final a in actions)
+                              ThemedListRow(
+                                // Passed ALWAYS. Whether it draws is the row's
+                                // own decision, taken from the scope above, so a
+                                // caller's row and this one answer the family
+                                // the same way.
+                                icon: a.icon,
+                                title: a.label,
+                                danger: a.danger,
+                                // Popped here too, so the list and the glyph row
+                                // give an action the same contract.
+                                onTap: () {
+                                  Navigator.pop(menuContext);
+                                  a.onTap();
+                                },
+                              ),
+                        ],
+                        rowWidgets,
+                        style: style,
+                        // Between the action block and the caller's rows: the
+                        // family's [ChromeMenu.separators] rule, on both shapes.
+                        groupRule: actions.isNotEmpty && style.separators,
+                        color: chrome.colors.line,
+                      ),
                     const SizedBox(height: 6),
                   ],
                 ),

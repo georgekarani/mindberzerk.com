@@ -39,6 +39,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../drawer/drawer_state.dart';
+import '../home/workspaces/workspace_overview.dart'
+    show workspaceOverviewProvider;
 import 'desklet_edit.dart';
 
 const _channel = MethodChannel('g_launcher/widget_stage');
@@ -287,6 +289,9 @@ final stageVisibleProvider = Provider<bool>((ref) {
   if (ref.watch(stageMovingProvider)) return false;
   if (ref.watch(deskletEditProvider).active) return false;
   if (ref.watch(activitiesOpenProvider)) return false;
+  // The desktop is offstage under the overview, so its hosted widgets must not
+  // float over the cards.
+  if (ref.watch(workspaceOverviewProvider)) return false;
   return true;
 });
 
@@ -381,8 +386,8 @@ class _WidgetStageSyncState extends ConsumerState<WidgetStageSync> {
   @override
   Widget build(BuildContext context) {
     final rects = ref.watch(stageRectsProvider);
-    final visible = ref.watch(stageVisibleProvider) &&
-        !stageRouteObserver.screened.value;
+    final visible =
+        ref.watch(stageVisibleProvider) && !stageRouteObserver.screened.value;
 
     // ─── WHILE HIDDEN, POSITIONS ARE NOT NEWS ─────────────────────────────
     //

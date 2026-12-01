@@ -1697,5 +1697,9 @@
   "settings.notificationHistory": "Meldingsgeschiedenis",
   "notifHistory.open": "Geschiedenis bekijken",
   "notifHistory.clear": "Wissen",
-  "notifHistory.empty": "Geen meldingen"
+  "notifHistory.empty": "Geen meldingen",
+  "home.style": "Stijl",
+  "home.makeHome": "Maak dit start",
+  "home.homePage": "Startpagina",
+  "home.pageRemoved": "Pagina verwijderd"
 }

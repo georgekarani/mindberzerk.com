@@ -72,29 +72,46 @@ class SettingsTopic {
 const androidSettingsTopics = <SettingsTopic>[
   SettingsTopic(Icons.wifi, 'search.wifi', 'android.settings.WIFI_SETTINGS',
       ['wifi', 'wi-fi', 'wlan', 'internet', 'network']),
-  SettingsTopic(Icons.bluetooth, 'search.bluetooth',
-      'android.settings.BLUETOOTH_SETTINGS', ['bluetooth', 'pair', 'headphones']),
-  SettingsTopic(Icons.cell_tower, 'search.connections',
+  SettingsTopic(
+      Icons.bluetooth,
+      'search.bluetooth',
+      'android.settings.BLUETOOTH_SETTINGS',
+      ['bluetooth', 'pair', 'headphones']),
+  SettingsTopic(
+      Icons.cell_tower,
+      'search.connections',
       'android.settings.WIRELESS_SETTINGS',
       ['connections', 'mobile data', 'airplane', 'hotspot', 'network']),
-  SettingsTopic(Icons.brightness_6_outlined, 'search.display',
+  SettingsTopic(
+      Icons.brightness_6_outlined,
+      'search.display',
       'android.settings.DISPLAY_SETTINGS',
       ['display', 'brightness', 'screen', 'dark mode', 'font size']),
-  SettingsTopic(Icons.volume_up_outlined, 'search.sound',
+  SettingsTopic(
+      Icons.volume_up_outlined,
+      'search.sound',
       'android.settings.SOUND_SETTINGS',
       ['sound', 'volume', 'ringtone', 'vibration', 'do not disturb']),
-  SettingsTopic(Icons.battery_charging_full_outlined, 'search.battery',
+  SettingsTopic(
+      Icons.battery_charging_full_outlined,
+      'search.battery',
       'android.intent.action.POWER_USAGE_SUMMARY',
       ['battery', 'power', 'charging']),
-  SettingsTopic(Icons.sd_storage_outlined, 'desklet_spec.storage',
+  SettingsTopic(
+      Icons.sd_storage_outlined,
+      'desklet_spec.storage',
       'android.settings.INTERNAL_STORAGE_SETTINGS',
       ['storage', 'space', 'memory', 'free up']),
-  SettingsTopic(Icons.apps_outlined, 'search.apps',
+  SettingsTopic(
+      Icons.apps_outlined,
+      'search.apps',
       'android.settings.APPLICATION_SETTINGS',
       ['apps', 'applications', 'uninstall', 'default apps']),
   SettingsTopic(Icons.location_on_outlined, 'search.location',
       'android.settings.LOCATION_SOURCE_SETTINGS', ['location', 'gps']),
-  SettingsTopic(Icons.shield_outlined, 'search.security',
+  SettingsTopic(
+      Icons.shield_outlined,
+      'search.security',
       'android.settings.SECURITY_SETTINGS',
       ['security', 'lock screen', 'password', 'fingerprint', 'pin']),
   SettingsTopic(Icons.schedule, 'search.dateTime',
@@ -318,7 +335,8 @@ class UnifiedExtraRows extends ConsumerWidget {
         if (showSettings)
           _ExtraRow(
             style: style,
-            leading: Icon(Icons.tune, size: 22 * style.scale, color: style.accent),
+            leading:
+                Icon(Icons.tune, size: 22 * style.scale, color: style.accent),
             title: context.t('search.inSettings', {'query': q}),
             subtitle: context.t('search.launcherSettings'),
             onTap: () {
@@ -329,8 +347,7 @@ class UnifiedExtraRows extends ConsumerWidget {
               onClose();
               navigator.push(
                 MaterialPageRoute<void>(
-                  builder: (_) =>
-                      SettingsScreen(theme: theme, initialQuery: q),
+                  builder: (_) => SettingsScreen(theme: theme, initialQuery: q),
                 ),
               );
             },

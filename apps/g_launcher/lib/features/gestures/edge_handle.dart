@@ -116,7 +116,8 @@ class _EdgeHandleState extends State<EdgeHandle> {
           'bottom' => 5 / 6,
           _ => 1 / 2,
         };
-        final maxTop = (box.maxHeight - EdgeHandle.height).clamp(0.0, double.infinity);
+        final maxTop =
+            (box.maxHeight - EdgeHandle.height).clamp(0.0, double.infinity);
         final top = (box.maxHeight * fraction - EdgeHandle.height / 2)
             .clamp(0.0, maxTop);
 
@@ -148,8 +149,7 @@ class _EdgeHandleState extends State<EdgeHandle> {
                               : (v > _fling || _dx > _travel);
                           if (inward) _fire(Gesture.edgeSwipeIn);
                         },
-                  onVerticalDragStart:
-                      !widget.enabled ? null : (_) => _dy = 0,
+                  onVerticalDragStart: !widget.enabled ? null : (_) => _dy = 0,
                   onVerticalDragUpdate: !widget.enabled
                       ? null
                       : (d) => _dy += d.primaryDelta ?? 0,

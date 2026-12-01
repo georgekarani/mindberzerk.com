@@ -170,9 +170,7 @@ class DeskletEdit extends Notifier<DeskletEditState> {
     if (!state.selecting || ids.isEmpty) return;
     final on = ids.any(state.picked.contains);
     state = state.copyWith(
-      picked: on
-          ? state.picked.difference(ids)
-          : {...state.picked, ...ids},
+      picked: on ? state.picked.difference(ids) : {...state.picked, ...ids},
     );
   }
 

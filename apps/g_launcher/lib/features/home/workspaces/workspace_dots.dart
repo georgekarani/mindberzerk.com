@@ -41,6 +41,8 @@ class WorkspaceDots extends StatelessWidget {
     this.dotSize = 6.0,
     this.activeLength = 18.0,
     this.gap = 7.0,
+    this.firstIcon,
+    this.onAccent = const Color(0xFFFFFFFF),
   });
 
   final int count;
@@ -98,6 +100,16 @@ class WorkspaceDots extends StatelessWidget {
   final double activeLength;
   final double gap;
 
+  /// Draw the FIRST position as this glyph instead of a dot.
+  ///
+  /// The overview passes a house: page one is home, and a house in the strip
+  /// says so without a word, the way One UI's indicator does. Null everywhere
+  /// else, so the desktop's own strip is unchanged.
+  final IconData? firstIcon;
+
+  /// The glyph's colour while it sits on the accent pill.
+  final Color onAccent;
+
   @override
   Widget build(BuildContext context) {
     // One workspace is not a choice, and a lone dot is noise on a desktop whose
@@ -133,6 +145,8 @@ class WorkspaceDots extends StatelessWidget {
                 dotSize: dotSize,
                 activeLength: activeLength,
                 label: dotLabel?.call(i),
+                icon: i == 0 ? firstIcon : null,
+                onAccent: onAccent,
                 onTap: onSelect == null ? null : () => onSelect!(i),
               ),
             ),
@@ -153,7 +167,13 @@ class _Dot extends StatelessWidget {
     required this.dotSize,
     required this.activeLength,
     required this.onTap,
+    this.icon,
+    this.onAccent = const Color(0xFFFFFFFF),
   });
+
+  /// Drawn in place of the dot. See [WorkspaceDots.firstIcon].
+  final IconData? icon;
+  final Color onAccent;
 
   final bool isActive;
   final Color accent;
@@ -172,6 +192,24 @@ class _Dot extends StatelessWidget {
   final double activeLength;
   final VoidCallback? onTap;
 
+  /// The house: a pill of accent when it is the page in front, a quiet glyph
+  /// otherwise. Sized to sit in the same line as the dots around it.
+  Widget _glyph(IconData glyph, bool vertical) {
+    if (!isActive) return Icon(glyph, size: 13, color: idle);
+    final long = activeLength + 6;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
+      width: vertical ? 16 : long,
+      height: vertical ? long : 16,
+      decoration: BoxDecoration(
+        color: accent,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Icon(glyph, size: 11, color: onAccent),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final vertical = axis == Axis.vertical;
@@ -181,31 +219,39 @@ class _Dot extends StatelessWidget {
     // it a circle once the radius lands.
     final long = isActive ? activeLength : dotSize;
 
-    final dot = AnimatedContainer(
-      duration: const Duration(milliseconds: 220),
-      curve: Curves.easeOutCubic,
-      width: vertical ? dotSize : long,
-      height: vertical ? long : dotSize,
-      decoration: BoxDecoration(
-        // A gradient replaces the colour; a BoxDecoration with both paints
-        // only the gradient, but leaving the colour null says so.
-        color: !isActive ? idle : (gradient.length >= 2 ? null : accent),
-        gradient: isActive && gradient.length >= 2
-            ? LinearGradient(
-                colors: gradient,
-                begin: vertical ? Alignment.topCenter : Alignment.centerLeft,
-                end: vertical ? Alignment.bottomCenter : Alignment.centerRight,
-              )
-            : null,
-        // Circle when idle (radius = half of 6), 3px bar when active. Animating
-        // between the two radii is what gives the dot its little stretch.
-        borderRadius: BorderRadius.circular(isActive ? 3 : dotSize / 2),
-        boxShadow: const [
-          BoxShadow(
-              color: Color(0x40000000), blurRadius: 3, offset: Offset(0, 1)),
-        ],
-      ),
-    );
+    final glyph = icon;
+    final dot = glyph != null
+        ? _glyph(glyph, vertical)
+        : AnimatedContainer(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            width: vertical ? dotSize : long,
+            height: vertical ? long : dotSize,
+            decoration: BoxDecoration(
+              // A gradient replaces the colour; a BoxDecoration with both paints
+              // only the gradient, but leaving the colour null says so.
+              color: !isActive ? idle : (gradient.length >= 2 ? null : accent),
+              gradient: isActive && gradient.length >= 2
+                  ? LinearGradient(
+                      colors: gradient,
+                      begin:
+                          vertical ? Alignment.topCenter : Alignment.centerLeft,
+                      end: vertical
+                          ? Alignment.bottomCenter
+                          : Alignment.centerRight,
+                    )
+                  : null,
+              // Circle when idle (radius = half of 6), 3px bar when active. Animating
+              // between the two radii is what gives the dot its little stretch.
+              borderRadius: BorderRadius.circular(isActive ? 3 : dotSize / 2),
+              boxShadow: const [
+                BoxShadow(
+                    color: Color(0x40000000),
+                    blurRadius: 3,
+                    offset: Offset(0, 1)),
+              ],
+            ),
+          );
 
     if (onTap == null) return dot;
 

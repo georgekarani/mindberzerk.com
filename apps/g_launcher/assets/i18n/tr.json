@@ -1697,5 +1697,9 @@
   "settings.notificationHistory": "Bildirim geçmişi",
   "notifHistory.open": "Geçmişi görüntüle",
   "notifHistory.clear": "Temizle",
-  "notifHistory.empty": "Bildirim yok"
+  "notifHistory.empty": "Bildirim yok",
+  "home.style": "Stil",
+  "home.makeHome": "Ana sayfa yap",
+  "home.homePage": "Ana sayfa",
+  "home.pageRemoved": "Sayfa kaldırıldı"
 }

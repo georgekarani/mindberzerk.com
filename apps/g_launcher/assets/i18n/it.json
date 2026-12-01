@@ -1697,5 +1697,9 @@
   "settings.notificationHistory": "Cronologia notifiche",
   "notifHistory.open": "Vedi cronologia",
   "notifHistory.clear": "Cancella",
-  "notifHistory.empty": "Nessuna notifica"
+  "notifHistory.empty": "Nessuna notifica",
+  "home.style": "Stile",
+  "home.makeHome": "Imposta come home",
+  "home.homePage": "Pagina home",
+  "home.pageRemoved": "Pagina rimossa"
 }

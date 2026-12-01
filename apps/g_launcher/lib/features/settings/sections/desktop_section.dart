@@ -233,25 +233,25 @@ List<Widget> desktopSection(
         // Shown only where a dock actually draws the button. Anywhere else it
         // was a control that changed nothing, which reviewers noticed.
         if (theme.hasActivitiesButton.available)
-        FilterRow(
-          const ['activities', 'grid button', 'app button', 'dock'],
-          SettingsRow(
-            icon: Icons.apps_outlined,
-            accent: true,
-            title: context.t('settings.activitiesButton'),
-            trailing: Seg(
-              enabled: true,
-              value: theme.prefs.dockGridButton ?? 'end', // Ubuntu default
-              options: {
-                'start': tr('settings.start'),
-                'end': tr('settings.end'),
-                'off': tr('settings.backup.off'),
-              },
-              onChanged: (v) =>
-                  notifier.edit((p) => p.copyWith(dockGridButton: v)),
+          FilterRow(
+            const ['activities', 'grid button', 'app button', 'dock'],
+            SettingsRow(
+              icon: Icons.apps_outlined,
+              accent: true,
+              title: context.t('settings.activitiesButton'),
+              trailing: Seg(
+                enabled: true,
+                value: theme.prefs.dockGridButton ?? 'end', // Ubuntu default
+                options: {
+                  'start': tr('settings.start'),
+                  'end': tr('settings.end'),
+                  'off': tr('settings.backup.off'),
+                },
+                onChanged: (v) =>
+                    notifier.edit((p) => p.copyWith(dockGridButton: v)),
+              ),
             ),
           ),
-        ),
       ],
     ),
 
@@ -598,8 +598,7 @@ List<Widget> desktopSection(
             title: context.t('settings.lockLayout'),
             subtitle: context.t('settings.lockLayoutSub'),
             value: theme.prefs.layoutLocked ?? false,
-            onChanged: (v) =>
-                notifier.edit((p) => p.copyWith(layoutLocked: v)),
+            onChanged: (v) => notifier.edit((p) => p.copyWith(layoutLocked: v)),
           ),
         ),
       ],
@@ -608,7 +607,8 @@ List<Widget> desktopSection(
 }
 
 /// How apps open from this distro. PHASE 6.
-FilterRow _launchRow(BuildContext context, WidgetRef ref, EffectiveTheme theme) {
+FilterRow _launchRow(
+    BuildContext context, WidgetRef ref, EffectiveTheme theme) {
   final notifier = ref.read(prefsProvider(theme.spec.id).notifier);
   return _animationRow(
     context: context,
@@ -673,7 +673,6 @@ List<FilterRow> _motionRows(
       follow: theme.prefs.dockEntrance == null,
       clear: () => notifier.edit((p) => p.clearing(dockEntrance: true)),
     ),
-
   ];
 }
 

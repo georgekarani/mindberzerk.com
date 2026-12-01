@@ -352,8 +352,7 @@ class _Counts extends ConsumerWidget {
                     AppIcon(entry: app, size: 24, showBadge: false),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: Text(app.label,
-                          style: _body(style)),
+                      child: Text(app.label, style: _body(style)),
                     ),
                     Text('$n', style: _sub(style)),
                   ],
@@ -392,7 +391,8 @@ List<(AppEntry, int)> notificationCounts(WidgetRef ref) {
   final rows = <(AppEntry, int)>[
     for (final a in apps)
       if (!hidden.contains(a.componentKey))
-        if (badgeFor(counts, a.packageName, a.userSerial) case final n when n > 0)
+        if (badgeFor(counts, a.packageName, a.userSerial) case final n
+            when n > 0)
           (a, n),
   ];
   // An app with several launcher activities appears once.
@@ -409,8 +409,9 @@ Future<void> openNotificationShade(
   WidgetRef ref,
   VoidCallback onLeave,
 ) async {
-  final ok =
-      await ref.read(launcherHostApiProvider).performGlobalAction('notifications');
+  final ok = await ref
+      .read(launcherHostApiProvider)
+      .performGlobalAction('notifications');
   if (ok) {
     onLeave();
   } else if (context.mounted) {

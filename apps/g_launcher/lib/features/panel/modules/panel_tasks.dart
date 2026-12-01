@@ -261,8 +261,7 @@ class _TaskButton extends ConsumerWidget {
         dragActive.set(true);
       },
       onDragEnd: (_) => dragActive.set(false),
-      onDraggableCanceled: (_, __) =>
-          dragActive.set(false),
+      onDraggableCanceled: (_, __) => dragActive.set(false),
       feedback: Material(
         color: Colors.transparent,
         child: Opacity(

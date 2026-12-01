@@ -113,8 +113,7 @@ class PocketEditBar extends ConsumerWidget {
             Icons.lock_outline,
             () {
               close();
-              final container =
-                  ProviderScope.containerOf(pill, listen: false);
+              final container = ProviderScope.containerOf(pill, listen: false);
               ref.read(deskletEditProvider.notifier).exit();
               writeLayoutLocked(container, true);
               pill.showMessage(pill.t('home.layoutLocked'));

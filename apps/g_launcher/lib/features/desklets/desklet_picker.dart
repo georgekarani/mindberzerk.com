@@ -194,25 +194,25 @@ class _WidgetPickerScreenState extends ConsumerState<_WidgetPickerScreen> {
     final reserved = _reservedCells();
     final after =
         _clearOfReserved(reserved, kind.defaultSpanX, kind.defaultSpanY)
-        ? DeskletLayout.placeAt(
-            before,
-            kindId: kind.id,
-            page: widget.page,
-            col: widget.col!,
-            row: widget.row!,
-            cols: theme.deskletCols,
-            rows: theme.deskletRows,
-            newId: newId,
-          )
-        : DeskletLayout.place(
-            before,
-            kindId: kind.id,
-            page: widget.page,
-            cols: theme.deskletCols,
-            rows: theme.deskletRows,
-            newId: newId,
-            blocked: reserved,
-          );
+            ? DeskletLayout.placeAt(
+                before,
+                kindId: kind.id,
+                page: widget.page,
+                col: widget.col!,
+                row: widget.row!,
+                cols: theme.deskletCols,
+                rows: theme.deskletRows,
+                newId: newId,
+              )
+            : DeskletLayout.place(
+                before,
+                kindId: kind.id,
+                page: widget.page,
+                cols: theme.deskletCols,
+                rows: theme.deskletRows,
+                newId: newId,
+                blocked: reserved,
+              );
 
     if (identical(after, before)) {
       context.showMessage(context.t('desklets.noRoomOnThis'));

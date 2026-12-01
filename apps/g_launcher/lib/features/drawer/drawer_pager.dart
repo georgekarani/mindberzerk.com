@@ -626,8 +626,7 @@ class _DrawerPagerState extends State<DrawerPager> {
             ),
             // The "+" has to be reachable even on a one-page drawer, which
             // is the one case the old `> 1` test hid.
-            if ((pageCount > 1 && widget.showDots) ||
-                widget.onAddPage != null)
+            if ((pageCount > 1 && widget.showDots) || widget.onAddPage != null)
               // Listens rather than reads. The dots are the only thing below
               // the pages that cares about the live offset, and a strip of six
               // circles is cheap to rebuild; the pages behind it are not.

@@ -286,7 +286,6 @@ class DistroPreview extends StatelessWidget {
       };
 }
 
-
 /// Terminal's desktop at any size: a prompt and a block cursor, scaled to the
 /// pane so a store thumbnail and setup's full screen read the same.
 class _Prompt extends StatelessWidget {

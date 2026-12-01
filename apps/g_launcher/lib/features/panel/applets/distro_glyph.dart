@@ -23,7 +23,6 @@ import '../../../engine/effective_theme.dart';
 
 export '../../../data/repositories/app_repository.dart' show kSettingsPackage;
 
-
 /// What a bare glyph was drawn with. [styleId] is `EffectiveTheme.iconCacheId`
 /// plus the pack generation, the same pair `AppIcon` keys on, so a pack change
 /// re-asks exactly when the drawing could have changed.

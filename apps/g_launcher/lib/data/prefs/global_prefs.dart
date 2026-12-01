@@ -423,7 +423,8 @@ class GlobalPrefs {
         if (monoFont != null) 'monoFont': monoFont,
         if (layoutLocked != null) 'layoutLocked': layoutLocked,
         if (contactsSearch != null) 'contactsSearch': contactsSearch,
-        if (notificationHistory != null) 'notificationHistory': notificationHistory,
+        if (notificationHistory != null)
+          'notificationHistory': notificationHistory,
         if (appLabels != null) 'appLabels': appLabels,
         if (badgeMuted != null) 'badgeMuted': badgeMuted!.toList()..sort(),
         if (iconOverrides != null) 'iconOverrides': iconOverrides,

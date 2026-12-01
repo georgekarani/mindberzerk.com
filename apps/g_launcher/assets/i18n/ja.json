@@ -1697,5 +1697,9 @@
   "settings.notificationHistory": "通知履歴",
   "notifHistory.open": "履歴を表示",
   "notifHistory.clear": "消去",
-  "notifHistory.empty": "通知はありません"
+  "notifHistory.empty": "通知はありません",
+  "home.style": "スタイル",
+  "home.makeHome": "ホームにする",
+  "home.homePage": "ホームページ",
+  "home.pageRemoved": "ページを削除しました"
 }

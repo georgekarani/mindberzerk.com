@@ -249,10 +249,10 @@ class _QueryDrawerState extends ConsumerState<QueryDrawer> {
                         onClose: () => closeApps(ref),
                         // Only for a plain search: an explicit command mode
                         // has its answer above and no apps to miss.
-                        empty: results.isEmpty &&
-                                ref.watchRoute(query).searchApps
-                            ? _Empty(theme: theme, query: query)
-                            : const SizedBox.shrink(),
+                        empty:
+                            results.isEmpty && ref.watchRoute(query).searchApps
+                                ? _Empty(theme: theme, query: query)
+                                : const SizedBox.shrink(),
                       ),
                     ),
                   ),

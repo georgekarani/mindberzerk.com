@@ -276,7 +276,8 @@ class _CursorState extends State<_Cursor> {
   // draws exactly the two frames that differ. Gated, so it stops with the app.
   static const _half = Duration(milliseconds: 530);
 
-  late final GatedTicker _blink = GatedTicker(_half, _flip, fireOnResume: false);
+  late final GatedTicker _blink =
+      GatedTicker(_half, _flip, fireOnResume: false);
   bool _on = true;
 
   @override

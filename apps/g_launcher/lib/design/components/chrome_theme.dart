@@ -653,10 +653,9 @@ class ChromeData {
     double panelRadius = 16,
   }) {
     final derived = ChromeColors.fromPalette(palette);
-    final colors = (family == ChromeFamily.pocket
-            ? derived.asIosGrouped()
-            : derived)
-        .withOpacity(opacity);
+    final colors =
+        (family == ChromeFamily.pocket ? derived.asIosGrouped() : derived)
+            .withOpacity(opacity);
     return ChromeData(
       colors: colors,
       opacity: opacity,

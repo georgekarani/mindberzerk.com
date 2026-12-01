@@ -442,7 +442,8 @@ class _AquaShellState extends ConsumerState<AquaShell> {
             if (layoutLockRefuses(host)) return;
             notifier.edit((p) {
               final page = ref.read(activeWorkspaceProvider);
-              final slot = HomeLayout.lastFreeSlot(p, page, capacity, theme.cols);
+              final slot =
+                  HomeLayout.lastFreeSlot(p, page, capacity, theme.cols);
               if (slot == null) return p;
               return HomeLayout.placeFolderAt(
                 p,

@@ -146,7 +146,8 @@ class _UpdatePromptState extends ConsumerState<UpdatePrompt> {
   /// The offer: the app's icon, one title, one line, two choices. Framed by
   /// [ThemedSheet], so it slides up on GNOME and iOS and opens as a window on
   /// the desktops whose own dialogs do.
-  static Future<bool?> _showOffer(BuildContext context) => ThemedSheet.show<bool>(
+  static Future<bool?> _showOffer(BuildContext context) =>
+      ThemedSheet.show<bool>(
         context,
         builder: (ctx) {
           final c = ChromeScope.of(ctx).colors;

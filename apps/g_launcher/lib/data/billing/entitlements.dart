@@ -196,7 +196,8 @@ final ownedSkusProvider = StreamProvider<Set<String>>((ref) {
     // Debug only: relocking everything must reach native now, not at Play's
     // next answer. A release build never takes this branch's push.
     if (kDebugMode) {
-      unawaited(ref.read(packActionsProvider).pushEntitlements(service.ownedNow));
+      unawaited(
+          ref.read(packActionsProvider).pushEntitlements(service.ownedNow));
     }
     return service.owned;
   }

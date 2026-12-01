@@ -53,7 +53,8 @@ class ClockDesklet extends ConsumerWidget {
     // tick's minute is behind the wall clock's, the wall clock wins.
     final tick = ref.watch(clockProvider).asData?.value;
     final wall = DateTime.now();
-    final now = tick == null || _minuteOf(wall) != _minuteOf(tick) ? wall : tick;
+    final now =
+        tick == null || _minuteOf(wall) != _minuteOf(tick) ? wall : tick;
 
     const kind = DeskletKinds.clock;
     final config = desklet.config;

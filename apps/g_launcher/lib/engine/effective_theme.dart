@@ -591,7 +591,8 @@ class EffectiveTheme {
     List<Color> wallpaperColors,
     ThemePalette base,
   ) {
-    final accent = _accentFor(spec, prefs, wallpaperColors, base) ?? base.accent;
+    final accent =
+        _accentFor(spec, prefs, wallpaperColors, base) ?? base.accent;
     return switch (prefs.iconTint) {
       'accent' => accent,
       'wallpaper' => wallpaperAccentFor(wallpaperColors, base.bar) ?? accent,
@@ -1469,8 +1470,8 @@ final effectiveThemeProvider = FutureProvider<EffectiveTheme>((ref) async {
         prefs.desklets,
       )) {
     await prefsNotifier.edit(
-          (p) => p.copyWith(desklets: const [], deskletsInitialized: false),
-        );
+      (p) => p.copyWith(desklets: const [], deskletsInitialized: false),
+    );
     if (!ref.mounted) return _superseded();
   }
 
@@ -1522,14 +1523,14 @@ final effectiveThemeProvider = FutureProvider<EffectiveTheme>((ref) async {
         // revert on the next cold start, re-laying the starter desktop over the
         // user's arrangement on every launch.
         .edit(
-          (p) => seeded.copyWith(
-            deskletsInitialized: true,
-            deskletSeedMark: StarterDesktop.seedMark(
-              starterSig,
-              seeded.desklets,
-            ),
-          ),
-        );
+      (p) => seeded.copyWith(
+        deskletsInitialized: true,
+        deskletSeedMark: StarterDesktop.seedMark(
+          starterSig,
+          seeded.desklets,
+        ),
+      ),
+    );
   }
 
   // ─── THE DOCK SEED, BEFORE THE ICONS ──────────────────────────────────
@@ -1566,13 +1567,13 @@ final effectiveThemeProvider = FutureProvider<EffectiveTheme>((ref) async {
       }
     }
     await prefsNotifier.edit(
-          (p) => HomeLayout.seedDock(
-            p,
-            packages: packages,
-            keyByPackage: keyByPackage,
-            capacity: effective.dockCapacity ?? 4,
-          ),
-        );
+      (p) => HomeLayout.seedDock(
+        p,
+        packages: packages,
+        keyByPackage: keyByPackage,
+        capacity: effective.dockCapacity ?? 4,
+      ),
+    );
     return effective;
   }
 

@@ -11,6 +11,7 @@ import '../../data/cdn/pack_auto_update.dart';
 import '../../data/cdn/pack_repository.dart';
 import '../../design/components/components.dart';
 import '../../design/tokens/typography.dart';
+import '../icons/icon_theme_screen.dart';
 import 'store_preview.dart';
 import 'store_shots.dart';
 import 'theme_actions.dart';
@@ -1171,7 +1172,34 @@ class _Header extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(context.t('themes.distros'), style: d.text.display),
+          // ─── DISTROS, AND ICONS ONE TAB OVER ─────────────────────────
+          //
+          // The desktop's Style action lands here, so the other half of
+          // "how it looks" has to be one tap away rather than in Settings.
+          // Two words in the title's own size, the quiet one a link: the
+          // reader sees where they are and where else they can go.
+          Wrap(
+            spacing: 18,
+            crossAxisAlignment: WrapCrossAlignment.end,
+            children: [
+              Text(context.t('themes.distros'), style: d.text.display),
+              Semantics(
+                button: true,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => Navigator.of(context).pushReplacement(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const IconThemeScreen(),
+                    ),
+                  ),
+                  child: Text(
+                    context.t('settings.icons'),
+                    style: d.text.display.copyWith(color: d.colors.textMuted),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );

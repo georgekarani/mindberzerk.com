@@ -83,8 +83,7 @@ final deskletGroupDragProvider =
   DeskletGroupDrag.new,
 );
 
-class DeskletGroupDrag
-    extends Notifier<({Set<String> ids, Offset offset})?> {
+class DeskletGroupDrag extends Notifier<({Set<String> ids, Offset offset})?> {
   @override
   ({Set<String> ids, Offset offset})? build() => null;
 

@@ -1697,5 +1697,9 @@
   "settings.notificationHistory": "通知記錄",
   "notifHistory.open": "查看記錄",
   "notifHistory.clear": "清除",
-  "notifHistory.empty": "沒有通知"
+  "notifHistory.empty": "沒有通知",
+  "home.style": "樣式",
+  "home.makeHome": "設為主頁",
+  "home.homePage": "主頁",
+  "home.pageRemoved": "已刪除頁面"
 }

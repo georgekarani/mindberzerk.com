@@ -1697,5 +1697,9 @@
   "settings.notificationHistory": "Lịch sử thông báo",
   "notifHistory.open": "Xem lịch sử",
   "notifHistory.clear": "Xóa",
-  "notifHistory.empty": "Không có thông báo"
+  "notifHistory.empty": "Không có thông báo",
+  "home.style": "Kiểu",
+  "home.makeHome": "Đặt làm trang chính",
+  "home.homePage": "Trang chính",
+  "home.pageRemoved": "Đã xóa trang"
 }

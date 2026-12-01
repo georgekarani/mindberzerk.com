@@ -602,8 +602,7 @@ class _FolderOverlayState extends ConsumerState<_FolderOverlay> {
                     locateIndex: () {
                       final target = ref.watch(locateTargetProvider);
                       if (target == null) return -1;
-                      return shown
-                          .indexWhere((m) => m.componentKey == target);
+                      return shown.indexWhere((m) => m.componentKey == target);
                     }(),
                   ),
 
@@ -1971,32 +1970,32 @@ Future<void> showFolderMemberMenu(
         entry: entry,
         anchor: anchor,
         rows: (ctx) => [
-        ThemedListRow(
-          icon: Icons.folder_off_outlined,
-          title: ctx.t('drawer.removeFromFolder'),
-          onTap: () {
-            Navigator.pop(ctx);
-            store.removeMember(ref, theme, folderId, entry.componentKey);
-          },
-        ),
-        // ─── MOVE, WHICH IS THE ONE VERB THE SHEET WAS MISSING ────────
-        //
-        // Remove takes an app OUT and leaves it loose. There was no way to say
-        // "this belongs in the other one", so moving meant remove, close the
-        // folder, find the app, open the target, add it. Five steps to express
-        // one intent.
-        //
-        // Placed after Remove because they are the same family of action and
-        // this is the gentler of the two: Move keeps the app filed somewhere,
-        // Remove does not.
-        ThemedListRow(
-          icon: Icons.drive_file_move_outline,
-          title: ctx.t('drawer.moveTo'),
-          onTap: () async {
-            Navigator.pop(ctx);
-            await _moveTo(context, ref, theme, folderId, entry);
-          },
-        ),
+          ThemedListRow(
+            icon: Icons.folder_off_outlined,
+            title: ctx.t('drawer.removeFromFolder'),
+            onTap: () {
+              Navigator.pop(ctx);
+              store.removeMember(ref, theme, folderId, entry.componentKey);
+            },
+          ),
+          // ─── MOVE, WHICH IS THE ONE VERB THE SHEET WAS MISSING ────────
+          //
+          // Remove takes an app OUT and leaves it loose. There was no way to say
+          // "this belongs in the other one", so moving meant remove, close the
+          // folder, find the app, open the target, add it. Five steps to express
+          // one intent.
+          //
+          // Placed after Remove because they are the same family of action and
+          // this is the gentler of the two: Move keeps the app filed somewhere,
+          // Remove does not.
+          ThemedListRow(
+            icon: Icons.drive_file_move_outline,
+            title: ctx.t('drawer.moveTo'),
+            onTap: () async {
+              Navigator.pop(ctx);
+              await _moveTo(context, ref, theme, folderId, entry);
+            },
+          ),
           if (shareRow(ctx, entry, extras) case final share?) share,
           if (canUninstall)
             ThemedListRow(

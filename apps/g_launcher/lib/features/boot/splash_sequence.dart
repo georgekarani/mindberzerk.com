@@ -226,7 +226,9 @@ class _SplashSequenceState extends State<SplashSequence>
   /// Turns completed so far at one turn a second, so a spinner keeps the same
   /// pace whatever duration the theme authored.
   double get _turns =>
-      _controller.value * widget.spec.durationMs / Duration.millisecondsPerSecond;
+      _controller.value *
+      widget.spec.durationMs /
+      Duration.millisecondsPerSecond;
 
   @override
   Widget build(BuildContext context) {
@@ -509,7 +511,8 @@ class _SplashSequenceState extends State<SplashSequence>
   /// The ground: the theme's own fill, else the distro's dark base.
   BoxDecoration _ground(SplashBackground? bg) {
     if (bg == null) return BoxDecoration(color: widget.background);
-    final colors = bg.colors.length == 1 ? [bg.colors.first, bg.colors.first] : bg.colors;
+    final colors =
+        bg.colors.length == 1 ? [bg.colors.first, bg.colors.first] : bg.colors;
     return switch (bg.fill) {
       SplashFill.solid => BoxDecoration(color: bg.colors.first),
       SplashFill.radial => BoxDecoration(
@@ -789,12 +792,24 @@ class _DecorPainter extends CustomPainter {
 
   /// Fixed star positions in unit space, so every boot draws the same sky.
   static const _stars = <(double, double, double)>[
-    (0.20, 0.30, 1.0), (0.70, 0.60, 1.0), (0.40, 0.80, 1.5),
-    (0.85, 0.20, 1.0), (0.12, 0.62, 0.8), (0.55, 0.14, 1.2),
-    (0.92, 0.48, 0.8), (0.30, 0.08, 0.9), (0.64, 0.88, 1.1),
-    (0.08, 0.90, 1.0), (0.48, 0.42, 0.7), (0.78, 0.74, 0.9),
-    (0.26, 0.50, 0.6), (0.95, 0.92, 1.2), (0.36, 0.22, 0.6),
-    (0.60, 0.34, 0.8), (0.16, 0.12, 1.1), (0.82, 0.36, 0.6),
+    (0.20, 0.30, 1.0),
+    (0.70, 0.60, 1.0),
+    (0.40, 0.80, 1.5),
+    (0.85, 0.20, 1.0),
+    (0.12, 0.62, 0.8),
+    (0.55, 0.14, 1.2),
+    (0.92, 0.48, 0.8),
+    (0.30, 0.08, 0.9),
+    (0.64, 0.88, 1.1),
+    (0.08, 0.90, 1.0),
+    (0.48, 0.42, 0.7),
+    (0.78, 0.74, 0.9),
+    (0.26, 0.50, 0.6),
+    (0.95, 0.92, 1.2),
+    (0.36, 0.22, 0.6),
+    (0.60, 0.34, 0.8),
+    (0.16, 0.12, 1.1),
+    (0.82, 0.36, 0.6),
   ];
 
   @override
@@ -848,8 +863,18 @@ class _Console extends StatelessWidget {
   static String _now() {
     const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     final t = DateTime.now();
     String two(int v) => v.toString().padLeft(2, '0');

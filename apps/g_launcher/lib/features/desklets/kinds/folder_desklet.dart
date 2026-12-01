@@ -528,7 +528,8 @@ class _TerminalListing extends StatelessWidget {
               children: [
                 TextSpan(
                   text: '~ ❯ ',
-                  style: TextStyle(color: p.accent, fontWeight: FontWeight.w700),
+                  style:
+                      TextStyle(color: p.accent, fontWeight: FontWeight.w700),
                 ),
                 TextSpan(
                   // Commands stay English, like `df -h`: it names a path.

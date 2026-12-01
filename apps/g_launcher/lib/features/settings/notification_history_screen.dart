@@ -12,7 +12,8 @@ import '../drawer/app_icon.dart';
 /// Open the notification history. PHASE 9.
 Future<void> openNotificationHistory(BuildContext context) =>
     Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const NotificationHistoryScreen()),
+      MaterialPageRoute<void>(
+          builder: (_) => const NotificationHistoryScreen()),
     );
 
 /// The last week of notifications, newest first, kept on the phone.
@@ -70,7 +71,8 @@ class NotificationHistoryScreen extends ConsumerWidget {
                 final title = r.title.isNotEmpty ? r.title : (app?.label ?? '');
                 return _HistoryRow(
                   icon: app == null
-                      ? Icon(Icons.notifications_none, color: d.colors.textMuted)
+                      ? Icon(Icons.notifications_none,
+                          color: d.colors.textMuted)
                       : AppIcon(entry: app, size: 32, showBadge: false),
                   title: title,
                   text: r.text,

@@ -73,8 +73,8 @@ abstract final class Jiggle {
         const tau = math.pi * 2;
         final dx = _amount * math.sin(tau * (s / _xPeriod + phase));
         final dy = _amount * math.sin(tau * (s / _yPeriod + phase * 1.37));
-        final angle = (_tilt / span) *
-            math.sin(tau * (s / _tiltPeriod + phase * 0.71));
+        final angle =
+            (_tilt / span) * math.sin(tau * (s / _tiltPeriod + phase * 0.71));
         return Transform.translate(
           offset: Offset(dx, dy),
           child: Transform.rotate(angle: angle, child: c),

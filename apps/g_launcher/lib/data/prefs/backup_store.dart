@@ -93,7 +93,8 @@ class BackupRecord {
   bool get carriesPhotos => photoCount > 0;
 
   /// Same test as [BackupSummary.isBlank], from the row's own counts.
-  bool get isBlank => themeCount == 0 && collectionCount == 0 && photoCount == 0;
+  bool get isBlank =>
+      themeCount == 0 && collectionCount == 0 && photoCount == 0;
 
   Map<String, dynamic> toJson() => {
         'id': id,

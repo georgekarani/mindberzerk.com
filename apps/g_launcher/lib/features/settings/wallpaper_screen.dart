@@ -763,6 +763,7 @@ abstract final class RotationSource {
   static const others = 'others';
   static const photos = 'photos';
   static const collections = 'collections';
+
   /// Every tab at once. The stored string predates the tabs, and kept its
   /// meaning: everything there is.
   static const all = 'all';
@@ -772,8 +773,7 @@ abstract final class RotationSource {
 
   /// True when [source] draws from collections: all of them or one.
   static bool isCollections(String? source) =>
-      source == collections ||
-      (source?.startsWith(collectionPrefix) ?? false);
+      source == collections || (source?.startsWith(collectionPrefix) ?? false);
 }
 
 /// Every other installed distro's wallpapers as one list, in catalogue order.
@@ -1059,13 +1059,16 @@ Future<void> pickLockMotion(BuildContext context, WidgetRef ref) async {
   final mb = await source.length() / (1024 * 1024);
   if (!context.mounted) return;
   if (mb > cap) {
-    context.showMessage(context.t('settings.thatVideoIsTooBig', {'mb': '$cap'}));
+    context
+        .showMessage(context.t('settings.thatVideoIsTooBig', {'mb': '$cap'}));
     return;
   }
   try {
     await source.copy((await lockMotionFile()).path);
   } catch (_) {
-    if (context.mounted) context.showMessage(context.t('settings.couldNotAddThat'));
+    if (context.mounted) {
+      context.showMessage(context.t('settings.couldNotAddThat'));
+    }
     return;
   }
   ref.invalidate(lockMotionProvider);
@@ -1094,9 +1097,6 @@ int motionSizeCapMb(BuildContext context) {
 final motionActiveProvider = FutureProvider<bool>((ref) async {
   return ref.read(launcherHostApiProvider).motionWallpaperActive();
 });
-
-
-
 
 /// Whether this app can read the user's photos, and which of them.
 ///
@@ -1261,9 +1261,6 @@ class _AddCard extends StatelessWidget {
     );
   }
 }
-
-
-
 
 /// What a motion wallpaper costs, and what size to give it.
 ///
@@ -1586,9 +1583,8 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
     // Exact length, not the fallback: an empty tab must not quietly rotate
     // the distro pool instead.
     final tabCount = switch (tab) {
-      _Source.distro => presets
-          .where((w) => !theme.prefs.wallpapersHidden.contains(w))
-          .length,
+      _Source.distro =>
+        presets.where((w) => !theme.prefs.wallpapersHidden.contains(w)).length,
       _Source.others => otherFiles.length,
       _Source.photos => mine.length,
       _Source.collections => [
@@ -1876,14 +1872,14 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             ThemedListRow(
-                icon: Icons.collections_outlined,
-                title: ctx.t('settings.rotateFrom'),
-                subtitle: rotationSourceLabel(rotationSource, collections),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  openSourcePicker();
-                },
-              ),
+              icon: Icons.collections_outlined,
+              title: ctx.t('settings.rotateFrom'),
+              subtitle: rotationSourceLabel(rotationSource, collections),
+              onTap: () {
+                Navigator.pop(ctx);
+                openSourcePicker();
+              },
+            ),
             // Shown only when a stash exists: native cannot always read the
             // phone's own wallpaper, so a restore is not always possible.
             FutureBuilder<bool>(
@@ -2000,7 +1996,9 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
                 title: context.t('settings.showMyPhotos'),
                 subtitle: context.t('settings.soYouCanPickWithout'),
                 onTap: () async {
-                  await ref.read(launcherHostApiProvider).requestGalleryAccess();
+                  await ref
+                      .read(launcherHostApiProvider)
+                      .requestGalleryAccess();
                   ref.invalidate(galleryAccessProvider);
                 },
               ),
@@ -2077,7 +2075,8 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
                     ),
             ),
             const Positioned.fill(
-              child: ColoredBox(color: Color(0x4D000000)), // theme-exempt: scrim
+              child:
+                  ColoredBox(color: Color(0x4D000000)), // theme-exempt: scrim
             ),
             CustomScrollView(
               slivers: [
@@ -2216,8 +2215,6 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
   }
 }
 
-
-
 /// A horizontal strip of wallpaper thumbnails. Empty renders a themed
 /// placeholder line rather than a gap.
 /// Forget one of the user's own wallpapers.
@@ -2275,8 +2272,6 @@ Future<void> _forget(
 
   if (context.mounted) context.showMessage(context.t('wallpaper.removed'));
 }
-
-
 
 class _Missing extends StatelessWidget {
   const _Missing(this.icon);
