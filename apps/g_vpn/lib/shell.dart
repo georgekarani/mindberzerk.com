@@ -16,6 +16,7 @@ import 'servers/servers_screen.dart';
 import 'tools/tools_screen.dart';
 import 'ui/add_server_sheet.dart';
 import 'update/app_update.dart';
+import 'update/review_prompt.dart';
 import 'vpn/tunnel_store.dart';
 import 'vpn/vpn_controller.dart';
 
@@ -93,6 +94,18 @@ class _ShellState extends ConsumerState<Shell> with WidgetsBindingObserver {
     ref.watch(alertWatcherProvider);
     // Play can deliver a purchase at any launch; listen from the start.
     ref.watch(billingProvider);
+    // The rating sheet: counts sessions that stayed up, and asks right after
+    // a connect once G VPN has proven itself. See `ReviewPrompt`.
+    ref.listen<VpnState>(vpnProvider, (prev, next) {
+      final was = prev?.phase;
+      if (was != VpnPhase.on && next.phase == VpnPhase.on) {
+        ReviewPrompt.connected();
+      }
+      final since = prev?.connectedAt;
+      if (was == VpnPhase.on && next.phase != VpnPhase.on && since != null) {
+        ReviewPrompt.sessionEnded(DateTime.now().difference(since));
+      }
+    });
 
     final body = switch (_tab) {
       0 => MeridianHome(
