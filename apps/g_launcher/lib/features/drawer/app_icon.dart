@@ -13,6 +13,7 @@ import '../../engine/effective_theme.dart';
 import '../../platform/launcher_api.g.dart';
 import '../../system/notification_badges.dart';
 import 'new_app_dot.dart';
+import '../../design/held_app.dart';
 
 /// Dart-side icon access.
 ///
@@ -204,7 +205,14 @@ class AppIcon extends ConsumerWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, WidgetRef ref) => HeldGlyph(
+        // Moves while this app's menu is open, dims while another's is.
+        // See held_app.dart.
+        componentKey: entry.componentKey,
+        child: _icon(context, ref),
+      );
+
+  Widget _icon(BuildContext context, WidgetRef ref) {
     final dpr = MediaQuery.devicePixelRatioOf(context);
 
     // A phone home draws each icon's artwork edge to edge (see

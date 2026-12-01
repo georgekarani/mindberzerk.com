@@ -1701,5 +1701,11 @@
   "home.style": "样式",
   "home.makeHome": "设为主页",
   "home.homePage": "主页",
-  "home.pageRemoved": "已删除页面"
+  "home.pageRemoved": "已删除页面",
+  "settings.heldApp": "长按的应用",
+  "held.bounce": "弹跳",
+  "held.pulse": "脉动",
+  "held.wiggle": "摇摆",
+  "held.lift": "抬起",
+  "held.none": "无"
 }

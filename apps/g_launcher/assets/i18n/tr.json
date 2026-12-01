@@ -1701,5 +1701,11 @@
   "home.style": "Stil",
   "home.makeHome": "Ana sayfa yap",
   "home.homePage": "Ana sayfa",
-  "home.pageRemoved": "Sayfa kaldırıldı"
+  "home.pageRemoved": "Sayfa kaldırıldı",
+  "settings.heldApp": "Basılı tutulan uygulama",
+  "held.bounce": "Zıplama",
+  "held.pulse": "Nabız",
+  "held.wiggle": "Sallanma",
+  "held.lift": "Kaldırma",
+  "held.none": "Yok"
 }

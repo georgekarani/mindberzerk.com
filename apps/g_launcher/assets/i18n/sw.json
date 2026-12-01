@@ -1584,5 +1584,11 @@
   "home.style": "Mtindo",
   "home.makeHome": "Ifanye ya nyumbani",
   "home.homePage": "Ukurasa wa nyumbani",
-  "home.pageRemoved": "Ukurasa umeondolewa"
+  "home.pageRemoved": "Ukurasa umeondolewa",
+  "settings.heldApp": "Programu iliyoshikiliwa",
+  "held.bounce": "Ruka",
+  "held.pulse": "Mapigo",
+  "held.wiggle": "Tikisa",
+  "held.lift": "Inua",
+  "held.none": "Hakuna"
 }

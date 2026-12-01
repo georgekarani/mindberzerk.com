@@ -293,6 +293,7 @@ Future<void> showDrawerAppMenu(
     chrome: chrome,
     anchor: anchor,
     width: 236,
+    held: entry.componentKey,
     title: entry.label,
     // The app's own icon, at the head of the panel. Identifies the subject
     // without the name having to be read, which on a 253-app drawer is the

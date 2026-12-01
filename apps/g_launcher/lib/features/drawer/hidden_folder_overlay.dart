@@ -289,6 +289,7 @@ class _HiddenFolderOverlayState extends ConsumerState<_HiddenFolderOverlay> {
       chrome: chrome,
       anchor: AnchoredMenu.anchorOf(cell),
       width: 236,
+      held: entry.componentKey,
       title: entry.label,
       leading: AppIcon(entry: entry, size: 30),
       onInfo: () => apps.openInfo(entry),

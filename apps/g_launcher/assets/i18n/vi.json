@@ -1701,5 +1701,11 @@
   "home.style": "Kiểu",
   "home.makeHome": "Đặt làm trang chính",
   "home.homePage": "Trang chính",
-  "home.pageRemoved": "Đã xóa trang"
+  "home.pageRemoved": "Đã xóa trang",
+  "settings.heldApp": "Ứng dụng đang giữ",
+  "held.bounce": "Nảy",
+  "held.pulse": "Nhịp",
+  "held.wiggle": "Lắc",
+  "held.lift": "Nâng",
+  "held.none": "Không"
 }

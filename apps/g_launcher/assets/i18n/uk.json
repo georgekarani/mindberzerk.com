@@ -1701,5 +1701,11 @@
   "home.style": "Стиль",
   "home.makeHome": "Зробити головною",
   "home.homePage": "Головна сторінка",
-  "home.pageRemoved": "Сторінку видалено"
+  "home.pageRemoved": "Сторінку видалено",
+  "settings.heldApp": "Утримуваний застосунок",
+  "held.bounce": "Стрибок",
+  "held.pulse": "Пульсація",
+  "held.wiggle": "Похитування",
+  "held.lift": "Підйом",
+  "held.none": "Немає"
 }

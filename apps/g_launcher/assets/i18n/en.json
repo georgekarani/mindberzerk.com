@@ -1746,5 +1746,11 @@
   "home.style": "Style",
   "home.makeHome": "Make this home",
   "home.homePage": "Home page",
-  "home.pageRemoved": "Page removed"
+  "home.pageRemoved": "Page removed",
+  "settings.heldApp": "Held app",
+  "held.bounce": "Bounce",
+  "held.pulse": "Pulse",
+  "held.wiggle": "Wiggle",
+  "held.lift": "Lift",
+  "held.none": "None"
 }

@@ -24,8 +24,10 @@ import '../../../system/contacts_search.dart';
 import '../../../system/notification_badges.dart';
 import '../../command/search_settings.dart';
 import '../folders_screen.dart';
+import '../held_app_settings.dart';
 import '../notification_history_screen.dart';
 import '../search_settings_screen.dart';
+import 'desktop_section.dart' show launchAnimationRow;
 import '../settings_rows.dart';
 import '../settings_sheets.dart';
 
@@ -793,6 +795,21 @@ List<Widget> applicationsSection(
 
     // ── Badges ─────────────────────────────────────────────────────
     //
+    // ─── MOTION: WHAT APPS DO WHEN YOU TOUCH THEM ─────────────────────────
+    //
+    // How an app opens and how it moves while you hold it are both about the
+    // app, not the desktop, so they live here together rather than one under
+    // Desktop and one nowhere obvious.
+    SettingsGroup(
+      key: const ValueKey('apps.motion'),
+      label: context.t('settings.motion'),
+      query: q,
+      rows: [
+        launchAnimationRow(context, ref, theme),
+        heldAppRow(context, ref, theme),
+      ],
+    ),
+
     // MOVED FROM APPEARANCE. A badge is not a look, it is a behaviour: it
     // says an app has something waiting. It belongs beside the drawer whose
     // tiles carry it, and the permission that makes it possible belongs

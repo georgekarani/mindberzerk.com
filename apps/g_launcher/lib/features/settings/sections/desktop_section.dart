@@ -257,15 +257,13 @@ List<Widget> desktopSection(
 
     // ── Motion ─────────────────────────────────────────────────────
     //
-    // How apps open gets a group of its own, not a place among the dock's
-    // motions: every distro launches apps, including the ones with no dock,
-    // which show no Dock group at all. PHASE 6.
+    // The desktop's own motion. How apps open and how a held app moves are
+    // about apps, so they live under Applications, Motion.
     SettingsGroup(
       key: const ValueKey('desk.motion'),
       label: context.t('settings.motion'),
       query: q,
       rows: [
-        _launchRow(context, ref, theme),
         // Panned by the pager; see wallpaper_pan.dart for the phones where
         // it correctly does nothing. PHASE 8.
         FilterRow(
@@ -607,7 +605,10 @@ List<Widget> desktopSection(
 }
 
 /// How apps open from this distro. PHASE 6.
-FilterRow _launchRow(
+///
+/// Public because it lives under Applications, Motion, beside the held app,
+/// and is built from this file's shared animation row.
+FilterRow launchAnimationRow(
     BuildContext context, WidgetRef ref, EffectiveTheme theme) {
   final notifier = ref.read(prefsProvider(theme.spec.id).notifier);
   return _animationRow(

@@ -1701,5 +1701,11 @@
   "home.style": "스타일",
   "home.makeHome": "홈으로 설정",
   "home.homePage": "홈 페이지",
-  "home.pageRemoved": "페이지 삭제됨"
+  "home.pageRemoved": "페이지 삭제됨",
+  "settings.heldApp": "길게 누른 앱",
+  "held.bounce": "바운스",
+  "held.pulse": "펄스",
+  "held.wiggle": "흔들기",
+  "held.lift": "들어올리기",
+  "held.none": "없음"
 }

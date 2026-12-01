@@ -163,6 +163,7 @@ MenuAction moreAction(
           chrome: appMenuChrome(theme),
           anchor: anchor,
           width: 236,
+          held: entry.componentKey,
           title: entry.label,
           rows: rows,
         );

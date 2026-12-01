@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:g_launcher/i18n/i18n.dart';
 
 import '../../engine/theme_spec.dart' show ChromeFamily;
+import '../held_app.dart';
 import 'chrome_theme.dart';
 import 'glass_panel.dart';
 import 'themed_list_row.dart';
@@ -215,7 +217,19 @@ class AnchoredMenu {
     double width = 240,
     bool below = preferBelow,
     String? barrierLabel,
+
+    /// The component key of the app this menu is about. While the menu is
+    /// open that app's icon moves and the others dim (see held_app.dart).
+    /// Null for menus about a folder, a widget or the desktop.
+    String? held,
   }) {
+    // The header's icon names the menu; it is not the app on the home screen,
+    // so it stays still.
+    final lead = leading == null ? null : HeldExempt(child: leading);
+    final container =
+        held == null ? null : ProviderScope.containerOf(context, listen: false);
+    if (held != null) container!.read(heldAppProvider.notifier).hold(held);
+
     return showGeneralDialog<void>(
       context: context,
       barrierDismissible: true,
@@ -291,7 +305,7 @@ class AnchoredMenu {
                     if (title != null)
                       _Header(
                         title: title,
-                        leading: leading,
+                        leading: lead,
                         chrome: chrome,
                         onInfo: onInfo,
                         menuContext: menuContext,
@@ -404,7 +418,10 @@ class AnchoredMenu {
           ),
         );
       },
-    );
+    ).whenComplete(() {
+      // Released however the menu closed: a row, the scrim, or back.
+      if (held != null) container!.read(heldAppProvider.notifier).release(held);
+    });
   }
 }
 

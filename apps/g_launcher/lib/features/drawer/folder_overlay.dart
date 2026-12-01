@@ -1866,6 +1866,7 @@ Future<void> showFolderMemberMenu(
     chrome: chrome,
     anchor: anchor,
     width: 236,
+    held: entry.componentKey,
     // A HEADER, which this menu never had.
     //
     // It opened straight onto its rows, which was defensible while it was

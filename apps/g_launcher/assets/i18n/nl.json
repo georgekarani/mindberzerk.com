@@ -1701,5 +1701,11 @@
   "home.style": "Stijl",
   "home.makeHome": "Maak dit start",
   "home.homePage": "Startpagina",
-  "home.pageRemoved": "Pagina verwijderd"
+  "home.pageRemoved": "Pagina verwijderd",
+  "settings.heldApp": "Vastgehouden app",
+  "held.bounce": "Stuiteren",
+  "held.pulse": "Pulseren",
+  "held.wiggle": "Wiebelen",
+  "held.lift": "Optillen",
+  "held.none": "Geen"
 }

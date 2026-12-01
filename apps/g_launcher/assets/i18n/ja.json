@@ -1701,5 +1701,11 @@
   "home.style": "スタイル",
   "home.makeHome": "ホームにする",
   "home.homePage": "ホームページ",
-  "home.pageRemoved": "ページを削除しました"
+  "home.pageRemoved": "ページを削除しました",
+  "settings.heldApp": "長押し中のアプリ",
+  "held.bounce": "バウンス",
+  "held.pulse": "パルス",
+  "held.wiggle": "揺れる",
+  "held.lift": "浮かせる",
+  "held.none": "なし"
 }

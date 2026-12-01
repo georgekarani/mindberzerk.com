@@ -1701,5 +1701,11 @@
   "home.style": "Estilo",
   "home.makeHome": "Definir como início",
   "home.homePage": "Página inicial",
-  "home.pageRemoved": "Página removida"
+  "home.pageRemoved": "Página removida",
+  "settings.heldApp": "App pressionado",
+  "held.bounce": "Saltar",
+  "held.pulse": "Pulsar",
+  "held.wiggle": "Balançar",
+  "held.lift": "Erguer",
+  "held.none": "Nenhuma"
 }

@@ -1701,5 +1701,11 @@
   "home.style": "Стиль",
   "home.makeHome": "Сделать главной",
   "home.homePage": "Главная страница",
-  "home.pageRemoved": "Страница удалена"
+  "home.pageRemoved": "Страница удалена",
+  "settings.heldApp": "Удерживаемое приложение",
+  "held.bounce": "Прыжок",
+  "held.pulse": "Пульсация",
+  "held.wiggle": "Покачивание",
+  "held.lift": "Подъём",
+  "held.none": "Нет"
 }

@@ -166,6 +166,7 @@ class _AquaShellState extends ConsumerState<AquaShell> {
       chrome: chrome,
       anchor: anchor,
       width: 244,
+      held: app.componentKey,
       title: app.label,
       onInfo: () => apps.openInfo(app),
       // The dock menu is the third panel carrying this strip, so it answers

@@ -1701,5 +1701,11 @@
   "home.style": "Gaya",
   "home.makeHome": "Jadikan beranda",
   "home.homePage": "Halaman beranda",
-  "home.pageRemoved": "Halaman dihapus"
+  "home.pageRemoved": "Halaman dihapus",
+  "settings.heldApp": "Aplikasi ditahan",
+  "held.bounce": "Pantul",
+  "held.pulse": "Denyut",
+  "held.wiggle": "Goyang",
+  "held.lift": "Angkat",
+  "held.none": "Tidak ada"
 }
