@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G Recovery Benchmark</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Tokens mirror apps/g_recovery/lib/app/theme/tokens.dart (one warm accent, Apple neutrals, Airbnb ink). */
+:root{
+  --ink:#F5F5F5; --panel:#FFFFFF; --panel-alt:#F2F2F2; --panel-high:#EBEBEB;
+  --line:#EBEBEB; --line-strong:#DDDDDD;
+  --text:#222222; --muted:#6A6A6A; --dim:#717171;
+  --accent:#D93D00; --on-accent:#FFFFFF; --accent-text:#C23500; --accent-soft:rgba(217,61,0,.12);
+  --success:#1E9E4A; --warning:#C77700; --danger:#D70015;
+  --cpu:#6E56CF; --ram:#0A84C6; --disk:#1E9E4A;
+  --page:#ECECEE; --frame:#111113;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ink:#000000; --panel:#1C1C1E; --panel-alt:#2C2C2E; --panel-high:#3A3A3C;
+    --line:#2C2C2E; --line-strong:#3A3A3C;
+    --text:#F5F5F7; --muted:#A1A1A6; --dim:#8E8E93;
+    --accent-text:#FF6A33; --accent-soft:rgba(217,61,0,.18);
+    --success:#30D158; --warning:#FF9F0A; --danger:#FF453A;
+    --cpu:#9E8CFF; --ram:#64D2FF; --disk:#30D158;
+    --page:#0B0B0C; --frame:#2A2A2D;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"]{
+  --ink:#000000; --panel:#1C1C1E; --panel-alt:#2C2C2E; --panel-high:#3A3A3C;
+  --line:#2C2C2E; --line-strong:#3A3A3C;
+  --text:#F5F5F7; --muted:#A1A1A6; --dim:#8E8E93;
+  --accent-text:#FF6A33; --accent-soft:rgba(217,61,0,.18);
+  --success:#30D158; --warning:#FF9F0A; --danger:#FF453A;
+  --cpu:#9E8CFF; --ram:#64D2FF; --disk:#30D158;
+  --page:#0B0B0C; --frame:#2A2A2D;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--page);color:var(--text);font-family:Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;padding:40px 16px 64px}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+header.page{max-width:1240px;margin:0 auto 32px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+header.page h1{font-size:32px;font-weight:800;letter-spacing:-.02em}
+header.page p{color:var(--muted);margin-top:6px;max-width:640px;line-height:1.5}
+.theme-btn{border:1px solid var(--line-strong);background:var(--panel);color:var(--text);border-radius:999px;padding:8px 16px;font:600 13px Inter,sans-serif;cursor:pointer}
+.stage{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:32px;justify-items:center}
+.cap{font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:12px;text-align:center}
+.phone{width:290px;height:610px;border-radius:44px;background:var(--frame);padding:10px;box-shadow:0 30px 60px rgba(0,0,0,.18)}
+.screen{width:100%;height:100%;border-radius:35px;background:var(--ink);overflow:hidden;display:flex;flex-direction:column;position:relative}
+.status{height:30px;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font:600 11px Inter,sans-serif;color:var(--text);flex:none}
+.cam{width:10px;height:10px;border-radius:50%;background:#000;position:absolute;top:10px;left:50%;transform:translateX(-50%)}
+.body{flex:1;overflow-y:auto;padding:6px 16px 20px;scrollbar-width:none}
+.body::-webkit-scrollbar{display:none}
+.nav{display:flex;align-items:center;gap:10px;padding:6px 0 14px}
+.nav h2{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.back{width:32px;height:32px;border-radius:50%;background:var(--panel);display:grid;place-items:center;box-shadow:var(--shadow);flex:none}
+.label{font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:18px 2px 8px}
+.card{background:var(--panel);border-radius:20px;box-shadow:var(--shadow);padding:16px}
+.hero{display:flex;gap:14px;align-items:center}
+.chip-art{width:64px;height:64px;border-radius:16px;background:var(--accent-soft);display:grid;place-items:center;flex:none}
+.hero h3{font-size:17px;font-weight:700;line-height:1.25}
+.hero p{font-size:12.5px;color:var(--muted);margin-top:3px}
+.rows .row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px;gap:10px}
+.rows .row:last-child{border-bottom:0}
+.rows .row span:first-child{color:var(--muted)}
+.rows .row span:last-child{font-weight:600;text-align:right}
+.clusters{display:flex;gap:4px;margin-top:12px}
+.core{flex:1;height:30px;border-radius:8px;display:grid;place-items:center;font:700 7.5px "JetBrains Mono",monospace;color:#fff;overflow:hidden}
+.legend{display:flex;gap:12px;margin-top:8px;font-size:11px;color:var(--muted);flex-wrap:wrap}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:0}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:14px;padding:15px;font:700 15px Inter,sans-serif;cursor:pointer;background:var(--accent);color:var(--on-accent)}
+.btn.ghost{background:var(--panel);color:var(--text);box-shadow:var(--shadow)}
+.btn:disabled{opacity:.55;cursor:default}
+.ring-wrap{display:grid;place-items:center;margin:8px 0 4px;position:relative}
+.ring-center{position:absolute;text-align:center}
+.ring-center .big{font:700 34px "JetBrains Mono",monospace;letter-spacing:-.02em}
+.ring-center .small{font-size:12px;color:var(--muted);margin-top:2px}
+.test{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.test:last-child{border-bottom:0}
+.ticon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none}
+.tmain{flex:1;min-width:0}
+.tname{font-size:13px;font-weight:600;display:flex;justify-content:space-between;gap:6px}
+.tname .v{font:700 12px "JetBrains Mono",monospace}
+.bar{height:6px;border-radius:3px;background:var(--panel-high);margin-top:7px;overflow:hidden}
+.bar>div{height:100%;width:0;border-radius:3px;transition:width .12s linear}
+.state{font-size:11px;color:var(--dim);margin-top:4px}
+.scoregrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.score{background:var(--panel);border-radius:18px;box-shadow:var(--shadow);padding:14px}
+.score .k{font:700 10px "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.score .n{font:700 26px "JetBrains Mono",monospace;margin-top:6px;letter-spacing:-.02em}
+.score .d{font-size:11px;color:var(--muted);margin-top:2px}
+.score.wide{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:5px;background:var(--accent-soft);color:var(--accent-text);border-radius:999px;padding:5px 10px;font:700 11px Inter,sans-serif}
+.hist{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:10px}
+.hist:last-child{border-bottom:0}
+.hist.sel{background:var(--accent-soft)}
+.hist .when{font-size:13px;font-weight:600}
+.hist .meta{font-size:11px;color:var(--muted);margin-top:2px}
+.hist .n{margin-left:auto;font:700 13px "JetBrains Mono",monospace}
+.empty{font-size:12.5px;color:var(--muted);padding:12px 4px;line-height:1.5}
+.pyr{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:4px}
+.tier{border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;color:#fff;transition:outline .2s}
+.tier .t{font:800 18px Inter,sans-serif;width:20px;flex:none;line-height:1.3}
+.tier .ph{display:flex;flex-wrap:wrap;gap:4px;flex:1;min-width:0}
+.tier .ph span{background:rgba(255,255,255,.18);border-radius:999px;padding:3px 8px;font-size:10.5px;font-weight:600;white-space:nowrap}
+.tier .ph span.me{background:#fff;color:#222;box-shadow:0 0 0 2px var(--accent)}
+.tier.here{outline:3px solid var(--accent);outline-offset:2px}
+.cmp .row{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:12px}
+.cmp .nm{width:104px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.cmp .nm.me{font-weight:700;color:var(--accent-text)}
+.cmp .b{flex:1;height:8px;border-radius:4px;background:var(--panel-high);overflow:hidden}
+.cmp .b div{height:100%;border-radius:4px;background:var(--dim)}
+.cmp .b div.me{background:var(--accent)}
+.cmp .v{width:44px;text-align:right;font:700 11px "JetBrains Mono",monospace}
+.note{font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:10px}
+.tabbar{flex:none;display:flex;justify-content:space-around;padding:8px 8px 14px;background:var(--panel);border-top:1px solid var(--line)}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:600;color:var(--dim)}
+.tab.on{color:var(--accent-text)}
+footer.notes{max-width:1240px;margin:40px auto 0;color:var(--muted);font-size:13px;line-height:1.6}
+footer.notes b{color:var(--text)}
+</style>
+</head>
+<body>
+<header class="page">
+  <div>
+    <h1>G Recovery Benchmark</h1>
+    <p>Mockup, Dec 3 2026. Four screens of one flow: the phone is detected and named, the tests run with live numbers, every run is saved to a history you can reopen, and the score is placed on a tier pyramid against top phones. Tap <b>Run benchmark</b> on screen 2.</p>
+  </div>
+  <button class="theme-btn" id="themeBtn">Toggle light / dark</button>
+</header>
+
+<main class="stage">
+  <!-- 1. Device -->
+  <section>
+    <div class="cap">1. Your device</div>
+    <div class="phone"><div class="screen"><div class="cam"></div>
+      <div class="status"><span>9:41</span><span>5G 84%</span></div>
+      <div class="body">
+        <div class="nav"><h2>Benchmark</h2></div>
+        <div class="card hero">
+          <div class="chip-art">
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.7" stroke-linecap="round"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>
+          </div>
+          <div>
+            <h3>Snapdragon 8 Gen 1</h3>
+            <p>Samsung Galaxy S22 (SM-S901B)</p>
+            <span class="pill" style="margin-top:8px">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg>Detected</span>
+          </div>
+        </div>
+        <div class="label">CPU, 8 cores in 3 clusters</div>
+        <div class="card">
+          <div class="clusters">
+            <div class="core" style="background:var(--accent)">X2</div>
+            <div class="core" style="background:var(--cpu)">A710</div><div class="core" style="background:var(--cpu)">A710</div><div class="core" style="background:var(--cpu)">A710</div>
+            <div class="core" style="background:var(--dim)">A510</div><div class="core" style="background:var(--dim)">A510</div><div class="core" style="background:var(--dim)">A510</div><div class="core" style="background:var(--dim)">A510</div>
+          </div>
+          <div class="legend"><span><i style="background:var(--accent)"></i>1 x 3.00 GHz</span><span><i style="background:var(--cpu)"></i>3 x 2.50 GHz</span><span><i style="background:var(--dim)"></i>4 x 1.80 GHz</span></div>
+        </div>
+        <div class="label">Hardware</div>
+        <div class="card rows">
+          <div class="row"><span>Process</span><span>Samsung 4 nm</span></div>
+          <div class="row"><span>GPU</span><span>Adreno 730</span></div>
+          <div class="row"><span>Memory</span><span class="mono">8 GB LPDDR5</span></div>
+          <div class="row"><span>Storage</span><span class="mono">128 GB UFS 3.1</span></div>
+          <div class="row"><span>Android</span><span>16, One UI 8</span></div>
+          <div class="row"><span>Temperature</span><span class="mono">31.4 C</span></div>
+        </div>
+        <p class="note">Read on device from /proc/cpuinfo, the cpufreq tables and Build. Nothing is uploaded.</p>
+      </div>
+      <div class="tabbar">
+        <div class="tab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</div>
+        <div class="tab on"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 14l4-4"/><path d="M3.3 17a9 9 0 1 1 17.4 0"/></svg>Benchmark</div>
+        <div class="tab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- 2. Run -->
+  <section>
+    <div class="cap">2. Run the tests</div>
+    <div class="phone"><div class="screen"><div class="cam"></div>
+      <div class="status"><span>9:42</span><span>5G 84%</span></div>
+      <div class="body">
+        <div class="nav"><h2>Running</h2></div>
+        <div class="card">
+          <div class="ring-wrap">
+            <svg width="190" height="190" viewBox="0 0 190 190">
+              <circle cx="95" cy="95" r="80" fill="none" stroke="var(--panel-high)" stroke-width="14"/>
+              <circle id="ring" cx="95" cy="95" r="80" fill="none" stroke="var(--accent)" stroke-width="14" stroke-linecap="round"
+                stroke-dasharray="502.65" stroke-dashoffset="502.65" transform="rotate(-90 95 95)"/>
+            </svg>
+            <div class="ring-center"><div class="big" id="pct">0%</div><div class="small" id="stageName">Ready to run</div></div>
+          </div>
+        </div>
+        <div class="label">Tests</div>
+        <div class="card" id="tests"></div>
+        <div style="margin-top:16px"><button class="btn" id="runBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>Run benchmark</button></div>
+        <p class="note">About 40 seconds in the app. Keep the screen on and the phone off the charger for a fair score.</p>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- 3. Results + history -->
+  <section>
+    <div class="cap">3. Results, saved</div>
+    <div class="phone"><div class="screen"><div class="cam"></div>
+      <div class="status"><span>9:43</span><span>5G 83%</span></div>
+      <div class="body">
+        <div class="nav"><h2>Results</h2></div>
+        <div id="resultView"></div>
+        <div class="label">History</div>
+        <div class="card" id="history" style="padding:6px 12px"></div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- 4. Tier -->
+  <section>
+    <div class="cap">4. Where it ranks</div>
+    <div class="phone"><div class="screen"><div class="cam"></div>
+      <div class="status"><span>9:43</span><span>5G 83%</span></div>
+      <div class="body">
+        <div class="nav"><h2>Ranking</h2></div>
+        <div class="card" style="text-align:center;padding:14px">
+          <div class="label" style="margin:0 0 4px">Your tier</div>
+          <div id="tierHead" style="font-size:20px;font-weight:800">Run a test first</div>
+          <div id="tierSub" class="note" style="margin-top:4px"></div>
+        </div>
+        <div class="label">Top phones, 2025 to 2026</div>
+        <div class="pyr" id="pyramid"></div>
+        <div class="label">Multi-core vs flagships</div>
+        <div class="card cmp" id="cmp"></div>
+        <p class="note">Reference scores are typical published Geekbench 6 style results, shipped with the app and updated with it. Mockup values.</p>
+      </div>
+    </div></div>
+  </section>
+</main>
+
+<footer class="notes">
+  <p><b>Design notes.</b> Tokens follow <span class="mono">lib/app/theme/tokens.dart</span>: one warm accent (D93D00) for the primary action and the user's own phone, Apple neutral surfaces, Airbnb ink and grey for text, Inter for words and JetBrains Mono for every number and section label. Rounded 20 px cards with soft shadows, no gradients. The run is simulated here; in the app each stage is a real workload (integer and float kernels per cluster, a memory copy for bandwidth, sequential and random file I/O in the cache dir).</p>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var root = document.documentElement;
+  document.getElementById("themeBtn").addEventListener("click", function () {
+    var dark = root.getAttribute("data-theme") === "dark" ||
+      (!root.getAttribute("data-theme") && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    root.setAttribute("data-theme", dark ? "light" : "dark");
+  });
+
+  var ICON = {
+    cpu: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>',
+    ram: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="2" y="7" width="20" height="10" rx="1.5"/><path d="M6 11v2M10 11v2M14 11v2M18 11v2M5 17v3M19 17v3"/></svg>',
+    disk: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>'
+  };
+
+  // Stages: name, kind, unit, typical S22 value, how the live number is shown.
+  var STAGES = [
+    { id: "single", name: "CPU single-core", kind: "cpu", unit: "pts", base: 1710, dur: 3200 },
+    { id: "multi",  name: "CPU multi-core",  kind: "cpu", unit: "pts", base: 4120, dur: 3800 },
+    { id: "mem",    name: "Memory bandwidth", kind: "ram", unit: "GB/s", base: 38.6, dur: 2600, dec: 1 },
+    { id: "read",   name: "Storage read",     kind: "disk", unit: "MB/s", base: 1840, dur: 2200 },
+    { id: "write",  name: "Storage write",    kind: "disk", unit: "MB/s", base: 1020, dur: 2200 }
+  ];
+  var COLOR = { cpu: "var(--cpu)", ram: "var(--ram)", disk: "var(--disk)" };
+
+  var testsEl = document.getElementById("tests");
+  STAGES.forEach(function (s) {
+    var row = document.createElement("div");
+    row.className = "test";
+    row.innerHTML = '<div class="ticon" style="background:' + COLOR[s.kind] + '">' + ICON[s.kind] + '</div>' +
+      '<div class="tmain"><div class="tname"><span>' + s.name + '</span><span class="v" id="v-' + s.id + '">-</span></div>' +
+      '<div class="bar"><div id="b-' + s.id + '" style="background:' + COLOR[s.kind] + '"></div></div>' +
+      '<div class="state" id="s-' + s.id + '">Waiting</div></div>';
+    testsEl.appendChild(row);
+  });
+
+  function fmt(v, dec) { return dec ? v.toFixed(dec) : Math.round(v).toLocaleString("en-US"); }
+
+  // ---------- history (localStorage, guarded) ----------
+  var KEY = "grecovery_bench_history_v1";
+  function loadHist() {
+    try { var raw = localStorage.getItem(KEY); var a = raw ? JSON.parse(raw) : []; return Array.isArray(a) ? a : []; }
+    catch (e) { return memHist; }
+  }
+  var memHist = [];
+  function saveHist(list) {
+    memHist = list;
+    try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) { /* private mode: keep in memory */ }
+  }
+  function overall(r) { return Math.round(r.single * 0.35 + r.multi * 0.45 + r.mem * 12 + (r.read + r.write) * 0.08); }
+
+  // ---------- reference phones ----------
+  var PHONES = [
+    { n: "iPhone 17 Pro", s: 3900, m: 10100 },
+    { n: "Galaxy S26 Ultra", s: 3750, m: 11300 },
+    { n: "OnePlus 15", s: 3700, m: 11000 },
+    { n: "Xiaomi 17 Pro", s: 3650, m: 10700 },
+    { n: "Galaxy S25 Ultra", s: 3100, m: 9800 },
+    { n: "iPhone 16", s: 3350, m: 8300 },
+    { n: "Pixel 10 Pro", s: 2400, m: 6600 },
+    { n: "Galaxy S24", s: 2150, m: 6800 },
+    { n: "Pixel 9", s: 1950, m: 4700 },
+    { n: "Galaxy S23", s: 2000, m: 5300 },
+    { n: "Nothing Phone 3a", s: 1150, m: 3300 },
+    { n: "Galaxy A56", s: 1300, m: 3900 },
+    { n: "Pixel 8a", s: 1650, m: 4100 },
+    { n: "Galaxy A16", s: 900, m: 2300 },
+    { n: "Moto G 2025", s: 800, m: 2000 },
+    { n: "Redmi 15C", s: 450, m: 1400 }
+  ];
+  var TIERS = [
+    { t: "S", min: 10000, w: 62, c: "#D93D00" },
+    { t: "A", min: 7500,  w: 74, c: "#C2570C" },
+    { t: "B", min: 4600,  w: 84, c: "#6E56CF" },
+    { t: "C", min: 3000,  w: 92, c: "#0A84C6" },
+    { t: "D", min: 0,     w: 100, c: "#5F6B73" }
+  ];
+  function tierOf(multi) { for (var i = 0; i < TIERS.length; i++) if (multi >= TIERS[i].min) return TIERS[i]; return TIERS[TIERS.length - 1]; }
+
+  var selected = null;
+
+  function renderResult(r) {
+    var el = document.getElementById("resultView");
+    if (!r) {
+      el.innerHTML = '<div class="card empty">No runs yet. Run the benchmark on screen 2 and the scores land here, saved on the phone.</div>';
+      return;
+    }
+    var d = new Date(r.at);
+    el.innerHTML =
+      '<div class="scoregrid">' +
+      '<div class="score wide"><div><div class="k">Overall</div><div class="n">' + fmt(overall(r)) + '</div><div class="d">' +
+      d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + ", " + d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) +
+      '</div></div><span class="pill">Tier ' + tierOf(r.multi).t + '</span></div>' +
+      card("Single-core", fmt(r.single), "pts") + card("Multi-core", fmt(r.multi), "pts") +
+      card("Memory", fmt(r.mem, 1), "GB/s") + card("Storage", fmt(r.read), "MB/s read, " + fmt(r.write) + " write") +
+      '</div>';
+    function card(k, n, d) { return '<div class="score"><div class="k">' + k + '</div><div class="n">' + n + '</div><div class="d">' + d + '</div></div>'; }
+  }
+
+  function renderHistory() {
+    var list = loadHist();
+    var el = document.getElementById("history");
+    if (!list.length) { el.innerHTML = '<div class="empty">Every run is kept here so you can compare after an update or a factory reset.</div>'; return; }
+    el.innerHTML = "";
+    list.slice().reverse().forEach(function (r) {
+      var d = new Date(r.at);
+      var row = document.createElement("div");
+      row.className = "hist" + (selected && selected.at === r.at ? " sel" : "");
+      row.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--dim)" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' +
+        '<div><div class="when">' + d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) + '</div>' +
+        '<div class="meta">' + d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) + ", " + fmt(r.single) + " / " + fmt(r.multi) + '</div></div>' +
+        '<div class="n">' + fmt(overall(r)) + '</div>';
+      row.addEventListener("click", function () { selected = r; renderResult(r); renderHistory(); renderTier(r); });
+      el.appendChild(row);
+    });
+  }
+
+  function renderTier(r) {
+    var me = r ? { n: "Your Galaxy S22", s: r.single, m: r.multi, me: true } : null;
+    var pyr = document.getElementById("pyramid");
+    pyr.innerHTML = "";
+    var mine = me ? tierOf(me.m) : null;
+    TIERS.forEach(function (t, i) {
+      var next = i === 0 ? Infinity : TIERS[i - 1].min;
+      var names = PHONES.filter(function (p) { return p.m >= t.min && p.m < next; });
+      if (me && mine === t) names = names.concat([me]);
+      var div = document.createElement("div");
+      div.className = "tier" + (mine === t ? " here" : "");
+      div.style.width = t.w + "%";
+      div.style.background = t.c;
+      div.innerHTML = '<div class="t">' + t.t + '</div><div class="ph">' +
+        names.map(function (p) { return '<span class="' + (p.me ? "me" : "") + '">' + p.n + '</span>'; }).join("") + '</div>';
+      pyr.appendChild(div);
+    });
+    document.getElementById("tierHead").textContent = me ? "Tier " + mine.t + ", " + fmt(me.m) + " multi-core" : "Run a test first";
+    var faster = me ? PHONES.filter(function (p) { return p.m < me.m; }).length : 0;
+    document.getElementById("tierSub").textContent = me ? "Faster than " + faster + " of " + PHONES.length + " reference phones. Top phones score about " + Math.round(11300 / me.m * 10) / 10 + "x higher on multi-core." : "";
+
+    var cmp = document.getElementById("cmp");
+    var rows = [PHONES[1], PHONES[0], PHONES[6], PHONES[9]];
+    if (me) rows.push(me);
+    rows.sort(function (a, b) { return b.m - a.m; });
+    var max = rows[0].m;
+    cmp.innerHTML = rows.map(function (p) {
+      return '<div class="row"><div class="nm' + (p.me ? " me" : "") + '">' + (p.me ? "Your S22" : p.n) + '</div><div class="b"><div class="' + (p.me ? "me" : "") +
+        '" style="width:' + (p.m / max * 100).toFixed(1) + '%"></div></div><div class="v">' + fmt(p.m) + '</div></div>';
+    }).join("");
+  }
+
+  // ---------- run ----------
+  var ring = document.getElementById("ring");
+  var C = 502.65;
+  var running = false;
+
+  function setRing(f) { ring.setAttribute("stroke-dashoffset", (C * (1 - f)).toFixed(2)); document.getElementById("pct").textContent = Math.round(f * 100) + "%"; }
+
+  function run() {
+    if (running) return;
+    running = true;
+    var btn = document.getElementById("runBtn");
+    btn.disabled = true;
+    btn.lastChild.textContent = "Running";
+    var total = STAGES.reduce(function (a, s) { return a + s.dur; }, 0);
+    var result = { at: Date.now() };
+    var done = 0, idx = 0;
+    STAGES.forEach(function (s) {
+      document.getElementById("v-" + s.id).textContent = "-";
+      document.getElementById("b-" + s.id).style.width = "0";
+      document.getElementById("s-" + s.id).textContent = "Waiting";
+    });
+
+    function stage() {
+      if (idx >= STAGES.length) return finish();
+      var s = STAGES[idx];
+      var target = s.base * (0.95 + Math.random() * 0.08);
+      var t0 = performance.now();
+      document.getElementById("stageName").textContent = s.name;
+      document.getElementById("s-" + s.id).textContent = "Running";
+      function frame(now) {
+        var k = Math.min(1, (now - t0) / s.dur);
+        var jitter = k < 1 ? (Math.random() - 0.5) * 0.06 * target : 0;
+        var shown = target * (0.4 + 0.6 * Math.sqrt(k)) + jitter;
+        document.getElementById("v-" + s.id).textContent = fmt(Math.max(0, shown), s.dec) + " " + s.unit;
+        document.getElementById("b-" + s.id).style.width = (k * 100) + "%";
+        setRing((done + s.dur * k) / total);
+        if (k < 1) { requestAnimationFrame(frame); return; }
+        result[s.id] = s.dec ? Math.round(target * 10) / 10 : Math.round(target);
+        document.getElementById("v-" + s.id).textContent = fmt(result[s.id], s.dec) + " " + s.unit;
+        document.getElementById("s-" + s.id).textContent = "Done";
+        done += s.dur; idx++;
+        stage();
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function finish() {
+      document.getElementById("stageName").textContent = "Saved to history";
+      var list = loadHist();
+      list.push(result);
+      if (list.length > 20) list = list.slice(-20);
+      saveHist(list);
+      selected = result;
+      renderResult(result); renderHistory(); renderTier(result);
+      running = false;
+      btn.disabled = false;
+      btn.lastChild.textContent = "Run again";
+    }
+    stage();
+  }
+
+  document.getElementById("runBtn").addEventListener("click", run);
+
+  var hist = loadHist();
+  selected = hist.length ? hist[hist.length - 1] : null;
+  renderResult(selected); renderHistory(); renderTier(selected);
+})();
+</script>
+</body>
+</html>
