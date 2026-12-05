@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:g_launcher/i18n/i18n.dart';
 
+import '../../../data/prefs/launcher_prefs.dart' show kNoIconPack;
 import '../../../data/prefs/layout_preset.dart';
 import '../../../data/prefs/prefs_repository.dart';
 import '../../../data/repositories/app_repository.dart';
@@ -35,13 +36,17 @@ String _iconsLong(EffectiveTheme theme) {
     return tr('settings.anInstalledPackOver');
   }
   final hero = theme.prefs.iconPackId;
+  // The sentinel is "no pack at all", never a name to show.
+  if (hero == kNoIconPack) return tr('icons.original');
   if (hero != null) return tr('settings.iconThemeNamed', {'name': hero});
   return tr('settings.theDistrosOwnIcons');
 }
 
 String _iconsShort(EffectiveTheme theme) {
   if (theme.prefs.systemIconPack != null) return tr('settings.custom');
-  return theme.prefs.iconPackId ?? tr('settings.distro');
+  final hero = theme.prefs.iconPackId;
+  if (hero == kNoIconPack) return tr('icons.original');
+  return hero ?? tr('settings.distro');
 }
 
 /// The trailing label on a font row.
