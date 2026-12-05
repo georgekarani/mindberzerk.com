@@ -245,7 +245,7 @@ class _EditBodyState extends ConsumerState<_EditBody> {
     // read as controls; the other distros keep their own flat rows.
     final grouped =
         (SheetLookScope.of(context) ?? SettingsLook.resolve(context)) ==
-        SettingsLook.grouped;
+            SettingsLook.grouped;
     Widget section(List<Widget> rows) {
       if (grouped) return ThemedListCard(children: rows);
       return Column(

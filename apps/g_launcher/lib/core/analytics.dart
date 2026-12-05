@@ -60,16 +60,16 @@ class Analytics {
   /// counting a string means a CASE in every query, and the C10 coverage work
   /// reads these numerically.
   static Map<String, Object> _coerce(Map<String, Object> params) => {
-    for (final e in params.entries)
-      e.key: switch (e.value) {
-        final bool b => b ? 1 : 0,
-        final String v => v,
-        final num v => v,
-        // A future caller passing something exotic gets a readable string
-        // rather than a dropped event. Still wrong, still visible.
-        final Object v => v.toString(),
-      },
-  };
+        for (final e in params.entries)
+          e.key: switch (e.value) {
+            final bool b => b ? 1 : 0,
+            final String v => v,
+            final num v => v,
+            // A future caller passing something exotic gets a readable string
+            // rather than a dropped event. Still wrong, still visible.
+            final Object v => v.toString(),
+          },
+      };
 
   /// The user reached the home-role step and pressed Next.
   ///
@@ -80,14 +80,16 @@ class Analytics {
   static Future<void> homeRolePrompt({
     required int attempt,
     required bool granted,
-  }) => _log('setup_home_role', {'attempt': attempt, 'granted': granted});
+  }) =>
+      _log('setup_home_role', {'attempt': attempt, 'granted': granted});
 
   /// Setup finished. [granted] records whether they ever gave us the role, so
   /// the completion rate can be read against the funnel above.
   static Future<void> setupComplete({
     required String themeId,
     required bool granted,
-  }) => _log('setup_complete', {'theme': themeId, 'home_role': granted});
+  }) =>
+      _log('setup_complete', {'theme': themeId, 'home_role': granted});
 
   /// A distro was chosen. Tells us which themes are worth building next, and
   /// later which are worth charging for.

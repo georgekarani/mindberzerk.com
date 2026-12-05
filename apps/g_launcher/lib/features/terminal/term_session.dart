@@ -78,15 +78,16 @@ class TermSessionState {
     int? runCount,
     bool? busy,
     Set<String>? unwired,
-  }) => TermSessionState(
-    cwd: cwd ?? this.cwd,
-    blocks: blocks ?? this.blocks,
-    history: history ?? this.history,
-    aliases: aliases ?? this.aliases,
-    runCount: runCount ?? this.runCount,
-    busy: busy ?? this.busy,
-    unwired: unwired ?? this.unwired,
-  );
+  }) =>
+      TermSessionState(
+        cwd: cwd ?? this.cwd,
+        blocks: blocks ?? this.blocks,
+        history: history ?? this.history,
+        aliases: aliases ?? this.aliases,
+        runCount: runCount ?? this.runCount,
+        busy: busy ?? this.busy,
+        unwired: unwired ?? this.unwired,
+      );
 }
 
 const int kTeachingRuns = 8;

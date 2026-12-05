@@ -67,13 +67,13 @@ class AquaMenuBar extends StatelessWidget {
   /// [palette] as a clear bar draws it: white ink whatever the mode, because
   /// the bar sits on a photograph rather than on a surface of its own.
   static ThemePalette clearPalette(ThemePalette p) => ThemePalette(
-    bgTop: p.bgTop,
-    bgBottom: p.bgBottom,
-    bar: p.bar,
-    dock: p.dock,
-    accent: p.accent,
-    onDark: const Color(0xFFFFFFFF),
-  );
+        bgTop: p.bgTop,
+        bgBottom: p.bgBottom,
+        bar: p.bar,
+        dock: p.dock,
+        accent: p.accent,
+        onDark: const Color(0xFFFFFFFF),
+      );
 
   /// A clear bar's height. Taller than the frosted strip, because its two
   /// buttons are the only targets on it and both have to take a thumb.

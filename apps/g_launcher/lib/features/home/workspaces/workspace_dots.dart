@@ -234,9 +234,8 @@ class _Dot extends StatelessWidget {
               gradient: isActive && gradient.length >= 2
                   ? LinearGradient(
                       colors: gradient,
-                      begin: vertical
-                          ? Alignment.topCenter
-                          : Alignment.centerLeft,
+                      begin:
+                          vertical ? Alignment.topCenter : Alignment.centerLeft,
                       end: vertical
                           ? Alignment.bottomCenter
                           : Alignment.centerRight,

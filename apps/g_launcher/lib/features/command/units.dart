@@ -72,16 +72,16 @@ abstract final class Units {
   }
 
   static double _toKelvin(double v, String sym) => switch (sym) {
-    '°C' => v + 273.15,
-    '°F' => (v - 32) * 5 / 9 + 273.15,
-    _ => v,
-  };
+        '°C' => v + 273.15,
+        '°F' => (v - 32) * 5 / 9 + 273.15,
+        _ => v,
+      };
 
   static double _fromKelvin(double k, String sym) => switch (sym) {
-    '°C' => k - 273.15,
-    '°F' => (k - 273.15) * 9 / 5 + 32,
-    _ => k,
-  };
+        '°C' => k - 273.15,
+        '°F' => (k - 273.15) * 9 / 5 + 32,
+        _ => k,
+      };
 
   static final Map<String, _Unit> _byAlias = _build();
 

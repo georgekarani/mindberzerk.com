@@ -32,8 +32,8 @@ abstract final class ChromeIcons {
   /// Encode a glyph choice. [plate] null or `none` stores the glyph bare.
   static String glyph(String id, {String? plate}) =>
       plate == null || plate == ChromePlate.none
-      ? '$_glyph$id'
-      : '$_glyph$id;$_plate$plate';
+          ? '$_glyph$id'
+          : '$_glyph$id;$_plate$plate';
 
   /// Encode a photo choice. [path] is a file this app owns.
   static String image(String path) => '$_image$path';

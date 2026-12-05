@@ -58,13 +58,12 @@ enum SshPhase {
 /// of a person dismissing a sheet: silence is not consent.
 typedef SshPasswordPrompt = Future<String?> Function(SshHost host);
 
-typedef SshHostKeyPrompt =
-    Future<bool> Function(
-      SshHost host,
-      String keyType,
-      String fingerprint,
-      HostKeyVerdict verdict,
-    );
+typedef SshHostKeyPrompt = Future<bool> Function(
+  SshHost host,
+  String keyType,
+  String fingerprint,
+  HostKeyVerdict verdict,
+);
 
 /// A live connection.
 ///
@@ -188,8 +187,7 @@ class SshConnection {
             // A dialog at this moment is a button someone taps to make the
             // error go away, which is exactly the wrong outcome.
             aborted = true;
-            failure =
-                'Host key for ${host.host} has CHANGED.\n'
+            failure = 'Host key for ${host.host} has CHANGED.\n'
                 'Someone could be impersonating the server, or it was '
                 'rebuilt.\n'
                 'Nothing was sent. Remove the saved key to connect anyway.';
@@ -327,7 +325,7 @@ class SshConnection {
       return host.user.isEmpty
           ? 'Authentication failed. This host has no username saved.'
           : 'Authentication failed for ${host.user}. Wrong password, or the '
-                'server does not allow password login.';
+              'server does not allow password login.';
     }
     if (s.contains('closed') || s.contains('reset')) {
       return 'The server closed the connection during the handshake.';

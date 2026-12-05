@@ -94,6 +94,15 @@ data class IconStyle(
      * renderer never otherwise recolours.
      */
     val iconTint: Int? = null,
+
+    /**
+     * A Studio style id (see [StudioStyles]), or null for none. When set, the
+     * brand, category and generated tiers draw through [StudioRenderer].
+     */
+    val studioStyle: String? = null,
+
+    /** The distro's accent, ARGB, for styles made from it (Material You). */
+    val studioAccent: Int? = null,
 )
 
 /**
@@ -681,7 +690,7 @@ class IconRenderer {
         drawable.colorFilter = previousFilter
     }
 
-    private fun maskPath(style: IconStyle, size: Int): Path {
+    internal fun maskPath(style: IconStyle, size: Int): Path {
         val s = size.toFloat()
         val path = Path()
         val rect = RectF(0f, 0f, s, s)

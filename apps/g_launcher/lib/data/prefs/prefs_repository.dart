@@ -217,9 +217,8 @@ class PrefsNotifier extends AsyncNotifier<LauncherPrefs> {
     // would not be a stale read, it would be a wipe: every folder, every
     // arrangement, every pinned app, replaced by defaults and then saved.
     final snapshot = state;
-    final current = snapshot.hasValue
-        ? snapshot.requireValue
-        : const LauncherPrefs();
+    final current =
+        snapshot.hasValue ? snapshot.requireValue : const LauncherPrefs();
     final next = mutate(current);
 
     state = AsyncData(next);
@@ -354,11 +353,10 @@ class GlobalPrefsNotifier extends AsyncNotifier<GlobalPrefs> {
     final themeId = await ref.watch(selectedThemeIdProvider.future);
     // The hidden set is the exception: every distro held its own, so the
     // seed takes the union rather than only the active theme's.
-    final seed =
-        (themeId == null
-                ? const GlobalPrefs()
-                : GlobalPrefs.from(await repo.load(themeId)))
-            .withHiddenApps(await repo.hiddenAcrossThemes());
+    final seed = (themeId == null
+            ? const GlobalPrefs()
+            : GlobalPrefs.from(await repo.load(themeId)))
+        .withHiddenApps(await repo.hiddenAcrossThemes());
 
     await repo.saveGlobal(seed);
     return seed;
@@ -372,13 +370,13 @@ class GlobalPrefsNotifier extends AsyncNotifier<GlobalPrefs> {
 
 final globalPrefsProvider =
     AsyncNotifierProvider<GlobalPrefsNotifier, GlobalPrefs>(
-      GlobalPrefsNotifier.new,
-    );
+  GlobalPrefsNotifier.new,
+);
 
 final prefsProvider =
     AsyncNotifierProvider.family<PrefsNotifier, LauncherPrefs, String>(
-      PrefsNotifier.new,
-    );
+  PrefsNotifier.new,
+);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Theme SELECTION.
@@ -425,5 +423,5 @@ class SelectedThemeNotifier extends AsyncNotifier<String?> {
 /// The globally-selected theme id, or null before the user has ever picked one.
 final selectedThemeIdProvider =
     AsyncNotifierProvider<SelectedThemeNotifier, String?>(
-      SelectedThemeNotifier.new,
-    );
+  SelectedThemeNotifier.new,
+);

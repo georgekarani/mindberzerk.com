@@ -172,8 +172,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         // asData, every toggle on this page dropped back to the push-time
         // snapshot for a frame and then forward again. See home_screen.dart.
         ref.watch(effectiveThemeProvider).hasValue
-        ? ref.watch(effectiveThemeProvider).requireValue
-        : widget.theme;
+            ? ref.watch(effectiveThemeProvider).requireValue
+            : widget.theme;
     ref.read(prefsProvider(theme.spec.id).notifier);
     ref.read(launcherHostApiProvider);
     final workspaces = ref.watch(workspaceCountProvider);
@@ -596,8 +596,7 @@ class _UpdateBanner extends ConsumerWidget {
     final notifier = ref.read(appUpdateProvider.notifier);
     final status = update.status;
     final ink = ThemeData.estimateBrightnessForColor(s.acc) == Brightness.dark
-        ? Colors
-              .white // theme-exempt: ink on the accent
+        ? Colors.white // theme-exempt: ink on the accent
         : const Color(0xFF111111); // theme-exempt: ink
 
     // ─── ONE LINE, THE ICON CARRIES THE STATE ─────────────────────────
@@ -607,34 +606,34 @@ class _UpdateBanner extends ConsumerWidget {
     // and the one line says it in words, so nothing needs explaining.
     final Widget lead = switch (status) {
       UpdateStatus.downloading => SizedBox(
-        width: 36,
-        height: 36,
-        child: Padding(
-          padding: const EdgeInsets.all(5),
-          // Indeterminate: the plugin reports no byte counts, so a
-          // percentage here would be invented.
-          child: CircularProgressIndicator(
-            strokeWidth: 3,
-            color: s.acc,
-            backgroundColor: s.card2,
+          width: 36,
+          height: 36,
+          child: Padding(
+            padding: const EdgeInsets.all(5),
+            // Indeterminate: the plugin reports no byte counts, so a
+            // percentage here would be invented.
+            child: CircularProgressIndicator(
+              strokeWidth: 3,
+              color: s.acc,
+              backgroundColor: s.card2,
+            ),
           ),
         ),
-      ),
       UpdateStatus.readyToInstall => Container(
-        width: 36,
-        height: 36,
-        decoration: BoxDecoration(color: s.acc, shape: BoxShape.circle),
-        child: Icon(Icons.check, size: 20, color: ink),
-      ),
-      _ => Container(
-        width: 36,
-        height: 36,
-        decoration: BoxDecoration(
-          color: s.acc.withValues(alpha: 0.18),
-          shape: BoxShape.circle,
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(color: s.acc, shape: BoxShape.circle),
+          child: Icon(Icons.check, size: 20, color: ink),
         ),
-        child: Icon(Icons.arrow_downward, size: 20, color: s.acc),
-      ),
+      _ => Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            color: s.acc.withValues(alpha: 0.18),
+            shape: BoxShape.circle,
+          ),
+          child: Icon(Icons.arrow_downward, size: 20, color: s.acc),
+        ),
     };
 
     final title = context.t(switch (status) {
@@ -691,8 +690,8 @@ class _UpdateBanner extends ConsumerWidget {
 /// the system dialog is scary, and a vague explanation makes people refuse, or
 /// worse, accept without understanding, which is not consent.
 
-typedef _SectionBuilder =
-    List<Widget> Function(BuildContext, WidgetRef, EffectiveTheme, int, String);
+typedef _SectionBuilder = List<Widget> Function(
+    BuildContext, WidgetRef, EffectiveTheme, int, String);
 
 /// Push one section as its own page.
 void _openSection(

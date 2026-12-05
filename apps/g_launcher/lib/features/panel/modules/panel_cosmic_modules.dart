@@ -179,12 +179,9 @@ void setTiledHome(WidgetRef ref, EffectiveTheme theme, {required bool tiled}) {
   final want = tiled ? 'tiled' : 'grid';
   // The layout the user is actually on, preset included, so clearing lands on
   // what this desktop authors rather than on the distro's base layout.
-  final authored =
-      theme.spec.layoutFor(theme.prefs.layoutPreset).homeLayout ??
+  final authored = theme.spec.layoutFor(theme.prefs.layoutPreset).homeLayout ??
       LayoutResolver.defaultHomeLayout;
-  ref
-      .read(prefsProvider(theme.spec.id).notifier)
-      .edit(
+  ref.read(prefsProvider(theme.spec.id).notifier).edit(
         (p) => want == authored
             ? p.clearing(homeLayout: true)
             : p.copyWith(homeLayout: want),

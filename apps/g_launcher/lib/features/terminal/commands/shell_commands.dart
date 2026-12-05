@@ -285,9 +285,13 @@ class WcFilter extends TermFilter {
 /// follow one, which is exactly how they behave in a real shell. One registry
 /// entry, one name, two positions.
 class HeadTailCommand extends TermCommand {
-  const HeadTailCommand.head() : commandName = 'head', fromEnd = false;
+  const HeadTailCommand.head()
+      : commandName = 'head',
+        fromEnd = false;
 
-  const HeadTailCommand.tail() : commandName = 'tail', fromEnd = true;
+  const HeadTailCommand.tail()
+      : commandName = 'tail',
+        fromEnd = true;
 
   final String commandName;
   final bool fromEnd;

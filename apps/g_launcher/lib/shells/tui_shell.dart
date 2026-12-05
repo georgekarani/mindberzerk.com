@@ -319,9 +319,8 @@ class _StatusLine extends ConsumerWidget {
     final device = ref.watch(deviceInfoProvider).asData?.value;
     final battery = device?.batteryPercent;
 
-    final right = battery == null
-        ? formatTime(now)
-        : '${formatTime(now)} · $battery%';
+    final right =
+        battery == null ? formatTime(now) : '${formatTime(now)} · $battery%';
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(18, 15, 18, 12),

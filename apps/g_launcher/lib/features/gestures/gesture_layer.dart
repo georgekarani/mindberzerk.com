@@ -233,9 +233,8 @@ class _GestureLayerState extends ConsumerState<GestureLayer> {
             width: 20,
             child: GestureDetector(
               behavior: HitTestBehavior.translucent,
-              onDoubleTap: editing
-                  ? null
-                  : () => _fire(Gesture.doubleTapLeftEdge),
+              onDoubleTap:
+                  editing ? null : () => _fire(Gesture.doubleTapLeftEdge),
             ),
           ),
 

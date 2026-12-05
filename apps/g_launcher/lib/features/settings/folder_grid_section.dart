@@ -640,8 +640,7 @@ class _FolderPickerState extends ConsumerState<_FolderPicker> {
     final c = d.colors;
     final theme = widget.theme;
     final prefs = theme.prefs;
-    final apps = [...ref.watch(shellAppsProvider(theme))]
-      ..sort(
+    final apps = [...ref.watch(shellAppsProvider(theme))]..sort(
         (a, b) => SearchText.fold(a.label).compareTo(SearchText.fold(b.label)),
       );
     final byKey = {for (final a in apps) a.componentKey: a};
@@ -730,9 +729,9 @@ class _FolderPickerState extends ConsumerState<_FolderPicker> {
                     ),
                     onPressed: ready
                         ? () => Navigator.of(context).pop((
-                            name: _resolvedName(byKey),
-                            keys: List<String>.of(_picked),
-                          ))
+                              name: _resolvedName(byKey),
+                              keys: List<String>.of(_picked),
+                            ))
                         : null,
                   ),
                 ],

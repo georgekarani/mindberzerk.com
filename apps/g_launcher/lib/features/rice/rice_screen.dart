@@ -32,8 +32,7 @@ Future<void> applyRice(
   for (final c in cards) {
     if (c.specId == rice.distroId) card = c;
   }
-  final onPhone =
-      rice.distroId == current ||
+  final onPhone = rice.distroId == current ||
       card?.status == CardStatus.bundled ||
       card?.status == CardStatus.installed ||
       card?.status == CardStatus.updateAvailable;
@@ -111,9 +110,9 @@ class _RiceScreenState extends ConsumerState<RiceScreen> {
   }
 
   String _message() => context.t('rice.shareMessage', {
-    'name': widget.theme.spec.name,
-    'code': _code,
-  });
+        'name': widget.theme.spec.name,
+        'code': _code,
+      });
 
   Future<void> _share() async {
     final ok = await ref.read(launcherHostApiProvider).shareText(_message());

@@ -34,9 +34,8 @@ class _GestureRow extends ConsumerWidget {
     final notifier = ref.read(prefsProvider(theme.spec.id).notifier);
     final serviceOn = ref.watch(gestureServiceEnabledProvider).value;
 
-    final label = binding.isApp
-        ? tr('settings.customApp')
-        : binding.action.label;
+    final label =
+        binding.isApp ? tr('settings.customApp') : binding.action.label;
 
     // A gated action with the service known to be off is a binding that does
     // nothing. Saying so here is the difference between "my gesture is

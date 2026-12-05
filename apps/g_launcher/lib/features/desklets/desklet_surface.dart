@@ -65,11 +65,11 @@ Widget? buildDesklet(EffectiveTheme theme, Desklet desklet, DeskletSkin skin) {
     // The builder is handed back to the stack so it can draw its members
     // without importing this file, which would be a cycle.
     'stack' => StackDesklet(
-      theme: theme,
-      desklet: desklet,
-      skin: skin,
-      build: buildDesklet,
-    ),
+        theme: theme,
+        desklet: desklet,
+        skin: skin,
+        build: buildDesklet,
+      ),
     'glance' => GlanceDesklet(theme: theme, desklet: desklet, skin: skin),
     'welcome' => WelcomeDesklet(theme: theme, desklet: desklet, skin: skin),
     'appwidget' => AppWidgetDesklet(theme: theme, desklet: desklet, skin: skin),
@@ -83,10 +83,10 @@ Widget? buildDesklet(EffectiveTheme theme, Desklet desklet, DeskletSkin skin) {
     'notes' => NotesDesklet(theme: theme, desklet: desklet, skin: skin),
     'vpn' => VpnDesklet(theme: theme, desklet: desklet, skin: skin),
     'nowplaying' => NowPlayingDesklet(
-      theme: theme,
-      desklet: desklet,
-      skin: skin,
-    ),
+        theme: theme,
+        desklet: desklet,
+        skin: skin,
+      ),
     'search' => SearchDesklet(theme: theme, desklet: desklet, skin: skin),
     'folder' => FolderDesklet(theme: theme, desklet: desklet, skin: skin),
     // Pane-only kinds. DeskletLayout.renderable already keeps these off a
@@ -299,8 +299,8 @@ class DeskletSurfaceView extends ConsumerWidget {
         final reserve = theme.dockReveal == 'apps'
             ? 0.0
             : (theme.shell == ShellKind.aqua
-                  ? AquaDockMetrics.reserve
-                  : DockMetrics.reserve);
+                ? AquaDockMetrics.reserve
+                : DockMetrics.reserve);
         final dockSide = reserve == 0 ? DockSide.off : theme.dock;
 
         // ─── THE DOCK IS A BOX, NOT A STRIP ───────────────────────────────
@@ -409,8 +409,8 @@ class DeskletSurfaceView extends ConsumerWidget {
                 final at = shown[d.id];
                 final placed =
                     at == null || (at.col == d.col && at.row == d.row)
-                    ? d
-                    : d.copyWith(col: at.col, row: at.row);
+                        ? d
+                        : d.copyWith(col: at.col, row: at.row);
                 // ─── NEVER PAST THE GRID'S EDGE ──────────────────────────
                 //
                 // A distro whose grid narrowed in an update (EndeavourOS went
@@ -533,22 +533,21 @@ class _Tile extends ConsumerWidget {
     // provides the default and the user beats it. `mergedWith` inherits any key
     // the override does not carry, so a widget with nothing set renders exactly
     // as it did before per-widget settings existed.
-    var skin = theme.spec.desklets
-        .skinFor(theme.shell, desklet.kind)
-        .mergedWith(
-          skinOverridesFor(
-            desklet,
-            accent: theme.palette.accent,
-            // Only watched by a tile that follows the wallpaper.
-            wallpaper: desklet.config['bgColor'] == 'wallpaper'
-                ? wallpaperAccentFor(
-                    ref.watch(wallpaperColorsProvider).asData?.value ??
-                        const [],
-                    theme.palette.bar,
-                  )
-                : null,
-          ),
-        );
+    var skin =
+        theme.spec.desklets.skinFor(theme.shell, desklet.kind).mergedWith(
+              skinOverridesFor(
+                desklet,
+                accent: theme.palette.accent,
+                // Only watched by a tile that follows the wallpaper.
+                wallpaper: desklet.config['bgColor'] == 'wallpaper'
+                    ? wallpaperAccentFor(
+                        ref.watch(wallpaperColorsProvider).asData?.value ??
+                            const [],
+                        theme.palette.bar,
+                      )
+                    : null,
+              ),
+            );
 
     // ─── A BACKGROUND ON A BARE DESKTOP ─────────────────────────────────
     //
@@ -769,11 +768,11 @@ class _Tile extends ConsumerWidget {
   /// ones centre in their cell, because a card with dead space on one side
   /// reads as a layout mistake rather than a choice.
   static Alignment _alignFor(DeskletSkin skin) => switch (skin.surface) {
-    DeskletSurface.bare => Alignment.topLeft,
-    DeskletSurface.terminal => Alignment.topLeft,
-    DeskletSurface.card => Alignment.center,
-    DeskletSurface.panel => Alignment.center,
-  };
+        DeskletSurface.bare => Alignment.topLeft,
+        DeskletSurface.terminal => Alignment.topLeft,
+        DeskletSurface.card => Alignment.center,
+        DeskletSurface.panel => Alignment.center,
+      };
 }
 
 /// The PANE surface: the terminal shell's desklets, as scrollback.
@@ -805,8 +804,7 @@ class DeskletPane extends ConsumerWidget {
         for (final d in items)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child:
-                buildDesklet(
+            child: buildDesklet(
                   theme,
                   d,
                   theme.spec.desklets.skinFor(theme.shell, d.kind),

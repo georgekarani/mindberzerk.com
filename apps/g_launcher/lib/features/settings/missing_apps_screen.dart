@@ -48,12 +48,10 @@ class MissingAppsScreen extends ConsumerWidget {
         ? {for (final a in apps.requireValue) a.packageName}
         : const <String>{};
 
-    final waiting = installable
-        .where((a) => !here.contains(a.packageName))
-        .toList();
-    final done = installable
-        .where((a) => here.contains(a.packageName))
-        .toList();
+    final waiting =
+        installable.where((a) => !here.contains(a.packageName)).toList();
+    final done =
+        installable.where((a) => here.contains(a.packageName)).toList();
 
     return ThemedScaffold(
       settingsLook: true,

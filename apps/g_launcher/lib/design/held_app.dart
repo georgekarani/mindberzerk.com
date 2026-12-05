@@ -103,9 +103,8 @@ class HeldGlyph extends ConsumerWidget {
     // The phone's own "remove animations" wins: the held app only lifts,
     // which marks it without anything moving on a loop.
     final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    final effective = reduce && motion != HeldMotion.none
-        ? HeldMotion.lift
-        : motion;
+    final effective =
+        reduce && motion != HeldMotion.none ? HeldMotion.lift : motion;
 
     return AnimatedOpacity(
       opacity: held == null || isHeld ? 1 : dimmed,

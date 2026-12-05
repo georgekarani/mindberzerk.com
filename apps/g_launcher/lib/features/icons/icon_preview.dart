@@ -67,24 +67,20 @@ String previewHexOf(Color c) {
 /// Empty on every failure. The pack may not be installed, or the bridge may not
 /// be there at all, which is exactly the state of a widget test. Every caller
 /// draws its own fallback, so an empty list is a picture rather than an error.
-final iconPreviewProvider =
-    FutureProvider.family<
-      List<Uint8List?>,
-      ({String tint, int sizePx, int count})
-    >((ref, key) async {
-      final apps =
-          ref.watch(appListProvider).asData?.value ?? const <AppEntry>[];
-      if (apps.isEmpty) return const [];
+final iconPreviewProvider = FutureProvider.family<List<Uint8List?>,
+    ({String tint, int sizePx, int count})>((ref, key) async {
+  final apps = ref.watch(appListProvider).asData?.value ?? const <AppEntry>[];
+  if (apps.isEmpty) return const [];
 
-      final keys = [for (final a in apps.take(key.count)) a.componentKey];
-      try {
-        return await ref
-            .read(launcherHostApiProvider)
-            .previewIcons(keys, key.tint, key.sizePx);
-      } catch (_) {
-        return const [];
-      }
-    });
+  final keys = [for (final a in apps.take(key.count)) a.componentKey];
+  try {
+    return await ref
+        .read(launcherHostApiProvider)
+        .previewIcons(keys, key.tint, key.sizePx);
+  } catch (_) {
+    return const [];
+  }
+});
 
 /// Up to [count] of the user's real apps with NO PACK: each app's own artwork
 /// in the current shape. The store's Original card, drawn by the same tier
@@ -93,16 +89,15 @@ final iconPreviewProvider =
 /// Auto-disposing and uncached for the reasons [iconPreviewProvider] gives.
 final generatedIconPreviewProvider = FutureProvider.autoDispose
     .family<List<Uint8List?>, ({int sizePx, int count})>((ref, key) async {
-      final apps =
-          ref.watch(appListProvider).asData?.value ?? const <AppEntry>[];
-      if (apps.isEmpty) return const [];
+  final apps = ref.watch(appListProvider).asData?.value ?? const <AppEntry>[];
+  if (apps.isEmpty) return const [];
 
-      final keys = [for (final a in apps.take(key.count)) a.componentKey];
-      try {
-        return await ref
-            .read(launcherHostApiProvider)
-            .previewGeneratedIcons(keys, key.sizePx);
-      } catch (_) {
-        return const [];
-      }
-    });
+  final keys = [for (final a in apps.take(key.count)) a.componentKey];
+  try {
+    return await ref
+        .read(launcherHostApiProvider)
+        .previewGeneratedIcons(keys, key.sizePx);
+  } catch (_) {
+    return const [];
+  }
+});

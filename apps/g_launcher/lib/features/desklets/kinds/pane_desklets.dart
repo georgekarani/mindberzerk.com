@@ -127,8 +127,7 @@ class DfDesklet extends ConsumerWidget {
             // The DATA partition, which is what Settings shows and what G
             // Recovery will report. Those three agreeing is worth more than
             // enumerating every mount the OS will not let us see anyway.
-            value:
-                '  ${SystemStats.bytes(total)}  '
+            value: '  ${SystemStats.bytes(total)}  '
                 '${SystemStats.bytes(used)}  $pct%  /data',
             accent: pct > 90,
           ),

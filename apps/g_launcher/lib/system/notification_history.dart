@@ -61,25 +61,25 @@ Future<void> clearNotificationHistory() async {
 /// screen opened before anything arrived stayed empty on every later visit.
 final notificationHistoryProvider =
     FutureProvider.autoDispose<List<NotificationRecord>>((ref) async {
-      try {
-        final raw = await _channel.invokeListMethod<Object?>('history', {
-          'limit': 200,
-        });
-        return [
-          for (final e in raw ?? const <Object?>[])
-            if (e is Map && e['package'] is String)
-              NotificationRecord(
-                packageName: e['package'] as String,
-                title: (e['title'] as String?) ?? '',
-                text: (e['text'] as String?) ?? '',
-                at: DateTime.fromMillisecondsSinceEpoch(
-                  (e['at'] as num?)?.toInt() ?? 0,
-                ),
-              ),
-        ];
-      } on PlatformException {
-        return const [];
-      } on MissingPluginException {
-        return const [];
-      }
+  try {
+    final raw = await _channel.invokeListMethod<Object?>('history', {
+      'limit': 200,
     });
+    return [
+      for (final e in raw ?? const <Object?>[])
+        if (e is Map && e['package'] is String)
+          NotificationRecord(
+            packageName: e['package'] as String,
+            title: (e['title'] as String?) ?? '',
+            text: (e['text'] as String?) ?? '',
+            at: DateTime.fromMillisecondsSinceEpoch(
+              (e['at'] as num?)?.toInt() ?? 0,
+            ),
+          ),
+    ];
+  } on PlatformException {
+    return const [];
+  } on MissingPluginException {
+    return const [];
+  }
+});

@@ -24,24 +24,24 @@ const double kShotAspect = 9 / 19.5;
 /// Empty when the distro lists none or nothing can be resolved.
 final storeShotsProvider =
     FutureProvider.family<List<ImageProvider>, PeekRequest>((ref, req) async {
-      final peeked = await ref.watch(peekedThemeProvider(req).future);
-      final names = peeked?.spec.screenshots ?? const <String>[];
-      if (peeked == null || names.isEmpty) return const [];
+  final peeked = await ref.watch(peekedThemeProvider(req).future);
+  final names = peeked?.spec.screenshots ?? const <String>[];
+  if (peeked == null || names.isEmpty) return const [];
 
-      if (peeked.assetsOnDisk) {
-        return [
-          for (final name in names)
-            if (peeked.spec.source.asset(name).existsSync)
-              peeked.spec.source.asset(name).image,
-        ];
-      }
+  if (peeked.assetsOnDisk) {
+    return [
+      for (final name in names)
+        if (peeked.spec.source.asset(name).existsSync)
+          peeked.spec.source.asset(name).image,
+    ];
+  }
 
-      final folder = await ref.watch(packCdnFolderProvider(req.packId).future);
-      if (folder == null) return const [];
-      return [
-        for (final name in names) NetworkImage(folder + name.split('/').last),
-      ];
-    });
+  final folder = await ref.watch(packCdnFolderProvider(req.packId).future);
+  if (folder == null) return const [];
+  return [
+    for (final name in names) NetworkImage(folder + name.split('/').last),
+  ];
+});
 
 /// One screenshot with rounded corners, the surface colour while it loads,
 /// and the same colour if it fails, so a missing file reads as an empty slot
@@ -85,12 +85,12 @@ class StoreShotRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListView.separated(
-    scrollDirection: Axis.horizontal,
-    padding: EdgeInsets.zero,
-    itemCount: shots.length,
-    separatorBuilder: (_, __) => SizedBox(width: gap),
-    itemBuilder: (_, i) => StoreShot(image: shots[i]),
-  );
+        scrollDirection: Axis.horizontal,
+        padding: EdgeInsets.zero,
+        itemCount: shots.length,
+        separatorBuilder: (_, __) => SizedBox(width: gap),
+        itemBuilder: (_, i) => StoreShot(image: shots[i]),
+      );
 }
 
 /// The distro page's hero: one screenshot at a time, full height, swiped

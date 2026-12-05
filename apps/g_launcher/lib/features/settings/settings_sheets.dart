@@ -482,9 +482,8 @@ class SheetOption extends StatelessWidget {
                           style: TextStyle(
                             color: colour,
                             fontSize: 15,
-                            fontWeight: selected
-                                ? FontWeight.w600
-                                : FontWeight.w400,
+                            fontWeight:
+                                selected ? FontWeight.w600 : FontWeight.w400,
                           ),
                         ),
                         if (description != null)
@@ -693,11 +692,9 @@ Future<void> confirmUpdateRestart(
                   child: Icon(
                     Icons.restart_alt,
                     size: 28,
-                    color:
-                        ThemeData.estimateBrightnessForColor(c.accent) ==
+                    color: ThemeData.estimateBrightnessForColor(c.accent) ==
                             Brightness.dark
-                        ? Colors
-                              .white // theme-exempt: ink on the accent
+                        ? Colors.white // theme-exempt: ink on the accent
                         : const Color(0xFF111111), // theme-exempt: ink
                   ),
                 ),

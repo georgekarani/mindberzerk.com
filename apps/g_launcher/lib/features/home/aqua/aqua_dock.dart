@@ -72,10 +72,10 @@ enum AquaDockStyle {
   /// other parse in the engine keeps. `LayoutResolver` has already narrowed
   /// this to the three, so a stranger here means a build older than the theme.
   static AquaDockStyle parse(String raw) => switch (raw) {
-    'flat' => AquaDockStyle.flat,
-    'floating' => AquaDockStyle.floating,
-    _ => AquaDockStyle.magnified,
-  };
+        'flat' => AquaDockStyle.flat,
+        'floating' => AquaDockStyle.floating,
+        _ => AquaDockStyle.magnified,
+      };
 
   /// Does the pointer change the LAYOUT, not just the paint?
   ///
@@ -100,8 +100,8 @@ enum AquaDockStyle {
 /// out, and [gap] is the index in that list the arrival goes in front of
 /// (`order.length` for the end). Ids, not prefs indices, for the reason
 /// `HomeLayout.reorderDockKeys` gives: the dock draws a filtered view.
-typedef DockDropAt =
-    void Function(DrawerDrag drag, List<String> order, int gap);
+typedef DockDropAt = void Function(
+    DrawerDrag drag, List<String> order, int gap);
 
 class AquaDock extends StatefulWidget {
   const AquaDock({
@@ -415,9 +415,9 @@ class _AquaDockState extends State<AquaDock> with TickerProviderStateMixin {
 
   /// The entries a drop is placed among: everything but the lifted one.
   List<DockEntry> get _others => [
-    for (final e in widget.entries)
-      if (e.id != _lifted) e,
-  ];
+        for (final e in widget.entries)
+          if (e.id != _lifted) e,
+      ];
 
   /// Room for one more: always for the dock's own entry, which freed a slot.
   bool _roomFor(DrawerDrag drag) =>
@@ -599,8 +599,7 @@ class _AquaDockState extends State<AquaDock> with TickerProviderStateMixin {
             spacing: _spacing,
           );
           if (probe.isNotEmpty) {
-            final run =
-                (probe.last.center + probe.last.size / 2) -
+            final run = (probe.last.center + probe.last.size / 2) -
                 (probe.first.center - probe.first.size / 2);
             if (run < available) {
               available = run;
@@ -657,15 +656,15 @@ class _AquaDockState extends State<AquaDock> with TickerProviderStateMixin {
                 // Plank meets the bottom edge, so its lower corners are not corners
                 // at all. Rounding them would draw a gap that is not there.
                 AquaDockStyle.flat => BorderRadius.vertical(
-                  top: Radius.circular(tallest * 0.22),
-                ),
+                    top: Radius.circular(tallest * 0.22),
+                  ),
                 // Deepin's is rounder than a Mac's: fashion mode is a pill on the
                 // wallpaper, and that extra radius is most of what tells the two
                 // apart at a glance.
                 AquaDockStyle.floating => BorderRadius.circular(tallest * 0.42),
                 AquaDockStyle.magnified => BorderRadius.circular(
-                  tallest * 0.28,
-                ),
+                    tallest * 0.28,
+                  ),
               };
 
         // A sliding slot animates; a swelling one must track the finger
@@ -764,12 +763,10 @@ class _AquaDockState extends State<AquaDock> with TickerProviderStateMixin {
                   // Silent unless this dock swells. A flat plank that still
                   // tracked the pointer would resize its slots invisibly and
                   // fight every drag that started on it.
-                  onPointerDown: _swells
-                      ? (e) => _setFocusFrom(e.position)
-                      : null,
-                  onPointerMove: _swells
-                      ? (e) => _setFocusFrom(e.position)
-                      : null,
+                  onPointerDown:
+                      _swells ? (e) => _setFocusFrom(e.position) : null,
+                  onPointerMove:
+                      _swells ? (e) => _setFocusFrom(e.position) : null,
                   onPointerUp: _swells ? (_) => _clearFocus() : null,
                   onPointerCancel: _swells ? (_) => _clearFocus() : null,
                   child: ClipRRect(
@@ -812,9 +809,8 @@ class _AquaDockState extends State<AquaDock> with TickerProviderStateMixin {
                                   ),
                                   borderRadius: radius,
                                 ),
-                          foregroundDecoration: widget.glass
-                              ? LiquidGlass.rim(radius)
-                              : null,
+                          foregroundDecoration:
+                              widget.glass ? LiquidGlass.rim(radius) : null,
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [

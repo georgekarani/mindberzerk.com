@@ -61,8 +61,8 @@ EdgeInsets dockInsets(EffectiveTheme theme, {double? live}) {
       // number both constants already fold in.
       ? live + DockMetrics.edgeOffset
       : theme.shell == ShellKind.aqua
-      ? AquaDockMetrics.reserve
-      : DockMetrics.reserve;
+          ? AquaDockMetrics.reserve
+          : DockMetrics.reserve;
 
   return switch (theme.dock) {
     DockSide.off => EdgeInsets.zero,
@@ -88,8 +88,8 @@ EdgeInsets dockInsets(EffectiveTheme theme, {double? live}) {
 /// when the app list is.
 EdgeInsets desktopDockInsets(EffectiveTheme theme, {double? live}) =>
     theme.dockReveal == 'apps'
-    ? EdgeInsets.zero
-    : dockInsets(theme, live: live);
+        ? EdgeInsets.zero
+        : dockInsets(theme, live: live);
 
 /// The same insets, for a drawer, or nothing when the drawer covers the dock
 /// rather than sitting under it.

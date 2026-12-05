@@ -32,9 +32,9 @@ class HiddenFolderSettings {
       HiddenFolderSettings(enabled: enabled, name: cleanName(raw));
 
   Map<String, dynamic> toJson() => {
-    'enabled': enabled,
-    if (name != null) 'name': name,
-  };
+        'enabled': enabled,
+        if (name != null) 'name': name,
+      };
 
   static HiddenFolderSettings fromJson(Map<String, dynamic> j) =>
       HiddenFolderSettings(
@@ -86,5 +86,5 @@ class HiddenFolderNotifier extends AsyncNotifier<HiddenFolderSettings> {
 
 final hiddenFolderProvider =
     AsyncNotifierProvider<HiddenFolderNotifier, HiddenFolderSettings>(
-      HiddenFolderNotifier.new,
-    );
+  HiddenFolderNotifier.new,
+);

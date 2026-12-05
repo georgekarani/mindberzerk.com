@@ -18,6 +18,8 @@ import '../themes/theme_catalog.dart' show CardStatus;
 import 'icon_family_page.dart';
 import 'icon_pack_actions.dart';
 import 'icon_preview.dart';
+import 'icon_styles_page.dart';
+import 'studio_styles.dart';
 import 'icon_store_model.dart';
 import 'icon_store_widgets.dart';
 import 'icon_theme_screen.dart' show packCoverageProvider;
@@ -57,22 +59,23 @@ class _IconStoreScreenState extends ConsumerState<IconStoreScreen> {
     final actions = IconPackActions(context, ref, theme);
 
     bool yours(IconFamily f) => f.variants.any(
-      (p) =>
-          actions.isApplied(p) ||
-          switch (actions.statusOf(p)) {
-            CardStatus.bundled ||
-            CardStatus.installed ||
-            CardStatus.updateAvailable => true,
-            _ => false,
-          },
-    );
+          (p) =>
+              actions.isApplied(p) ||
+              switch (actions.statusOf(p)) {
+                CardStatus.bundled ||
+                CardStatus.installed ||
+                CardStatus.updateAvailable =>
+                  true,
+                _ => false,
+              },
+        );
 
     bool shown(IconFamily f) => switch (_tab) {
-      _Tab.all => true,
-      _Tab.line => f.kind == IconSetKind.line,
-      _Tab.linux => f.kind == IconSetKind.linux,
-      _Tab.yours => yours(f),
-    };
+          _Tab.all => true,
+          _Tab.line => f.kind == IconSetKind.line,
+          _Tab.linux => f.kind == IconSetKind.linux,
+          _Tab.yours => yours(f),
+        };
 
     final visible = [
       for (final f in families)
@@ -105,6 +108,12 @@ class _IconStoreScreenState extends ConsumerState<IconStoreScreen> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
                 child: _OriginalCard(actions: actions),
+              ),
+            if (_tab == _Tab.all ||
+                (_tab == _Tab.yours && theme.prefs.iconStudioStyle != null))
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                child: _StudioCard(worn: theme.prefs.iconStudioStyle != null),
               ),
             if (visible.isEmpty && !(_tab == _Tab.yours && actions.isOriginal))
               Padding(
@@ -193,9 +202,8 @@ class _Tabs extends StatelessWidget {
                     context.t(t.key),
                     style: TextStyle(
                       fontSize: 13,
-                      fontWeight: t == current
-                          ? FontWeight.w600
-                          : FontWeight.w400,
+                      fontWeight:
+                          t == current ? FontWeight.w600 : FontWeight.w400,
                       color: t == current ? c.bg : c.textMuted,
                     ),
                   ),
@@ -246,11 +254,11 @@ class _FamilyCard extends ConsumerWidget {
     final subtitle = family.kind == IconSetKind.line
         ? context.t('icons.colourCount', {'n': '${family.variants.length}'})
         : coverage != null && coverage.total > 0
-        ? context.t('icons.coveredOfTotalApps', {
-            'covered': '${coverage.covered.clamp(0, coverage.total)}',
-            'total': '${coverage.total}',
-          })
-        : lead.summary;
+            ? context.t('icons.coveredOfTotalApps', {
+                'covered': '${coverage.covered.clamp(0, coverage.total)}',
+                'total': '${coverage.total}',
+              })
+            : lead.summary;
 
     return Material(
       color: c.surface,
@@ -340,8 +348,7 @@ class _OriginalCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final c = ChromeScope.of(context).colors;
     final dpr = MediaQuery.devicePixelRatioOf(context);
-    final icons =
-        ref
+    final icons = ref
             .watch(
               generatedIconPreviewProvider((
                 sizePx: (_size * dpr).round(),
@@ -403,6 +410,104 @@ class _OriginalCard extends ConsumerWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Studio styles: five of your apps in Glass, and the way into every style.
+class _StudioCard extends ConsumerWidget {
+  const _StudioCard({required this.worn});
+
+  /// A style is being worn on this distro.
+  final bool worn;
+
+  static const _size = 40.0;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = ChromeScope.of(context).colors;
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final icons = ref
+            .watch(studioPreviewProvider(
+                (styleId: 'glass', sizePx: (_size * dpr).round(), count: 5)))
+            .value ??
+        const [];
+    final unlocked = ref.watch(studioUnlockedProvider);
+    final price = ref.watch(studioPriceProvider);
+
+    return Material(
+      color: c.surface,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const IconStylesPage()),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // The accent behind the glass, so the card shows what glass is:
+            // something the colour underneath comes through.
+            Container(
+              height: 96,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [c.accent, Color.lerp(c.accent, Colors.black, 0.6)!],
+                ),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  for (var i = 0; i < 5; i++)
+                    SizedBox.square(
+                      dimension: _size,
+                      child: i < icons.length && icons[i] != null
+                          ? Image.memory(icons[i]!, fit: BoxFit.contain)
+                          : null,
+                    ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          context.t('icons.studio.title'),
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: c.text,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          context.t('icons.studio.count',
+                              {'n': '${studioStyles.length}'}),
+                          style: TextStyle(fontSize: 12, color: c.textMuted),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  if (worn)
+                    const AppliedMark()
+                  else if (!unlocked && price != null)
+                    StorePill(price, filled: true),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

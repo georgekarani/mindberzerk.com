@@ -49,13 +49,11 @@ class _VpnDeskletState extends State<VpnDesklet> {
   @override
   void initState() {
     super.initState();
-    GVpn.status()
-        .then((s) {
-          if (mounted) setState(() => _status = s);
-        })
-        .catchError((Object _) {
-          // No g_family on this build, or G VPN too old: keep "open G VPN".
-        });
+    GVpn.status().then((s) {
+      if (mounted) setState(() => _status = s);
+    }).catchError((Object _) {
+      // No g_family on this build, or G VPN too old: keep "open G VPN".
+    });
     _sub = GVpn.watch().listen((s) {
       if (mounted) setState(() => _status = s);
     }, onError: (Object _) {});
@@ -63,7 +61,8 @@ class _VpnDeskletState extends State<VpnDesklet> {
     // Gated, so the countdown does not wake the phone behind other apps.
     _tick = GatedTicker(const Duration(seconds: 30), () {
       if (mounted && _status.state == GVpnState.paused) setState(() {});
-    })..start();
+    })
+      ..start();
   }
 
   @override
@@ -81,8 +80,8 @@ class _VpnDeskletState extends State<VpnDesklet> {
         // Resuming a pause is a connect to the same server.
         GVpn.connect();
       case GVpnState.connecting ||
-          GVpnState.notInstalled ||
-          GVpnState.unavailable:
+            GVpnState.notInstalled ||
+            GVpnState.unavailable:
         // Opens G VPN, or its Play page when it is not installed.
         GVpn.open(referrer: 'g_launcher');
     }
@@ -120,19 +119,20 @@ class _VpnDeskletState extends State<VpnDesklet> {
   /// On the shell the desklet IS a command's output, so it uses the frame's
   /// own rows. The words are command output and stay English, like `df -h`.
   DeskletBody _terminalBody(_VpnView v) => DeskletBody(
-    command: 'gvpn status',
-    rows: [
-      DeskletRow('state', value: v.shellState, accent: v.mark == _Mark.check),
-      if (v.server != null) DeskletRow('server', value: v.server),
-      if (v.fraction != null)
-        DeskletRow('resumes', value: v.shellDetail, fraction: v.fraction),
-    ],
-    custom: _ShellAction(
-      theme: widget.theme,
-      label: v.shellAction,
-      onTap: _primary,
-    ),
-  );
+        command: 'gvpn status',
+        rows: [
+          DeskletRow('state',
+              value: v.shellState, accent: v.mark == _Mark.check),
+          if (v.server != null) DeskletRow('server', value: v.server),
+          if (v.fraction != null)
+            DeskletRow('resumes', value: v.shellDetail, fraction: v.fraction),
+        ],
+        custom: _ShellAction(
+          theme: widget.theme,
+          label: v.shellAction,
+          onTap: _primary,
+        ),
+      );
 }
 
 enum _Mark { check, pause, sync, warn, none }
@@ -398,9 +398,8 @@ class _ActionChip extends StatelessWidget {
           child: Text(
             panel ? label.toLowerCase() : label,
             style: TextStyle(
-              fontFamily: panel
-                  ? theme.typography.mono
-                  : theme.typography.display,
+              fontFamily:
+                  panel ? theme.typography.mono : theme.typography.display,
               fontSize: 14,
               fontWeight: FontWeight.w700,
               color: panel ? p.accent : p.bgBottom,
@@ -426,26 +425,26 @@ class _ShellAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    button: true,
-    child: GestureDetector(
-      onTap: onTap,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 44),
-        child: Align(
-          alignment: Alignment.centerLeft,
-          widthFactor: 1,
-          child: Text(
-            '[ $label ]',
-            style: TextStyle(
-              fontFamily: theme.typography.mono,
-              fontSize: 13,
-              color: theme.palette.accent,
+        button: true,
+        child: GestureDetector(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              widthFactor: 1,
+              child: Text(
+                '[ $label ]',
+                style: TextStyle(
+                  fontFamily: theme.typography.mono,
+                  fontSize: 13,
+                  color: theme.palette.accent,
+                ),
+              ),
             ),
           ),
         ),
-      ),
-    ),
-  );
+      );
 }
 
 /// A shield with its state's mark. Drawn rather than an icon font, so every

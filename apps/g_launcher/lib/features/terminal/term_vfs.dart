@@ -108,11 +108,11 @@ class TermVfs {
   }
 
   static TermEntry entryForApp(TermApp app) => TermEntry(
-    name: app.slug,
-    kind: TermEntryKind.app,
-    sizeBytes: app.sizeBytes,
-    subtitle: app.packageName,
-  );
+        name: app.slug,
+        kind: TermEntryKind.app,
+        sizeBytes: app.sizeBytes,
+        subtitle: app.packageName,
+      );
 
   /// The app a path names, by slug first and then by the same loose matching
   /// the prompt already does, so `cat /apps/firefox` still works when the entry
@@ -270,7 +270,7 @@ class TermVfs {
       TermVfsError('${path.display}: no such file or directory');
 
   TermVfsError _noSuchApp(TermPath path) => TermVfsError(
-    '${path.display}: no app by that name',
-    hint: 'ls /apps lists them',
-  );
+        '${path.display}: no app by that name',
+        hint: 'ls /apps lists them',
+      );
 }

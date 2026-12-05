@@ -38,8 +38,8 @@ class DrawerLayout {
   /// Every app currently inside some folder. The drawer hides these from the
   /// flat list — they are reachable by opening their folder.
   static Set<String> foldedKeys(LauncherPrefs p) => {
-    for (final f in p.drawerFolders) ...f.members,
-  };
+        for (final f in p.drawerFolders) ...f.members,
+      };
 
   /// Drop app [sourceKey] onto app [targetKey] → a new folder holding both.
   ///
@@ -278,7 +278,8 @@ class DrawerLayout {
     LauncherPrefs p,
     String folderId,
     String componentKey,
-  ) => addToFolder(p, folderId, componentKey);
+  ) =>
+      addToFolder(p, folderId, componentKey);
 
   /// Move [sourceKey] to sit beside [targetKey] inside [folderId].
   ///
@@ -344,8 +345,8 @@ class DrawerLayout {
 
   /// "Ungroup" — every member returns to the list at once.
   static LauncherPrefs dissolve(LauncherPrefs p, String folderId) => p.copyWith(
-    drawerFolders: p.drawerFolders.where((x) => x.id != folderId).toList(),
-  );
+        drawerFolders: p.drawerFolders.where((x) => x.id != folderId).toList(),
+      );
 
   /// Ungroup EVERYTHING: every folder's members return to the list at once.
   ///
@@ -439,14 +440,14 @@ class DrawerLayout {
   /// Back to A-to-Z, discarding the manual arrangement.
   static LauncherPrefs resetFolderOrder(LauncherPrefs p) =>
       p.folderOrderCustom != true
-      ? p
-      : p
-            .copyWith(
-              drawerFolders: orderedFolders(
-                p.copyWith(folderOrderCustom: false),
-              ),
-            )
-            .clearing(folderOrderCustom: true);
+          ? p
+          : p
+              .copyWith(
+                drawerFolders: orderedFolders(
+                  p.copyWith(folderOrderCustom: false),
+                ),
+              )
+              .clearing(folderOrderCustom: true);
 
   /// Uninstalled apps must not haunt folders, and a folder emptied down to one
   /// survivor by an uninstall dissolves like any other. Call alongside

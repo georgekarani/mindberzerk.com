@@ -247,25 +247,26 @@ class GnomeTopBar extends ConsumerWidget {
     required bool stacked,
   }) {
     return switch (m) {
-      PanelModule.activities =>
-        (theme?.activitiesPill ?? false) && !stacked
-            ? _WorkspacePill(onTap: onActivities, color: palette.onDark)
-            : _Activities(
-                onTap: onActivities,
-                color: palette.onDark,
-                fontFamily: displayFontFamily,
-                // Glyph only on a vertical panel: the word does not fit in 40dp
-                // and setting it sideways would be the one thing on screen a
-                // person has to tilt their head for.
-                compact: stacked,
-              ),
+      PanelModule.activities => (theme?.activitiesPill ?? false) && !stacked
+          ? _WorkspacePill(onTap: onActivities, color: palette.onDark)
+          : _Activities(
+              onTap: onActivities,
+              color: palette.onDark,
+              fontFamily: displayFontFamily,
+              // Glyph only on a vertical panel: the word does not fit in 40dp
+              // and setting it sideways would be the one thing on screen a
+              // person has to tilt their head for.
+              compact: stacked,
+            ),
       PanelModule.spacer => const Spacer(),
 
       // The three readouts share one widget and one stats subscription, so
       // it is drawn at the FIRST of them in the theme's order and skipped
       // at the others. `stats.first` cannot throw here: reaching this arm
       // means `m` is one of the three, so `stats` contains at least `m`.
-      PanelModule.network || PanelModule.memory || PanelModule.storage =>
+      PanelModule.network ||
+      PanelModule.memory ||
+      PanelModule.storage =>
         m == stats.first
             ? PanelReadouts(
                 palette: palette,
@@ -333,10 +334,10 @@ class GnomeTopBar extends ConsumerWidget {
       // were two trays in the app and the other one was decoration; this
       // is the one that works, so it is the one both bars now draw.
       PanelModule.tray => PanelTrayButton(
-        palette: palette,
-        stacked: stacked,
-        compact: systemStatusBar,
-      ),
+          palette: palette,
+          stacked: stacked,
+          compact: systemStatusBar,
+        ),
       // ─── FOR THE REASON THE CLOCK IS ARGUED ABOUT BELOW ──────────
       //
       // A GNOME top bar sits directly under Android's status bar, which
@@ -371,15 +372,16 @@ class GnomeTopBar extends ConsumerWidget {
       PanelModule.workspacesButton ||
       PanelModule.appsButton ||
       PanelModule.tiling ||
-      PanelModule.app => const SizedBox.shrink(),
+      PanelModule.app =>
+        const SizedBox.shrink(),
       PanelModule.clock => _OpensQuickSettings(
-        labelKey: 'gestures.quickSettings',
-        child: _Clock(
-          palette: palette,
-          fontFamily: displayFontFamily,
-          stacked: stacked,
+          labelKey: 'gestures.quickSettings',
+          child: _Clock(
+            palette: palette,
+            fontFamily: displayFontFamily,
+            stacked: stacked,
+          ),
         ),
-      ),
     };
   }
 
@@ -402,8 +404,7 @@ class GnomeTopBar extends ConsumerWidget {
       final lead = panel.side == TopBarSide.left ? insets.left : insets.right;
 
       return SizedBox(
-        width:
-            _verticalWidth +
+        width: _verticalWidth +
             lead, // theme-exempt: shell geometry, not a palette value
         child: Padding(
           padding: EdgeInsets.only(
@@ -517,23 +518,23 @@ class _Activities extends ConsumerWidget {
                 fallback: Icon(Icons.grid_view_rounded, size: 17, color: color),
               )
             : compact
-            ? Icon(Icons.grid_view_rounded, size: 17, color: color)
-            : Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.grid_view_rounded, size: 13, color: color),
-                  const SizedBox(width: 6),
-                  Text(
-                    context.t('home.activities'),
-                    style: TextStyle(
-                      fontFamily: fontFamily,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      color: color,
-                    ),
+                ? Icon(Icons.grid_view_rounded, size: 17, color: color)
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.grid_view_rounded, size: 13, color: color),
+                      const SizedBox(width: 6),
+                      Text(
+                        context.t('home.activities'),
+                        style: TextStyle(
+                          fontFamily: fontFamily,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                          color: color,
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
       ),
     );
   }
@@ -720,7 +721,7 @@ class _ClockState extends State<_Clock> {
     final t = TimeOfDay.fromDateTime(_now);
     final label = MediaQuery.alwaysUse24HourFormatOf(context)
         ? '${t.hour.toString().padLeft(2, '0')}:'
-              '${t.minute.toString().padLeft(2, '0')}'
+            '${t.minute.toString().padLeft(2, '0')}'
         : t.format(context);
 
     return Padding(

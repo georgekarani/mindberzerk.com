@@ -107,9 +107,7 @@ class WorkspaceCount extends Notifier<int> {
     final specId = ref.read(activeThemeSpecProvider).value?.id;
     if (specId == null) return;
 
-    await ref
-        .read(prefsProvider(specId).notifier)
-        .edit(
+    await ref.read(prefsProvider(specId).notifier).edit(
           (p) => p.copyWith(
             desklets: [
               for (final d in p.desklets)
@@ -181,9 +179,7 @@ class WorkspaceCount extends Notifier<int> {
     final specId = ref.read(activeThemeSpecProvider).value?.id;
     if (specId == null) return;
 
-    await ref
-        .read(prefsProvider(specId).notifier)
-        .edit(
+    await ref.read(prefsProvider(specId).notifier).edit(
           (p) => p.copyWith(
             desklets: [
               for (final d in p.desklets)

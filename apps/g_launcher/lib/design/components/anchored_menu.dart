@@ -226,9 +226,8 @@ class AnchoredMenu {
     // The header's icon names the menu; it is not the app on the home screen,
     // so it stays still.
     final lead = leading == null ? null : HeldExempt(child: leading);
-    final container = held == null
-        ? null
-        : ProviderScope.containerOf(context, listen: false);
+    final container =
+        held == null ? null : ProviderScope.containerOf(context, listen: false);
     if (held != null) container!.read(heldAppProvider.notifier).hold(held);
 
     return showGeneralDialog<void>(
@@ -268,8 +267,7 @@ class AnchoredMenu {
         // managers draw ordinary menus as lists, but an app menu reads better
         // as icons on every one of them. The two phone-like families keep the
         // list, because that is how an iPhone and a Mac answer a long press.
-        final iosList =
-            chrome.family == ChromeFamily.pocket ||
+        final iosList = chrome.family == ChromeFamily.pocket ||
             chrome.family == ChromeFamily.aqua;
         final stripFirst = rowsFirst && !iosList;
         final listActions = asList && !stripFirst;
@@ -282,8 +280,7 @@ class AnchoredMenu {
           data: chrome.asMenu(),
           child: CustomSingleChildLayout(
             delegate: _AnchorDelegate(
-              anchor:
-                  anchor ??
+              anchor: anchor ??
                   Rect.fromCenter(
                     center: media.size.center(Offset.zero),
                     width: 1,

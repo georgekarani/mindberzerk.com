@@ -147,8 +147,7 @@ class _Settings extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final actions = IconPackActions(context, ref, theme);
     final catalogue = ref.watch(catalogueProvider).value ?? const <PackInfo>[];
-    final installed =
-        ref.watch(installedIconThemesProvider).value ??
+    final installed = ref.watch(installedIconThemesProvider).value ??
         const <String, String>{};
 
     String? titleOf(String? id) {
@@ -162,15 +161,15 @@ class _Settings extends ConsumerWidget {
     // What is drawn on top: a Linux theme when one is worn, else the line pack,
     // else the apps' own icons.
     final line = actions.appliedLine;
-    final current =
+    final studio = theme.prefs.iconStudioStyle;
+    final current = (studio == null ? null : context.t('icons.style.$studio')) ??
         titleOf(theme.prefs.iconPackId) ??
         titleOf(line) ??
         context.t(line == null ? 'icons.original' : 'icons.distroDefault');
 
     final system = theme.prefs.systemIconPack;
-    final systemLabel = system == null
-        ? context.t('icons.none')
-        : installed[system] ?? system;
+    final systemLabel =
+        system == null ? context.t('icons.none') : installed[system] ?? system;
 
     return ThemedScaffold(
       title: context.t('settings.icons'),
@@ -251,52 +250,54 @@ class _Settings extends ConsumerWidget {
     IconPackActions actions,
     Map<String, String> installed,
     String? selected,
-  ) => showLookSheet(
-    context,
-    title: context.t('icons.playPacks'),
-    builder: (sheet) {
-      final c = ChromeScope.of(sheet).colors;
+  ) =>
+      showLookSheet(
+        context,
+        title: context.t('icons.playPacks'),
+        builder: (sheet) {
+          final c = ChromeScope.of(sheet).colors;
 
-      Widget option(String? id, String label) => InkWell(
-        onTap: () {
-          Navigator.of(sheet).pop();
-          if (id != selected) unawaited(actions.chooseSystemPack(id));
-        },
-        child: SizedBox(
-          height: 52,
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 15, color: c.text),
+          Widget option(String? id, String label) => InkWell(
+                onTap: () {
+                  Navigator.of(sheet).pop();
+                  if (id != selected) unawaited(actions.chooseSystemPack(id));
+                },
+                child: SizedBox(
+                  height: 52,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 15, color: c.text),
+                        ),
+                      ),
+                      if (id == selected)
+                        Icon(Icons.check, size: 20, color: c.accent),
+                    ],
+                  ),
                 ),
-              ),
-              if (id == selected) Icon(Icons.check, size: 20, color: c.accent),
-            ],
-          ),
-        ),
-      );
+              );
 
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          option(null, context.t('icons.none')),
-          for (final e in installed.entries) option(e.key, e.value),
-          if (installed.isEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 8, bottom: 4),
-              child: Text(
-                context.t('icons.noPlayPacks'),
-                style: TextStyle(fontSize: 12.5, color: c.textMuted),
-              ),
-            ),
-        ],
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              option(null, context.t('icons.none')),
+              for (final e in installed.entries) option(e.key, e.value),
+              if (installed.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8, bottom: 4),
+                  child: Text(
+                    context.t('icons.noPlayPacks'),
+                    style: TextStyle(fontSize: 12.5, color: c.textMuted),
+                  ),
+                ),
+            ],
+          );
+        },
       );
-    },
-  );
 }
 
 /// Five of this phone's apps, drawn exactly as the drawer draws them now.

@@ -51,13 +51,13 @@ class StatsSample {
   final double? memUsedGb;
 
   factory StatsSample.of(SystemStats s) => StatsSample(
-    downBytesPerSec: s.netDownBytesPerSec,
-    upBytesPerSec: s.netUpBytesPerSec,
-    batteryPercent: s.batteryPercent,
-    batteryTempC: s.batteryTempC,
-    batteryCurrentMa: s.batteryCurrentMa,
-    memUsedGb: s.memUsedGb,
-  );
+        downBytesPerSec: s.netDownBytesPerSec,
+        upBytesPerSec: s.netUpBytesPerSec,
+        batteryPercent: s.batteryPercent,
+        batteryTempC: s.batteryTempC,
+        batteryCurrentMa: s.batteryCurrentMa,
+        memUsedGb: s.memUsedGb,
+      );
 }
 
 @immutable

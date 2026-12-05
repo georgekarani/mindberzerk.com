@@ -334,8 +334,7 @@ class _HeroState extends ConsumerState<_Hero> {
       520.0,
     );
 
-    final shots =
-        ref
+    final shots = ref
             .watch(
               storeShotsProvider((
                 packId: card.packIdOrSpec,
@@ -974,10 +973,9 @@ class _ActionButton extends ConsumerWidget {
     final busy = ref.watch(packProgressProvider).containsKey(card.packIdOrSpec);
 
     final label = switch (card.status) {
-      CardStatus.locked =>
-        price == null
-            ? tr('themes.buy')
-            : tr('themes.buyPrice', {'price': price}),
+      CardStatus.locked => price == null
+          ? tr('themes.buy')
+          : tr('themes.buyPrice', {'price': price}),
       CardStatus.available => tr('themes.get'),
       CardStatus.updateAvailable => tr('themes.update'),
       _ => tr('themes.apply'),

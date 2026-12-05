@@ -374,15 +374,16 @@ class GnomeDock extends StatelessWidget {
     final radius = switch (style) {
       GnomeDockStyle.floating => BorderRadius.circular(18),
       GnomeDockStyle.flat => switch (side) {
-        DockSide.bottom ||
-        DockSide.off => const BorderRadius.vertical(top: Radius.circular(14)),
-        DockSide.left => const BorderRadius.horizontal(
-          right: Radius.circular(14),
-        ),
-        DockSide.right => const BorderRadius.horizontal(
-          left: Radius.circular(14),
-        ),
-      },
+          DockSide.bottom ||
+          DockSide.off =>
+            const BorderRadius.vertical(top: Radius.circular(14)),
+          DockSide.left => const BorderRadius.horizontal(
+              right: Radius.circular(14),
+            ),
+          DockSide.right => const BorderRadius.horizontal(
+              left: Radius.circular(14),
+            ),
+        },
     };
 
     // ─── MEASURED HERE, NOT AT THE SHELL'S Positioned ────────────────────
@@ -503,9 +504,10 @@ class GnomeDock extends StatelessWidget {
   static Widget _flow({
     required bool vertical,
     required List<Widget> children,
-  }) => vertical
-      ? Column(mainAxisSize: MainAxisSize.min, children: children)
-      : Row(mainAxisSize: MainAxisSize.min, children: children);
+  }) =>
+      vertical
+          ? Column(mainAxisSize: MainAxisSize.min, children: children)
+          : Row(mainAxisSize: MainAxisSize.min, children: children);
 
   /// Wrap each real slot in the hover motion, leaving the furniture alone.
   ///
@@ -538,8 +540,7 @@ class GnomeDock extends StatelessWidget {
             // `gap` between, which is what this dock's own Flex lays out.
             // Measuring would need a key per child and a post-frame pass to
             // learn what the layout already knows.
-            centre:
-                DockMetrics.padding +
+            centre: DockMetrics.padding +
                 slotSize / 2 +
                 (slot++) * (slotSize + DockMetrics.gap),
           ),
@@ -562,20 +563,21 @@ class GnomeDock extends StatelessWidget {
     required DockFocus? focus,
     required bool vertical,
     required double centre,
-  }) => DockSlotMotion(
-    mode: hover,
-    focus: focus,
-    centre: centre,
-    slotSize: slotSize,
-    vertical: vertical,
-    child: DockPressMotion(
-      mode: press,
-      focus: focus,
-      centre: centre,
-      vertical: vertical,
-      child: child,
-    ),
-  );
+  }) =>
+      DockSlotMotion(
+        mode: hover,
+        focus: focus,
+        centre: centre,
+        slotSize: slotSize,
+        vertical: vertical,
+        child: DockPressMotion(
+          mode: press,
+          focus: focus,
+          centre: centre,
+          vertical: vertical,
+          child: child,
+        ),
+      );
 
   static Widget _gapBox(bool vertical) => vertical
       ? const SizedBox(height: DockMetrics.gap)

@@ -100,12 +100,12 @@ class _AquaShellState extends ConsumerState<AquaShell> {
   /// Only on a sideways-paging home, where the pager claims no vertical drag.
   /// Pocket defaults swipe down to search; every binding stays the user's.
   Future<void> _swipe(Gesture gesture) => runGesture(
-    ref,
-    bindingFor(widget.theme, gesture),
-    onActivities: _openLaunchpad,
-    onShowDock: () {},
-    onSearch: () => openSearch(ref),
-  );
+        ref,
+        bindingFor(widget.theme, gesture),
+        onActivities: _openLaunchpad,
+        onShowDock: () {},
+        onSearch: () => openSearch(ref),
+      );
 
   Future<void> _launch(AppEntry app) async {
     await ref.read(appListProvider.notifier).launch(app);
@@ -267,9 +267,9 @@ class _AquaShellState extends ConsumerState<AquaShell> {
   /// The dock key a drag carries: the component key for an app, the
   /// `folder:<id>` entry for a folder.
   static String _keyOf(DrawerDrag drag) => switch (drag) {
-    AppDrag(:final componentKey) => componentKey,
-    FolderDrag(:final folderId) => HomeLayout.dockFolderKey(folderId),
-  };
+        AppDrag(:final componentKey) => componentKey,
+        FolderDrag(:final folderId) => HomeLayout.dockFolderKey(folderId),
+      };
 
   /// Something let go in a gap on the dock: an arrival, or a move along it.
   ///
@@ -294,37 +294,34 @@ class _AquaShellState extends ConsumerState<AquaShell> {
     final after = gap > 0 && gap - 1 < order.length ? order[gap - 1] : null;
     var refused = false;
 
-    ref
-        .read(prefsProvider(theme.spec.id).notifier)
-        .edit((p) {
-          var next = HomeLayout.adoptDock(p, visible);
-          if (drag is AppDrag && drag.from == DragOrigin.folder) {
-            final f = HomeLayout.folderOf(next, key);
-            if (f != null) {
-              next = HomeLayout.removeFromFolder(
-                next,
-                f.id,
-                key,
-                capacity: theme.rows * theme.cols,
-              );
-            }
-          }
-          final pinned = HomeLayout.pinToDockAt(
+    ref.read(prefsProvider(theme.spec.id).notifier).edit((p) {
+      var next = HomeLayout.adoptDock(p, visible);
+      if (drag is AppDrag && drag.from == DragOrigin.folder) {
+        final f = HomeLayout.folderOf(next, key);
+        if (f != null) {
+          next = HomeLayout.removeFromFolder(
             next,
+            f.id,
             key,
-            beforeKey: before,
-            afterKey: after,
-            capacity: capacity,
+            capacity: theme.rows * theme.cols,
           );
-          if (identical(pinned, next)) {
-            refused = true;
-            return p;
-          }
-          return HomeLayout.takeOffHome(pinned, key);
-        })
-        .then((_) {
-          if (refused) _dockFull();
-        });
+        }
+      }
+      final pinned = HomeLayout.pinToDockAt(
+        next,
+        key,
+        beforeKey: before,
+        afterKey: after,
+        capacity: capacity,
+      );
+      if (identical(pinned, next)) {
+        refused = true;
+        return p;
+      }
+      return HomeLayout.takeOffHome(pinned, key);
+    }).then((_) {
+      if (refused) _dockFull();
+    });
   }
 
   /// An app held on a dock icon's centre: into that folder, or a new one.
@@ -388,8 +385,7 @@ class _AquaShellState extends ConsumerState<AquaShell> {
         if (byKey[m] case final app?) app,
     ];
     final order = {for (var i = 0; i < present.length; i++) present[i]: i};
-    final members = [...present]
-      ..sort((a, b) {
+    final members = [...present]..sort((a, b) {
         final ra = rank[a.componentKey] ?? (1 << 30);
         final rb = rank[b.componentKey] ?? (1 << 30);
         return ra != rb ? ra.compareTo(rb) : order[a]!.compareTo(order[b]!);
@@ -574,9 +570,8 @@ class _AquaShellState extends ConsumerState<AquaShell> {
       MediaQuery.sizeOf(context).width * 0.92,
     );
     final authored = theme.dockCapacity;
-    final capacity = authored == null
-        ? fits
-        : (authored < fits ? authored : fits);
+    final capacity =
+        authored == null ? fits : (authored < fits ? authored : fits);
     final editing = ref.watch(deskletEditProvider).editingApps;
 
     // ─── A PHONE DOCK'S ICONS ARE THE HOME ICONS ──────────────────────
@@ -717,12 +712,12 @@ class _AquaShellState extends ConsumerState<AquaShell> {
                   },
                   onVerticalDragEnd:
                       theme.workspaceAxis == WorkspaceAxis.horizontal
-                      ? (d) {
-                          final v = d.primaryVelocity ?? 0;
-                          if (v < -400) _swipe(Gesture.swipeUp);
-                          if (v > 400) _swipe(Gesture.swipeDown);
-                        }
-                      : null,
+                          ? (d) {
+                              final v = d.primaryVelocity ?? 0;
+                              if (v < -400) _swipe(Gesture.swipeUp);
+                              if (v > 400) _swipe(Gesture.swipeDown);
+                            }
+                          : null,
                   child: WorkspaceCanvas(
                     theme: theme,
                     controller: _pages,
@@ -778,9 +773,8 @@ class _AquaShellState extends ConsumerState<AquaShell> {
             // `insets.bottom` stays in both: on a gesture-navigation phone that
             // is the home indicator, and a dock underneath it is a dock you
             // cannot tap.
-            bottom: theme.dockStyle == 'flat'
-                ? insets.bottom
-                : insets.bottom + 8,
+            bottom:
+                theme.dockStyle == 'flat' ? insets.bottom : insets.bottom + 8,
             child: _DockSlide(
               pages: _pages,
               // The page the dock must be gone by. Null when this distro keeps
@@ -856,8 +850,7 @@ class _AquaShellState extends ConsumerState<AquaShell> {
           Positioned(
             left: 0,
             right: 0,
-            bottom:
-                insets.bottom +
+            bottom: insets.bottom +
                 8 +
                 (ref.watch(dockExtentProvider) ?? AquaDockMetrics.reserve) +
                 10,

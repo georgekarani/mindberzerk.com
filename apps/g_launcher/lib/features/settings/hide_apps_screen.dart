@@ -72,12 +72,11 @@ class _HideAppsScreenState extends ConsumerState<HideAppsScreen> {
 
     // RAW list: shellApps has the hidden ones filtered out, and they are
     // exactly what this page has to show.
-    final all =
-        [...ref.watch(appListProvider).asData?.value ?? const <AppEntry>[]]
-          ..sort(
-            (a, b) =>
-                SearchText.fold(a.label).compareTo(SearchText.fold(b.label)),
-          );
+    final all = [
+      ...ref.watch(appListProvider).asData?.value ?? const <AppEntry>[]
+    ]..sort(
+        (a, b) => SearchText.fold(a.label).compareTo(SearchText.fold(b.label)),
+      );
 
     final shown = _query.isEmpty
         ? all
@@ -256,13 +255,10 @@ class _HideAppsScreenState extends ConsumerState<HideAppsScreen> {
           final t = live.hasValue ? live.requireValue : theme;
           final notifier = r.read(prefsProvider(t.spec.id).notifier);
           final locked = r.watch(hiddenLockProvider).asData?.value ?? false;
-          final availability = r
-              .watch(userAuthAvailabilityProvider)
-              .asData
-              ?.value;
+          final availability =
+              r.watch(userAuthAvailabilityProvider).asData?.value;
           final canLock = availability == UserAuthStatus.ready;
-          final folder =
-              r.watch(hiddenFolderProvider).asData?.value ??
+          final folder = r.watch(hiddenFolderProvider).asData?.value ??
               const HiddenFolderSettings();
 
           return Column(
@@ -278,9 +274,8 @@ class _HideAppsScreenState extends ConsumerState<HideAppsScreen> {
                   value: locked,
                   // Off is always allowed (this page is already behind the
                   // lock). On needs a phone that can answer the prompt.
-                  onChanged: locked || canLock
-                      ? (v) => _setLock(host, r, v)
-                      : null,
+                  onChanged:
+                      locked || canLock ? (v) => _setLock(host, r, v) : null,
                 ),
               ),
               ThemedListRow(

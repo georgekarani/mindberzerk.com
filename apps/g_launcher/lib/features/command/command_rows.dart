@@ -122,63 +122,63 @@ class CommandHitRow extends StatelessWidget {
 
     return switch (hit) {
       CalcHit(:final expression, :final display) => _Row(
-        onTap: onTap,
-        leading: Icon(Icons.calculate_outlined, color: s.accent),
-        title: Text('= $display', style: big),
-        subtitle: Text(
-          context.t('command.tapToCopy', {'expr': expression}),
-          style: sub,
+          onTap: onTap,
+          leading: Icon(Icons.calculate_outlined, color: s.accent),
+          title: Text('= $display', style: big),
+          subtitle: Text(
+            context.t('command.tapToCopy', {'expr': expression}),
+            style: sub,
+          ),
         ),
-      ),
       ConvertHit(:final conversion) => _Row(
-        onTap: onTap,
-        leading: Icon(Icons.swap_horiz, color: s.accent),
-        title: Text(conversion.output, style: big),
-        subtitle: Text(
-          context.t('command.tapToCopy', {'expr': conversion.input}),
-          style: sub,
+          onTap: onTap,
+          leading: Icon(Icons.swap_horiz, color: s.accent),
+          title: Text(conversion.output, style: big),
+          subtitle: Text(
+            context.t('command.tapToCopy', {'expr': conversion.input}),
+            style: sub,
+          ),
         ),
-      ),
       BangSearchHit(:final hit) => _Row(
-        onTap: onTap,
-        leading: Icon(Icons.travel_explore, color: s.accent),
-        title: Text(
-          context.t('command.searchSite', {'site': hit.bang.label}),
-          style: sub.copyWith(color: s.text, fontSize: 14 * s.scale),
+          onTap: onTap,
+          leading: Icon(Icons.travel_explore, color: s.accent),
+          title: Text(
+            context.t('command.searchSite', {'site': hit.bang.label}),
+            style: sub.copyWith(color: s.text, fontSize: 14 * s.scale),
+          ),
+          subtitle: Text(hit.terms, style: sub),
         ),
-        subtitle: Text(hit.terms, style: sub),
-      ),
       BangHintHit(:final bangs) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-        child: Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final b in bangs)
-              InkWell(
-                borderRadius: BorderRadius.circular(16),
-                onTap: onBang == null ? null : () => onBang!(b),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 7,
-                  ),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: s.muted.withValues(alpha: 0.4)),
-                  ),
-                  child: Text(
-                    '!${b.key}  ${b.label}',
-                    style: sub.copyWith(
-                      color: s.text,
-                      fontFamily: s.monoFamily,
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final b in bangs)
+                InkWell(
+                  borderRadius: BorderRadius.circular(16),
+                  onTap: onBang == null ? null : () => onBang!(b),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 7,
+                    ),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: s.muted.withValues(alpha: 0.4)),
+                    ),
+                    child: Text(
+                      '!${b.key}  ${b.label}',
+                      style: sub.copyWith(
+                        color: s.text,
+                        fontFamily: s.monoFamily,
+                      ),
                     ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
-      ),
     };
   }
 }
@@ -218,7 +218,7 @@ class CommandFallbackRows extends ConsumerWidget {
     // screen says the app is installed.
     final hiddenKeys =
         ref.watch(globalPrefsProvider).asData?.value.hiddenApps ??
-        const <String>{};
+            const <String>{};
     String? hiddenPackage;
     if (hiddenKeys.isNotEmpty) {
       final q = query.trim();

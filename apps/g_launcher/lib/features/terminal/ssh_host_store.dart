@@ -225,5 +225,5 @@ class KnownHostStore extends AsyncNotifier<Map<String, KnownHost>> {
 
 final knownHostsProvider =
     AsyncNotifierProvider<KnownHostStore, Map<String, KnownHost>>(
-      KnownHostStore.new,
-    );
+  KnownHostStore.new,
+);

@@ -103,8 +103,7 @@ class TerminalScreen extends ConsumerStatefulWidget {
 }
 
 class _TerminalScreenState extends ConsumerState<TerminalScreen> {
-  late final TerminalSpec _spec =
-      widget.theme.spec.terminal ??
+  late final TerminalSpec _spec = widget.theme.spec.terminal ??
       TerminalSpec.defaultForShell(widget.theme.spec.shell);
 
   late final TerminalBuffer _buffer = TerminalBuffer(
@@ -841,9 +840,8 @@ class _TerminalScreenState extends ConsumerState<TerminalScreen> {
           _fail('E: package went away');
           break;
         }
-        final status = await ref
-            .read(appListProvider.notifier)
-            .uninstall(entry);
+        final status =
+            await ref.read(appListProvider.notifier).uninstall(entry);
         if (!UninstallStatus.succeeded(status)) {
           _fail('E: Android refused to remove ${entry.label} ($status)');
         }
@@ -911,7 +909,7 @@ class _TerminalScreenState extends ConsumerState<TerminalScreen> {
           snap == null
               ? 'nothing to commit, layout clean'
               : '[\x1b[33m${snap.id}\x1b[0m] ${snap.message}  '
-                    '\x1b[90m${LayoutSnapshots.summary(snap.data)}\x1b[0m',
+                  '\x1b[90m${LayoutSnapshots.summary(snap.data)}\x1b[0m',
         );
 
       case 'log':
@@ -1013,16 +1011,16 @@ class _TerminalScreenState extends ConsumerState<TerminalScreen> {
   }
 
   TerminalFacts _facts() => TerminalFacts(
-    stats: ref.read(systemStatsProvider).asData?.value,
-    apps: ref.read(shellAppsProvider(widget.theme)),
-    // The unfiltered list, for `ls -a`. Empty while the app list is still
-    // loading, and `_ls` falls back to the visible one rather than
-    // reporting nothing.
-    allApps: ref.read(appListProvider).asData?.value ?? const [],
-    spec: widget.theme.spec,
-    now: ref.read(clockProvider).asData?.value ?? DateTime.now(),
-    deviceModel: ref.read(deviceInfoProvider).asData?.value.deviceModel,
-  );
+        stats: ref.read(systemStatsProvider).asData?.value,
+        apps: ref.read(shellAppsProvider(widget.theme)),
+        // The unfiltered list, for `ls -a`. Empty while the app list is still
+        // loading, and `_ls` falls back to the visible one rather than
+        // reporting nothing.
+        allApps: ref.read(appListProvider).asData?.value ?? const [],
+        spec: widget.theme.spec,
+        now: ref.read(clockProvider).asData?.value ?? DateTime.now(),
+        deviceModel: ref.read(deviceInfoProvider).asData?.value.deviceModel,
+      );
 
   // ── remote ─────────────────────────────────────────────────────────────────
 
@@ -1075,10 +1073,8 @@ class _TerminalScreenState extends ConsumerState<TerminalScreen> {
   }
 
   Future<void> _runHostCommand(String args) async {
-    final parts = args
-        .split(RegExp(r'\s+'))
-        .where((s) => s.isNotEmpty)
-        .toList();
+    final parts =
+        args.split(RegExp(r'\s+')).where((s) => s.isNotEmpty).toList();
     if (parts.isEmpty) {
       _fail('host: usage: host <add|rm|forget> <alias> [user@host[:port]]');
       setState(() {});
@@ -1181,10 +1177,8 @@ class _TerminalScreenState extends ConsumerState<TerminalScreen> {
   // ── keys ───────────────────────────────────────────────────────────────────
 
   Future<void> _runKeyCommand(String args) async {
-    final parts = args
-        .split(RegExp(r'\s+'))
-        .where((s) => s.isNotEmpty)
-        .toList();
+    final parts =
+        args.split(RegExp(r'\s+')).where((s) => s.isNotEmpty).toList();
     final sub = parts.isEmpty ? 'ls' : parts.first.toLowerCase();
     final name = parts.length > 1 ? parts[1] : '';
 
@@ -1287,7 +1281,7 @@ class _TerminalScreenState extends ConsumerState<TerminalScreen> {
     _write(
       info.hardwareBacked
           ? '\x1b[32mheld in hardware\x1b[0m'
-                '${info.strongBoxBacked ? ' (StrongBox)' : ''}'
+              '${info.strongBoxBacked ? ' (StrongBox)' : ''}'
           : '\x1b[33mheld in software on this device\x1b[0m',
     );
   }
@@ -1688,12 +1682,10 @@ class _TerminalScreenState extends ConsumerState<TerminalScreen> {
                     textScaler: MediaQuery.textScalerOf(context),
                   )..layout();
 
-                  final charWidth = probe.width <= 0
-                      ? 8.0
-                      : probe.width / sample;
-                  final lineHeight = probe.height <= 0
-                      ? 18.0
-                      : probe.height * 1.45;
+                  final charWidth =
+                      probe.width <= 0 ? 8.0 : probe.width / sample;
+                  final lineHeight =
+                      probe.height <= 0 ? 18.0 : probe.height * 1.45;
 
                   final columns = ((constraints.maxWidth - 28) / charWidth)
                       .floor()
@@ -1875,8 +1867,8 @@ class _PromptRow extends StatelessWidget {
   }
 
   TextSpan _rich(AnsiLine line) => TextSpan(
-    children: [for (final s in line.spans) ansiTextSpan(s, palette)],
-  );
+        children: [for (final s in line.spans) ansiTextSpan(s, palette)],
+      );
 
   @override
   Widget build(BuildContext context) {

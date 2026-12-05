@@ -227,12 +227,12 @@ class _Preview extends ConsumerWidget {
   }
 
   Widget _fallback(Color onDark) => Center(
-    child: Icon(
-      Icons.widgets_outlined,
-      size: 24,
-      color: onDark.withValues(alpha: 0.30),
-    ),
-  );
+        child: Icon(
+          Icons.widgets_outlined,
+          size: 24,
+          color: onDark.withValues(alpha: 0.30),
+        ),
+      );
 }
 
 /// Columns the provider asks for: its grid target, else its minimum width.
@@ -260,9 +260,8 @@ double _aspect(api.WidgetProviderInfo p) {
 /// every widget one cell short.
 String spanLabel(api.WidgetProviderInfo p) {
   final cols = _declaredCols(p);
-  final rows = p.targetCellHeight > 0
-      ? p.targetCellHeight
-      : _cells(p.minHeightDp);
+  final rows =
+      p.targetCellHeight > 0 ? p.targetCellHeight : _cells(p.minHeightDp);
   return '$cols \u00d7 $rows';
 }
 

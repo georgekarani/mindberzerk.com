@@ -312,9 +312,8 @@ class PrefsBackup {
       themeCount: ((j['themes'] as Map?) ?? const {}).length,
       collectionCount: ((j['collections'] as List?) ?? const []).length,
       photoCount: entries.length,
-      themeIds: ((j['themes'] as Map?) ?? const {}).keys
-          .cast<String>()
-          .toList(),
+      themeIds:
+          ((j['themes'] as Map?) ?? const {}).keys.cast<String>().toList(),
       themeNames: ((j['themeNames'] as Map?) ?? const {})
           .cast<String, dynamic>()
           .map((k, v) => MapEntry(k, v as String)),

@@ -156,9 +156,10 @@ class _WidgetPickerScreenState extends ConsumerState<_WidgetPickerScreen> {
   /// dock whenever the dock's box was read late. Placed clear of it, there
   /// is nothing to correct.
   Set<int> _reservedCells() => {
-    if (theme.desktopIcons) ...?ref.read(deskletIconCellsProvider)[widget.page],
-    ...ref.read(deskletDockCellsProvider),
-  };
+        if (theme.desktopIcons)
+          ...?ref.read(deskletIconCellsProvider)[widget.page],
+        ...ref.read(deskletDockCellsProvider),
+      };
 
   /// May the widget go exactly where the user tapped? Only when a cell was
   /// tapped and the rectangle from it misses every reserved cell; otherwise
@@ -193,25 +194,25 @@ class _WidgetPickerScreenState extends ConsumerState<_WidgetPickerScreen> {
     final reserved = _reservedCells();
     final after =
         _clearOfReserved(reserved, kind.defaultSpanX, kind.defaultSpanY)
-        ? DeskletLayout.placeAt(
-            before,
-            kindId: kind.id,
-            page: widget.page,
-            col: widget.col!,
-            row: widget.row!,
-            cols: theme.deskletCols,
-            rows: theme.deskletRows,
-            newId: newId,
-          )
-        : DeskletLayout.place(
-            before,
-            kindId: kind.id,
-            page: widget.page,
-            cols: theme.deskletCols,
-            rows: theme.deskletRows,
-            newId: newId,
-            blocked: reserved,
-          );
+            ? DeskletLayout.placeAt(
+                before,
+                kindId: kind.id,
+                page: widget.page,
+                col: widget.col!,
+                row: widget.row!,
+                cols: theme.deskletCols,
+                rows: theme.deskletRows,
+                newId: newId,
+              )
+            : DeskletLayout.place(
+                before,
+                kindId: kind.id,
+                page: widget.page,
+                cols: theme.deskletCols,
+                rows: theme.deskletRows,
+                newId: newId,
+                blocked: reserved,
+              );
 
     if (identical(after, before)) {
       context.showMessage(context.t('desklets.noRoomOnThis'));
@@ -242,9 +243,8 @@ class _WidgetPickerScreenState extends ConsumerState<_WidgetPickerScreen> {
     final id = after.desklets.last.id;
     final stack = widget.intoStack;
 
-    final out = stack == null
-        ? after
-        : DeskletLayout.addToStack(after, stack, id);
+    final out =
+        stack == null ? after : DeskletLayout.addToStack(after, stack, id);
 
     ref.read(prefsProvider(theme.spec.id).notifier).edit((_) => out);
 
@@ -292,8 +292,7 @@ class _WidgetPickerScreenState extends ConsumerState<_WidgetPickerScreen> {
     // only before any desktop has laid out, which the picker is not reachable
     // without; the fallback exists so a first-run edge case seeds something
     // sane rather than throwing.
-    final cell =
-        ref.read(deskletCellProvider) ??
+    final cell = ref.read(deskletCellProvider) ??
         (
           w: 48.0,
           h: 48.0,
@@ -385,8 +384,8 @@ class _WidgetPickerScreenState extends ConsumerState<_WidgetPickerScreen> {
         // a Spanish user searching "reloj" finds nothing while "clock" works,
         // which is a search box that only answers in English.
         : widget.kinds
-              .where((k) => SearchText.contains(context.t(k.labelKey), q))
-              .toList();
+            .where((k) => SearchText.contains(context.t(k.labelKey), q))
+            .toList();
 
     // Two cards per row on a phone. Computed from the real width so the grid
     // stays even on a fold or a tablet without a breakpoint table.
@@ -674,7 +673,7 @@ class _AppWidgetSection extends ConsumerWidget {
         // (`package/class#user`), so it holds even before the app list loads.
         final hiddenKeys =
             ref.watch(globalPrefsProvider).asData?.value.hiddenApps ??
-            theme.prefs.hiddenApps;
+                theme.prefs.hiddenApps;
         final hiddenPkgs = {for (final k in hiddenKeys) k.split('/').first};
         final groups = hiddenPkgs.isEmpty
             ? all

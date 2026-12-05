@@ -92,8 +92,7 @@ class _ProSheet extends ConsumerWidget {
             _Line(
               palette: p,
               fontFamily: fontFamily,
-              text:
-                  'Keys held in this phone\'s secure chip, unlocked with '
+              text: 'Keys held in this phone\'s secure chip, unlocked with '
                   'your fingerprint. The key itself can never leave the device.',
             ),
             _Line(

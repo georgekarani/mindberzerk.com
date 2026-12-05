@@ -44,12 +44,12 @@ enum ClockFace {
   /// What the terminal surface prints as the command that drew this face.
   /// Real programs, so the line reads as something you could have typed.
   String get command => switch (this) {
-    ClockFace.digital => 'date',
-    ClockFace.analog => 'xclock',
-    ClockFace.fuzzy => 'fuzzyclock',
-    ClockFace.binary => 'binclock',
-    ClockFace.digits => 'tty-clock -c',
-  };
+        ClockFace.digital => 'date',
+        ClockFace.analog => 'xclock',
+        ClockFace.fuzzy => 'fuzzyclock',
+        ClockFace.binary => 'binclock',
+        ClockFace.digits => 'tty-clock -c',
+      };
 }
 
 /// The phrase a fuzzy clock shows for [t], to the nearest five minutes.
@@ -122,34 +122,34 @@ class ClockFaceView extends StatelessWidget {
 
     final graphic = switch (face) {
       ClockFace.analog => _Analog(
-        now: now,
-        ink: ink,
-        accent: accent,
-        dial: terminal || bare ? null : p.bgBottom.withValues(alpha: 0.55),
-        shadow: bare ? p.bgBottom.withValues(alpha: 0.45) : null,
-      ),
+          now: now,
+          ink: ink,
+          accent: accent,
+          dial: terminal || bare ? null : p.bgBottom.withValues(alpha: 0.55),
+          shadow: bare ? p.bgBottom.withValues(alpha: 0.45) : null,
+        ),
       ClockFace.binary => _Binary(
-        now: now,
-        twelve: twelve,
-        on: accent,
-        off: p.onDark.withValues(alpha: 0.16),
-      ),
+          now: now,
+          twelve: twelve,
+          on: accent,
+          off: p.onDark.withValues(alpha: 0.16),
+        ),
       ClockFace.digits => _Digits(now: now, twelve: twelve, ink: accent),
       ClockFace.fuzzy || ClockFace.digital => ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 220),
-        child: Text(
-          fuzzyTime(now),
-          textAlign: bare ? TextAlign.start : TextAlign.center,
-          style: TextStyle(
-            fontFamily: terminal ? theme.typography.mono : family,
-            fontSize: skin.num_('fuzzySize', 26),
-            fontWeight: FontWeight.w600,
-            height: 1.15,
-            color: ink,
-            shadows: shadows,
+          constraints: const BoxConstraints(maxWidth: 220),
+          child: Text(
+            fuzzyTime(now),
+            textAlign: bare ? TextAlign.start : TextAlign.center,
+            style: TextStyle(
+              fontFamily: terminal ? theme.typography.mono : family,
+              fontSize: skin.num_('fuzzySize', 26),
+              fontWeight: FontWeight.w600,
+              height: 1.15,
+              color: ink,
+              shadows: shadows,
+            ),
           ),
         ),
-      ),
     };
 
     final dateText = Text(
@@ -201,9 +201,8 @@ class ClockFaceView extends StatelessWidget {
 
     final column = Column(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: bare
-          ? CrossAxisAlignment.start
-          : CrossAxisAlignment.center,
+      crossAxisAlignment:
+          bare ? CrossAxisAlignment.start : CrossAxisAlignment.center,
       children: [
         graphic,
         if (showDate) ...[const SizedBox(height: 8), dateText],
@@ -213,28 +212,28 @@ class ClockFaceView extends StatelessWidget {
     return switch (skin.surface) {
       DeskletSurface.bare || DeskletSurface.terminal => column,
       DeskletSurface.card => DecoratedBox(
-        decoration: BoxDecoration(
-          color: skin.fill(p.bar, 0.72),
-          borderRadius: BorderRadius.circular(skin.num_('radius', 10)),
-          border: Border.all(color: p.onDark.withValues(alpha: 0.12)),
+          decoration: BoxDecoration(
+            color: skin.fill(p.bar, 0.72),
+            borderRadius: BorderRadius.circular(skin.num_('radius', 10)),
+            border: Border.all(color: p.onDark.withValues(alpha: 0.12)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Center(child: column),
+          ),
         ),
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Center(child: column),
-        ),
-      ),
       // A waybar module: flat, one accent edge marking it as a module.
       DeskletSurface.panel => DecoratedBox(
-        decoration: BoxDecoration(
-          color: skin.fill(p.bar, 0.9),
-          borderRadius: BorderRadius.circular(skin.num_('radius', 4)),
-          border: Border(left: BorderSide(color: p.accent, width: 2)),
+          decoration: BoxDecoration(
+            color: skin.fill(p.bar, 0.9),
+            borderRadius: BorderRadius.circular(skin.num_('radius', 4)),
+            border: Border(left: BorderSide(color: p.accent, width: 2)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(10),
+            child: Center(child: column),
+          ),
         ),
-        child: Padding(
-          padding: const EdgeInsets.all(10),
-          child: Center(child: column),
-        ),
-      ),
     };
   }
 }
@@ -264,23 +263,23 @@ class _Analog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: '${now.hour}:${now.minute.toString().padLeft(2, '0')}',
-    // Sized by a box rather than CustomPaint.size, so it reports an
-    // intrinsic width and a card hugging its content measures it.
-    child: SizedBox.fromSize(
-      size: const Size.square(132),
-      child: CustomPaint(
-        painter: _AnalogPainter(
-          hour: now.hour % 12 + now.minute / 60,
-          minute: now.minute.toDouble(),
-          ink: ink,
-          accent: accent,
-          dial: dial,
-          shadow: shadow,
+        label: '${now.hour}:${now.minute.toString().padLeft(2, '0')}',
+        // Sized by a box rather than CustomPaint.size, so it reports an
+        // intrinsic width and a card hugging its content measures it.
+        child: SizedBox.fromSize(
+          size: const Size.square(132),
+          child: CustomPaint(
+            painter: _AnalogPainter(
+              hour: now.hour % 12 + now.minute / 60,
+              minute: now.minute.toDouble(),
+              ink: ink,
+              accent: accent,
+              dial: dial,
+              shadow: shadow,
+            ),
+          ),
         ),
-      ),
-    ),
-  );
+      );
 }
 
 class _AnalogPainter extends CustomPainter {
@@ -508,8 +507,7 @@ class _DigitsPainter extends CustomPainter {
   static int columnsFor(String text) {
     var w = 0;
     for (var i = 0; i < text.length; i++) {
-      w +=
-          (_glyphs[text[i]]?.first.length ?? 0) +
+      w += (_glyphs[text[i]]?.first.length ?? 0) +
           (i == text.length - 1 ? 0 : 1);
     }
     return w;

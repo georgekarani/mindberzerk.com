@@ -111,10 +111,10 @@ class BootLine {
   }
 
   static BootLine fromJson(Map<String, dynamic> j) => BootLine(
-    BootLineKind.parse(j['kind'] as String?),
-    j['text'] as String? ?? '',
-    delayMs: (j['delayMs'] as num?)?.toInt(),
-  );
+        BootLineKind.parse(j['kind'] as String?),
+        j['text'] as String? ?? '',
+        delayMs: (j['delayMs'] as num?)?.toInt(),
+      );
 
   @override
   bool operator ==(Object other) =>

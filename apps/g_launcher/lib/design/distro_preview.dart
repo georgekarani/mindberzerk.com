@@ -241,17 +241,18 @@ class DistroPreview extends StatelessWidget {
   /// and `?? 3` `icon_appearance_rows` uses, so the preview and the setting
   /// cannot disagree.
   int _colsFor(EffectiveTheme t) => switch (mode) {
-    DevicePreviewMode.drawer => t.drawerCols,
-    DevicePreviewMode.folder => t.prefs.folderCols ?? 4,
-    DevicePreviewMode.desktop || DevicePreviewMode.lock => t.cols,
-  };
+        DevicePreviewMode.drawer => t.drawerCols,
+        DevicePreviewMode.folder => t.prefs.folderCols ?? 4,
+        DevicePreviewMode.desktop || DevicePreviewMode.lock => t.cols,
+      };
 
   int _rowsFor(EffectiveTheme t) => switch (mode) {
-    DevicePreviewMode.folder => t.prefs.folderRows ?? 3,
-    DevicePreviewMode.drawer ||
-    DevicePreviewMode.desktop ||
-    DevicePreviewMode.lock => t.rows,
-  };
+        DevicePreviewMode.folder => t.prefs.folderRows ?? 3,
+        DevicePreviewMode.drawer ||
+        DevicePreviewMode.desktop ||
+        DevicePreviewMode.lock =>
+          t.rows,
+      };
 
   /// The distro's icon corner, as a fraction of the icon box.
   ///
@@ -276,13 +277,13 @@ class DistroPreview extends StatelessWidget {
   /// squircles with nothing failing to say so. This is the same treatment
   /// `ChromeFamily` documents for itself.
   double _cornerOf(EffectiveTheme t) => switch (t.icons.treatment) {
-    api.IconTreatment.circle => 0.5,
-    api.IconTreatment.square => 0.02,
-    api.IconTreatment.squircle => 0.28,
-    api.IconTreatment.teardrop => 0.34,
-    api.IconTreatment.roundedSquare => t.icons.cornerRadius,
-    api.IconTreatment.original => t.icons.cornerRadius,
-  };
+        api.IconTreatment.circle => 0.5,
+        api.IconTreatment.square => 0.02,
+        api.IconTreatment.squircle => 0.28,
+        api.IconTreatment.teardrop => 0.34,
+        api.IconTreatment.roundedSquare => t.icons.cornerRadius,
+        api.IconTreatment.original => t.icons.cornerRadius,
+      };
 }
 
 /// Terminal's desktop at any size: a prompt and a block cursor, scaled to the
@@ -295,29 +296,29 @@ class _Prompt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) {
-      final size = (box.maxWidth * 0.055).clamp(6.0, 20.0);
-      return Padding(
-        padding: EdgeInsets.fromLTRB(size, size * 4, size, 0),
-        child: Align(
-          alignment: Alignment.topLeft,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                '~ \u276F ',
-                style: TextStyle(
-                  fontFamily: font,
-                  fontSize: size,
-                  height: 1,
-                  color: color,
-                ),
+        builder: (context, box) {
+          final size = (box.maxWidth * 0.055).clamp(6.0, 20.0);
+          return Padding(
+            padding: EdgeInsets.fromLTRB(size, size * 4, size, 0),
+            child: Align(
+              alignment: Alignment.topLeft,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    '~ \u276F ',
+                    style: TextStyle(
+                      fontFamily: font,
+                      fontSize: size,
+                      height: 1,
+                      color: color,
+                    ),
+                  ),
+                  Container(width: size * 0.55, height: size, color: color),
+                ],
               ),
-              Container(width: size * 0.55, height: size, color: color),
-            ],
-          ),
-        ),
+            ),
+          );
+        },
       );
-    },
-  );
 }

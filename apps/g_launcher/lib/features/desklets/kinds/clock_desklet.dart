@@ -53,9 +53,8 @@ class ClockDesklet extends ConsumerWidget {
     // tick's minute is behind the wall clock's, the wall clock wins.
     final tick = ref.watch(clockProvider).asData?.value;
     final wall = DateTime.now();
-    final now = tick == null || _minuteOf(wall) != _minuteOf(tick)
-        ? wall
-        : tick;
+    final now =
+        tick == null || _minuteOf(wall) != _minuteOf(tick) ? wall : tick;
 
     const kind = DeskletKinds.clock;
     final config = desklet.config;
@@ -99,33 +98,33 @@ class ClockDesklet extends ConsumerWidget {
 
     return switch (skin.surface) {
       DeskletSurface.terminal => _Terminal(
-        theme: theme,
-        skin: skin,
-        time: time,
-        date: date,
-        show: showDate,
-      ),
+          theme: theme,
+          skin: skin,
+          time: time,
+          date: date,
+          show: showDate,
+        ),
       DeskletSurface.panel => _Panel(
-        theme: theme,
-        skin: skin,
-        time: time,
-        now: now,
-        show: showDate,
-      ),
+          theme: theme,
+          skin: skin,
+          time: time,
+          now: now,
+          show: showDate,
+        ),
       DeskletSurface.card => _Card(
-        theme: theme,
-        skin: skin,
-        time: time,
-        date: date,
-        show: showDate,
-      ),
+          theme: theme,
+          skin: skin,
+          time: time,
+          date: date,
+          show: showDate,
+        ),
       DeskletSurface.bare => _Bare(
-        theme: theme,
-        skin: skin,
-        time: time,
-        date: date,
-        show: showDate,
-      ),
+          theme: theme,
+          skin: skin,
+          time: time,
+          date: date,
+          show: showDate,
+        ),
     };
   }
 
@@ -144,9 +143,8 @@ class ClockDesklet extends ConsumerWidget {
     final h = twelve ? (h24 % 12 == 0 ? 12 : h24 % 12) : h24;
     final hh = twelve ? '$h' : h.toString().padLeft(2, '0');
     final mm = t.minute.toString().padLeft(2, '0');
-    final base = seconds
-        ? '$hh:$mm:${t.second.toString().padLeft(2, '0')}'
-        : '$hh:$mm';
+    final base =
+        seconds ? '$hh:$mm:${t.second.toString().padLeft(2, '0')}' : '$hh:$mm';
     return twelve ? '$base ${h24 < 12 ? 'AM' : 'PM'}' : base;
   }
 }
@@ -279,9 +277,8 @@ class _Card extends StatelessWidget {
               style: TextStyle(
                 fontFamily: _family(theme, skin),
                 fontSize: skin.num_('timeSize', 34),
-                fontWeight:
-                    FontWeight.values[(skin.num_('timeWeight', 500) ~/ 100 - 1)
-                        .clamp(0, 8)],
+                fontWeight: FontWeight.values[
+                    (skin.num_('timeWeight', 500) ~/ 100 - 1).clamp(0, 8)],
                 color: ink,
                 height: 1.0,
               ),
@@ -350,9 +347,8 @@ class _Panel extends StatelessWidget {
             style: TextStyle(
               fontFamily: mono,
               fontSize: skin.num_('timeSize', 18),
-              fontWeight:
-                  FontWeight.values[(skin.num_('timeWeight', 700) ~/ 100 - 1)
-                      .clamp(0, 8)],
+              fontWeight: FontWeight.values[
+                  (skin.num_('timeWeight', 700) ~/ 100 - 1).clamp(0, 8)],
               color: skin.accent ? p.accent : p.onDark,
               height: 1.1,
             ),

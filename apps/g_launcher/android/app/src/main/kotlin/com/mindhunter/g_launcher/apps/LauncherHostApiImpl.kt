@@ -582,6 +582,19 @@ class LauncherHostApiImpl(
         }
     }
 
+    override fun previewStudioIcons(
+        componentKeys: List<String>,
+        styleId: String,
+        sizePx: Long,
+        callback: (Result<List<ByteArray?>>) -> Unit,
+    ) {
+        // Same cap as the other previews: this side pays for the rendering.
+        val keys = componentKeys.take(MAX_PREVIEW)
+        iconCache.previewStudio(keys, styleId, sizePx.toInt()) { bytes ->
+            main.post { callback(Result.success(bytes)) }
+        }
+    }
+
     override fun previewIconChoice(
         componentKey: String,
         choice: String,
@@ -1226,6 +1239,8 @@ class LauncherHostApiImpl(
         brandPack = brandPack,
         brandTreatment = BrandTreatment.parse(brandTreatment),
         iconTint = iconTint?.toInt(),
+        studioStyle = studioStyle,
+        studioAccent = studioAccent?.toInt(),
     )
 
     // ---- backup folder ---------------------------------------------------

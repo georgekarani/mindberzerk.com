@@ -39,8 +39,7 @@ class _Kit {
       shell: t.shell,
       accent: accent,
       onAccent: ThemeData.estimateBrightnessForColor(accent) == Brightness.dark
-          ? Colors
-                .white // theme-exempt: legible ink on the accent
+          ? Colors.white // theme-exempt: legible ink on the accent
           : const Color(0xFF111111), // theme-exempt: legible ink
       font: mono ? t.typography.mono : t.typography.display,
       scale: t.textScale,
@@ -61,35 +60,35 @@ class _Kit {
 
   /// Corner radius of a button.
   double get radius => switch (shell) {
-    ShellKind.gnome => 24,
-    ShellKind.plasma => 5,
-    ShellKind.aqua => 25,
-    ShellKind.tiling => 4,
-    ShellKind.tui => 0,
-  };
+        ShellKind.gnome => 24,
+        ShellKind.plasma => 5,
+        ShellKind.aqua => 25,
+        ShellKind.tiling => 4,
+        ShellKind.tui => 0,
+      };
 
   double get tileRadius => switch (shell) {
-    ShellKind.gnome => 12,
-    ShellKind.plasma => 6,
-    ShellKind.aqua => 18,
-    ShellKind.tiling => 4,
-    ShellKind.tui => 0,
-  };
+        ShellKind.gnome => 12,
+        ShellKind.plasma => 6,
+        ShellKind.aqua => 18,
+        ShellKind.tiling => 4,
+        ShellKind.tui => 0,
+      };
 
   double get sheetRadius => switch (shell) {
-    ShellKind.gnome => 28,
-    ShellKind.plasma => 12,
-    ShellKind.aqua => 34,
-    ShellKind.tiling => 8,
-    ShellKind.tui => 0,
-  };
+        ShellKind.gnome => 28,
+        ShellKind.plasma => 12,
+        ShellKind.aqua => 34,
+        ShellKind.tiling => 8,
+        ShellKind.tui => 0,
+      };
 
   /// An idle control over the photo.
   Color get glass => _breeze
       ? const Color(0xE02A2E32) // theme-exempt: Breeze button face
       : _sharp
-      ? Colors.black.withValues(alpha: 0.45) // theme-exempt: scrim
-      : _ink.withValues(alpha: _aqua ? 0.22 : 0.16);
+          ? Colors.black.withValues(alpha: 0.45) // theme-exempt: scrim
+          : _ink.withValues(alpha: _aqua ? 0.22 : 0.16);
 
   BorderSide get glassBorder => _breeze || _sharp
       ? BorderSide(color: _ink.withValues(alpha: _sharp ? 0.4 : 0.22))
@@ -102,9 +101,9 @@ class _Kit {
 
   /// The ring around the wallpaper in use.
   BorderSide get ring => BorderSide(
-    color: _aqua ? _ink : accent,
-    width: _breeze || _sharp ? 2 : 3,
-  );
+        color: _aqua ? _ink : accent,
+        width: _breeze || _sharp ? 2 : 3,
+      );
 
   TextStyle label(Color color, {double size = 15, FontWeight? weight}) =>
       TextStyle(
@@ -350,13 +349,13 @@ class _KitTabs extends StatelessWidget {
             child: row,
           )
         : kit._breeze
-        ? DecoratedBox(
-            decoration: BoxDecoration(
-              border: Border(bottom: BorderSide(color: c.line)),
-            ),
-            child: row,
-          )
-        : row;
+            ? DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border(bottom: BorderSide(color: c.line)),
+                ),
+                child: row,
+              )
+            : row;
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -618,10 +617,10 @@ class _WallpaperGrid extends StatelessWidget {
 
     final badgeAction = editing
         ? (remove != null
-              ? () => remove(src)
-              : hide != null
-              ? () => hide(src, !isHidden)
-              : null)
+            ? () => remove(src)
+            : hide != null
+                ? () => hide(src, !isHidden)
+                : null)
         : null;
     final withBadge = badgeAction == null
         ? tile
@@ -644,8 +643,8 @@ class _WallpaperGrid extends StatelessWidget {
                         icon: remove != null
                             ? Icons.close
                             : (isHidden
-                                  ? Icons.visibility_outlined
-                                  : Icons.visibility_off_outlined),
+                                ? Icons.visibility_outlined
+                                : Icons.visibility_off_outlined),
                         label: remove != null
                             ? context.t('desklets.remove')
                             : context.t(
@@ -779,34 +778,35 @@ class _CollectionsGrid extends StatelessWidget {
           required Widget caption,
           required VoidCallback onTap,
           String? semantics,
-        }) => SizedBox(
-          width: w,
-          child: Semantics(
-            button: true,
-            label: semantics,
-            child: Material(
-              color: c.text.withValues(alpha: 0.06),
-              shape: kit.shape(radius, BorderSide(color: c.line)),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: () {
-                  HapticFeedback.selectionClick();
-                  onTap();
-                },
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    AspectRatio(aspectRatio: 1, child: face),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
-                      child: caption,
+        }) =>
+            SizedBox(
+              width: w,
+              child: Semantics(
+                button: true,
+                label: semantics,
+                child: Material(
+                  color: c.text.withValues(alpha: 0.06),
+                  shape: kit.shape(radius, BorderSide(color: c.line)),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      onTap();
+                    },
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        AspectRatio(aspectRatio: 1, child: face),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+                          child: caption,
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
-            ),
-          ),
-        );
+            );
 
         return Wrap(
           spacing: gap,
@@ -890,11 +890,12 @@ class _Mosaic extends StatelessWidget {
   final Color ink;
 
   Widget _photo(String path) => Image.file(
-    File(path),
-    fit: BoxFit.cover,
-    cacheWidth: 360,
-    errorBuilder: (_, __, ___) => const _Missing(Icons.broken_image_outlined),
-  );
+        File(path),
+        fit: BoxFit.cover,
+        cacheWidth: 360,
+        errorBuilder: (_, __, ___) =>
+            const _Missing(Icons.broken_image_outlined),
+      );
 
   @override
   Widget build(BuildContext context) {

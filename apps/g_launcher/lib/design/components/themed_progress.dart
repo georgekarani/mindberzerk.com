@@ -37,15 +37,15 @@ class ThemedProgress extends StatelessWidget {
     super.key,
     this.size = 24,
     this.strokeWidth = 2.5,
-  }) : _linear = false,
-       value = null,
-       accent = null;
+  })  : _linear = false,
+        value = null,
+        accent = null;
 
   /// [value] null = indeterminate; 0..1 = determinate (download progress).
   const ThemedProgress.linear({super.key, this.value, this.accent})
-    : _linear = true,
-      size = 0,
-      strokeWidth = 0;
+      : _linear = true,
+        size = 0,
+        strokeWidth = 0;
 
   final bool _linear;
   final double size;

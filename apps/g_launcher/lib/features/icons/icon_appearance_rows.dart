@@ -115,6 +115,10 @@ List<Widget> iconAppearanceRows(
     // Its own group because it is not global like the shape above: the
     // accent it follows is this distro's. Any pack, hero set or generated icon
     // takes the colour; a single app's own choice keeps its colours.
+    //
+    // Hidden while a Studio style is worn: native skips the tint for styled
+    // icons, and a control that does nothing reads as broken.
+    if (theme.prefs.iconStudioStyle == null)
     SettingsGroup(
       label: context.t('icons.tint'),
       rows: [
@@ -145,30 +149,30 @@ List<Widget> iconAppearanceRows(
 }
 
 String _shapeLong(String? raw) => switch (raw) {
-  null => tr('icons.followingTheDistro'),
-  'roundedSquare' => tr('settings.roundedSquare'),
-  'circle' => tr('settings.circle'),
-  'squircle' => tr('settings.squircle'),
-  'square' => tr('settings.square'),
-  'teardrop' => tr('settings.teardrop'),
-  'original' => tr('settings.originalUnthemed_2'),
-  _ => raw,
-};
+      null => tr('icons.followingTheDistro'),
+      'roundedSquare' => tr('settings.roundedSquare'),
+      'circle' => tr('settings.circle'),
+      'squircle' => tr('settings.squircle'),
+      'square' => tr('settings.square'),
+      'teardrop' => tr('settings.teardrop'),
+      'original' => tr('settings.originalUnthemed_2'),
+      _ => raw,
+    };
 
 String _shapeShort(String? raw) => switch (raw) {
-  null => tr('settings.distro'),
-  'roundedSquare' => tr('settings.rounded'),
-  'circle' => tr('settings.circle'),
-  'squircle' => tr('settings.squircle'),
-  'square' => tr('settings.square'),
-  'teardrop' => tr('settings.teardrop'),
-  'original' => tr('icons.original'),
-  _ => raw,
-};
+      null => tr('settings.distro'),
+      'roundedSquare' => tr('settings.rounded'),
+      'circle' => tr('settings.circle'),
+      'squircle' => tr('settings.squircle'),
+      'square' => tr('settings.square'),
+      'teardrop' => tr('settings.teardrop'),
+      'original' => tr('icons.original'),
+      _ => raw,
+    };
 
 String _iconSizeLabel(double dp) => switch (dp) {
-  < 44 => tr('settings.small'),
-  < 54 => tr('settings.medium'),
-  < 64 => tr('settings.large'),
-  _ => tr('settings.huge'),
-};
+      < 44 => tr('settings.small'),
+      < 54 => tr('settings.medium'),
+      < 64 => tr('settings.large'),
+      _ => tr('settings.huge'),
+    };

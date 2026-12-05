@@ -267,20 +267,20 @@ class _GrubScreenState extends ConsumerState<GrubScreen> {
     );
 
     _Entry entryFor(ThemeCard c) => switch (c.status) {
-      CardStatus.locked => _Entry(
-        c.name,
-        () => _preview(c),
-        suffix: context.t('grub.locked'),
-      ),
-      CardStatus.available => _Entry(
-        c.name,
-        () => _pop(GrubGetDistro(c)),
-        suffix: context.t('grub.notInstalled'),
-      ),
-      _ => _Entry(c.name, () {
-        if (c.specId != null) _pop(GrubBootDistro(c.specId!));
-      }),
-    };
+          CardStatus.locked => _Entry(
+              c.name,
+              () => _preview(c),
+              suffix: context.t('grub.locked'),
+            ),
+          CardStatus.available => _Entry(
+              c.name,
+              () => _pop(GrubGetDistro(c)),
+              suffix: context.t('grub.notInstalled'),
+            ),
+          _ => _Entry(c.name, () {
+              if (c.specId != null) _pop(GrubBootDistro(c.specId!));
+            }),
+        };
 
     return [
       if (current.isEmpty)

@@ -160,9 +160,8 @@ class _GshScreenState extends ConsumerState<GshScreen> {
     final List<String> history = ref.read(termSessionProvider).history;
     if (history.isEmpty) return;
     _historyCursor = (_historyCursor + direction).clamp(0, history.length);
-    _input.text = _historyCursor >= history.length
-        ? ''
-        : history[_historyCursor];
+    _input.text =
+        _historyCursor >= history.length ? '' : history[_historyCursor];
     _input.selection = TextSelection.collapsed(offset: _input.text.length);
     setState(() {});
     _focus.requestFocus();
@@ -183,11 +182,11 @@ class _GshScreenState extends ConsumerState<GshScreen> {
       pool = entries == null
           ? const <String>[]
           : entries
-                .map((e) => e.name)
-                .where(
-                  (String n) => n.toLowerCase().startsWith(last.toLowerCase()),
-                )
-                .toList();
+              .map((e) => e.name)
+              .where(
+                (String n) => n.toLowerCase().startsWith(last.toLowerCase()),
+              )
+              .toList();
     }
     if (pool.isEmpty) return;
     if (pool.length == 1) {
@@ -467,21 +466,21 @@ class _FetchRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text.rich(
-    TextSpan(
-      style: skin.style(size: 12.5).copyWith(height: 1.7),
-      children: <InlineSpan>[
         TextSpan(
-          text: k,
-          style: TextStyle(color: skin.accent, fontWeight: FontWeight.w700),
+          style: skin.style(size: 12.5).copyWith(height: 1.7),
+          children: <InlineSpan>[
+            TextSpan(
+              text: k,
+              style: TextStyle(color: skin.accent, fontWeight: FontWeight.w700),
+            ),
+            TextSpan(
+              text: ' ~ ',
+              style: TextStyle(color: skin.ink(TermInk.dim)),
+            ),
+            TextSpan(text: v),
+          ],
         ),
-        TextSpan(
-          text: ' ~ ',
-          style: TextStyle(color: skin.ink(TermInk.dim)),
-        ),
-        TextSpan(text: v),
-      ],
-    ),
-  );
+      );
 }
 
 class _Motd extends StatelessWidget {
@@ -491,19 +490,19 @@ class _Motd extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.only(top: 14),
-    padding: const EdgeInsets.only(left: 11),
-    decoration: BoxDecoration(
-      border: Border(left: BorderSide(color: skin.rule, width: 2)),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        for (final String line in skin.spec.motd)
-          Text(line, style: skin.style(role: TermInk.dim, size: 12)),
-      ],
-    ),
-  );
+        margin: const EdgeInsets.only(top: 14),
+        padding: const EdgeInsets.only(left: 11),
+        decoration: BoxDecoration(
+          border: Border(left: BorderSide(color: skin.rule, width: 2)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            for (final String line in skin.spec.motd)
+              Text(line, style: skin.style(role: TermInk.dim, size: 12)),
+          ],
+        ),
+      );
 }
 
 /// One scrollback entry: the echoed line, then what came back.
@@ -564,23 +563,23 @@ class _Lines extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: <Widget>[
-      for (final TermLine line in lines)
-        Text.rich(
-          TextSpan(
-            style: skin.style(size: 12.5).copyWith(height: 1.55),
-            children: <InlineSpan>[
-              for (final TermSpan span in line.spans)
-                TextSpan(
-                  text: span.text,
-                  style: TextStyle(color: skin.ink(span.ink)),
-                ),
-            ],
-          ),
-        ),
-    ],
-  );
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          for (final TermLine line in lines)
+            Text.rich(
+              TextSpan(
+                style: skin.style(size: 12.5).copyWith(height: 1.55),
+                children: <InlineSpan>[
+                  for (final TermSpan span in line.spans)
+                    TextSpan(
+                      text: span.text,
+                      style: TextStyle(color: skin.ink(span.ink)),
+                    ),
+                ],
+              ),
+            ),
+        ],
+      );
 }
 
 /// `free`, `df` and `top` keep sampling while they are the newest block.
@@ -603,17 +602,15 @@ class _LiveBlock extends ConsumerWidget {
       final stats = ref.watch(systemStatsProvider).asData?.value;
       if (stats != null) {
         fraction = switch (chunk.kind) {
-          TermLiveKind.memory =>
-            stats.hasMemory
-                ? (stats.memUsedGb! / stats.memTotalGb!).clamp(0.0, 1.0)
-                : null,
-          TermLiveKind.storage =>
-            stats.hasStorage
-                ? (stats.storageUsedBytes! / stats.storageTotalBytes!).clamp(
-                    0.0,
-                    1.0,
-                  )
-                : null,
+          TermLiveKind.memory => stats.hasMemory
+              ? (stats.memUsedGb! / stats.memTotalGb!).clamp(0.0, 1.0)
+              : null,
+          TermLiveKind.storage => stats.hasStorage
+              ? (stats.storageUsedBytes! / stats.storageTotalBytes!).clamp(
+                  0.0,
+                  1.0,
+                )
+              : null,
           // Null when this ROM will not report CPU, which is most of them. The
           // bar disappears rather than resting at zero, because a zero bar is a
           // claim that the CPU is idle.
@@ -1150,11 +1147,12 @@ class _Hint extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    width: double.infinity,
-    padding: const EdgeInsets.fromLTRB(18, 9, 18, 14),
-    decoration: BoxDecoration(
-      border: Border(top: BorderSide(color: skin.rule)),
-    ),
-    child: Text(skin.hint, style: skin.style(role: TermInk.dim, size: 11.5)),
-  );
+        width: double.infinity,
+        padding: const EdgeInsets.fromLTRB(18, 9, 18, 14),
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: skin.rule)),
+        ),
+        child:
+            Text(skin.hint, style: skin.style(role: TermInk.dim, size: 11.5)),
+      );
 }

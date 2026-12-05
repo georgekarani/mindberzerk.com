@@ -131,17 +131,18 @@ class AnsiStyle {
     bool? inverse,
     bool? strike,
     bool? hidden,
-  }) => AnsiStyle(
-    fg: fg ?? this.fg,
-    bg: bg ?? this.bg,
-    bold: bold ?? this.bold,
-    faint: faint ?? this.faint,
-    italic: italic ?? this.italic,
-    underline: underline ?? this.underline,
-    inverse: inverse ?? this.inverse,
-    strike: strike ?? this.strike,
-    hidden: hidden ?? this.hidden,
-  );
+  }) =>
+      AnsiStyle(
+        fg: fg ?? this.fg,
+        bg: bg ?? this.bg,
+        bold: bold ?? this.bold,
+        faint: faint ?? this.faint,
+        italic: italic ?? this.italic,
+        underline: underline ?? this.underline,
+        inverse: inverse ?? this.inverse,
+        strike: strike ?? this.strike,
+        hidden: hidden ?? this.hidden,
+      );
 
   @override
   bool operator ==(Object other) =>
@@ -159,16 +160,16 @@ class AnsiStyle {
 
   @override
   int get hashCode => Object.hash(
-    fg,
-    bg,
-    bold,
-    faint,
-    italic,
-    underline,
-    inverse,
-    strike,
-    hidden,
-  );
+        fg,
+        bg,
+        bold,
+        faint,
+        italic,
+        underline,
+        inverse,
+        strike,
+        hidden,
+      );
 }
 
 /// A run of text sharing one style.

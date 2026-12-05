@@ -73,9 +73,9 @@ abstract final class ExitInfo {
     try {
       records =
           await _channel.invokeMethod<List<Object?>>('drain', <String, Object?>{
-            'commit': commit,
-          }) ??
-          const <Object?>[];
+                'commit': commit,
+              }) ??
+              const <Object?>[];
     } catch (e) {
       // MissingPluginException on a build where the bridge is not registered,
       // and anything the platform throws below API 30. Both are ordinary.

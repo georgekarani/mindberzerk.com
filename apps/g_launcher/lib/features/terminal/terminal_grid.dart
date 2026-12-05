@@ -52,8 +52,8 @@ class TerminalCell {
 /// The screen.
 class TerminalGrid {
   TerminalGrid({required int cols, required int rows})
-    : _cols = cols < 1 ? 1 : cols,
-      _rows = rows < 1 ? 1 : rows {
+      : _cols = cols < 1 ? 1 : cols,
+        _rows = rows < 1 ? 1 : rows {
     _lines = List.generate(_rows, (_) => _blankLine());
     _scrollBottom = _rows - 1;
   }

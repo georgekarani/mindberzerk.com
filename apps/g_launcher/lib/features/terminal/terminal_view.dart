@@ -58,9 +58,9 @@ class TerminalView extends StatelessWidget {
     this.lineHeight = 1.45,
     this.controller,
     this.padding = const EdgeInsets.fromLTRB(14, 12, 14, 12),
-  }) : buffer = null,
-       current = null,
-       showCursor = false;
+  })  : buffer = null,
+        current = null,
+        showCursor = false;
 
   final TerminalBuffer? buffer;
   final TerminalEmulator? emulator;

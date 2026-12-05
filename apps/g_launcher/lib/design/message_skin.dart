@@ -36,11 +36,11 @@ class MessageSkin {
   final SettingsLook? look;
 
   Color accentFor(MessageTone tone) => switch (tone) {
-    MessageTone.neutral => accent,
-    MessageTone.success => const Color(0xFF4CAF7D),
-    MessageTone.warning => const Color(0xFFE8B84B),
-    MessageTone.danger => const Color(0xFFE0553F),
-  };
+        MessageTone.neutral => accent,
+        MessageTone.success => const Color(0xFF4CAF7D),
+        MessageTone.warning => const Color(0xFFE8B84B),
+        MessageTone.danger => const Color(0xFFE0553F),
+      };
 
   // Value equality so `messageSkinProvider`'s `.select` only fires the overlay
   // rebuild when a colour or the font actually changes, not on every theme tick.

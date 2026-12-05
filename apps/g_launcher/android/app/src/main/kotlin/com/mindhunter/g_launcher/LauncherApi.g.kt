@@ -481,7 +481,16 @@ data class IconStyle (
    * pack reads in one colour; never to a single-app choice, which is the
    * person's own. APPENDED, for the reason [backgroundGradientEnd] gives.
    */
-  val iconTint: Long? = null
+  val iconTint: Long? = null,
+  /**
+   * PHASE S. A Studio style id (`glass`, `neon`, ...), or null for none.
+   * When set, the brand, category and generated tiers draw through the
+   * studio renderer. A String for the reason [brandTreatment] gives; unknown
+   * ids draw as if null. APPENDED, for the reason [backgroundGradientEnd] gives.
+   */
+  val studioStyle: String? = null,
+  /** PHASE S. The distro's accent, ARGB, for styles made from it. */
+  val studioAccent: Long? = null
 )
  {
   companion object {
@@ -497,7 +506,9 @@ data class IconStyle (
       val brandPack = pigeonVar_list[8] as String?
       val brandTreatment = pigeonVar_list[9] as String?
       val iconTint = pigeonVar_list[10] as Long?
-      return IconStyle(treatment, cornerRadius, foregroundScale, backgroundColor, monochromeTint, heroPack, backgroundGradientEnd, gradientAngle, brandPack, brandTreatment, iconTint)
+      val studioStyle = pigeonVar_list[11] as String?
+      val studioAccent = pigeonVar_list[12] as Long?
+      return IconStyle(treatment, cornerRadius, foregroundScale, backgroundColor, monochromeTint, heroPack, backgroundGradientEnd, gradientAngle, brandPack, brandTreatment, iconTint, studioStyle, studioAccent)
     }
   }
   fun toList(): List<Any?> {
@@ -513,6 +524,8 @@ data class IconStyle (
       brandPack,
       brandTreatment,
       iconTint,
+      studioStyle,
+      studioAccent,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -523,7 +536,7 @@ data class IconStyle (
       return true
     }
     val other = other as IconStyle
-    return LauncherApiPigeonUtils.deepEquals(this.treatment, other.treatment) && LauncherApiPigeonUtils.deepEquals(this.cornerRadius, other.cornerRadius) && LauncherApiPigeonUtils.deepEquals(this.foregroundScale, other.foregroundScale) && LauncherApiPigeonUtils.deepEquals(this.backgroundColor, other.backgroundColor) && LauncherApiPigeonUtils.deepEquals(this.monochromeTint, other.monochromeTint) && LauncherApiPigeonUtils.deepEquals(this.heroPack, other.heroPack) && LauncherApiPigeonUtils.deepEquals(this.backgroundGradientEnd, other.backgroundGradientEnd) && LauncherApiPigeonUtils.deepEquals(this.gradientAngle, other.gradientAngle) && LauncherApiPigeonUtils.deepEquals(this.brandPack, other.brandPack) && LauncherApiPigeonUtils.deepEquals(this.brandTreatment, other.brandTreatment) && LauncherApiPigeonUtils.deepEquals(this.iconTint, other.iconTint)
+    return LauncherApiPigeonUtils.deepEquals(this.treatment, other.treatment) && LauncherApiPigeonUtils.deepEquals(this.cornerRadius, other.cornerRadius) && LauncherApiPigeonUtils.deepEquals(this.foregroundScale, other.foregroundScale) && LauncherApiPigeonUtils.deepEquals(this.backgroundColor, other.backgroundColor) && LauncherApiPigeonUtils.deepEquals(this.monochromeTint, other.monochromeTint) && LauncherApiPigeonUtils.deepEquals(this.heroPack, other.heroPack) && LauncherApiPigeonUtils.deepEquals(this.backgroundGradientEnd, other.backgroundGradientEnd) && LauncherApiPigeonUtils.deepEquals(this.gradientAngle, other.gradientAngle) && LauncherApiPigeonUtils.deepEquals(this.brandPack, other.brandPack) && LauncherApiPigeonUtils.deepEquals(this.brandTreatment, other.brandTreatment) && LauncherApiPigeonUtils.deepEquals(this.iconTint, other.iconTint) && LauncherApiPigeonUtils.deepEquals(this.studioStyle, other.studioStyle) && LauncherApiPigeonUtils.deepEquals(this.studioAccent, other.studioAccent)
   }
 
   override fun hashCode(): Int {
@@ -539,10 +552,12 @@ data class IconStyle (
     result = 31 * result + LauncherApiPigeonUtils.deepHash(this.brandPack)
     result = 31 * result + LauncherApiPigeonUtils.deepHash(this.brandTreatment)
     result = 31 * result + LauncherApiPigeonUtils.deepHash(this.iconTint)
+    result = 31 * result + LauncherApiPigeonUtils.deepHash(this.studioStyle)
+    result = 31 * result + LauncherApiPigeonUtils.deepHash(this.studioAccent)
     return result
   }
   override fun toString(): String {
-    return "IconStyle(treatment=$treatment, cornerRadius=$cornerRadius, foregroundScale=$foregroundScale, backgroundColor=$backgroundColor, monochromeTint=$monochromeTint, heroPack=$heroPack, backgroundGradientEnd=$backgroundGradientEnd, gradientAngle=$gradientAngle, brandPack=$brandPack, brandTreatment=$brandTreatment, iconTint=$iconTint)"
+    return "IconStyle(treatment=$treatment, cornerRadius=$cornerRadius, foregroundScale=$foregroundScale, backgroundColor=$backgroundColor, monochromeTint=$monochromeTint, heroPack=$heroPack, backgroundGradientEnd=$backgroundGradientEnd, gradientAngle=$gradientAngle, brandPack=$brandPack, brandTreatment=$brandTreatment, iconTint=$iconTint, studioStyle=$studioStyle, studioAccent=$studioAccent)"
   }
 }
 
@@ -2119,6 +2134,12 @@ interface LauncherHostApi {
    * in it. Null when nothing could be drawn.
    */
   fun previewIconChoice(componentKey: String, choice: String, sizePx: Long, callback: (Result<ByteArray?>) -> Unit)
+  /**
+   * PHASE S. PNG bytes for several apps in the Studio style [styleId],
+   * before it is applied: the style store's swatches and try-on. Not cached,
+   * like the other previews. One entry per key, null where nothing drew.
+   */
+  fun previewStudioIcons(componentKeys: List<String>, styleId: String, sizePx: Long, callback: (Result<List<ByteArray?>>) -> Unit)
 
   companion object {
     /** The codec used by LauncherHostApi. */
@@ -3282,6 +3303,28 @@ interface LauncherHostApi {
             val choiceArg = args[1] as String
             val sizePxArg = args[2] as Long
             api.previewIconChoice(componentKeyArg, choiceArg, sizePxArg) { result: Result<ByteArray?> ->
+              val error = result.exceptionOrNull()
+              if (error != null) {
+                reply.reply(LauncherApiPigeonUtils.wrapError(error))
+              } else {
+                val data = result.getOrNull()
+                reply.reply(LauncherApiPigeonUtils.wrapResult(data))
+              }
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.g_launcher.LauncherHostApi.previewStudioIcons$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val componentKeysArg = args[0] as List<String>
+            val styleIdArg = args[1] as String
+            val sizePxArg = args[2] as Long
+            api.previewStudioIcons(componentKeysArg, styleIdArg, sizePxArg) { result: Result<List<ByteArray?>> ->
               val error = result.exceptionOrNull()
               if (error != null) {
                 reply.reply(LauncherApiPigeonUtils.wrapError(error))

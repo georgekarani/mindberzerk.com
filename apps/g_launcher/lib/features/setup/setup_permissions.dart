@@ -91,8 +91,8 @@ class SetupPermissions extends ConsumerWidget {
     final homeStatus = isDefault
         ? ref.t('setup.perm.homeSet')
         : homeAsks == 0
-        ? ref.t('setup.perm.homeAsk')
-        : ref.t('setup.perm.homeStill');
+            ? ref.t('setup.perm.homeAsk')
+            : ref.t('setup.perm.homeStill');
 
     return PopScope(
       canPop: false,
@@ -235,49 +235,49 @@ class _Card extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(16),
-    decoration: BoxDecoration(
-      color: const Color(0x0FFFFFFF),
-      borderRadius: BorderRadius.circular(18),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: const Color(0x0FFFFFFF),
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: highlight
-                    ? ink.accent.withValues(alpha: 0.25)
-                    : const Color(0x1AFFFFFF),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(icon, size: 22, color: ink.text),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.only(top: 9),
-                child: Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                    color: ink.text,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: highlight
+                        ? ink.accent.withValues(alpha: 0.25)
+                        : const Color(0x1AFFFFFF),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(icon, size: 22, color: ink.text),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 9),
+                    child: Text(
+                      title,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                        color: ink.text,
+                      ),
+                    ),
                   ),
                 ),
-              ),
+              ],
             ),
+            const SizedBox(height: 12),
+            footer,
           ],
         ),
-        const SizedBox(height: 12),
-        footer,
-      ],
-    ),
-  );
+      );
 }
 
 /// A coloured dot and a line of state: done, waiting, or needs attention.
@@ -296,37 +296,37 @@ class _Status extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Padding(
-        padding: const EdgeInsets.only(top: 4),
-        child: done
-            ? const Icon(
-                Icons.check_circle_rounded,
-                size: 14,
-                color: Color(0xFF26A269),
-              )
-            : Container(
-                width: 8,
-                height: 8,
-                margin: const EdgeInsets.all(3),
-                decoration: BoxDecoration(
-                  color: warn
-                      ? const Color(0xFFE66100)
-                      : const Color(0xFFF1C232),
-                  shape: BoxShape.circle,
-                ),
-              ),
-      ),
-      const SizedBox(width: 8),
-      Expanded(
-        child: Text(
-          label,
-          style: TextStyle(fontSize: 13, height: 1.4, color: ink.textMuted),
-        ),
-      ),
-    ],
-  );
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: done
+                ? const Icon(
+                    Icons.check_circle_rounded,
+                    size: 14,
+                    color: Color(0xFF26A269),
+                  )
+                : Container(
+                    width: 8,
+                    height: 8,
+                    margin: const EdgeInsets.all(3),
+                    decoration: BoxDecoration(
+                      color: warn
+                          ? const Color(0xFFE66100)
+                          : const Color(0xFFF1C232),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(fontSize: 13, height: 1.4, color: ink.textMuted),
+            ),
+          ),
+        ],
+      );
 }
 
 /// One explanation in the why sheet: what it is, and what it is for.
@@ -339,21 +339,21 @@ class _Why extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        title,
-        style: TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
-          color: ink.text,
-        ),
-      ),
-      const SizedBox(height: 4),
-      Text(
-        body,
-        style: TextStyle(fontSize: 14, height: 1.45, color: ink.textMuted),
-      ),
-    ],
-  );
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: ink.text,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            body,
+            style: TextStyle(fontSize: 14, height: 1.45, color: ink.textMuted),
+          ),
+        ],
+      );
 }

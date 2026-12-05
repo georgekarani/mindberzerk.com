@@ -58,8 +58,7 @@ class AppList extends AsyncNotifier<List<AppEntry>> {
       _labels = labels;
       if (state.hasValue) state = AsyncData(_labelled(_raw));
     });
-    _labels =
-        ref.read(globalPrefsProvider).value?.appLabels ??
+    _labels = ref.read(globalPrefsProvider).value?.appLabels ??
         const <String, String>{};
 
     _raw = await ref.read(launcherHostApiProvider).getInstalledApps();
@@ -106,9 +105,7 @@ class AppList extends AsyncNotifier<List<AppEntry>> {
       });
       if (!await confirmHiddenAccess(ref, title: title)) return;
     }
-    return ref
-        .read(launcherHostApiProvider)
-        .launchApp(
+    return ref.read(launcherHostApiProvider).launchApp(
           entry.componentKey,
           iconBounds?.left,
           iconBounds?.top,

@@ -76,12 +76,12 @@ class QueryLearning {
   Map<String, dynamic> toJson() => byQuery;
 
   static QueryLearning fromJson(Map<String, dynamic> j) => QueryLearning({
-    for (final e in j.entries)
-      if (e.value is Map)
-        e.key: (e.value as Map).map(
-          (k, v) => MapEntry(k as String, (v as num).toInt()),
-        ),
-  });
+        for (final e in j.entries)
+          if (e.value is Map)
+            e.key: (e.value as Map).map(
+              (k, v) => MapEntry(k as String, (v as num).toInt()),
+            ),
+      });
 }
 
 class QueryLearningNotifier extends AsyncNotifier<QueryLearning> {
@@ -115,5 +115,5 @@ class QueryLearningNotifier extends AsyncNotifier<QueryLearning> {
 
 final queryLearningProvider =
     AsyncNotifierProvider<QueryLearningNotifier, QueryLearning>(
-      QueryLearningNotifier.new,
-    );
+  QueryLearningNotifier.new,
+);

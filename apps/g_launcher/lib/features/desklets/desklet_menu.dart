@@ -57,7 +57,6 @@ Future<void> showDeskletMenu(
   WidgetRef ref,
   EffectiveTheme theme,
   Desklet desklet, {
-
   /// The tile's rectangle in global coordinates, so the panel opens beside the
   /// thing it is about. Null falls back to the centre of the screen, which is
   /// only reachable if a caller could not measure itself.
@@ -160,9 +159,7 @@ List<MenuAction> _actions(
         label: host.t('desklets.unstack'),
         onTap: () {
           if (layoutLockRefuses(host)) return;
-          ref
-              .read(prefsProvider(theme.spec.id).notifier)
-              .edit(
+          ref.read(prefsProvider(theme.spec.id).notifier).edit(
                 (p) => DeskletLayout.unstack(
                   p,
                   desklet.id,
@@ -178,9 +175,7 @@ List<MenuAction> _actions(
         label: host.t('desklet_spec.stack'),
         onTap: () {
           if (layoutLockRefuses(host)) return;
-          ref
-              .read(prefsProvider(theme.spec.id).notifier)
-              .edit(
+          ref.read(prefsProvider(theme.spec.id).notifier).edit(
                 (p) => DeskletLayout.makeStack(
                   p,
                   desklet.id,

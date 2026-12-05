@@ -115,24 +115,24 @@ class _DeskletEditBarState extends ConsumerState<DeskletEditBar> {
   }
 
   void _align(Set<String> picked, DeskletAlign how) => _apply(
-    (p) => DeskletLayout.align(
-      p,
-      picked,
-      how,
-      cols: _theme.deskletCols,
-      rows: _theme.deskletRows,
-    ),
-  );
+        (p) => DeskletLayout.align(
+          p,
+          picked,
+          how,
+          cols: _theme.deskletCols,
+          rows: _theme.deskletRows,
+        ),
+      );
 
   void _space(Set<String> picked, {required bool horizontal}) => _apply(
-    (p) => DeskletLayout.distribute(
-      p,
-      picked,
-      horizontal: horizontal,
-      cols: _theme.deskletCols,
-      rows: _theme.deskletRows,
-    ),
-  );
+        (p) => DeskletLayout.distribute(
+          p,
+          picked,
+          horizontal: horizontal,
+          cols: _theme.deskletCols,
+          rows: _theme.deskletRows,
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -233,15 +233,15 @@ class _DeskletEditBarState extends ConsumerState<DeskletEditBar> {
   }
 
   Widget _done(VoidCallback onTap) => _Action(
-    theme: _theme,
-    icon: Icons.check,
-    label: context.t('common.done'),
-    color: _theme.palette.accent,
-    onTap: () {
-      HapticFeedback.selectionClick();
-      onTap();
-    },
-  );
+        theme: _theme,
+        icon: Icons.check,
+        label: context.t('common.done'),
+        color: _theme.palette.accent,
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onTap();
+        },
+      );
 
   List<Widget> _selectingRow(Set<String> picked) {
     final group = _pickedGroup(picked);
@@ -286,12 +286,13 @@ class _DeskletEditBarState extends ConsumerState<DeskletEditBar> {
       String key,
       VoidCallback onTap, {
       bool enabled = true,
-    }) => _Glyph(
-      theme: _theme,
-      icon: icon,
-      label: context.t(key),
-      onTap: enabled ? onTap : null,
-    );
+    }) =>
+        _Glyph(
+          theme: _theme,
+          icon: icon,
+          label: context.t(key),
+          onTap: enabled ? onTap : null,
+        );
 
     return [
       tool(

@@ -211,9 +211,8 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     String? type,
     required String missing,
   }) async {
-    final ok = await ref
-        .read(launcherHostApiProvider)
-        .openIntent(action, uri, type);
+    final ok =
+        await ref.read(launcherHostApiProvider).openIntent(action, uri, type);
     if (!ok && mounted) context.showMessage(missing);
   }
 
@@ -543,16 +542,16 @@ class _SearchPageState extends ConsumerState<SearchPage> {
 
     // A card in the same treatment as the Apps and Launcher cards.
     Widget card(Widget child) => SliverToBoxAdapter(
-      child: Container(
-        margin: const EdgeInsets.fromLTRB(8, 8, 8, 6),
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        decoration: BoxDecoration(
-          color: d.colors.surface,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: child,
-      ),
-    );
+          child: Container(
+            margin: const EdgeInsets.fromLTRB(8, 8, 8, 6),
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            decoration: BoxDecoration(
+              color: d.colors.surface,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: child,
+          ),
+        );
 
     final commandCard = route.hits.isEmpty
         ? null
@@ -1265,24 +1264,25 @@ class _LauncherHit extends StatelessWidget {
     // handled here too. Apps and folders never reach this widget.
     final (icon, subtitle) = switch (item) {
       LauncherSettingsItem() => (
-        // The theme's own brand mark, matching the drawer tile so the same
-        // entry looks like itself wherever it turns up.
-        LauncherBrandIcon(theme: theme, size: 30),
-        tr('search.themesLayoutGesturesIcons'),
-      ),
+          // The theme's own brand mark, matching the drawer tile so the same
+          // entry looks like itself wherever it turns up.
+          LauncherBrandIcon(theme: theme, size: 30),
+          tr('search.themesLayoutGesturesIcons'),
+        ),
       DeviceSettingsItem() => (
-        Icon(Icons.settings, size: 26, color: c.textMuted),
-        tr('settings.opensAndroidSettings'),
-      ),
+          Icon(Icons.settings, size: 26, color: c.textMuted),
+          tr('settings.opensAndroidSettings'),
+        ),
       TerminalDrawerItem() => (
-        Icon(Icons.terminal, size: 26, color: c.textMuted),
-        tr('search.commandsSystemInfoShell'),
-      ),
+          Icon(Icons.terminal, size: 26, color: c.textMuted),
+          tr('search.commandsSystemInfoShell'),
+        ),
       // Never reach this widget: apps and folders have their own rows, and
       // the Hidden folder is kept out of search.
-      AppDrawerItem() ||
-      FolderDrawerItem() ||
-      HiddenFolderItem() => (const SizedBox.shrink(), ''),
+      AppDrawerItem() || FolderDrawerItem() || HiddenFolderItem() => (
+          const SizedBox.shrink(),
+          ''
+        ),
     };
 
     return InkWell(
@@ -1337,7 +1337,7 @@ class _ActionsCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final all =
         ref.watch(appShortcutsProvider(app.componentKey)).asData?.value ??
-        const <AppShortcut>[];
+            const <AppShortcut>[];
     final shown = [
       for (final s in all)
         if (!s.disabled && SearchText.contains(s.label, filter)) s,

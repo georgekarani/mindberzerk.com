@@ -44,6 +44,8 @@ String _iconsLong(EffectiveTheme theme) {
 
 String _iconsShort(EffectiveTheme theme) {
   if (theme.prefs.systemIconPack != null) return tr('settings.custom');
+  final studio = theme.prefs.iconStudioStyle;
+  if (studio != null) return tr('icons.style.$studio');
   final hero = theme.prefs.iconPackId;
   if (hero == kNoIconPack) return tr('icons.original');
   return hero ?? tr('settings.distro');
@@ -98,13 +100,12 @@ List<Widget> appearanceSection(
   // ring on something: an unselected chooser reads as broken, and there is
   // always a true answer here because `layoutFor` falls back to `layout` and
   // the default preset paints the same thing.
-  final preset =
-      theme.prefs.layoutPreset ??
+  final preset = theme.prefs.layoutPreset ??
       (layouts.isEmpty
           ? ''
           : layouts
-                .firstWhere((l) => l.isDefault, orElse: () => layouts.first)
-                .id);
+              .firstWhere((l) => l.isDefault, orElse: () => layouts.first)
+              .id);
   // THROUGH THE CAPABILITY, not a second `paletteLight != null`. Identical
   // today, and the point of `capabilities.dart` is that one file answers this
   // for every row rather than each computing its own.
@@ -733,42 +734,43 @@ List<Widget> appearanceSection(
     required IconData icon,
     required List<String> terms,
     required Set<String> keys,
-  }) => SettingsGroup(
-    key: ValueKey('app.drill.${keys.first}'),
-    label: '',
-    rows: [
-      FilterRow(
-        terms,
-        SettingsRow(
-          icon: icon,
-          title: title,
-          subtitle: value,
-          keepSubtitle: true,
-          trailing: const Chevron(),
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => SettingsSubPage(
-                title: title,
-                look: look,
-                builder: (context, ref, theme) => [
-                  for (final w in appearanceSection(
-                    context,
-                    ref,
-                    theme,
-                    workspaces,
-                    '',
-                  ))
-                    if (w.key is ValueKey<String> &&
-                        keys.contains((w.key! as ValueKey<String>).value))
-                      w,
-                ],
+  }) =>
+      SettingsGroup(
+        key: ValueKey('app.drill.${keys.first}'),
+        label: '',
+        rows: [
+          FilterRow(
+            terms,
+            SettingsRow(
+              icon: icon,
+              title: title,
+              subtitle: value,
+              keepSubtitle: true,
+              trailing: const Chevron(),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => SettingsSubPage(
+                    title: title,
+                    look: look,
+                    builder: (context, ref, theme) => [
+                      for (final w in appearanceSection(
+                        context,
+                        ref,
+                        theme,
+                        workspaces,
+                        '',
+                      ))
+                        if (w.key is ValueKey<String> &&
+                            keys.contains((w.key! as ValueKey<String>).value))
+                          w,
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
-        ),
-      ),
-    ],
-  );
+        ],
+      );
 
   String? keyOf(Widget w) =>
       w.key is ValueKey<String> ? (w.key! as ValueKey<String>).value : null;
@@ -796,21 +798,20 @@ List<Widget> appearanceSection(
     for (final w in ordered)
       switch (keyOf(w)) {
         'app.labels' => drill(
-          title: context.t('settings.text'),
-          value:
-              '${_fontShort(theme.prefs.displayFont)}, '
-              '${(theme.textScale * 100).round()}%',
-          icon: Icons.text_fields,
-          terms: const ['text', 'font', 'labels', 'size'],
-          keys: const {'app.labels'},
-        ),
+            title: context.t('settings.text'),
+            value: '${_fontShort(theme.prefs.displayFont)}, '
+                '${(theme.textScale * 100).round()}%',
+            icon: Icons.text_fields,
+            terms: const ['text', 'font', 'labels', 'size'],
+            keys: const {'app.labels'},
+          ),
         'app.surfaces' => drill(
-          title: context.t('settings.surfaces'),
-          value: '${(theme.surfaceOpacity * 100).round()}%',
-          icon: Icons.opacity,
-          terms: const ['surfaces', 'panels', 'opacity', 'blur'],
-          keys: const {'app.surfaces', 'app.panels'},
-        ),
+            title: context.t('settings.surfaces'),
+            value: '${(theme.surfaceOpacity * 100).round()}%',
+            icon: Icons.opacity,
+            terms: const ['surfaces', 'panels', 'opacity', 'blur'],
+            keys: const {'app.surfaces', 'app.panels'},
+          ),
         'app.panels' => const SizedBox.shrink(),
         _ => w,
       },

@@ -48,10 +48,14 @@ class IconPackActions {
   bool get isOriginal =>
       theme.prefs.iconBrandPackId == kNoIconPack &&
       theme.prefs.iconPackId == kNoIconPack &&
-      theme.prefs.systemIconPack == null;
+      theme.prefs.systemIconPack == null &&
+      theme.prefs.iconStudioStyle == null;
 
+  /// What the person sees as worn. A Studio style draws OVER the line pack's
+  /// drawings, so the line pack is still loaded underneath, but to the person
+  /// the style replaced it: only the Studio card is ticked while one is worn.
   bool isApplied(PackInfo p) => p.packType == 'brand'
-      ? appliedLine == p.packId
+      ? theme.prefs.iconStudioStyle == null && appliedLine == p.packId
       : theme.prefs.iconPackId == p.packId;
 
   /// The pack's state, with the distro's own line pack counted as owned: it
@@ -79,30 +83,39 @@ class IconPackActions {
       // Leaving Original also lets the distro's own Linux theme back in, which
       // Original switched off with the sentinel.
       final fromOriginal = theme.prefs.iconPackId == kNoIconPack;
+      // Choosing a line pack means wanting its look, so it takes off a
+      // Studio style rather than becoming the drawings under one.
       if (p.packId == distroPack) {
         return prefs.edit(
-          (prev) =>
-              prev.clearing(iconBrandPackId: true, iconPackId: fromOriginal),
+          (prev) => prev.clearing(
+            iconBrandPackId: true,
+            iconPackId: fromOriginal,
+            iconStudioStyle: true,
+          ),
         );
       }
       return prefs.edit(
         (prev) => prev
             .copyWith(iconBrandPackId: p.packId)
-            .clearing(iconPackId: fromOriginal),
+            .clearing(iconPackId: fromOriginal, iconStudioStyle: true),
       );
     }
-    return prefs.edit((prev) => prev.copyWith(iconPackId: p.packId));
+    // A Linux theme is finished art, so it replaces a Studio style rather
+    // than sitting underneath one.
+    return prefs.edit(
+      (prev) =>
+          prev.copyWith(iconPackId: p.packId).clearing(iconStudioStyle: true),
+    );
   }
 
   /// Draw every app with its own icon: no line pack, no Linux theme and no
   /// pack from Play. Shape and size stay, because they belong to the distro.
-  Future<void> useOriginalIcons() => ref
-      .read(prefsProvider(theme.spec.id).notifier)
-      .edit(
-        (prev) => prev
-            .copyWith(iconBrandPackId: kNoIconPack, iconPackId: kNoIconPack)
-            .clearing(systemIconPack: true),
-      );
+  Future<void> useOriginalIcons() =>
+      ref.read(prefsProvider(theme.spec.id).notifier).edit(
+            (prev) => prev
+                .copyWith(iconBrandPackId: kNoIconPack, iconPackId: kNoIconPack)
+                .clearing(systemIconPack: true, iconStudioStyle: true),
+          );
 
   /// Stop drawing a Linux theme over the line pack.
   Future<void> removeLinuxTheme() => ref
@@ -110,13 +123,12 @@ class IconPackActions {
       .edit((prev) => prev.clearing(iconPackId: true));
 
   /// Use an icon pack installed from Play, or none.
-  Future<void> chooseSystemPack(String? packageName) => ref
-      .read(prefsProvider(theme.spec.id).notifier)
-      .edit(
-        (prev) => packageName == null
-            ? prev.clearing(systemIconPack: true)
-            : prev.copyWith(systemIconPack: packageName),
-      );
+  Future<void> chooseSystemPack(String? packageName) =>
+      ref.read(prefsProvider(theme.spec.id).notifier).edit(
+            (prev) => packageName == null
+                ? prev.clearing(systemIconPack: true)
+                : prev.copyWith(systemIconPack: packageName),
+          );
 
   Future<void> download(PackInfo p, {required bool thenApply}) async {
     final result = await ref.read(packActionsProvider).install(p.packId);

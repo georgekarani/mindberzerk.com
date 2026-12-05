@@ -67,8 +67,8 @@ class NewAppsNotifier extends AsyncNotifier<Map<String, int>> {
 
 final newAppsFirstSeenProvider =
     AsyncNotifierProvider<NewAppsNotifier, Map<String, int>>(
-      NewAppsNotifier.new,
-    );
+  NewAppsNotifier.new,
+);
 
 /// How long an app stays "new" if it is never opened.
 const kNewAppWindow = Duration(days: 3);

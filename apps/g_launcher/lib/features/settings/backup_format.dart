@@ -54,8 +54,7 @@ String dayLabel(BuildContext c, DateTime t) {
   final today = DateTime(now.year, now.month, now.day);
   final diff = today.difference(day).inDays;
 
-  final clock =
-      '${t.hour.toString().padLeft(2, '0')}:'
+  final clock = '${t.hour.toString().padLeft(2, '0')}:'
       '${t.minute.toString().padLeft(2, '0')}';
 
   if (diff == 0) return c.t('settings.backup.dayToday', {'clock': clock});

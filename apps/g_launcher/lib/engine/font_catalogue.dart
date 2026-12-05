@@ -109,10 +109,10 @@ class FontEntry {
       mono ? '$family  0O1lI  => != ===' : family;
 
   static FontEntry fromJson(Map<String, dynamic> j) => FontEntry(
-    family: (j['family'] as String?) ?? '',
-    category: (j['category'] as String?) ?? 'sans-serif',
-    licence: (j['licence'] as String?) ?? 'ofl',
-  );
+        family: (j['family'] as String?) ?? '',
+        category: (j['category'] as String?) ?? 'sans-serif',
+        licence: (j['licence'] as String?) ?? 'ofl',
+      );
 }
 
 /// Loaded once and held, because the picker can be opened repeatedly and the

@@ -210,26 +210,26 @@ class _LiveTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    height: 22,
-    padding: const EdgeInsets.symmetric(horizontal: 8),
-    decoration: BoxDecoration(
-      color: ink.scrim.withValues(alpha: 0.8),
-      borderRadius: BorderRadius.circular(11),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 6,
-          height: 6,
-          decoration: const BoxDecoration(
-            color: Color(0xFF26A269),
-            shape: BoxShape.circle,
-          ),
+        height: 22,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        decoration: BoxDecoration(
+          color: ink.scrim.withValues(alpha: 0.8),
+          borderRadius: BorderRadius.circular(11),
         ),
-        const SizedBox(width: 5),
-        Text(label, style: TextStyle(fontSize: 10.5, color: ink.text)),
-      ],
-    ),
-  );
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 6,
+              height: 6,
+              decoration: const BoxDecoration(
+                color: Color(0xFF26A269),
+                shape: BoxShape.circle,
+              ),
+            ),
+            const SizedBox(width: 5),
+            Text(label, style: TextStyle(fontSize: 10.5, color: ink.text)),
+          ],
+        ),
+      );
 }

@@ -56,9 +56,7 @@ class ThemedScaffold extends ConsumerWidget {
     // Derive chrome from the live theme; bootstrap while it loads / on error.
     // maybeWhen keeps the loading + error cases collapsed onto the same floor
     // so there is never an un-themed flash of a different kind.
-    final data = ref
-        .watch(effectiveThemeProvider)
-        .maybeWhen(
+    final data = ref.watch(effectiveThemeProvider).maybeWhen(
           // ─── THE OPACITY WAS BEING DROPPED HERE ──────────────────
           //
           // Every other builder of ChromeData passes it; this one did not, so

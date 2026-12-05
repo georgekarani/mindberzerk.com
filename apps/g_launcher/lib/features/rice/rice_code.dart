@@ -53,13 +53,13 @@ class RicePayload {
   String? get iconPack => look['iconPackId'] as String?;
 
   Map<String, dynamic> toJson() => {
-    'v': 1,
-    'distro': distroId,
-    'name': distroName,
-    'apps': includesApps,
-    'look': look,
-    'layout': layout,
-  };
+        'v': 1,
+        'distro': distroId,
+        'name': distroName,
+        'apps': includesApps,
+        'look': look,
+        'layout': layout,
+      };
 
   static RicePayload? fromJson(Map<String, dynamic> j) {
     if (j['v'] != 1) return null;

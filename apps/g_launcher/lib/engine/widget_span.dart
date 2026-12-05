@@ -108,8 +108,7 @@ class WidgetSpan {
       Object.hash(spanX, spanY, minSpanX, minSpanY, maxSpanX, maxSpanY);
 
   @override
-  String toString() =>
-      'WidgetSpan($spanX x $spanY, min $minSpanX x $minSpanY, '
+  String toString() => 'WidgetSpan($spanX x $spanY, min $minSpanX x $minSpanY, '
       'max $maxSpanX x $maxSpanY)';
 }
 
@@ -194,13 +193,13 @@ abstract final class WidgetSpanResolver {
     final sx = f.targetCellWidth > 0
         ? f.targetCellWidth * colFactor
         : (f.minWidthDp > 0 && measured(cell.w)
-              ? launcherCells(f.minWidthDp) * colFactor
-              : 1);
+            ? launcherCells(f.minWidthDp) * colFactor
+            : 1);
     final sy = f.targetCellHeight > 0
         ? f.targetCellHeight * rowFactor
         : (f.minHeightDp > 0 && measured(cell.h)
-              ? launcherCells(f.minHeightDp) * rowFactor
-              : 1);
+            ? launcherCells(f.minHeightDp) * rowFactor
+            : 1);
 
     final spanX = sx.clamp(1, cols);
     final spanY = sy.clamp(1, rows);

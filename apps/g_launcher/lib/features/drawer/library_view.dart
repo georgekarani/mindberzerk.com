@@ -136,10 +136,10 @@ void openSearch(WidgetRef ref) {
 
 /// A glass surface's hairline and rim, drawn over its content.
 BoxDecoration _glassForeground(BorderRadius radius) => BoxDecoration(
-  borderRadius: radius,
-  border: Border.all(color: LiquidGlass.edge),
-  gradient: LiquidGlass.rim(radius).gradient,
-);
+      borderRadius: radius,
+      border: Border.all(color: LiquidGlass.edge),
+      gradient: LiquidGlass.rim(radius).gradient,
+    );
 
 class _LibraryViewState extends ConsumerState<LibraryView>
     with SingleTickerProviderStateMixin {
@@ -480,8 +480,7 @@ class _LibraryViewState extends ConsumerState<LibraryView>
                           // is there either way.
                           SliverToBoxAdapter(
                             child: SizedBox(
-                              height:
-                                  drawerDockInsets(theme).bottom +
+                              height: drawerDockInsets(theme).bottom +
                                   MediaQuery.viewPaddingOf(context).bottom +
                                   16,
                             ),
@@ -580,30 +579,31 @@ class _Cell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final (child, label, onTap) = switch (item) {
       FolderDrawerItem() => (
-        _FolderTile(
-          theme: theme,
-          item: item as FolderDrawerItem,
-          size: size,
-          editing: editing,
-          onUninstall: onUninstall,
-          onLaunch: (e) => ref.read(appListProvider.notifier).launch(e),
+          _FolderTile(
+            theme: theme,
+            item: item as FolderDrawerItem,
+            size: size,
+            editing: editing,
+            onUninstall: onUninstall,
+            onLaunch: (e) => ref.read(appListProvider.notifier).launch(e),
+          ),
+          (item as FolderDrawerItem).folder.label,
+          () =>
+              showFolderOverlay(context, ref, theme, item as FolderDrawerItem),
         ),
-        (item as FolderDrawerItem).folder.label,
-        () => showFolderOverlay(context, ref, theme, item as FolderDrawerItem),
-      ),
       AppDrawerItem() => (
-        _SoloTile(
-          theme: theme,
-          entry: (item as AppDrawerItem).entry,
-          size: size,
-          editing: editing,
-          onUninstall: onUninstall,
+          _SoloTile(
+            theme: theme,
+            entry: (item as AppDrawerItem).entry,
+            size: size,
+            editing: editing,
+            onUninstall: onUninstall,
+          ),
+          (item as AppDrawerItem).entry.label,
+          () => ref
+              .read(appListProvider.notifier)
+              .launch((item as AppDrawerItem).entry),
         ),
-        (item as AppDrawerItem).entry.label,
-        () => ref
-            .read(appListProvider.notifier)
-            .launch((item as AppDrawerItem).entry),
-      ),
       // ─── THE LAUNCHER'S OWN THREE ─────────────────────────────────────
       //
       // Settings, Terminal and Device Settings are DrawerItems like any other
@@ -614,27 +614,27 @@ class _Cell extends ConsumerWidget {
       // uses. These two only closed the library before, so on Pocket the
       // launcher's own settings had no way in from the App Library at all.
       LauncherSettingsItem() => (
-        _GlyphTile(theme: theme, icon: Icons.settings_outlined, size: size),
-        tr('drawer.gLauncherSettings'),
-        () => activateDrawerItem(context, ref, theme, item),
-      ),
+          _GlyphTile(theme: theme, icon: Icons.settings_outlined, size: size),
+          tr('drawer.gLauncherSettings'),
+          () => activateDrawerItem(context, ref, theme, item),
+        ),
       TerminalDrawerItem() => (
-        _GlyphTile(theme: theme, icon: Icons.terminal, size: size),
-        'Terminal',
-        () => activateDrawerItem(context, ref, theme, item),
-      ),
+          _GlyphTile(theme: theme, icon: Icons.terminal, size: size),
+          'Terminal',
+          () => activateDrawerItem(context, ref, theme, item),
+        ),
       DeviceSettingsItem() => (
-        _GlyphTile(theme: theme, icon: Icons.tune, size: size),
-        tr('drawer.deviceSettings'),
-        () => ref
-            .read(launcherHostApiProvider)
-            .openAndroidSettings('android.settings.SETTINGS'),
-      ),
+          _GlyphTile(theme: theme, icon: Icons.tune, size: size),
+          tr('drawer.deviceSettings'),
+          () => ref
+              .read(launcherHostApiProvider)
+              .openAndroidSettings('android.settings.SETTINGS'),
+        ),
       HiddenFolderItem() => (
-        _GlyphTile(theme: theme, icon: Icons.lock_outline, size: size),
-        item.label,
-        () => activateDrawerItem(context, ref, theme, item),
-      ),
+          _GlyphTile(theme: theme, icon: Icons.lock_outline, size: size),
+          item.label,
+          () => activateDrawerItem(context, ref, theme, item),
+        ),
     };
 
     final content = GestureDetector(
@@ -735,9 +735,8 @@ class _SearchField extends StatelessWidget {
               color: palette.onDark.withValues(alpha: 0.13),
               borderRadius: BorderRadius.circular(19),
             ),
-      foregroundDecoration: theme.glass
-          ? _glassForeground(BorderRadius.circular(19))
-          : null,
+      foregroundDecoration:
+          theme.glass ? _glassForeground(BorderRadius.circular(19)) : null,
       child: Row(
         children: [
           Icon(
@@ -1040,46 +1039,46 @@ class _FolderTile extends StatelessWidget {
     // So the X sits on each visible member, which is also what iOS does. It is
     // the app that goes, and the folder shrinks by one.
     Widget slot(int i) => SizedBox(
-      width: big,
-      height: big,
-      child: i < large.length
-          ? _Removable(
-              theme: theme,
-              entry: large[i],
-              size: big,
-              editing: editing,
-              onUninstall: onUninstall,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                // Null while editing, so a jiggling grid does not launch
-                // anything: the badge owns the tap in that mode, and the
-                // cell above has already gone inert for the same reason.
-                //
-                // A non-null callback here beats the cell's own onTap,
-                // because this detector is deeper in the tree and wins the
-                // arena outright. That is the whole mechanism: no flag, no
-                // hit-test maths, just depth.
-                onTap: editing ? null : () => onLaunch(large[i]),
-                child: AppIcon(entry: large[i], size: big),
-              ),
-            )
-          : null,
-    );
+          width: big,
+          height: big,
+          child: i < large.length
+              ? _Removable(
+                  theme: theme,
+                  entry: large[i],
+                  size: big,
+                  editing: editing,
+                  onUninstall: onUninstall,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    // Null while editing, so a jiggling grid does not launch
+                    // anything: the badge owns the tap in that mode, and the
+                    // cell above has already gone inert for the same reason.
+                    //
+                    // A non-null callback here beats the cell's own onTap,
+                    // because this detector is deeper in the tree and wins the
+                    // arena outright. That is the whole mechanism: no flag, no
+                    // hit-test maths, just depth.
+                    onTap: editing ? null : () => onLaunch(large[i]),
+                    child: AppIcon(entry: large[i], size: big),
+                  ),
+                )
+              : null,
+        );
 
     Widget mini(int i) => SizedBox(
-      width: small,
-      height: small,
-      child: i < cluster.length
-          ? _Removable(
-              theme: theme,
-              entry: cluster[i],
-              size: small,
-              editing: editing,
-              onUninstall: onUninstall,
-              child: AppIcon(entry: cluster[i], size: small),
-            )
-          : null,
-    );
+          width: small,
+          height: small,
+          child: i < cluster.length
+              ? _Removable(
+                  theme: theme,
+                  entry: cluster[i],
+                  size: small,
+                  editing: editing,
+                  onUninstall: onUninstall,
+                  child: AppIcon(entry: cluster[i], size: small),
+                )
+              : null,
+        );
 
     return Container(
       width: size,

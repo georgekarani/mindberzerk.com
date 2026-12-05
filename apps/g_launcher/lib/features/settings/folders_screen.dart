@@ -273,11 +273,11 @@ class FoldersScreen extends ConsumerWidget {
       };
 
   static String _shapeLabel(String id) => switch (id) {
-    'circle' => tr('settings.circle'),
-    'squircle' => tr('settings.squircle'),
-    'square' => tr('settings.square'),
-    _ => tr('settings.roundedSquare'),
-  };
+        'circle' => tr('settings.circle'),
+        'squircle' => tr('settings.squircle'),
+        'square' => tr('settings.square'),
+        _ => tr('settings.roundedSquare'),
+      };
 
   void _showShapeSheet(
     BuildContext context,

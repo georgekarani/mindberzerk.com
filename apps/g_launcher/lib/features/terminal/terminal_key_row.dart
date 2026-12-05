@@ -188,18 +188,18 @@ class TerminalKeyRow extends StatelessWidget {
 /// means, and separating an enum from its wire encoding is how the two end up
 /// disagreeing.
 String bytesForSpecial(TerminalSpecialKey key) => switch (key) {
-  TerminalSpecialKey.escape => '\x1b',
-  TerminalSpecialKey.tab => '\t',
-  // The CSI forms, which is what a shell in its default mode expects. The
-  // SS3 spelling (`ESC O A`) is what an application-mode program asks for,
-  // and switching between them needs the mode tracking a full emulator has.
-  TerminalSpecialKey.up => '\x1b[A',
-  TerminalSpecialKey.down => '\x1b[B',
-  TerminalSpecialKey.right => '\x1b[C',
-  TerminalSpecialKey.left => '\x1b[D',
-  TerminalSpecialKey.home => '\x1b[H',
-  TerminalSpecialKey.end => '\x1b[F',
-};
+      TerminalSpecialKey.escape => '\x1b',
+      TerminalSpecialKey.tab => '\t',
+      // The CSI forms, which is what a shell in its default mode expects. The
+      // SS3 spelling (`ESC O A`) is what an application-mode program asks for,
+      // and switching between them needs the mode tracking a full emulator has.
+      TerminalSpecialKey.up => '\x1b[A',
+      TerminalSpecialKey.down => '\x1b[B',
+      TerminalSpecialKey.right => '\x1b[C',
+      TerminalSpecialKey.left => '\x1b[D',
+      TerminalSpecialKey.home => '\x1b[H',
+      TerminalSpecialKey.end => '\x1b[F',
+    };
 
 /// The byte a control chord sends, or null when the pairing is meaningless.
 ///

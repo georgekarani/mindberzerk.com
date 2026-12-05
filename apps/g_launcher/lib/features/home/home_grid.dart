@@ -635,9 +635,11 @@ Widget _framed({
   required bool focused,
   required Widget child,
   String? title,
-}) => filled
-    ? WindowChrome(theme: theme, focused: focused, title: title, child: child)
-    : child;
+}) =>
+    filled
+        ? WindowChrome(
+            theme: theme, focused: focused, title: title, child: child)
+        : child;
 
 /// What an i3 title bar says over a tile: the app's name, or the folder's.
 String? _titleOf(
@@ -740,10 +742,9 @@ class _Slot extends ConsumerWidget {
       //
       // Itself is still refused. A tile dropped on the slot it came from is a
       // cancel, not a move onto itself.
-      onWillAcceptWithDetails: (d) =>
-          !(d.data.from == DragOrigin.grid &&
-              d.data.page == page &&
-              d.data.index == index),
+      onWillAcceptWithDetails: (d) => !(d.data.from == DragOrigin.grid &&
+          d.data.page == page &&
+          d.data.index == index),
       onAcceptWithDetails: (d) {
         if (layoutLockRefuses(context)) return;
         _onDrop(ref, d.data);
@@ -811,9 +812,7 @@ class _Slot extends ConsumerWidget {
           // apps inside are not being deleted, and an X that removed six apps
           // because it sat on the tile holding them would be the worst button
           // in the launcher.
-          onRemove: () => ref
-              .read(prefsProvider(theme.spec.id).notifier)
-              .edit(
+          onRemove: () => ref.read(prefsProvider(theme.spec.id).notifier).edit(
                 (p) => HomeLayout.dissolve(
                   p,
                   it.folderId!,
@@ -847,9 +846,8 @@ class _Slot extends ConsumerWidget {
       // the moment it should.
       final key = it.componentKey;
       final pending = ref.watch(pendingAppsProvider);
-      final missing = (key == null || !pending.hasValue)
-          ? null
-          : pending.requireValue[key];
+      final missing =
+          (key == null || !pending.hasValue) ? null : pending.requireValue[key];
       if (missing == null) return const SizedBox.expand();
 
       return _wobble(
@@ -934,9 +932,10 @@ class _Slot extends ConsumerWidget {
     if (drag.from != DragOrigin.grid) {
       // A DOCK folder coming home: the folder keeps its id, its name and its
       // members, and swaps its dock entry for a grid slot.
-      if (drag case FolderDrag(
-        :final folderId,
-      ) when drag.from == DragOrigin.dock) {
+      if (drag
+          case FolderDrag(
+            :final folderId,
+          ) when drag.from == DragOrigin.dock) {
         notifier.edit(
           (p) => HomeLayout.placeFolderAt(
             p,
@@ -1288,10 +1287,8 @@ class _FolderCell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final members = folder.members
-        .map((k) => byKey[k])
-        .whereType<AppEntry>()
-        .toList();
+    final members =
+        folder.members.map((k) => byKey[k]).whereType<AppEntry>().toList();
 
     return GestureDetector(
       // ─── THE SAME OVERLAY THE DRAWER OPENS ──────────────────────────

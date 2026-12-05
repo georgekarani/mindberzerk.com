@@ -73,17 +73,17 @@ double folderCornerRadius(EffectiveTheme theme, double size) {
     // null (or anything unrecognised, e.g. a pref written by a newer build):
     // follow the theme's own icon treatment.
     _ => switch (theme.icons.treatment) {
-      IconTreatment.circle => 0.5,
-      IconTreatment.square => 0.0,
-      IconTreatment.squircle => 0.30,
-      // A teardrop has no single radius; a circle is the closest honest
-      // approximation and beats a square sitting among teardrops.
-      IconTreatment.teardrop => 0.5,
-      // `original` keeps each app's own artwork, so there is no shape to
-      // match — fall back to the neutral default.
-      IconTreatment.original => 0.22,
-      IconTreatment.roundedSquare => theme.icons.cornerRadius,
-    },
+        IconTreatment.circle => 0.5,
+        IconTreatment.square => 0.0,
+        IconTreatment.squircle => 0.30,
+        // A teardrop has no single radius; a circle is the closest honest
+        // approximation and beats a square sitting among teardrops.
+        IconTreatment.teardrop => 0.5,
+        // `original` keeps each app's own artwork, so there is no shape to
+        // match — fall back to the neutral default.
+        IconTreatment.original => 0.22,
+        IconTreatment.roundedSquare => theme.icons.cornerRadius,
+      },
   };
   return size * fraction;
 }
@@ -175,7 +175,6 @@ Future<void> showDrawerAppMenu(
   WidgetRef ref,
   EffectiveTheme theme,
   AppEntry entry, {
-
   /// Where the menu opens. Null centres it, which is what a caller that cannot
   /// measure itself gets; see [AnchoredMenu.show].
   Rect? anchor,
@@ -496,7 +495,7 @@ Future<void> showDrawerAppMenu(
             title: sheet.t('drawer.moveTo'),
             subtitle:
                 DrawerLayout.folderOf(theme.prefs, entry.componentKey)?.name ??
-                CategorySet.forTheme(theme).fallback,
+                    CategorySet.forTheme(theme).fallback,
             trailing: const Icon(Icons.chevron_right, size: 20),
             onTap: () {
               Navigator.pop(sheet);
@@ -602,12 +601,12 @@ void locateApp(
 /// older Dart bundle produces. Reporting that as the generic failure is correct;
 /// reporting it as success would be the exact bug this whole change is fixing.
 String uninstallRefusalKey(String status) => switch (status) {
-  UninstallStatus.systemApp => 'drawer.uninstallSystemApp',
-  UninstallStatus.workProfile => 'drawer.uninstallWorkProfile',
-  UninstallStatus.unknownApp => 'drawer.uninstallUnknownApp',
-  UninstallStatus.noInstaller => 'drawer.uninstallNoInstaller',
-  _ => 'drawer.uninstallFailed',
-};
+      UninstallStatus.systemApp => 'drawer.uninstallSystemApp',
+      UninstallStatus.workProfile => 'drawer.uninstallWorkProfile',
+      UninstallStatus.unknownApp => 'drawer.uninstallUnknownApp',
+      UninstallStatus.noInstaller => 'drawer.uninstallNoInstaller',
+      _ => 'drawer.uninstallFailed',
+    };
 
 /// Open a folder.
 ///
@@ -945,7 +944,7 @@ Future<void> showMoveToSheet(
       final c = ChromeScope.of(sheet).colors;
       final current =
           DrawerLayout.folderOf(theme.prefs, entry.componentKey)?.name ??
-          cats.fallback;
+              cats.fallback;
 
       return Column(
         mainAxisSize: MainAxisSize.min,
@@ -1050,9 +1049,8 @@ void moveAppToShelf(
 
   ref.read(prefsProvider(theme.spec.id).notifier).edit((p) {
     final from = DrawerLayout.folderOf(p, key);
-    final unfiled = from == null
-        ? p
-        : DrawerLayout.removeFromFolder(p, from.id, key);
+    final unfiled =
+        from == null ? p : DrawerLayout.removeFromFolder(p, from.id, key);
     // Moving TO the fallback is the removal and nothing else: it is not a
     // folder, so there is nothing to file into.
     if (slot == cats.fallback) return unfiled;

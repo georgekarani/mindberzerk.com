@@ -15,6 +15,7 @@ import '../../../data/billing/debug_unlocks.dart';
 import '../../../data/cdn/pack_repository.dart';
 import '../../../engine/effective_theme.dart';
 import '../../../design/components/components.dart';
+import '../../icons/studio_styles.dart' show kIconsStudioSku;
 import '../../terminal/terminal_entitlement.dart' show kTerminalProSku;
 import '../../themes/theme_actions.dart' show runThemeCardAction;
 import '../../themes/theme_catalog.dart';
@@ -90,6 +91,17 @@ List<Widget> debugSection(
             title: context.t('debug.terminalPro'),
             value: unlocked.contains(kTerminalProSku),
             onChanged: (on) => notifier.set(kTerminalProSku, on),
+          ),
+        ),
+        FilterRow(
+          const ['studio', 'styles', 'icons'],
+          SettingsToggleRow(
+            icon: Icons.auto_awesome_outlined,
+            title: context.t('debug.studioStyles'),
+            // Shown on, and inert, while "all" already covers it.
+            value: all || unlocked.contains(kIconsStudioSku),
+            enabled: !all,
+            onChanged: (on) => notifier.set(kIconsStudioSku, on),
           ),
         ),
       ],

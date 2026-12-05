@@ -138,9 +138,8 @@ class _EdgeHandleState extends State<EdgeHandle> {
                 child: GestureDetector(
                   key: _strip,
                   behavior: HitTestBehavior.opaque,
-                  onHorizontalDragStart: !widget.enabled
-                      ? null
-                      : (_) => _dx = 0,
+                  onHorizontalDragStart:
+                      !widget.enabled ? null : (_) => _dx = 0,
                   onHorizontalDragUpdate: !widget.enabled
                       ? null
                       : (d) => _dx += d.primaryDelta ?? 0,
@@ -205,81 +204,81 @@ class _HandleLook extends StatelessWidget {
 
     return switch (theme.shell) {
       ShellKind.gnome => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: Container(
-          width: 5,
-          height: h,
-          decoration: BoxDecoration(
-            color: p.onDark.withValues(alpha: 0.55),
-            borderRadius: BorderRadius.circular(3),
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Container(
+            width: 5,
+            height: h,
+            decoration: BoxDecoration(
+              color: p.onDark.withValues(alpha: 0.55),
+              borderRadius: BorderRadius.circular(3),
+            ),
           ),
         ),
-      ),
       ShellKind.plasma => Container(
-        width: 10,
-        height: h,
-        decoration: BoxDecoration(
-          color: p.bar.withValues(alpha: 0.92),
-          borderRadius: inner,
-          border: right
-              ? Border(left: BorderSide(color: p.accent, width: 2))
-              : Border(right: BorderSide(color: p.accent, width: 2)),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            for (var i = 0; i < 3; i++)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 2),
-                child: Container(
-                  width: 3,
-                  height: 3,
-                  decoration: BoxDecoration(
-                    color: p.onDark.withValues(alpha: 0.7),
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-      ShellKind.tiling => Container(width: 6, height: h, color: p.accent),
-      ShellKind.tui => SizedBox(
-        height: h,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
+          width: 10,
+          height: h,
+          decoration: BoxDecoration(
+            color: p.bar.withValues(alpha: 0.92),
+            borderRadius: inner,
+            border: right
+                ? Border(left: BorderSide(color: p.accent, width: 2))
+                : Border(right: BorderSide(color: p.accent, width: 2)),
+          ),
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              for (final c in const ['│', '│', '├', '│', '│'])
-                Text(
-                  c,
-                  style: TextStyle(
-                    fontFamily: theme.typography.mono,
-                    fontSize: 14,
-                    height: 1,
-                    color: p.accent,
+              for (var i = 0; i < 3; i++)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  child: Container(
+                    width: 3,
+                    height: 3,
+                    decoration: BoxDecoration(
+                      color: p.onDark.withValues(alpha: 0.7),
+                      shape: BoxShape.circle,
+                    ),
                   ),
                 ),
             ],
           ),
         ),
-      ),
-      ShellKind.aqua => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 5),
-        child: Container(
-          width: 6,
+      ShellKind.tiling => Container(width: 6, height: h, color: p.accent),
+      ShellKind.tui => SizedBox(
           height: h,
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.38),
-            borderRadius: BorderRadius.circular(3),
-            border: Border.all(
-              color: Colors.white.withValues(alpha: 0.5),
-              width: 0.5,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                for (final c in const ['│', '│', '├', '│', '│'])
+                  Text(
+                    c,
+                    style: TextStyle(
+                      fontFamily: theme.typography.mono,
+                      fontSize: 14,
+                      height: 1,
+                      color: p.accent,
+                    ),
+                  ),
+              ],
             ),
           ),
         ),
-      ),
+      ShellKind.aqua => Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 5),
+          child: Container(
+            width: 6,
+            height: h,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.38),
+              borderRadius: BorderRadius.circular(3),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.5),
+                width: 0.5,
+              ),
+            ),
+          ),
+        ),
     };
   }
 }

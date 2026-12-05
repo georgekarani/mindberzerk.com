@@ -63,10 +63,11 @@ extension AnsiPaletteResolution on TerminalPalette {
   /// [isBackground] decides only what "default" means, since the default
   /// foreground and the default background are different colours.
   Color resolveAnsi(AnsiColor c, {bool isBackground = false}) => switch (c) {
-    AnsiDefaultColor() => isBackground ? bg : fg,
-    AnsiRgbColor(:final r, :final g, :final b) => Color.fromARGB(0xFF, r, g, b),
-    AnsiIndexedColor(:final index) => _indexed(index),
-  };
+        AnsiDefaultColor() => isBackground ? bg : fg,
+        AnsiRgbColor(:final r, :final g, :final b) =>
+          Color.fromARGB(0xFF, r, g, b),
+        AnsiIndexedColor(:final index) => _indexed(index),
+      };
 
   Color _indexed(int i) {
     // The sixteen the theme owns.
@@ -115,9 +116,8 @@ extension AnsiPaletteResolution on TerminalPalette {
   /// bright.
   ResolvedAnsiStyle resolveStyle(AnsiStyle s) {
     var fgColor = resolveAnsi(s.fg);
-    Color? bgColor = s.bg is AnsiDefaultColor
-        ? null
-        : resolveAnsi(s.bg, isBackground: true);
+    Color? bgColor =
+        s.bg is AnsiDefaultColor ? null : resolveAnsi(s.bg, isBackground: true);
 
     if (s.inverse) {
       final newBg = fgColor;

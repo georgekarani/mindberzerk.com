@@ -132,9 +132,9 @@ class ChromeIconView extends StatelessWidget {
       ChromePlate.glass => (Colors.white.withValues(alpha: 0.22), Colors.white),
       ChromePlate.mono => (Colors.white, const Color(0xFF111111)),
       ChromePlate.pastel => (
-        Color.lerp(accent ?? color, Colors.white, 0.62)!,
-        Color.lerp(accent ?? color, Colors.black, 0.55)!,
-      ),
+          Color.lerp(accent ?? color, Colors.white, 0.62)!,
+          Color.lerp(accent ?? color, Colors.black, 0.55)!,
+        ),
       _ => (null, color),
     };
 

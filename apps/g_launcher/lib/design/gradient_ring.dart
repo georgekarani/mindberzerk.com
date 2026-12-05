@@ -21,8 +21,9 @@ class GradientRing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RepaintBoundary(
-    child: CustomPaint(size: Size.square(size), painter: _RingPainter(colors)),
-  );
+        child:
+            CustomPaint(size: Size.square(size), painter: _RingPainter(colors)),
+      );
 }
 
 class _RingPainter extends CustomPainter {

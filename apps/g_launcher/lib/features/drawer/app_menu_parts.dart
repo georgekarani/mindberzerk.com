@@ -87,59 +87,60 @@ List<Widget> appShortcutRows(
   WidgetRef ref,
   AppEntry entry,
   AppMenuExtras extras,
-) => [
-  for (final s in extras.shortcuts)
-    ThemedListRow(
-      icon: Icons.north_east_rounded,
-      title: s.label,
-      onTap: () {
-        final box = menuContext.findRenderObject() as RenderBox?;
-        final rect = box != null && box.hasSize
-            ? box.localToGlobal(Offset.zero) & box.size
-            : Rect.zero;
-        Navigator.pop(menuContext);
-        ref
-            .read(launcherHostApiProvider)
-            .launchShortcut(
-              entry.componentKey,
-              s.id,
-              rect.left,
-              rect.top,
-              rect.right,
-              rect.bottom,
-            );
-      },
-    ),
-];
+) =>
+    [
+      for (final s in extras.shortcuts)
+        ThemedListRow(
+          icon: Icons.north_east_rounded,
+          title: s.label,
+          onTap: () {
+            final box = menuContext.findRenderObject() as RenderBox?;
+            final rect = box != null && box.hasSize
+                ? box.localToGlobal(Offset.zero) & box.size
+                : Rect.zero;
+            Navigator.pop(menuContext);
+            ref.read(launcherHostApiProvider).launchShortcut(
+                  entry.componentKey,
+                  s.id,
+                  rect.left,
+                  rect.top,
+                  rect.right,
+                  rect.bottom,
+                );
+          },
+        ),
+    ];
 
 /// The Play Store icon for the strip, or nothing when Play did not install it.
 MenuAction? playStoreAction(
   BuildContext context,
   AppEntry entry,
   AppMenuExtras extras,
-) => extras.fromPlay
-    ? MenuAction(
-        icon: Icons.shop_outlined,
-        label: context.t('drawer.playStore'),
-        onTap: () => AppSource.openListing(entry.packageName),
-      )
-    : null;
+) =>
+    extras.fromPlay
+        ? MenuAction(
+            icon: Icons.shop_outlined,
+            label: context.t('drawer.playStore'),
+            onTap: () => AppSource.openListing(entry.packageName),
+          )
+        : null;
 
 /// The Share row for the More menu, or nothing when Play did not install it.
 Widget? shareRow(
   BuildContext menuContext,
   AppEntry entry,
   AppMenuExtras extras,
-) => extras.fromPlay
-    ? ThemedListRow(
-        icon: Icons.share_outlined,
-        title: menuContext.t('drawer.shareApp'),
-        onTap: () {
-          Navigator.pop(menuContext);
-          AppSource.share(entry.packageName, entry.label);
-        },
-      )
-    : null;
+) =>
+    extras.fromPlay
+        ? ThemedListRow(
+            icon: Icons.share_outlined,
+            title: menuContext.t('drawer.shareApp'),
+            onTap: () {
+              Navigator.pop(menuContext);
+              AppSource.share(entry.packageName, entry.label);
+            },
+          )
+        : null;
 
 /// The More icon: opens [rows] in a second menu, anchored where the first was.
 ///
@@ -151,31 +152,32 @@ MenuAction moreAction(
   required AppEntry entry,
   required Rect? anchor,
   required List<Widget> Function(BuildContext menuContext) rows,
-}) => MenuAction(
-  icon: Icons.more_horiz,
-  label: host.t('search.more'),
-  onTap: () {
-    if (!host.mounted) return;
-    AnchoredMenu.show(
-      context: host,
-      chrome: appMenuChrome(theme),
-      anchor: anchor,
-      width: 236,
-      held: entry.componentKey,
-      title: entry.label,
-      rows: rows,
+}) =>
+    MenuAction(
+      icon: Icons.more_horiz,
+      label: host.t('search.more'),
+      onTap: () {
+        if (!host.mounted) return;
+        AnchoredMenu.show(
+          context: host,
+          chrome: appMenuChrome(theme),
+          anchor: anchor,
+          width: 236,
+          held: entry.componentKey,
+          title: entry.label,
+          rows: rows,
+        );
+      },
     );
-  },
-);
 
 /// The chrome every app menu draws with: this distro's palette and family.
 ChromeData appMenuChrome(EffectiveTheme theme) => ChromeData.fromPalette(
-  theme.palette,
-  typography: theme.typography,
-  textScale: theme.textScale,
-  family: theme.chromeFamily,
-  opacity: theme.surfaceOpacity,
-  panelBlur: theme.panelBlur,
-  panelTint: theme.panelTint,
-  panelRadius: theme.panelRadius,
-);
+      theme.palette,
+      typography: theme.typography,
+      textScale: theme.textScale,
+      family: theme.chromeFamily,
+      opacity: theme.surfaceOpacity,
+      panelBlur: theme.panelBlur,
+      panelTint: theme.panelTint,
+      panelRadius: theme.panelRadius,
+    );

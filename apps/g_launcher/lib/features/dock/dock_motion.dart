@@ -165,9 +165,8 @@ class DockSlotMotion extends StatelessWidget {
     // and `tilt` which way to move; the magnitude drives everything else.
     // With no finger the slot is pinned at the far edge, where every curve
     // below evaluates to rest.
-    final signed = f == null
-        ? 1.0
-        : ((centre - f.position) / f.spread).clamp(-1.0, 1.0);
+    final signed =
+        f == null ? 1.0 : ((centre - f.position) / f.spread).clamp(-1.0, 1.0);
 
     // The same raised cosine the Aqua dock magnifies on, for the reason its own
     // doc gives: flat at both ends, so there is no corner at the peak and it
@@ -534,8 +533,8 @@ class _DockPressMotionState extends State<DockPressMotion>
         // into the expressions below rather than choosing a subtree.
         final mine =
             (mode == 'wave' ? _distance < 1.0 : _holding || _c.isAnimating)
-            ? 1.0
-            : 0.0;
+                ? 1.0
+                : 0.0;
 
         final t = _c.value * mine;
 

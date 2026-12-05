@@ -535,18 +535,18 @@ class _DmenuItemsState extends ConsumerState<_DmenuItems> {
 
   /// One edge glyph, or nothing.
   Widget _marker(String glyph, bool show) => SizedBox(
-    width: 11,
-    child: show
-        ? Text(
-            glyph,
-            style: TextStyle(
-              fontFamily: widget.mono,
-              fontSize: 13,
-              color: widget.theme.palette.accent.withValues(alpha: 0.75),
-            ),
-          )
-        : null,
-  );
+        width: 11,
+        child: show
+            ? Text(
+                glyph,
+                style: TextStyle(
+                  fontFamily: widget.mono,
+                  fontSize: 13,
+                  color: widget.theme.palette.accent.withValues(alpha: 0.75),
+                ),
+              )
+            : null,
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -627,23 +627,24 @@ class _DmenuItemsState extends ConsumerState<_DmenuItems> {
             onTap: () => activateDrawerItem(context, ref, theme, item),
             onLongPress: switch (item) {
               AppDrawerItem(:final entry) => (rowContext) => showDrawerAppMenu(
-                rowContext,
-                ref,
-                theme,
-                entry,
-                anchor: AnchoredMenu.anchorOf(rowContext),
-              ),
+                    rowContext,
+                    ref,
+                    theme,
+                    entry,
+                    anchor: AnchoredMenu.anchorOf(rowContext),
+                  ),
               final FolderDrawerItem f => (rowContext) => drawerFolderSettings(
-                rowContext,
-                ref,
-                theme,
-                f,
-                anchor: AnchoredMenu.anchorOf(rowContext),
-              ),
+                    rowContext,
+                    ref,
+                    theme,
+                    f,
+                    anchor: AnchoredMenu.anchorOf(rowContext),
+                  ),
               LauncherSettingsItem() ||
               DeviceSettingsItem() ||
               TerminalDrawerItem() ||
-              HiddenFolderItem() => null,
+              HiddenFolderItem() =>
+                null,
             },
           );
         },
@@ -657,12 +658,12 @@ class _DmenuItemsState extends ConsumerState<_DmenuItems> {
   /// width instead of floating over the last match, so a marker never covers
   /// the label it is telling you about.
   Widget _framed(Widget list) => Row(
-    children: [
-      _marker('<', _before),
-      Expanded(child: list),
-      _marker('>', _more),
-    ],
-  );
+        children: [
+          _marker('<', _before),
+          Expanded(child: list),
+          _marker('>', _more),
+        ],
+      );
 }
 
 /// One inline match. Selected means INVERTED, which is dmenu's SchemeSel.
@@ -911,29 +912,29 @@ class _AllList extends ConsumerWidget {
             child: switch (item) {
               AppDrawerItem(:final entry) => AppIcon(entry: entry, size: size),
               FolderDrawerItem() => Icon(
-                Icons.folder_outlined,
-                size: size * 0.9,
-                color: theme.palette.accent,
-              ),
+                  Icons.folder_outlined,
+                  size: size * 0.9,
+                  color: theme.palette.accent,
+                ),
               LauncherSettingsItem() => LauncherBrandIcon(
-                theme: theme,
-                size: size,
-              ),
+                  theme: theme,
+                  size: size,
+                ),
               DeviceSettingsItem() => Icon(
-                Icons.settings,
-                size: size * 0.85,
-                color: theme.palette.onDark,
-              ),
+                  Icons.settings,
+                  size: size * 0.85,
+                  color: theme.palette.onDark,
+                ),
               TerminalDrawerItem() => Icon(
-                Icons.terminal,
-                size: size * 0.85,
-                color: theme.palette.onDark,
-              ),
+                  Icons.terminal,
+                  size: size * 0.85,
+                  color: theme.palette.onDark,
+                ),
               HiddenFolderItem() => Icon(
-                Icons.lock_outline,
-                size: size * 0.85,
-                color: theme.palette.onDark,
-              ),
+                  Icons.lock_outline,
+                  size: size * 0.85,
+                  color: theme.palette.onDark,
+                ),
             },
           ),
           label: Text(
@@ -949,23 +950,24 @@ class _AllList extends ConsumerWidget {
           onTap: () => activateDrawerItem(context, ref, theme, item),
           onLongPress: switch (item) {
             AppDrawerItem(:final entry) => (rowContext) => showDrawerAppMenu(
-              rowContext,
-              ref,
-              theme,
-              entry,
-              anchor: AnchoredMenu.anchorOf(rowContext),
-            ),
+                  rowContext,
+                  ref,
+                  theme,
+                  entry,
+                  anchor: AnchoredMenu.anchorOf(rowContext),
+                ),
             final FolderDrawerItem f => (rowContext) => drawerFolderSettings(
-              rowContext,
-              ref,
-              theme,
-              f,
-              anchor: AnchoredMenu.anchorOf(rowContext),
-            ),
+                  rowContext,
+                  ref,
+                  theme,
+                  f,
+                  anchor: AnchoredMenu.anchorOf(rowContext),
+                ),
             LauncherSettingsItem() ||
             DeviceSettingsItem() ||
             TerminalDrawerItem() ||
-            HiddenFolderItem() => null,
+            HiddenFolderItem() =>
+              null,
           },
         );
       },

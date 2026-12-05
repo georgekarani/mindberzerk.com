@@ -68,40 +68,42 @@ class BackupSchedule {
     BackupFrequency? frequency,
     DateTime? lastRunAt,
     String? fingerprint,
-  }) => BackupSchedule(
-    enabled: enabled ?? this.enabled,
-    frequency: frequency ?? this.frequency,
-    lastRunAt: lastRunAt ?? this.lastRunAt,
-    fingerprint: fingerprint ?? this.fingerprint,
-  );
+  }) =>
+      BackupSchedule(
+        enabled: enabled ?? this.enabled,
+        frequency: frequency ?? this.frequency,
+        lastRunAt: lastRunAt ?? this.lastRunAt,
+        fingerprint: fingerprint ?? this.fingerprint,
+      );
 
   Map<String, dynamic> toJson() => {
-    'enabled': enabled,
-    'frequency': frequency.name,
-    'lastRunAt': lastRunAt?.toUtc().toIso8601String(),
-    'fingerprint': fingerprint,
-  };
+        'enabled': enabled,
+        'frequency': frequency.name,
+        'lastRunAt': lastRunAt?.toUtc().toIso8601String(),
+        'fingerprint': fingerprint,
+      };
 
   static BackupSchedule fromJson(Map<String, dynamic> j) => BackupSchedule(
-    enabled: j['enabled'] as bool? ?? false,
-    // An unknown name falls back rather than throwing, the same contract
-    // every other `fromJson` in this layer follows.
-    frequency: BackupFrequency.values.firstWhere(
-      (f) => f.name == j['frequency'],
-      orElse: () => BackupFrequency.daily,
-    ),
-    lastRunAt: DateTime.tryParse((j['lastRunAt'] as String?) ?? '')?.toLocal(),
-    fingerprint: j['fingerprint'] as String?,
-  );
+        enabled: j['enabled'] as bool? ?? false,
+        // An unknown name falls back rather than throwing, the same contract
+        // every other `fromJson` in this layer follows.
+        frequency: BackupFrequency.values.firstWhere(
+          (f) => f.name == j['frequency'],
+          orElse: () => BackupFrequency.daily,
+        ),
+        lastRunAt:
+            DateTime.tryParse((j['lastRunAt'] as String?) ?? '')?.toLocal(),
+        fingerprint: j['fingerprint'] as String?,
+      );
 
   /// How often a run is allowed to write. [BackupFrequency.onChange] has no
   /// interval of its own: the fingerprint decides, and [_checkGap] keeps the
   /// check off every single resume.
   Duration? get interval => switch (frequency) {
-    BackupFrequency.daily => const Duration(days: 1),
-    BackupFrequency.weekly => const Duration(days: 7),
-    BackupFrequency.onChange => null,
-  };
+        BackupFrequency.daily => const Duration(days: 1),
+        BackupFrequency.weekly => const Duration(days: 7),
+        BackupFrequency.onChange => null,
+      };
 
   /// Always on: [enabled] is kept in the stored shape for older files but no
   /// longer gates anything. A launcher that is forgotten about must still
@@ -262,5 +264,5 @@ String fingerprintOf(Map<String, dynamic> data) {
 
 final backupScheduleProvider =
     AsyncNotifierProvider<BackupScheduleNotifier, BackupSchedule>(
-      BackupScheduleNotifier.new,
-    );
+  BackupScheduleNotifier.new,
+);

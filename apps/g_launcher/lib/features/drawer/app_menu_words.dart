@@ -107,60 +107,60 @@ class AppMenuWords {
   /// The family's vocabulary. Exhaustive with no default arm, so a fifth family
   /// stops compiling here until someone chooses its words.
   static AppMenuWords forFamily(ChromeFamily family) => switch (family) {
-    // GNOME pins to the Dash, which is what its dock is called.
-    ChromeFamily.adwaita => const AppMenuWords(
-      addToHome: 'shell.addToHome',
-      pin: 'shell.pinToDash',
-      unpin: 'shell.unpinFromDash',
-    ),
-    // Plasma's Kickoff offers Add to Panel beside Add to Desktop, and the
-    // panel is the Task Manager rather than a dock. This app's dock is the
-    // nearest thing to it, and Add to Panel is the name a Plasma user
-    // reaches for.
-    ChromeFamily.breeze => const AppMenuWords(
-      addToHome: 'shell.addToHome',
-      pin: 'shell.addToPanel',
-      unpin: 'shell.removeFromPanel',
-    ),
-    // Xfce's Whisker menu says Add to Favourites, and so does Kali's.
-    ChromeFamily.xfce => const AppMenuWords(
-      addToHome: 'shell.addToHome',
-      pin: 'shell.addToFavourites',
-      unpin: 'shell.removeFromFavourites',
-    ),
-    // A WM has neither a dash nor a panel nor a dock, so favourites is
-    // the only one of the four that describes anything real. Same words as
-    // xfce, and deliberately not shared with it: the two are the same
-    // ANSWER, not the same decision, and folding them into one arm would
-    // make the next edit to Xfce's wording silently edit Arch's.
-    ChromeFamily.wm => const AppMenuWords(
-      addToHome: 'shell.addToHome',
-      pin: 'shell.addToFavourites',
-      unpin: 'shell.removeFromFavourites',
-    ),
-    // Keep in Dock is the Mac's own phrasing, and Deepin's launcher menu
-    // says Send to desktop. Both keys already existed, written by hand in
-    // `aqua_shell`; this is where they belong.
-    // A phone has a dock and nobody calls it that. What you do to an app is
-    // put it on the home screen, and the dock is a row of the home screen
-    // you have not thought about; `shell.keepInDock` is the closest true
-    // thing this vocabulary has and it is what the aqua distros say.
-    ChromeFamily.pocket => const AppMenuWords(
-      addToHome: 'shell.addToHome',
-      pin: 'shell.keepInDock',
-      unpin: 'shell.removeFromDock',
-    ),
-    ChromeFamily.aqua => const AppMenuWords(
-      addToHome: 'shell.sendToDesktop',
-      pin: 'shell.keepInDock',
-      unpin: 'shell.removeFromDock',
-    ),
-    // Xfce's Whisker menu and the tiling desktops: favourites, not a dash
-    // and not a panel.
-    ChromeFamily.generic => const AppMenuWords(
-      addToHome: 'shell.addToHome',
-      pin: 'shell.addToFavourites',
-      unpin: 'shell.removeFromFavourites',
-    ),
-  };
+        // GNOME pins to the Dash, which is what its dock is called.
+        ChromeFamily.adwaita => const AppMenuWords(
+            addToHome: 'shell.addToHome',
+            pin: 'shell.pinToDash',
+            unpin: 'shell.unpinFromDash',
+          ),
+        // Plasma's Kickoff offers Add to Panel beside Add to Desktop, and the
+        // panel is the Task Manager rather than a dock. This app's dock is the
+        // nearest thing to it, and Add to Panel is the name a Plasma user
+        // reaches for.
+        ChromeFamily.breeze => const AppMenuWords(
+            addToHome: 'shell.addToHome',
+            pin: 'shell.addToPanel',
+            unpin: 'shell.removeFromPanel',
+          ),
+        // Xfce's Whisker menu says Add to Favourites, and so does Kali's.
+        ChromeFamily.xfce => const AppMenuWords(
+            addToHome: 'shell.addToHome',
+            pin: 'shell.addToFavourites',
+            unpin: 'shell.removeFromFavourites',
+          ),
+        // A WM has neither a dash nor a panel nor a dock, so favourites is
+        // the only one of the four that describes anything real. Same words as
+        // xfce, and deliberately not shared with it: the two are the same
+        // ANSWER, not the same decision, and folding them into one arm would
+        // make the next edit to Xfce's wording silently edit Arch's.
+        ChromeFamily.wm => const AppMenuWords(
+            addToHome: 'shell.addToHome',
+            pin: 'shell.addToFavourites',
+            unpin: 'shell.removeFromFavourites',
+          ),
+        // Keep in Dock is the Mac's own phrasing, and Deepin's launcher menu
+        // says Send to desktop. Both keys already existed, written by hand in
+        // `aqua_shell`; this is where they belong.
+        // A phone has a dock and nobody calls it that. What you do to an app is
+        // put it on the home screen, and the dock is a row of the home screen
+        // you have not thought about; `shell.keepInDock` is the closest true
+        // thing this vocabulary has and it is what the aqua distros say.
+        ChromeFamily.pocket => const AppMenuWords(
+            addToHome: 'shell.addToHome',
+            pin: 'shell.keepInDock',
+            unpin: 'shell.removeFromDock',
+          ),
+        ChromeFamily.aqua => const AppMenuWords(
+            addToHome: 'shell.sendToDesktop',
+            pin: 'shell.keepInDock',
+            unpin: 'shell.removeFromDock',
+          ),
+        // Xfce's Whisker menu and the tiling desktops: favourites, not a dash
+        // and not a panel.
+        ChromeFamily.generic => const AppMenuWords(
+            addToHome: 'shell.addToHome',
+            pin: 'shell.addToFavourites',
+            unpin: 'shell.removeFromFavourites',
+          ),
+      };
 }

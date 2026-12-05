@@ -77,8 +77,7 @@ Future<bool> isOwnWallpaperCopy(String path) async {
 /// already evicted, and losing nine other photos to it would be the worse
 /// outcome. Callers count the nulls by omission.
 Future<String?> copyWallpaperInto(Directory dir, String source) async {
-  final ext =
-      RegExp(
+  final ext = RegExp(
         r'\.([A-Za-z0-9]+)$',
       ).firstMatch(source)?.group(1)?.toLowerCase() ??
       'jpg';
@@ -187,9 +186,7 @@ class WallpaperCollectionsNotifier
   /// Optimistic like `PrefsNotifier.edit`: state moves now, disk catches up.
   Future<void> _write(List<WallpaperCollection> next) async {
     state = AsyncData(next);
-    await ref
-        .read(prefsStoreProvider)
-        .write(
+    await ref.read(prefsStoreProvider).write(
           storageKey,
           jsonEncode({
             'schemaVersion': schemaVersion,
@@ -289,8 +286,6 @@ class WallpaperCollectionsNotifier
   }
 }
 
-final wallpaperCollectionsProvider =
-    AsyncNotifierProvider<
-      WallpaperCollectionsNotifier,
-      List<WallpaperCollection>
-    >(WallpaperCollectionsNotifier.new);
+final wallpaperCollectionsProvider = AsyncNotifierProvider<
+    WallpaperCollectionsNotifier,
+    List<WallpaperCollection>>(WallpaperCollectionsNotifier.new);

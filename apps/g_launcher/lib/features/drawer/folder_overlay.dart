@@ -87,7 +87,8 @@ Future<void> showFolderOverlay(
   WidgetRef ref,
   EffectiveTheme theme,
   FolderDrawerItem item,
-) => _showFolder(context, theme, item.folder.id, const DrawerFolderStore());
+) =>
+    _showFolder(context, theme, item.folder.id, const DrawerFolderStore());
 
 /// The same screen, over a HOME folder.
 ///
@@ -108,7 +109,8 @@ Future<void> showHomeFolderOverlay(
   WidgetRef ref,
   EffectiveTheme theme,
   String folderId,
-) => _showFolder(context, theme, folderId, const HomeFolderStore());
+) =>
+    _showFolder(context, theme, folderId, const HomeFolderStore());
 
 Future<void> _showFolder(
   BuildContext context,
@@ -344,14 +346,14 @@ class _FolderOverlayState extends ConsumerState<_FolderOverlay> {
       builder: (ctx) {
         final c = ChromeScope.of(ctx).colors;
         Widget option(String label, String? value) => ThemedListRow(
-          title: label,
-          trailing: live.sort == value
-              ? Icon(Icons.check, size: 20, color: c.accent)
-              : null,
-          // Wrapped, because null (custom) is a real answer and a bare
-          // null pop means the sheet was dismissed.
-          onTap: () => Navigator.of(ctx).pop([value]),
-        );
+              title: label,
+              trailing: live.sort == value
+                  ? Icon(Icons.check, size: 20, color: c.accent)
+                  : null,
+              // Wrapped, because null (custom) is a real answer and a bare
+              // null pop means the sheet was dismissed.
+              onTap: () => Navigator.of(ctx).pop([value]),
+            );
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: [

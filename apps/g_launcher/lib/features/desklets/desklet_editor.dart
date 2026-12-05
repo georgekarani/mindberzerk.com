@@ -391,10 +391,10 @@ class _EditableDeskletState extends ConsumerState<EditableDesklet> {
   /// Cells nothing may land on: under the dock, and under app icons on a
   /// distro that has them (see `deskletIconCellsProvider`).
   Set<int> _blockedCells() => <int>{
-    ...ref.read(deskletDockCellsProvider),
-    if (widget.theme.desktopIcons)
-      ...?ref.read(deskletIconCellsProvider)[_d.page],
-  };
+        ...ref.read(deskletDockCellsProvider),
+        if (widget.theme.desktopIcons)
+          ...?ref.read(deskletIconCellsProvider)[_d.page],
+      };
 
   /// The landing for a grouped tile: the whole group moves by one offset.
   ///
@@ -1018,44 +1018,41 @@ class _EditableDeskletState extends ConsumerState<EditableDesklet> {
                 gestures: <Type, GestureRecognizerFactory>{
                   LongPressGestureRecognizer:
                       GestureRecognizerFactoryWithHandlers<
-                        LongPressGestureRecognizer
-                      >(
-                        () => LongPressGestureRecognizer(duration: _holdToLift),
-                        (r) => r
-                          ..onLongPressStart = _liftStart
-                          ..onLongPressMoveUpdate = _liftMove
-                          ..onLongPressEnd = _liftEnd
-                          ..onLongPressCancel = _liftCancel,
-                      ),
+                          LongPressGestureRecognizer>(
+                    () => LongPressGestureRecognizer(duration: _holdToLift),
+                    (r) => r
+                      ..onLongPressStart = _liftStart
+                      ..onLongPressMoveUpdate = _liftMove
+                      ..onLongPressEnd = _liftEnd
+                      ..onLongPressCancel = _liftCancel,
+                  ),
                   // Tap only means something while editing, where it selects
                   // and deselects. At rest the tile's own children own their
                   // taps, and registering a competing recognizer here would
                   // make a note take two taps to open.
                   if (widget.editing)
-                    TapGestureRecognizer:
-                        GestureRecognizerFactoryWithHandlers<
-                          TapGestureRecognizer
-                        >(
-                          () => TapGestureRecognizer(),
-                          (r) => r.onTap = () {
-                            final notifier = ref.read(
-                              deskletEditProvider.notifier,
-                            );
-                            // Selecting: a tap picks the tile, with its group.
-                            if (edit.selecting) {
-                              final prefs = ref
-                                  .read(prefsProvider(widget.theme.spec.id))
-                                  .value;
-                              if (prefs == null) return;
-                              HapticFeedback.selectionClick();
-                              notifier.togglePick(
-                                DeskletLayout.groupOf(prefs, _d.id),
-                              );
-                              return;
-                            }
-                            notifier.select(selected ? null : _d.id);
-                          },
-                        ),
+                    TapGestureRecognizer: GestureRecognizerFactoryWithHandlers<
+                        TapGestureRecognizer>(
+                      () => TapGestureRecognizer(),
+                      (r) => r.onTap = () {
+                        final notifier = ref.read(
+                          deskletEditProvider.notifier,
+                        );
+                        // Selecting: a tap picks the tile, with its group.
+                        if (edit.selecting) {
+                          final prefs = ref
+                              .read(prefsProvider(widget.theme.spec.id))
+                              .value;
+                          if (prefs == null) return;
+                          HapticFeedback.selectionClick();
+                          notifier.togglePick(
+                            DeskletLayout.groupOf(prefs, _d.id),
+                          );
+                          return;
+                        }
+                        notifier.select(selected ? null : _d.id);
+                      },
+                    ),
                 },
                 child: const SizedBox.expand(),
               ),
@@ -1142,38 +1139,38 @@ class _EditableDeskletState extends ConsumerState<EditableDesklet> {
                     // Listener does not enter the arena, so it cannot defend
                     // itself against either.
                     _HandleRole.resize => _positioned(
-                      placed.value,
-                      card: card,
-                      tile: tile,
-                      child: Listener(
-                        behavior: HitTestBehavior.opaque,
-                        onPointerDown: (_) {
-                          HapticFeedback.selectionClick();
-                          setState(() => _resizing = true);
-                        },
-                        onPointerMove: (e) => setState(() {
-                          _grow = Size(
-                            _grow.width + e.delta.dx,
-                            _grow.height + e.delta.dy,
-                          );
-                        }),
-                        onPointerUp: (_) => _resizeEnd(),
-                        onPointerCancel: (_) => setState(() {
-                          _grow = Size.zero;
-                          _resizing = false;
-                        }),
-                        child: _Handle(
-                          palette: p,
-                          icon: Icons.open_in_full,
-                          // The flag the resize drag already sets. A handle
-                          // that lights up while it is doing its job is the
-                          // whole feedback story: you can see WHICH control
-                          // your thumb captured, which matters most on a small
-                          // tile where three of them sit within a thumb-width.
-                          active: _resizing,
+                        placed.value,
+                        card: card,
+                        tile: tile,
+                        child: Listener(
+                          behavior: HitTestBehavior.opaque,
+                          onPointerDown: (_) {
+                            HapticFeedback.selectionClick();
+                            setState(() => _resizing = true);
+                          },
+                          onPointerMove: (e) => setState(() {
+                            _grow = Size(
+                              _grow.width + e.delta.dx,
+                              _grow.height + e.delta.dy,
+                            );
+                          }),
+                          onPointerUp: (_) => _resizeEnd(),
+                          onPointerCancel: (_) => setState(() {
+                            _grow = Size.zero;
+                            _resizing = false;
+                          }),
+                          child: _Handle(
+                            palette: p,
+                            icon: Icons.open_in_full,
+                            // The flag the resize drag already sets. A handle
+                            // that lights up while it is doing its job is the
+                            // whole feedback story: you can see WHICH control
+                            // your thumb captured, which matters most on a small
+                            // tile where three of them sit within a thumb-width.
+                            active: _resizing,
+                          ),
                         ),
                       ),
-                    ),
 
                     // ── A HANDLE FOR MOVING, NOT ONLY THE WHOLE TILE ────
                     //
@@ -1188,71 +1185,72 @@ class _EditableDeskletState extends ConsumerState<EditableDesklet> {
                     // there is one move implementation and the grid snapping
                     // cannot diverge between them.
                     _HandleRole.move => _positioned(
-                      placed.value,
-                      card: card,
-                      tile: tile,
-                      child: Listener(
-                        behavior: HitTestBehavior.opaque,
-                        onPointerDown: (_) {
-                          HapticFeedback.selectionClick();
-                          setState(() {
-                            _moving = true;
-                            _drag = Offset.zero;
-                          });
-                        },
-                        onPointerMove: (e) {
-                          setState(() => _drag += e.delta);
-                          _showLanding();
-                        },
-                        onPointerUp: (_) => _moveEnd(),
-                        onPointerCancel: (_) {
-                          _clearDrag();
-                          setState(() {
-                            _drag = Offset.zero;
-                            _moving = false;
-                          });
-                        },
-                        child: _Handle(
-                          palette: p,
-                          icon: Icons.open_with,
-                          active: _moving,
+                        placed.value,
+                        card: card,
+                        tile: tile,
+                        child: Listener(
+                          behavior: HitTestBehavior.opaque,
+                          onPointerDown: (_) {
+                            HapticFeedback.selectionClick();
+                            setState(() {
+                              _moving = true;
+                              _drag = Offset.zero;
+                            });
+                          },
+                          onPointerMove: (e) {
+                            setState(() => _drag += e.delta);
+                            _showLanding();
+                          },
+                          onPointerUp: (_) => _moveEnd(),
+                          onPointerCancel: (_) {
+                            _clearDrag();
+                            setState(() {
+                              _drag = Offset.zero;
+                              _moving = false;
+                            });
+                          },
+                          child: _Handle(
+                            palette: p,
+                            icon: Icons.open_with,
+                            active: _moving,
+                          ),
                         ),
                       ),
-                    ),
                     _HandleRole.remove => _positioned(
-                      placed.value,
-                      card: card,
-                      tile: tile,
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        // Down and up drive the highlight; the tap itself still
-                        // does the work. Cancel is handled too, or a touch that
-                        // slides off the badge would leave it lit forever on a
-                        // control that never fired.
-                        onTapDown: (_) => setState(() => _removeDown = true),
-                        onTapCancel: () => setState(() => _removeDown = false),
-                        // One removal, shared with the long-press menu.
-                        //
-                        // A hosted AppWidget owns a native allocation that has
-                        // to be released or it leaks for the life of the
-                        // install, and that knowledge used to live only here,
-                        // in the badge that was then the only way to remove
-                        // anything. Now that the menu can remove too, two
-                        // copies of "remember to free the native thing" is one
-                        // copy too many.
-                        onTap: () {
-                          setState(() => _removeDown = false);
-                          removeDesklet(ref, widget.theme, _d);
-                        },
-                        child: _Handle(
-                          palette: p,
-                          icon: Icons.close,
-                          danger: true,
-                          size: _Handle.remove,
-                          active: _removeDown,
+                        placed.value,
+                        card: card,
+                        tile: tile,
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          // Down and up drive the highlight; the tap itself still
+                          // does the work. Cancel is handled too, or a touch that
+                          // slides off the badge would leave it lit forever on a
+                          // control that never fired.
+                          onTapDown: (_) => setState(() => _removeDown = true),
+                          onTapCancel: () =>
+                              setState(() => _removeDown = false),
+                          // One removal, shared with the long-press menu.
+                          //
+                          // A hosted AppWidget owns a native allocation that has
+                          // to be released or it leaks for the life of the
+                          // install, and that knowledge used to live only here,
+                          // in the badge that was then the only way to remove
+                          // anything. Now that the menu can remove too, two
+                          // copies of "remember to free the native thing" is one
+                          // copy too many.
+                          onTap: () {
+                            setState(() => _removeDown = false);
+                            removeDesklet(ref, widget.theme, _d);
+                          },
+                          child: _Handle(
+                            palette: p,
+                            icon: Icons.close,
+                            danger: true,
+                            size: _Handle.remove,
+                            active: _removeDown,
+                          ),
                         ),
                       ),
-                    ),
                   }),
             ],
           ],
@@ -1411,10 +1409,10 @@ Positioned _positioned(
     _Corner.topRight => Positioned(right: right, top: top, child: child),
     _Corner.bottomLeft => Positioned(left: left, bottom: bottom, child: child),
     _Corner.bottomRight => Positioned(
-      right: right,
-      bottom: bottom,
-      child: child,
-    ),
+        right: right,
+        bottom: bottom,
+        child: child,
+      ),
   };
 }
 

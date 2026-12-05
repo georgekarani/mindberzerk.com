@@ -88,8 +88,8 @@ class BackupFolderNotifier extends AsyncNotifier<String?> {
 
 final backupFolderProvider =
     AsyncNotifierProvider<BackupFolderNotifier, String?>(
-      BackupFolderNotifier.new,
-    );
+  BackupFolderNotifier.new,
+);
 
 /// What is in the folder, newest first. Empty when no folder is chosen.
 final backupFolderEntriesProvider = FutureProvider<List<BackupFolderEntry>>((
@@ -125,33 +125,33 @@ final backupFolderEntriesProvider = FutureProvider<List<BackupFolderEntry>>((
 /// folder is read, listed or considered.
 final exportBackupProvider =
     Provider<Future<String?> Function(BackupRecord, {int keep})>((ref) {
-      return (record, {int keep = BackupsNotifier.keepMax}) async {
-        final folder = await ref.read(backupFolderProvider.future);
-        if (folder == null) return null;
+  return (record, {int keep = BackupsNotifier.keepMax}) async {
+    final folder = await ref.read(backupFolderProvider.future);
+    if (folder == null) return null;
 
-        final bytes = await ref.read(backupsProvider.notifier).read(record);
-        if (bytes == null) return null;
+    final bytes = await ref.read(backupsProvider.notifier).read(record);
+    if (bytes == null) return null;
 
-        final api = ref.read(launcherHostApiProvider);
-        final uri = await api.writeBackup(record.fileName, bytes);
-        if (uri == null) return null;
+    final api = ref.read(launcherHostApiProvider);
+    final uri = await api.writeBackup(record.fileName, bytes);
+    if (uri == null) return null;
 
-        // Re-listed AFTER the write so the new file is counted, which is what makes
-        // "keep 5" mean five including this one rather than five plus this one.
-        final rows = await api.listBackups();
-        final entries = <BackupFolderEntry>[];
-        for (final raw in rows) {
-          final e = BackupFolderEntry.fromJson(raw);
-          if (e != null) entries.add(e);
-        }
-        for (final gone in entries.skip(keep)) {
-          await api.deleteBackup(gone.uri);
-        }
+    // Re-listed AFTER the write so the new file is counted, which is what makes
+    // "keep 5" mean five including this one rather than five plus this one.
+    final rows = await api.listBackups();
+    final entries = <BackupFolderEntry>[];
+    for (final raw in rows) {
+      final e = BackupFolderEntry.fromJson(raw);
+      if (e != null) entries.add(e);
+    }
+    for (final gone in entries.skip(keep)) {
+      await api.deleteBackup(gone.uri);
+    }
 
-        ref.invalidate(backupFolderEntriesProvider);
-        return uri;
-      };
-    });
+    ref.invalidate(backupFolderEntriesProvider);
+    return uri;
+  };
+});
 
 /// The bytes of one file in the folder, for inspecting or restoring it.
 final readFolderBackupProvider = Provider<Future<Uint8List?> Function(String)>((

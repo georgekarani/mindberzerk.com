@@ -252,8 +252,8 @@ class _QueryDrawerState extends ConsumerState<QueryDrawer> {
                         // has its answer above and no apps to miss.
                         empty:
                             results.isEmpty && ref.watchRoute(query).searchApps
-                            ? _Empty(theme: theme, query: query)
-                            : const SizedBox.shrink(),
+                                ? _Empty(theme: theme, query: query)
+                                : const SizedBox.shrink(),
                       ),
                     ),
                   ),

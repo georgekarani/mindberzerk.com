@@ -373,8 +373,7 @@ class DeskletLayout {
       );
     }
 
-    final marking =
-        byUser &&
+    final marking = byUser &&
         d.kind == 'appwidget' &&
         !WidgetSpanResolver.isUserSized(d.config);
 
@@ -411,9 +410,8 @@ class DeskletLayout {
       d.copyWith(
         spanX: sx,
         spanY: sy,
-        config: marking
-            ? {...d.config, WidgetConfigKeys.userSized: true}
-            : null,
+        config:
+            marking ? {...d.config, WidgetConfigKeys.userSized: true} : null,
       ),
     );
   }
@@ -638,9 +636,9 @@ class DeskletLayout {
   /// exist. A dangling id is not an error: an uninstalled provider can take its
   /// desklet with it.
   static List<Desklet> stackContents(LauncherPrefs p, String stackId) => [
-    for (final id in membersOf(p, stackId))
-      if (byId(p, id) case final d?) d,
-  ];
+        for (final id in membersOf(p, stackId))
+          if (byId(p, id) case final d?) d,
+      ];
 
   /// Is this desklet parked inside a stack?
   static bool isStacked(Desklet d) => d.page == stackedPage;
@@ -1052,13 +1050,19 @@ class DeskletLayout {
     // Centres by integer halving of the box, so the rounding is the same for
     // every tile and two equal spans always land on the same cell.
     ({int col, int row}) target(Desklet d) => switch (how) {
-      DeskletAlign.left => (col: left, row: d.row),
-      DeskletAlign.right => (col: right - d.spanX, row: d.row),
-      DeskletAlign.centerX => (col: (left + right - d.spanX) ~/ 2, row: d.row),
-      DeskletAlign.top => (col: d.col, row: top),
-      DeskletAlign.bottom => (col: d.col, row: bottom - d.spanY),
-      DeskletAlign.middle => (col: d.col, row: (top + bottom - d.spanY) ~/ 2),
-    };
+          DeskletAlign.left => (col: left, row: d.row),
+          DeskletAlign.right => (col: right - d.spanX, row: d.row),
+          DeskletAlign.centerX => (
+              col: (left + right - d.spanX) ~/ 2,
+              row: d.row
+            ),
+          DeskletAlign.top => (col: d.col, row: top),
+          DeskletAlign.bottom => (col: d.col, row: bottom - d.spanY),
+          DeskletAlign.middle => (
+              col: d.col,
+              row: (top + bottom - d.spanY) ~/ 2
+            ),
+        };
 
     return placeMany(
       p,
@@ -1152,11 +1156,11 @@ class DeskletLayout {
   // ─── INTERNAL ──────────────────────────────────────────────────────────────
 
   static LauncherPrefs _replace(LauncherPrefs p, Desklet next) => p.copyWith(
-    desklets: [
-      for (final d in p.desklets)
-        if (d.id == next.id) next else d,
-    ],
-  );
+        desklets: [
+          for (final d in p.desklets)
+            if (d.id == next.id) next else d,
+        ],
+      );
 
   /// A span is bounded by the kind AND by the grid. A theme with 3 columns
   /// cannot host a 4-wide fastfetch however generous the kind's maximum is, and

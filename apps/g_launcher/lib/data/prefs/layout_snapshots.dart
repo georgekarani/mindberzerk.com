@@ -36,12 +36,12 @@ class LayoutSnapshot {
   final Map<String, dynamic> data;
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'at': at.millisecondsSinceEpoch,
-    'message': message,
-    if (auto) 'auto': true,
-    'data': data,
-  };
+        'id': id,
+        'at': at.millisecondsSinceEpoch,
+        'message': message,
+        if (auto) 'auto': true,
+        'data': data,
+      };
 
   static LayoutSnapshot? fromJson(Map<String, dynamic> j) {
     final id = j['id'];
@@ -82,19 +82,20 @@ abstract final class LayoutSnapshots {
   /// The layout half of a prefs JSON map. Absent optional fields stay absent,
   /// so restoring them clears what is there now rather than leaving it.
   static Map<String, dynamic> extract(Map<String, dynamic> prefsJson) => {
-    for (final k in layoutKeys)
-      if (prefsJson.containsKey(k)) k: prefsJson[k],
-  };
+        for (final k in layoutKeys)
+          if (prefsJson.containsKey(k)) k: prefsJson[k],
+      };
 
   /// [prefsJson] with its layout replaced by [snapshot]'s.
   static Map<String, dynamic> apply(
     Map<String, dynamic> prefsJson,
     LayoutSnapshot snapshot,
-  ) => {
-    for (final e in prefsJson.entries)
-      if (!layoutKeys.contains(e.key)) e.key: e.value,
-    ...snapshot.data,
-  };
+  ) =>
+      {
+        for (final e in prefsJson.entries)
+          if (!layoutKeys.contains(e.key)) e.key: e.value,
+        ...snapshot.data,
+      };
 
   /// FNV-1a over the canonical JSON, as 7 hex digits.
   static String idFor(Map<String, dynamic> data) {
@@ -129,10 +130,11 @@ abstract final class LayoutSnapshots {
     PrefsStore store,
     String themeId,
     List<LayoutSnapshot> list,
-  ) => store.write(
-    _key(themeId),
-    jsonEncode([for (final s in list.take(cap)) s.toJson()]),
-  );
+  ) =>
+      store.write(
+        _key(themeId),
+        jsonEncode([for (final s in list.take(cap)) s.toJson()]),
+      );
 
   /// Record [prefsJson]'s layout. Returns null when the newest snapshot is
   /// already this exact layout ("nothing to commit").

@@ -56,10 +56,10 @@ import 'theme_catalog.dart';
 /// value, so the ring simply stays put. It is NOT `valueOrNull`: that was the
 /// 2.x spelling and does not exist here.
 bool themeCardIsActive(WidgetRef ref, ThemeCard card) => _active(
-  card,
-  ref.watch(effectiveThemeProvider).value?.spec.id,
-  ref.watch(themeCatalogProvider).value ?? const <ThemeCard>[],
-);
+      card,
+      ref.watch(effectiveThemeProvider).value?.spec.id,
+      ref.watch(themeCatalogProvider).value ?? const <ThemeCard>[],
+    );
 
 /// The same question, asked from a TAP HANDLER rather than from `build`.
 ///
@@ -71,10 +71,10 @@ bool themeCardIsActive(WidgetRef ref, ThemeCard card) => _active(
 /// not a dependency on it. Two entry points, one rule below, so the storefront
 /// ring and the action can never disagree about which distro is worn.
 bool _themeCardIsActiveNow(WidgetRef ref, ThemeCard card) => _active(
-  card,
-  ref.read(effectiveThemeProvider).value?.spec.id,
-  ref.read(themeCatalogProvider).value ?? const <ThemeCard>[],
-);
+      card,
+      ref.read(effectiveThemeProvider).value?.spec.id,
+      ref.read(themeCatalogProvider).value ?? const <ThemeCard>[],
+    );
 
 bool _active(ThemeCard card, String? activeId, List<ThemeCard> cards) {
   // If nothing string-matches the resolved spec, the bundled card is the active

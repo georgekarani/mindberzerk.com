@@ -78,13 +78,16 @@ Color? deskletBackgroundColour(
   String? id, {
   required Color accent,
   Color? wallpaper,
-}) => switch (id) {
-  'accent' => accent,
-  'dark' => const Color(0xFF0E0E12), // theme-exempt: a colour the person chose
-  'light' => const Color(0xFFFFFFFF), // theme-exempt: a colour the person chose
-  'wallpaper' => wallpaper ?? accent,
-  _ => null,
-};
+}) =>
+    switch (id) {
+      'accent' => accent,
+      'dark' =>
+        const Color(0xFF0E0E12), // theme-exempt: a colour the person chose
+      'light' =>
+        const Color(0xFFFFFFFF), // theme-exempt: a colour the person chose
+      'wallpaper' => wallpaper ?? accent,
+      _ => null,
+    };
 
 /// `#RRGGBB` for [c], the form [parseColor] reads back.
 String _hexOf(Color c) =>
@@ -153,7 +156,7 @@ class _Body extends ConsumerWidget {
     final hosted = desklet.kind == 'appwidget';
     final bare =
         theme.spec.desklets.skinFor(theme.shell, desklet.kind).surface ==
-        DeskletSurface.bare;
+            DeskletSurface.bare;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -287,8 +290,7 @@ DeskletSkin skinOverridesFor(
   final bgId = c['bgColor'] is String ? c['bgColor'] as String : null;
   final bg = deskletBackgroundColour(
     bgId,
-    accent:
-        (c['accentHex'] is String
+    accent: (c['accentHex'] is String
             ? parseColor(c['accentHex'] as String)
             : null) ??
         accent,
@@ -329,9 +331,8 @@ List<Widget> _clockRows(
       // Picking the distro's own default clears the key, so the clock keeps
       // following the distro if its default ever changes.
       onPick: (i) => write({
-        'face': ClockFace.values[i].id == skinFace
-            ? null
-            : ClockFace.values[i].id,
+        'face':
+            ClockFace.values[i].id == skinFace ? null : ClockFace.values[i].id,
       }),
     ),
   ];
@@ -565,12 +566,12 @@ class _FillSwatches extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = ChromeScope.of(context).colors;
     String labelOf(String? id) => switch (id) {
-      'accent' => context.t('settings.accent'),
-      'dark' => context.t('settings.dark'),
-      'light' => context.t('settings.light'),
-      'wallpaper' => context.t('settings.wallpaperAccent'),
-      _ => context.t('settings.distro'),
-    };
+          'accent' => context.t('settings.accent'),
+          'dark' => context.t('settings.dark'),
+          'light' => context.t('settings.light'),
+          'wallpaper' => context.t('settings.wallpaperAccent'),
+          _ => context.t('settings.distro'),
+        };
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 18),
@@ -589,8 +590,7 @@ class _FillSwatches extends StatelessWidget {
                   onTap: () => onPick(id),
                   child: Builder(
                     builder: (context) {
-                      final colour =
-                          deskletBackgroundColour(
+                      final colour = deskletBackgroundColour(
                             id,
                             accent: accent,
                             wallpaper: wallpaper,
@@ -609,10 +609,10 @@ class _FillSwatches extends StatelessWidget {
                         ),
                         child: switch (id) {
                           null => Icon(
-                            Icons.auto_awesome,
-                            size: 14,
-                            color: c.onAccent,
-                          ),
+                              Icons.auto_awesome,
+                              size: 14,
+                              color: c.onAccent,
+                            ),
                           'wallpaper' => WallpaperAccentMark(colour: colour),
                           _ => null,
                         },

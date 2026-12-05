@@ -27,7 +27,8 @@ final paletteQueryProvider = StateProvider.autoDispose<String>((ref) => '');
 /// Deliberately separate from the drawer's `_filter` (substring, browsing
 /// surface). Do not merge them — fuzzy results jumping around a browsing grid
 /// are actively worse.
-final paletteResultsProvider = Provider.family<List<Ranked<AppEntry>>, EffectiveTheme>((
+final paletteResultsProvider =
+    Provider.family<List<Ranked<AppEntry>>, EffectiveTheme>((
   ref,
   theme,
 ) {
@@ -71,8 +72,7 @@ final paletteResultsProvider = Provider.family<List<Ranked<AppEntry>>, Effective
   // Usage-first, alphabetical tail. O(n) with a rank map, not a sort-by-indexOf
   // (which is O(n²) and runs on every keystroke).
   final order = {for (var i = 0; i < frequent.length; i++) frequent[i]: i};
-  final sorted = [...candidates]
-    ..sort((a, b) {
+  final sorted = [...candidates]..sort((a, b) {
       final ia = order[a.componentKey] ?? 1 << 30;
       final ib = order[b.componentKey] ?? 1 << 30;
       if (ia != ib) return ia.compareTo(ib);

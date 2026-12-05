@@ -51,13 +51,13 @@ class WallpaperPaint extends StatelessWidget {
 
   /// The fit the framing actually names, before any guard.
   BoxFit get _authoredFit => switch (framing.resolvedFit) {
-    'fill' => BoxFit.fill,
-    'contain' => BoxFit.contain,
-    // Actual size. Nothing scales it but the zoom below, which is the whole
-    // meaning of the fit.
-    'center' => BoxFit.none,
-    _ => BoxFit.cover,
-  };
+        'fill' => BoxFit.fill,
+        'contain' => BoxFit.contain,
+        // Actual size. Nothing scales it but the zoom below, which is the whole
+        // meaning of the fit.
+        'center' => BoxFit.none,
+        _ => BoxFit.cover,
+      };
 
   /// ─── THE GUARD: `fill` ONLY MEANS ANYTHING IN A BOX SHAPED LIKE THE PHONE ─
   ///

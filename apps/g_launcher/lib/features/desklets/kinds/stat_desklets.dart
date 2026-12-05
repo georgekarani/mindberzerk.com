@@ -74,8 +74,7 @@ class MonitorDesklet extends ConsumerWidget {
       if (s?.hasStorage ?? false)
         DeskletRow(
           'disk',
-          value:
-              '${SystemStats.bytes(s!.storageUsedBytes)}'
+          value: '${SystemStats.bytes(s!.storageUsedBytes)}'
               ' / ${SystemStats.bytes(s.storageTotalBytes)}',
           fraction: s.storageTotalBytes == 0
               ? null
@@ -84,8 +83,7 @@ class MonitorDesklet extends ConsumerWidget {
       if (s?.hasNet ?? false)
         DeskletRow(
           'net',
-          value:
-              '\u2193 ${SystemStats.rate(s!.netDownBytesPerSec)}'
+          value: '\u2193 ${SystemStats.rate(s!.netDownBytesPerSec)}'
               '  \u2191 ${SystemStats.rate(s.netUpBytesPerSec)}',
         ),
       if (s?.batteryPercent != null)
@@ -121,15 +119,15 @@ String _signed(SystemStats s) =>
 /// `PowerManager.THERMAL_STATUS_*`, named. Null below API 29 and on a device
 /// that will not answer, in which case the row is absent.
 String? thermalLabel(int? v) => switch (v) {
-  0 => 'nominal',
-  1 => 'light',
-  2 => 'moderate',
-  3 => 'severe',
-  4 => 'critical',
-  5 => 'emergency',
-  6 => 'shutdown',
-  _ => null,
-};
+      0 => 'nominal',
+      1 => 'light',
+      2 => 'moderate',
+      3 => 'severe',
+      4 => 'critical',
+      5 => 'emergency',
+      6 => 'shutdown',
+      _ => null,
+    };
 
 // ─── network ─────────────────────────────────────────────────────────────────
 

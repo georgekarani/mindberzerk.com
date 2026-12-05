@@ -240,9 +240,8 @@ class _SearchSheetState extends ConsumerState<_SearchSheet> {
         for (final e in results) () => _run(e),
     ];
     _default = results.isNotEmpty && route.searchApps ? route.hits.length : 0;
-    final sel = _rowActions.isEmpty
-        ? -1
-        : _selected.clamp(0, _rowActions.length - 1);
+    final sel =
+        _rowActions.isEmpty ? -1 : _selected.clamp(0, _rowActions.length - 1);
 
     final cats = CategorySet.forTheme(theme);
     final top = MediaQuery.viewPaddingOf(context).top;
@@ -478,9 +477,8 @@ class _Hit extends ConsumerWidget {
         anchor: AnchoredMenu.anchorOf(context),
       ),
       child: Container(
-        color: first
-            ? palette.accent.withValues(alpha: 0.18)
-            : Colors.transparent,
+        color:
+            first ? palette.accent.withValues(alpha: 0.18) : Colors.transparent,
         padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
         child: Row(
           children: [

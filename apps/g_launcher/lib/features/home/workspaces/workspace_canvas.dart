@@ -218,8 +218,8 @@ class _Parallax extends StatelessWidget {
           // than a crash over a background gradient.
           final page =
               controller.positions.length == 1 && controller.page != null
-              ? controller.page!
-              : controller.initialPage.toDouble();
+                  ? controller.page!
+                  : controller.initialPage.toDouble();
           final t = page / (pageCount - 1);
 
           return DecoratedBox(

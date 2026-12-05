@@ -61,7 +61,7 @@ class ButtonIconsScreen extends ConsumerWidget {
                   SettingsRow(
                     icon:
                         chromeGlyphs[ChromeIcons.parse(chosen[slot])?.glyph] ??
-                        glyph,
+                            glyph,
                     title: context.t(nameKey),
                     trailing: ValueLabel(
                       context.t(
@@ -98,11 +98,12 @@ class ButtonIconsScreen extends ConsumerWidget {
     BuildContext context,
     String slot,
     String nameKey,
-  ) => showLookSheet(
-    context,
-    title: context.t(nameKey),
-    builder: (_) => _Picker(slot: slot),
-  );
+  ) =>
+      showLookSheet(
+        context,
+        title: context.t(nameKey),
+        builder: (_) => _Picker(slot: slot),
+      );
 }
 
 /// The sheet's body. Reads prefs itself, because the sheet is a new route and
@@ -128,36 +129,37 @@ class _Picker extends ConsumerWidget {
     }
 
     Widget label(String key) => Padding(
-      padding: const EdgeInsets.only(top: 18, bottom: 10),
-      child: Text(
-        context.t(key),
-        style: TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-          color: c.textMuted,
-        ),
-      ),
-    );
+          padding: const EdgeInsets.only(top: 18, bottom: 10),
+          child: Text(
+            context.t(key),
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: c.textMuted,
+            ),
+          ),
+        );
 
     Widget cell({
       required bool selected,
       required VoidCallback onTap,
       required Widget child,
       String? semantics,
-    }) => Semantics(
-      button: true,
-      selected: selected,
-      label: semantics,
-      child: Material(
-        color: selected ? c.accent : c.surface,
-        borderRadius: BorderRadius.circular(12),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: SizedBox(height: 52, child: Center(child: child)),
-        ),
-      ),
-    );
+    }) =>
+        Semantics(
+          button: true,
+          selected: selected,
+          label: semantics,
+          child: Material(
+            color: selected ? c.accent : c.surface,
+            borderRadius: BorderRadius.circular(12),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onTap,
+              child: SizedBox(height: 52, child: Center(child: child)),
+            ),
+          ),
+        );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -109,8 +109,8 @@ class PackProgressNotifier extends Notifier<Map<String, double>> {
 
 final packProgressProvider =
     NotifierProvider<PackProgressNotifier, Map<String, double>>(
-      PackProgressNotifier.new,
-    );
+  PackProgressNotifier.new,
+);
 
 /// The distro that just updated UNDERNEATH the desktop, or null.
 ///

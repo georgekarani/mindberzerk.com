@@ -163,12 +163,12 @@ BadgeStyle badgeStyleFor(EffectiveTheme theme) {
     // distro's own answer rather than to a fixed one means an unknown string
     // degrades to sensible rather than to wrong.
     _ => switch (theme.shell) {
-      ShellKind.gnome => BadgeStyle.dot,
-      ShellKind.aqua => BadgeStyle.count,
-      ShellKind.plasma => BadgeStyle.count,
-      ShellKind.tiling => BadgeStyle.none,
-      ShellKind.tui => BadgeStyle.none,
-    },
+        ShellKind.gnome => BadgeStyle.dot,
+        ShellKind.aqua => BadgeStyle.count,
+        ShellKind.plasma => BadgeStyle.count,
+        ShellKind.tiling => BadgeStyle.none,
+        ShellKind.tui => BadgeStyle.none,
+      },
   };
 }
 

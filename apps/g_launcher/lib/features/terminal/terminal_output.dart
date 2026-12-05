@@ -243,9 +243,8 @@ List<String> _battery(TerminalFacts f) {
   }
 
   final charging = s.batteryCharging;
-  final state = charging == null
-      ? 'Unknown'
-      : (charging ? 'Charging' : 'Discharging');
+  final state =
+      charging == null ? 'Unknown' : (charging ? 'Charging' : 'Discharging');
 
   final out = <String>['Battery 0: $state, $_bold${s.batteryPercent}%$_reset'];
   if (s.batteryTempC != null) {
@@ -365,9 +364,8 @@ List<String> _lsColumns(List<AppEntry> apps, Set<String> visible, bool all) {
       // Padded on the PLAIN text, then coloured, because an escape sequence has
       // no width and padding the coloured string leaves the columns ragged by
       // exactly the length of the escapes.
-      final clipped = name.length > width - 2
-          ? '${name.substring(0, width - 3)}~'
-          : name;
+      final clipped =
+          name.length > width - 2 ? '${name.substring(0, width - 3)}~' : name;
       final padded = clipped.padRight(width);
       cells.add(_lsTint(a, hidden, padded));
     }
@@ -426,7 +424,7 @@ List<String> _lsLong(List<AppEntry> apps, Set<String> visible, bool all) {
 /// differently, and the reason is the surface, not the command.
 List<String> helpOutput(
   Iterable<({String category, String name, String description, bool locked})>
-  rows,
+      rows,
 ) {
   final out = <String>[];
   String? group;

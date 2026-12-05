@@ -151,9 +151,8 @@ String? formatLikePrice(String template, double templateRaw, double amount) {
   if (decimals == null) return null;
 
   final decimalSep = decimals > 0 ? run[run.length - decimals - 1] : '';
-  final wholeRun = decimals > 0
-      ? run.substring(0, run.length - decimals - 1)
-      : run;
+  final wholeRun =
+      decimals > 0 ? run.substring(0, run.length - decimals - 1) : run;
   final groupMatch = RegExp(r'\D').firstMatch(wholeRun);
   final groupSep = groupMatch?.group(0) ?? (decimalSep == ',' ? '.' : ',');
 

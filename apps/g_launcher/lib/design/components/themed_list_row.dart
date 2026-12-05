@@ -49,14 +49,13 @@ class ThemedListRow extends StatelessWidget {
   Widget _immersive(BuildContext context, SettingsLook look, ChromeData d) {
     final c = d.colors;
     final sub = subtitle;
-    final value = trailing == null && sub != null && sub.length <= 28
-        ? sub
-        : null;
+    final value =
+        trailing == null && sub != null && sub.length <= 28 ? sub : null;
     final titleColor = !enabled
         ? c.textFaint
         : danger
-        ? c.danger
-        : c.text;
+            ? c.danger
+            : c.text;
     final Widget head = look == SettingsLook.config
         ? Text.rich(
             TextSpan(
@@ -153,13 +152,13 @@ class ThemedListRow extends StatelessWidget {
     final titleColor = !enabled
         ? c.textFaint
         : danger
-        ? c.danger
-        : c.text;
+            ? c.danger
+            : c.text;
     final iconColor = !enabled
         ? c.textFaint
         : danger
-        ? c.danger
-        : c.textMuted;
+            ? c.danger
+            : c.textMuted;
 
     return Material(
       color: Colors.transparent,
@@ -217,9 +216,8 @@ class ThemedSectionHeader extends StatelessWidget {
     final look = SettingsLookScope.of(context);
     if (look != null) {
       final c = d.colors;
-      final title = text.isEmpty
-          ? text
-          : '${text[0].toUpperCase()}${text.substring(1)}';
+      final title =
+          text.isEmpty ? text : '${text[0].toUpperCase()}${text.substring(1)}';
       return Padding(
         padding: switch (look) {
           SettingsLook.grouped => const EdgeInsets.fromLTRB(32, 22, 32, 6),
@@ -228,25 +226,25 @@ class ThemedSectionHeader extends StatelessWidget {
         },
         child: switch (look) {
           SettingsLook.config => Text(
-            '[${configKey(text)}]',
-            style: d.text.value.copyWith(color: c.warn),
-          ),
+              '[${configKey(text)}]',
+              style: d.text.value.copyWith(color: c.warn),
+            ),
           SettingsLook.grouped => Text(
-            title.toUpperCase(),
-            style: TextStyle(
-              color: c.textMuted,
-              fontSize: 12.5,
-              letterSpacing: 0.4,
+              title.toUpperCase(),
+              style: TextStyle(
+                color: c.textMuted,
+                fontSize: 12.5,
+                letterSpacing: 0.4,
+              ),
             ),
-          ),
           _ => Text(
-            title,
-            style: TextStyle(
-              color: c.text,
-              fontSize: 13.5,
-              fontWeight: FontWeight.w700,
+              title,
+              style: TextStyle(
+                color: c.text,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w700,
+              ),
             ),
-          ),
         },
       );
     }
@@ -331,9 +329,8 @@ class ThemedListCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: c.surface,
           borderRadius: BorderRadius.circular(radius),
-          border: look == SettingsLook.cinnamon
-              ? Border.all(color: c.line)
-              : null,
+          border:
+              look == SettingsLook.cinnamon ? Border.all(color: c.line) : null,
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(children: rows),

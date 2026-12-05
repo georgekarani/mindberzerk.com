@@ -398,16 +398,16 @@ class _SplashSequenceState extends State<SplashSequence>
   /// Landing on the wordmark means the worst case is a plainer splash rather
   /// than an empty one.
   Widget _wordmark() => Text(
-    widget.title ?? '',
-    textAlign: TextAlign.center,
-    style: TextStyle(
-      fontFamily: widget.displayFontFamily,
-      fontSize: 26,
-      fontWeight: FontWeight.w300,
-      letterSpacing: 1.5,
-      color: widget.onDark,
-    ),
-  );
+        widget.title ?? '',
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          fontFamily: widget.displayFontFamily,
+          fontSize: 26,
+          fontWeight: FontWeight.w300,
+          letterSpacing: 1.5,
+          color: widget.onDark,
+        ),
+      );
 
   Widget _logo(double size) {
     // ── THE FOUR BRANCHES MOVED TO [ThemeMark] ─────────────────────────
@@ -443,26 +443,26 @@ class _SplashSequenceState extends State<SplashSequence>
     if (spec.indicator case final i?) {
       return switch (i.kind) {
         SplashIndicatorKind.dots => _Dots(
-          controller: _controller,
-          color: i.color ?? widget.onDark,
-          count: i.count,
-          diameter: i.thickness,
-        ),
+            controller: _controller,
+            color: i.color ?? widget.onDark,
+            count: i.count,
+            diameter: i.thickness,
+          ),
         SplashIndicatorKind.bar => _Bar(
-          controller: _controller,
-          accent: i.color ?? widget.accent,
-          track: i.track ?? faint,
-          width: i.width,
-          thickness: i.thickness,
-        ),
+            controller: _controller,
+            accent: i.color ?? widget.accent,
+            track: i.track ?? faint,
+            width: i.width,
+            thickness: i.thickness,
+          ),
         SplashIndicatorKind.spinner => _Spinner(
-          controller: _controller,
-          durationMs: spec.durationMs,
-          color: i.color ?? widget.accent,
-          track: i.track ?? widget.onDark.withValues(alpha: 0.12),
-          size: i.size,
-          stroke: i.thickness,
-        ),
+            controller: _controller,
+            durationMs: spec.durationMs,
+            color: i.color ?? widget.accent,
+            track: i.track ?? widget.onDark.withValues(alpha: 0.12),
+            size: i.size,
+            stroke: i.thickness,
+          ),
         SplashIndicatorKind.none => const SizedBox.shrink(),
       };
     }
@@ -471,32 +471,32 @@ class _SplashSequenceState extends State<SplashSequence>
     return switch (spec.style) {
       SplashStyle.dots => _Dots(controller: _controller, color: widget.onDark),
       SplashStyle.bar => _Bar(
-        controller: _controller,
-        accent: widget.accent,
-        track: faint,
-      ),
+          controller: _controller,
+          accent: widget.accent,
+          track: faint,
+        ),
       SplashStyle.spinner => _Spinner(
-        controller: _controller,
-        durationMs: spec.durationMs,
-        color: widget.accent,
-        track: widget.onDark.withValues(alpha: 0.12),
-      ),
+          controller: _controller,
+          durationMs: spec.durationMs,
+          color: widget.accent,
+          track: widget.onDark.withValues(alpha: 0.12),
+        ),
       // A phone's boot: the same determinate bar in the logo's own white,
       // not the accent. Phones do not colour their boot bar.
       SplashStyle.hello => _Bar(
-        controller: _controller,
-        accent: widget.onDark,
-        track: widget.onDark.withValues(alpha: 0.22),
-      ),
-      SplashStyle.text => Text(
-        widget.title ?? '',
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          fontFamily: widget.monoFontFamily,
-          fontSize: 13,
-          color: widget.onDark.withValues(alpha: 0.7),
+          controller: _controller,
+          accent: widget.onDark,
+          track: widget.onDark.withValues(alpha: 0.22),
         ),
-      ),
+      SplashStyle.text => Text(
+          widget.title ?? '',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontFamily: widget.monoFontFamily,
+            fontSize: 13,
+            color: widget.onDark.withValues(alpha: 0.7),
+          ),
+        ),
       // Handled by the gate, which never mounts this widget for `none`.
       SplashStyle.none => const SizedBox.shrink(),
     };
@@ -505,28 +505,27 @@ class _SplashSequenceState extends State<SplashSequence>
   /// The ground: the theme's own fill, else the distro's dark base.
   BoxDecoration _ground(SplashBackground? bg) {
     if (bg == null) return BoxDecoration(color: widget.background);
-    final colors = bg.colors.length == 1
-        ? [bg.colors.first, bg.colors.first]
-        : bg.colors;
+    final colors =
+        bg.colors.length == 1 ? [bg.colors.first, bg.colors.first] : bg.colors;
     return switch (bg.fill) {
       SplashFill.solid => BoxDecoration(color: bg.colors.first),
       SplashFill.radial => BoxDecoration(
-        color: bg.colors.last,
-        gradient: RadialGradient(
-          center: bg.center,
-          radius: 1.1,
-          colors: colors,
-        ),
-      ),
-      SplashFill.linear => () {
-        // CSS degrees: 0 points up, 90 right, 180 down.
-        final rad = bg.angle * math.pi / 180;
-        final end = Alignment(math.sin(rad), -math.cos(rad));
-        return BoxDecoration(
           color: bg.colors.last,
-          gradient: LinearGradient(begin: -end, end: end, colors: colors),
-        );
-      }(),
+          gradient: RadialGradient(
+            center: bg.center,
+            radius: 1.1,
+            colors: colors,
+          ),
+        ),
+      SplashFill.linear => () {
+          // CSS degrees: 0 points up, 90 right, 180 down.
+          final rad = bg.angle * math.pi / 180;
+          final end = Alignment(math.sin(rad), -math.cos(rad));
+          return BoxDecoration(
+            color: bg.colors.last,
+            gradient: LinearGradient(begin: -end, end: end, colors: colors),
+          );
+        }(),
     };
   }
 }
@@ -708,8 +707,7 @@ class _Spinner extends StatelessWidget {
             size: size,
             thickness: stroke,
           ),
-          angle:
-              controller.value *
+          angle: controller.value *
               durationMs /
               Duration.millisecondsPerSecond *
               2 *

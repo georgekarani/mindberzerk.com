@@ -129,18 +129,18 @@ class _ConkyDeskletState extends ConsumerState<ConkyDesklet> {
         : null;
 
     Color inkOf(ConkyInk ink) => switch (ink) {
-      ConkyInk.normal => p.onDark.withValues(alpha: 0.92),
-      ConkyInk.accent => p.accent,
-      ConkyInk.muted => p.onDark.withValues(alpha: 0.6),
-    };
+          ConkyInk.normal => p.onDark.withValues(alpha: 0.92),
+          ConkyInk.accent => p.accent,
+          ConkyInk.muted => p.onDark.withValues(alpha: 0.6),
+        };
 
     TextStyle styleOf(ConkyInk ink) => TextStyle(
-      fontFamily: theme.typography.mono,
-      fontSize: size,
-      height: 1.5,
-      color: inkOf(ink),
-      shadows: shadows,
-    );
+          fontFamily: theme.typography.mono,
+          fontSize: size,
+          height: 1.5,
+          color: inkOf(ink),
+          shadows: shadows,
+        );
 
     /// Consecutive text merges into one span, so a line clips as a unit
     /// instead of wrapping; each bar becomes an Expanded.
@@ -324,9 +324,8 @@ ConkyReadings conkyReadings({
       'apps': appCount?.toString(),
     },
     bars: {
-      'battery_bar': s?.batteryPercent == null
-          ? null
-          : s!.batteryPercent! / 100,
+      'battery_bar':
+          s?.batteryPercent == null ? null : s!.batteryPercent! / 100,
       'membar': memFrac,
       'fs_bar': fsFrac,
       'cpubar': s?.cpuPercent == null ? null : s!.cpuPercent! / 100,
@@ -361,13 +360,10 @@ Future<void> editConkyrc(
   // configure() MERGES, so a key a newer build wrote survives. The default
   // is stored as an absence, so a later improvement to it reaches people
   // who never changed theirs.
-  await ref
-      .read(prefsProvider(theme.spec.id).notifier)
-      .edit(
+  await ref.read(prefsProvider(theme.spec.id).notifier).edit(
         (p) => DeskletLayout.configure(p, desklet.id, {
-          ConkyDesklet.configKey: rc.trim() == ConkyTemplate.defaultRc.trim()
-              ? null
-              : rc,
+          ConkyDesklet.configKey:
+              rc.trim() == ConkyTemplate.defaultRc.trim() ? null : rc,
         }),
       );
 }

@@ -121,24 +121,24 @@ class DeviceStage extends StatelessWidget {
   /// ImageProviders for the same file compare equal, and an ImageProvider is
   /// the one thing here that already knows how to answer that question.
   String get _signature => [
-    themeId,
-    mode.name,
-    dock.name,
-    gridButton,
-    '$cols',
-    '$rows',
-    tileRadiusFraction.toStringAsFixed(3),
-    '$framed',
-    '${background?.hashCode}',
-    // COUNT ONLY, and that is the honest limit. Two different apps produce
-    // two different widgets that no cheap comparison can tell apart, so a
-    // deeper key would be a promise this cannot keep. The app list does
-    // not change mid-setup, which is the only case a count would miss.
-    '${tiles.length}',
-    '${overlay?.runtimeType}${overlay.hashCode}',
-    clockLabel ?? '',
-    dateLabel ?? '',
-  ].join('|');
+        themeId,
+        mode.name,
+        dock.name,
+        gridButton,
+        '$cols',
+        '$rows',
+        tileRadiusFraction.toStringAsFixed(3),
+        '$framed',
+        '${background?.hashCode}',
+        // COUNT ONLY, and that is the honest limit. Two different apps produce
+        // two different widgets that no cheap comparison can tell apart, so a
+        // deeper key would be a promise this cannot keep. The app list does
+        // not change mid-setup, which is the only case a count would miss.
+        '${tiles.length}',
+        '${overlay?.runtimeType}${overlay.hashCode}',
+        clockLabel ?? '',
+        dateLabel ?? '',
+      ].join('|');
 
   @override
   Widget build(BuildContext context) {

@@ -46,17 +46,18 @@ Set<int> iconCells(
   required double cellH,
   required int cols,
   required int rows,
-}) => {
-  for (final icon in icons)
-    ...dockCells(
-      icon,
-      cellW: cellW,
-      cellH: cellH,
-      cols: cols,
-      rows: rows,
-      gap: 0,
-    ),
-};
+}) =>
+    {
+      for (final icon in icons)
+        ...dockCells(
+          icon,
+          cellW: cellW,
+          cellH: cellH,
+          cols: cols,
+          rows: rows,
+          gap: 0,
+        ),
+    };
 
 Set<int>? footprint(
   int col,

@@ -301,9 +301,8 @@ class _PagesState extends ConsumerState<_Pages> {
   Widget build(BuildContext context) {
     final theme = widget.theme;
     const perPage = _cols * _rows;
-    final pages = widget.apps.isEmpty
-        ? 1
-        : (widget.apps.length / perPage).ceil();
+    final pages =
+        widget.apps.isEmpty ? 1 : (widget.apps.length / perPage).ceil();
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -520,29 +519,29 @@ class _Views extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     Widget tab(String label, bool on, VoidCallback onTap) => Expanded(
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          color: on
-              ? theme.palette.accent.withValues(alpha: 0.22)
-              : Colors.transparent,
-          child: Text(
-            label,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontFamily: theme.typography.display,
-              fontSize: 13 * theme.textScale,
-              fontWeight: on ? FontWeight.w600 : FontWeight.w400,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onTap,
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 10),
               color: on
-                  ? theme.palette.onDark
-                  : theme.palette.onDark.withValues(alpha: 0.55),
+                  ? theme.palette.accent.withValues(alpha: 0.22)
+                  : Colors.transparent,
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: theme.typography.display,
+                  fontSize: 13 * theme.textScale,
+                  fontWeight: on ? FontWeight.w600 : FontWeight.w400,
+                  color: on
+                      ? theme.palette.onDark
+                      : theme.palette.onDark.withValues(alpha: 0.55),
+                ),
+              ),
             ),
           ),
-        ),
-      ),
-    );
+        );
 
     return DecoratedBox(
       decoration: BoxDecoration(

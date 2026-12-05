@@ -108,12 +108,13 @@ class DeskletEditState {
     bool clear = false,
     bool? selecting,
     Set<String>? picked,
-  }) => DeskletEditState(
-    mode: mode ?? this.mode,
-    selected: clear ? null : (selected ?? this.selected),
-    selecting: selecting ?? this.selecting,
-    picked: picked ?? this.picked,
-  );
+  }) =>
+      DeskletEditState(
+        mode: mode ?? this.mode,
+        selected: clear ? null : (selected ?? this.selected),
+        selecting: selecting ?? this.selecting,
+        picked: picked ?? this.picked,
+      );
 }
 
 final deskletEditProvider = NotifierProvider<DeskletEdit, DeskletEditState>(
@@ -151,9 +152,8 @@ class DeskletEdit extends Notifier<DeskletEditState> {
 
   void exit() => state = const DeskletEditState();
 
-  void select(String? id) => state = id == null
-      ? state.copyWith(clear: true)
-      : state.copyWith(selected: id);
+  void select(String? id) => state =
+      id == null ? state.copyWith(clear: true) : state.copyWith(selected: id);
 
   /// Turns multi-select on, dropping the single selection: the two postures
   /// never show at once.

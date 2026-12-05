@@ -79,9 +79,8 @@ class PanelTrayButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final open = ref.watch(quickSettingsProvider);
-    final ink = open
-        ? palette.bgBottom
-        : palette.onDark.withValues(alpha: 0.85);
+    final ink =
+        open ? palette.bgBottom : palette.onDark.withValues(alpha: 0.85);
 
     // The compact button wears the distro pack's own Settings drawing, so the
     // way into Quick Settings looks like this distro's rather than Material's.

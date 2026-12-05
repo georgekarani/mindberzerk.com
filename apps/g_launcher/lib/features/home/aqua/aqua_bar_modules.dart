@@ -56,25 +56,24 @@ List<Widget> aquaBarModules(
         // distro is still a data change.
         // A wingpanel's button is the word Applications beside a search
         // glyph, with no mark: Slingshot opens on its search field.
-        PanelModule.activities =>
-          wingpanel
-              ? _Applications(
-                  onDark: palette.onDark,
-                  displayFontFamily: displayFontFamily,
-                  onTap: onActivities,
-                )
-              : _MarkAndTitle(
-                  logo: logo,
-                  title: title,
-                  onDark: palette.onDark,
-                  displayFontFamily: displayFontFamily,
-                  onTap: onActivities,
-                ),
+        PanelModule.activities => wingpanel
+            ? _Applications(
+                onDark: palette.onDark,
+                displayFontFamily: displayFontFamily,
+                onTap: onActivities,
+              )
+            : _MarkAndTitle(
+                logo: logo,
+                title: title,
+                onDark: palette.onDark,
+                displayFontFamily: displayFontFamily,
+                onTap: onActivities,
+              ),
         PanelModule.spacer => const Spacer(),
         PanelModule.clock => _Clock(
-          palette: palette,
-          fontFamily: displayFontFamily,
-        ),
+            palette: palette,
+            fontFamily: displayFontFamily,
+          ),
 
         // A Mac menu bar has no launcher buttons on it, and its battery lives
         // in the same right-hand cluster the readouts already occupy. Authored,
@@ -88,8 +87,11 @@ List<Widget> aquaBarModules(
         PanelModule.workspacesButton ||
         PanelModule.appsButton ||
         PanelModule.tiling ||
-        PanelModule.app => const SizedBox.shrink(),
-        PanelModule.network || PanelModule.memory || PanelModule.storage =>
+        PanelModule.app =>
+          const SizedBox.shrink(),
+        PanelModule.network ||
+        PanelModule.memory ||
+        PanelModule.storage =>
           m == stats.first
               ? _Readouts(
                   palette: palette,
@@ -108,7 +110,8 @@ List<Widget> aquaBarModules(
         PanelModule.tray => tray ?? const SizedBox.shrink(),
         PanelModule.kickoff ||
         PanelModule.tasks ||
-        PanelModule.pager => const SizedBox.shrink(),
+        PanelModule.pager =>
+          const SizedBox.shrink(),
       },
   ];
 }
@@ -174,15 +177,15 @@ class _Readouts extends ConsumerWidget {
     // report REMOVES its module rather than printing a placeholder, which is
     // the rule every stat surface in this app follows.
     String? render(PanelModule m) => switch (m) {
-      PanelModule.network when s.hasNet =>
-        '\u2193 ${SystemStats.rate(s.netDownBytesPerSec)}'
-            '  \u2191 ${SystemStats.rate(s.netUpBytesPerSec)}',
-      PanelModule.memory when s.hasMemory => s.memLabel,
-      PanelModule.storage when s.hasStorage => SystemStats.bytes(
-        s.storageTotalBytes! - s.storageUsedBytes!,
-      ),
-      _ => null,
-    };
+          PanelModule.network when s.hasNet =>
+            '\u2193 ${SystemStats.rate(s.netDownBytesPerSec)}'
+                '  \u2191 ${SystemStats.rate(s.netUpBytesPerSec)}',
+          PanelModule.memory when s.hasMemory => s.memLabel,
+          PanelModule.storage when s.hasStorage => SystemStats.bytes(
+              s.storageTotalBytes! - s.storageUsedBytes!,
+            ),
+          _ => null,
+        };
 
     final parts = <String>[
       for (final m in show)

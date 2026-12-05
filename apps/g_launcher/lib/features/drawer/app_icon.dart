@@ -211,11 +211,11 @@ class AppIcon extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => HeldGlyph(
-    // Moves while this app's menu is open, dims while another's is.
-    // See held_app.dart.
-    componentKey: entry.componentKey,
-    child: _icon(context, ref),
-  );
+        // Moves while this app's menu is open, dims while another's is.
+        // See held_app.dart.
+        componentKey: entry.componentKey,
+        child: _icon(context, ref),
+      );
 
   Widget _icon(BuildContext context, WidgetRef ref) {
     final dpr = MediaQuery.devicePixelRatioOf(context);
@@ -314,9 +314,8 @@ class AppIcon extends ConsumerWidget {
       '$styleId|$systemPack|$packGeneration|${entry.updateToken}|$override',
     );
     final icon = ref.watch(iconProvider(request));
-    final scale = fill
-        ? (ref.watch(iconFillProvider(request)).value ?? 1.0)
-        : 1.0;
+    final scale =
+        fill ? (ref.watch(iconFillProvider(request)).value ?? 1.0) : 1.0;
 
     final drawn = SizedBox(
       width: size,
@@ -353,14 +352,12 @@ class AppIcon extends ConsumerWidget {
     // THIS app, so an install rebuilds the one icon it concerns. Top LEFT, the
     // opposite corner to the notification badge, so both can show at once
     // without one reading as the other.
-    final isNew =
-        NewAppDotScope.enabledOf(context) &&
+    final isNew = NewAppDotScope.enabledOf(context) &&
         ref.watch(
           newAppsProvider.select((keys) => keys.contains(entry.componentKey)),
         );
-    final art = isNew && size >= _badgeFloor
-        ? _NewDot(art: drawn, size: size)
-        : drawn;
+    final art =
+        isNew && size >= _badgeFloor ? _NewDot(art: drawn, size: size) : drawn;
 
     // ── THE BADGE ────────────────────────────────────────────────────────
     //

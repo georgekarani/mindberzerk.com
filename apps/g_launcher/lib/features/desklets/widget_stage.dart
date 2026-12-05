@@ -411,17 +411,15 @@ class _WidgetStageSyncState extends ConsumerState<WidgetStageSync> {
     // POST-FRAME, because this runs during build and a platform call from
     // inside build can reenter.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _channel
-          .invokeMethod<void>('sync', {
-            'rects': flat,
-            'visible': visible,
-            'interactive': interactive,
-          })
-          .catchError((_) {
-            // Nothing to do and nothing to say. A failed sync leaves the stage
-            // where it was, which is the last correct position, and the next
-            // layout pass sends it again.
-          });
+      _channel.invokeMethod<void>('sync', {
+        'rects': flat,
+        'visible': visible,
+        'interactive': interactive,
+      }).catchError((_) {
+        // Nothing to do and nothing to say. A failed sync leaves the stage
+        // where it was, which is the last correct position, and the next
+        // layout pass sends it again.
+      });
     });
 
     return const SizedBox.shrink();

@@ -205,8 +205,8 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
       body: _loading
           ? const Center(child: ThemedProgress.circular())
           : summary == null
-          ? _Unreadable(message: context.t('settings.couldNotReadThat'))
-          : _body(summary),
+              ? _Unreadable(message: context.t('settings.couldNotReadThat'))
+              : _body(summary),
     );
   }
 
@@ -242,12 +242,12 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
                   onChanged: _busy
                       ? null
                       : (v) => setState(() {
-                          if (v) {
-                            _selected.add(id);
-                          } else {
-                            _selected.remove(id);
-                          }
-                        }),
+                            if (v) {
+                              _selected.add(id);
+                            } else {
+                              _selected.remove(id);
+                            }
+                          }),
                 ),
               ),
           ],
@@ -290,9 +290,8 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
                 enabled: !_busy,
                 trailing: ThemedToggle(
                   value: _collections,
-                  onChanged: _busy
-                      ? null
-                      : (v) => setState(() => _collections = v),
+                  onChanged:
+                      _busy ? null : (v) => setState(() => _collections = v),
                 ),
               ),
           ],

@@ -35,14 +35,12 @@ import '../../platform/launcher_api.g.dart';
 /// to one widget.
 final appShortcutsProvider = FutureProvider.autoDispose
     .family<List<AppShortcut>, String>((ref, componentKey) async {
-      try {
-        return await ref
-            .read(launcherHostApiProvider)
-            .shortcutsFor(componentKey);
-      } catch (_) {
-        return const [];
-      }
-    });
+  try {
+    return await ref.read(launcherHostApiProvider).shortcutsFor(componentKey);
+  } catch (_) {
+    return const [];
+  }
+});
 
 /// The media session this app owns, or null.
 ///
@@ -69,16 +67,16 @@ final appShortcutsProvider = FutureProvider.autoDispose
 /// to open a row and wait for a track to end without touching anything.
 final nowPlayingProvider = FutureProvider.autoDispose
     .family<NowPlaying?, String>((ref, packageName) async {
-      try {
-        final all = await ref.read(launcherHostApiProvider).activeSessions();
-        for (final s in all) {
-          if (s.packageName == packageName) return s;
-        }
-        return null;
-      } catch (_) {
-        return null;
-      }
-    });
+  try {
+    final all = await ref.read(launcherHostApiProvider).activeSessions();
+    for (final s in all) {
+      if (s.packageName == packageName) return s;
+    }
+    return null;
+  } catch (_) {
+    return null;
+  }
+});
 
 /// The payload under an open row.
 ///
@@ -144,27 +142,27 @@ class RowExpansion extends ConsumerWidget {
     return shortcuts == null
         ? _Skeleton(theme: theme)
         : shortcuts.isEmpty
-        ? const SizedBox(height: 4)
-        : Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final s in shortcuts)
-                _Chip(
-                  label: s.label,
-                  theme: theme,
-                  // ─── DISABLED IS SHOWN, NOT HIDDEN ──────────────
-                  //
-                  // The publisher has switched it off without removing
-                  // it, which is where a chat shortcut lands when you
-                  // leave the conversation. Dropping it would make the
-                  // row's contents shuffle every time someone archives
-                  // something; greying it says what happened.
-                  disabled: s.disabled,
-                  onTap: s.disabled ? null : (rect) => onLaunch(s.id, rect),
-                ),
-            ],
-          );
+            ? const SizedBox(height: 4)
+            : Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final s in shortcuts)
+                    _Chip(
+                      label: s.label,
+                      theme: theme,
+                      // ─── DISABLED IS SHOWN, NOT HIDDEN ──────────────
+                      //
+                      // The publisher has switched it off without removing
+                      // it, which is where a chat shortcut lands when you
+                      // leave the conversation. Dropping it would make the
+                      // row's contents shuffle every time someone archives
+                      // something; greying it says what happened.
+                      disabled: s.disabled,
+                      onTap: s.disabled ? null : (rect) => onLaunch(s.id, rect),
+                    ),
+                ],
+              );
   }
 }
 

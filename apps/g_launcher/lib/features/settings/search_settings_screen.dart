@@ -12,8 +12,9 @@ import '../command/search_settings.dart';
 /// Open Search settings. Settings and the search page's overflow both call
 /// this, so the page has one way in.
 Future<void> openSearchSettings(BuildContext context) => Navigator.of(
-  context,
-).push(MaterialPageRoute<void>(builder: (_) => const SearchSettingsScreen()));
+      context,
+    ).push(
+        MaterialPageRoute<void>(builder: (_) => const SearchSettingsScreen()));
 
 /// The web engine and the person's own bangs, launcher-wide.
 ///
@@ -24,8 +25,7 @@ class SearchSettingsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final settings =
-        ref.watch(searchSettingsProvider).asData?.value ??
+    final settings = ref.watch(searchSettingsProvider).asData?.value ??
         const SearchSettings();
     final notifier = ref.read(searchSettingsProvider.notifier);
     final builtInKeys = {for (final b in Bangs.builtIn) b.key};

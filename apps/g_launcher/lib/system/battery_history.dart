@@ -56,10 +56,10 @@ class BatterySample {
   /// A three-element list, not an object. Seven days is about 700 rows and the
   /// keys would be two thirds of the file.
   List<Object> toJson() => [
-    at.millisecondsSinceEpoch,
-    percent,
-    charging ? 1 : 0,
-  ];
+        at.millisecondsSinceEpoch,
+        percent,
+        charging ? 1 : 0,
+      ];
 
   static BatterySample? fromJson(Object? raw) {
     if (raw is! List || raw.length < 3) return null;
@@ -145,8 +145,7 @@ class BatteryHistory extends AsyncNotifier<List<BatterySample>> {
     final current = state.requireValue;
     final last = current.isEmpty ? null : current.last;
 
-    final unchanged =
-        last != null &&
+    final unchanged = last != null &&
         last.percent == percent &&
         last.charging == charging &&
         now.difference(last.at) < _minGap;
@@ -214,8 +213,8 @@ class BatteryHistory extends AsyncNotifier<List<BatterySample>> {
 
 final batteryHistoryProvider =
     AsyncNotifierProvider<BatteryHistory, List<BatterySample>>(
-      BatteryHistory.new,
-    );
+  BatteryHistory.new,
+);
 
 /// The five-minute tick that fills the chart in.
 ///
@@ -272,9 +271,7 @@ class BatteryRecorder {
       final percent = raw.batteryPercent;
       if (percent == null) return;
 
-      await _ref
-          .read(batteryHistoryProvider.notifier)
-          .offer(
+      await _ref.read(batteryHistoryProvider.notifier).offer(
             SystemStats(
               batteryPercent: percent.toInt(),
               batteryCharging: raw.batteryCharging,

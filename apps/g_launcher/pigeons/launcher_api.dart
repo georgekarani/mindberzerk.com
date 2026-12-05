@@ -172,6 +172,8 @@ class IconStyle {
     this.brandPack,
     this.brandTreatment,
     this.iconTint,
+    this.studioStyle,
+    this.studioAccent,
   });
 
   IconTreatment treatment;
@@ -251,6 +253,15 @@ class IconStyle {
   /// pack reads in one colour; never to a single-app choice, which is the
   /// person's own. APPENDED, for the reason [backgroundGradientEnd] gives.
   int? iconTint;
+
+  /// PHASE S. A Studio style id (`glass`, `neon`, ...), or null for none.
+  /// When set, the brand, category and generated tiers draw through the
+  /// studio renderer. A String for the reason [brandTreatment] gives; unknown
+  /// ids draw as if null. APPENDED, for the reason [backgroundGradientEnd] gives.
+  String? studioStyle;
+
+  /// PHASE S. The distro's accent, ARGB, for styles made from it.
+  int? studioAccent;
 }
 
 /// One live sample of everything the device is willing to tell us.
@@ -1497,6 +1508,16 @@ abstract class LauncherHostApi {
   /// in it. Null when nothing could be drawn.
   @async
   Uint8List? previewIconChoice(String componentKey, String choice, int sizePx);
+
+  /// PHASE S. PNG bytes for several apps in the Studio style [styleId],
+  /// before it is applied: the style store's swatches and try-on. Not cached,
+  /// like the other previews. One entry per key, null where nothing drew.
+  @async
+  List<Uint8List?> previewStudioIcons(
+    List<String> componentKeys,
+    String styleId,
+    int sizePx,
+  );
 }
 
 // ─── FLUTTER API (Kotlin calls, Dart implements) ─────────────────────────────

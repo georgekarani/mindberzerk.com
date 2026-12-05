@@ -90,11 +90,11 @@ class _WallpaperFramingScreenState
   /// is on screen, so a pack with nothing authored still gets a working reset
   /// back to centre.
   WallpaperFraming get _authored => resolveWallpaperFraming(
-    user: const {},
-    authored: widget.theme.spec.wallpaperMeta,
-    source: widget.source,
-    legacyFit: widget.theme.prefs.wallpaperFit,
-  );
+        user: const {},
+        authored: widget.theme.spec.wallpaperMeta,
+        source: widget.source,
+        legacyFit: widget.theme.prefs.wallpaperFit,
+      );
 
   bool get _framable => WallpaperFraming.fitIsFramable(_framing.fit);
 
@@ -263,9 +263,8 @@ class _WallpaperFramingScreenState
                   children: [
                     _Pill(
                       icon: Icons.swap_horiz,
-                      label: _lockFace
-                          ? tr('settings.lock')
-                          : tr('settings.home'),
+                      label:
+                          _lockFace ? tr('settings.lock') : tr('settings.home'),
                       onTap: () => setState(() => _lockFace = !_lockFace),
                     ),
                     if (_framing != _authored) ...[

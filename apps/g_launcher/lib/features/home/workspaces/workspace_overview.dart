@@ -524,9 +524,8 @@ class _GnomeOverviewState extends ConsumerState<_GnomeOverview> {
                     )
                   : PageView.builder(
                       controller: widget.pages,
-                      scrollDirection: widget.horizontal
-                          ? Axis.horizontal
-                          : Axis.vertical,
+                      scrollDirection:
+                          widget.horizontal ? Axis.horizontal : Axis.vertical,
                       itemCount: widget.count < WorkspaceCount.max
                           ? widget.count + 1
                           : widget.count,
@@ -563,8 +562,7 @@ class _GnomeOverviewState extends ConsumerState<_GnomeOverview> {
             Positioned(
               left: 0,
               right: 0,
-              bottom:
-                  screen.height * _gnomeDashBottom +
+              bottom: screen.height * _gnomeDashBottom +
                   MediaQuery.viewPaddingOf(context).bottom,
               child: Center(
                 child: _GnomeDash(
@@ -755,18 +753,18 @@ class _GnomeDash extends ConsumerWidget {
     ];
 
     Widget slot(Widget child, VoidCallback onTap, String label) => Semantics(
-      button: true,
-      label: label,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: SizedBox(
-          width: _icon + 8,
-          height: _icon + 8,
-          child: Center(child: child),
-        ),
-      ),
-    );
+          button: true,
+          label: label,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onTap,
+            child: SizedBox(
+              width: _icon + 8,
+              height: _icon + 8,
+              child: Center(child: child),
+            ),
+          ),
+        );
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -1167,11 +1165,11 @@ class _CardHeadState extends ConsumerState<_CardHead> {
     final trashTint = !canRemove
         ? palette.onDark.withValues(alpha: 0.28)
         : _armed
-        // theme-exempt: the palette carries no danger colour, and the
-        // accent is the home pill's orange, so an armed delete would read
-        // as a selection.
-        ? const Color(0xFFE06C75)
-        : palette.onDark.withValues(alpha: 0.85);
+            // theme-exempt: the palette carries no danger colour, and the
+            // accent is the home pill's orange, so an armed delete would read
+            // as a selection.
+            ? const Color(0xFFE06C75)
+            : palette.onDark.withValues(alpha: 0.85);
 
     return Container(
       height: 44,

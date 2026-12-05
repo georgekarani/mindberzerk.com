@@ -48,20 +48,20 @@ class SearchSettings {
   }
 
   SearchSettings withoutBang(String key) => SearchSettings(
-    engineId: engineId,
-    bangs: [
-      for (final b in bangs)
-        if (b.key != key) b,
-    ],
-  );
+        engineId: engineId,
+        bangs: [
+          for (final b in bangs)
+            if (b.key != key) b,
+        ],
+      );
 
   /// Whether one more bang may be added (an edit is always allowed).
   bool get canAdd => bangs.length < BangRules.maxCustom;
 
   Map<String, dynamic> toJson() => {
-    'engine': engineId,
-    'bangs': [for (final b in bangs) b.toJson()],
-  };
+        'engine': engineId,
+        'bangs': [for (final b in bangs) b.toJson()],
+      };
 
   /// Tolerant: an invalid bang is dropped, duplicates keep the first, and
   /// the list is capped, so a corrupt or hand-edited value still loads.
@@ -115,8 +115,8 @@ class SearchSettingsNotifier extends AsyncNotifier<SearchSettings> {
 
 final searchSettingsProvider =
     AsyncNotifierProvider<SearchSettingsNotifier, SearchSettings>(
-      SearchSettingsNotifier.new,
-    );
+  SearchSettingsNotifier.new,
+);
 
 /// The person's bangs, empty while loading. What every router call merges.
 final extraBangsProvider = Provider<List<Bang>>(

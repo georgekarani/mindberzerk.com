@@ -45,7 +45,8 @@ typedef TermAppEditor = Future<void> Function(AppEntry entry);
 
 /// Returns [LauncherTermHost], not [TermHost], so the view can install the
 /// opener on it. Everything else reads it through the interface.
-final launcherTermHostProvider = Provider.family<LauncherTermHost, EffectiveTheme>((
+final launcherTermHostProvider =
+    Provider.family<LauncherTermHost, EffectiveTheme>((
   ref,
   theme,
 ) {
@@ -143,9 +144,8 @@ class LauncherTermHost extends TermHost {
   Future<String?> requestUninstall(TermApp app) async {
     final AppEntry? entry = _entryFor(app);
     if (entry == null) return 'no longer installed';
-    final String status = await _ref
-        .read(appListProvider.notifier)
-        .uninstall(entry);
+    final String status =
+        await _ref.read(appListProvider.notifier).uninstall(entry);
     if (UninstallStatus.succeeded(status)) return null;
     return _uninstallReason(status);
   }
@@ -157,15 +157,15 @@ class LauncherTermHost extends TermHost {
   /// one a sentence, because "refused" on its own tells the user nothing about
   /// which of five different things happened.
   String _uninstallReason(String status) => switch (status) {
-    UninstallStatus.unknownApp => 'the system no longer has this app',
-    UninstallStatus.systemApp => 'a preinstalled app cannot be uninstalled',
-    UninstallStatus.workProfile =>
-      'work profile apps are managed by your organisation',
-    UninstallStatus.noInstaller =>
-      'this device has no package installer to open',
-    UninstallStatus.refused => 'the system refused to open the prompt',
-    _ => 'the system did not open the prompt',
-  };
+        UninstallStatus.unknownApp => 'the system no longer has this app',
+        UninstallStatus.systemApp => 'a preinstalled app cannot be uninstalled',
+        UninstallStatus.workProfile =>
+          'work profile apps are managed by your organisation',
+        UninstallStatus.noInstaller =>
+          'this device has no package installer to open',
+        UninstallStatus.refused => 'the system refused to open the prompt',
+        _ => 'the system did not open the prompt',
+      };
 
   @override
   Future<void> openAppSettings(TermApp app) async {
@@ -344,14 +344,14 @@ class LauncherTermHost extends TermHost {
   /// half of this and the file to change at the same time as this line.
   @override
   Set<String> get unwired => const <String>{
-    'torch',
-    'vol',
-    'wifi',
-    'bt',
-    'dnd',
-    'wall',
-    'icons',
-  };
+        'torch',
+        'vol',
+        'wifi',
+        'bt',
+        'dnd',
+        'wall',
+        'icons',
+      };
 
   @override
   Future<TermOutcome> setTorch({required bool on}) async =>

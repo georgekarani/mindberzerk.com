@@ -257,14 +257,14 @@ class _PanelEditor extends ConsumerWidget {
   }
 
   Widget _grab(ThemePalette p) => Container(
-    width: 36,
-    height: 4,
-    margin: const EdgeInsets.only(top: 8, bottom: 2),
-    decoration: BoxDecoration(
-      color: p.onDark.withValues(alpha: 0.35),
-      borderRadius: BorderRadius.circular(2),
-    ),
-  );
+        width: 36,
+        height: 4,
+        margin: const EdgeInsets.only(top: 8, bottom: 2),
+        decoration: BoxDecoration(
+          color: p.onDark.withValues(alpha: 0.35),
+          borderRadius: BorderRadius.circular(2),
+        ),
+      );
 
   Widget _header(BuildContext context, WidgetRef ref, ThemePalette p) =>
       Padding(
@@ -292,32 +292,32 @@ class _PanelEditor extends ConsumerWidget {
       );
 
   Widget _group(BuildContext context, ThemePalette p, String key) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
-    child: Text(
-      context.t(key).toUpperCase(),
-      style: TextStyle(
-        fontSize: 11.5,
-        letterSpacing: 0.4,
-        color: p.onDark.withValues(alpha: 0.55),
-      ),
-    ),
-  );
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
+        child: Text(
+          context.t(key).toUpperCase(),
+          style: TextStyle(
+            fontSize: 11.5,
+            letterSpacing: 0.4,
+            color: p.onDark.withValues(alpha: 0.55),
+          ),
+        ),
+      );
 
   Widget _empty(BuildContext context, ThemePalette p, String key) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
-    child: Text(
-      context.t(key),
-      style: TextStyle(fontSize: 13, color: p.onDark.withValues(alpha: 0.45)),
-    ),
-  );
+        padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
+        child: Text(
+          context.t(key),
+          style:
+              TextStyle(fontSize: 13, color: p.onDark.withValues(alpha: 0.45)),
+        ),
+      );
 
   Widget _footer(BuildContext context, WidgetRef ref, EffectiveTheme live) {
     final p = live.palette;
     // EITHER pref. Someone who only thickened the panel has something to reset,
     // and a Reset that ignored height would leave them with no way back to the
     // distro's own.
-    final edited =
-        live.prefs.panelModules != null ||
+    final edited = live.prefs.panelModules != null ||
         live.prefs.panelHeight != null ||
         live.prefs.panelSide != null;
 
@@ -336,9 +336,7 @@ class _PanelEditor extends ConsumerWidget {
             OutlinedButton(
               onPressed: () {
                 HapticFeedback.mediumImpact();
-                ref
-                    .read(prefsProvider(live.spec.id).notifier)
-                    .edit(
+                ref.read(prefsProvider(live.spec.id).notifier).edit(
                       (x) => x.clearing(
                         panelModules: true,
                         panelHeight: true,
@@ -603,9 +601,8 @@ class _EdgeField extends ConsumerWidget {
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(0, 48),
                   padding: EdgeInsets.zero,
-                  backgroundColor: side == theme.panelSide
-                      ? p.accent
-                      : Colors.transparent,
+                  backgroundColor:
+                      side == theme.panelSide ? p.accent : Colors.transparent,
                   side: BorderSide(
                     color: side == theme.panelSide
                         ? p.accent
@@ -643,18 +640,18 @@ class _HeightField extends ConsumerWidget {
     final span = (height - minPanelHeight) / (maxPanelHeight - minPanelHeight);
 
     Widget step(IconData icon, bool enabled, double to) => OutlinedButton(
-      onPressed: enabled ? () => setPanelHeight(ref, theme, to) : null,
-      style: OutlinedButton.styleFrom(
-        minimumSize: const Size(48, 48),
-        padding: EdgeInsets.zero,
-        side: BorderSide(color: p.onDark.withValues(alpha: 0.20)),
-      ),
-      child: Icon(
-        icon,
-        size: 18,
-        color: p.onDark.withValues(alpha: enabled ? 0.85 : 0.30),
-      ),
-    );
+          onPressed: enabled ? () => setPanelHeight(ref, theme, to) : null,
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(48, 48),
+            padding: EdgeInsets.zero,
+            side: BorderSide(color: p.onDark.withValues(alpha: 0.20)),
+          ),
+          child: Icon(
+            icon,
+            size: 18,
+            color: p.onDark.withValues(alpha: enabled ? 0.85 : 0.30),
+          ),
+        );
 
     return _Field(
       theme: theme,

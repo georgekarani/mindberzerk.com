@@ -44,12 +44,12 @@ class UsageStats {
 
     final scored = counts.entries.map((e) {
       final last = lastUsed[e.key] ?? 0;
-      final ageDays = last == 0
-          ? 365.0
-          : (t - last) / Duration.millisecondsPerDay;
+      final ageDays =
+          last == 0 ? 365.0 : (t - last) / Duration.millisecondsPerDay;
       final decay = math.pow(0.5, ageDays / 14).toDouble();
       return MapEntry(e.key, e.value * decay);
-    }).toList()..sort((a, b) => b.value.compareTo(a.value));
+    }).toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
 
     return [for (final e in scored) e.key];
   }
@@ -81,26 +81,26 @@ class UsageStats {
   /// Uninstalled apps must not haunt the frequent list. Call alongside
   /// `HomeLayout.prune` whenever the app list changes.
   UsageStats prune(Set<String> liveKeys) => UsageStats(
-    counts: {
-      for (final e in counts.entries)
-        if (liveKeys.contains(e.key)) e.key: e.value,
-    },
-    lastUsed: {
-      for (final e in lastUsed.entries)
-        if (liveKeys.contains(e.key)) e.key: e.value,
-    },
-  );
+        counts: {
+          for (final e in counts.entries)
+            if (liveKeys.contains(e.key)) e.key: e.value,
+        },
+        lastUsed: {
+          for (final e in lastUsed.entries)
+            if (liveKeys.contains(e.key)) e.key: e.value,
+        },
+      );
 
   Map<String, dynamic> toJson() => {'counts': counts, 'lastUsed': lastUsed};
 
   static UsageStats fromJson(Map<String, dynamic> j) => UsageStats(
-    counts: ((j['counts'] as Map?) ?? const {}).map(
-      (k, v) => MapEntry(k as String, (v as num).toInt()),
-    ),
-    lastUsed: ((j['lastUsed'] as Map?) ?? const {}).map(
-      (k, v) => MapEntry(k as String, (v as num).toInt()),
-    ),
-  );
+        counts: ((j['counts'] as Map?) ?? const {}).map(
+          (k, v) => MapEntry(k as String, (v as num).toInt()),
+        ),
+        lastUsed: ((j['lastUsed'] as Map?) ?? const {}).map(
+          (k, v) => MapEntry(k as String, (v as num).toInt()),
+        ),
+      );
 }
 
 const _usageKey = 'usage.v1';

@@ -113,9 +113,8 @@ class ThemeMark extends StatelessWidget {
       // on the first screen of setup. Checked here, the load never starts.
       if (!a.isFile && !AssetIndex.has(a.path)) return fallbackWidget;
 
-      final filter = tint == null
-          ? null
-          : ColorFilter.mode(tint!, BlendMode.srcIn);
+      final filter =
+          tint == null ? null : ColorFilter.mode(tint!, BlendMode.srcIn);
 
       // flutter_svg has no entry point taking an ImageProvider, so this is the
       // one place in the app where the file/asset split is spelled out twice.

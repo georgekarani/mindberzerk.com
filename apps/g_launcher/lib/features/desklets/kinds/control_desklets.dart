@@ -103,9 +103,7 @@ class NotesDesklet extends ConsumerWidget {
       Navigator.pop(sheet);
       // configure() MERGES, so a note written by a newer build carrying a key
       // this one does not know keeps it.
-      ref
-          .read(prefsProvider(theme.spec.id).notifier)
-          .edit(
+      ref.read(prefsProvider(theme.spec.id).notifier).edit(
             (p) => DeskletLayout.configure(p, desklet.id, {
               'text': controller.text,
             }),

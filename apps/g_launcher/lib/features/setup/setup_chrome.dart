@@ -77,40 +77,40 @@ class SetupSkin {
   final SetupProgress progress;
 
   static SetupSkin defaultForShell(ShellKind shell) => switch (shell) {
-    // The modern Ubuntu installer: floating window, centred title, dots.
-    // Fedora would inherit this and be right, which is the point.
-    ShellKind.gnome => const SetupSkin(
-      kind: SetupFrameKind.wizard,
-      mono: false,
-      progress: SetupProgress.dots,
-    ),
-    // Calamares KEPT the sidebar, so KDE keeps the rail. It is unreachable
-    // from setup today (KDE applies instantly as a bundled theme) and is
-    // here so the switch is exhaustive rather than defaulted.
-    ShellKind.plasma => const SetupSkin(
-      kind: SetupFrameKind.wizard,
-      mono: false,
-      progress: SetupProgress.rail,
-    ),
-    // A tiling distro installs from a TTY. So does this.
-    ShellKind.tiling => const SetupSkin(
-      kind: SetupFrameKind.console,
-      mono: true,
-      progress: SetupProgress.none,
-    ),
-    ShellKind.tui => const SetupSkin(
-      kind: SetupFrameKind.console,
-      mono: true,
-      progress: SetupProgress.none,
-    ),
-    // Centred, sparse, one action. No progress at all: the Setup Assistant
-    // never shows you how many steps are left, which is the whole feeling.
-    ShellKind.aqua => const SetupSkin(
-      kind: SetupFrameKind.assistant,
-      mono: false,
-      progress: SetupProgress.none,
-    ),
-  };
+        // The modern Ubuntu installer: floating window, centred title, dots.
+        // Fedora would inherit this and be right, which is the point.
+        ShellKind.gnome => const SetupSkin(
+            kind: SetupFrameKind.wizard,
+            mono: false,
+            progress: SetupProgress.dots,
+          ),
+        // Calamares KEPT the sidebar, so KDE keeps the rail. It is unreachable
+        // from setup today (KDE applies instantly as a bundled theme) and is
+        // here so the switch is exhaustive rather than defaulted.
+        ShellKind.plasma => const SetupSkin(
+            kind: SetupFrameKind.wizard,
+            mono: false,
+            progress: SetupProgress.rail,
+          ),
+        // A tiling distro installs from a TTY. So does this.
+        ShellKind.tiling => const SetupSkin(
+            kind: SetupFrameKind.console,
+            mono: true,
+            progress: SetupProgress.none,
+          ),
+        ShellKind.tui => const SetupSkin(
+            kind: SetupFrameKind.console,
+            mono: true,
+            progress: SetupProgress.none,
+          ),
+        // Centred, sparse, one action. No progress at all: the Setup Assistant
+        // never shows you how many steps are left, which is the whole feeling.
+        ShellKind.aqua => const SetupSkin(
+            kind: SetupFrameKind.assistant,
+            mono: false,
+            progress: SetupProgress.none,
+          ),
+      };
 }
 
 /// The marker at the leading edge of a [SetupRow].
@@ -649,9 +649,8 @@ class SetupInstallerFrame extends StatelessWidget {
     ];
 
     final padding = EdgeInsets.fromLTRB(centred ? 24 : 16, 18, 16, 12);
-    final cross = centred
-        ? CrossAxisAlignment.center
-        : CrossAxisAlignment.start;
+    final cross =
+        centred ? CrossAxisAlignment.center : CrossAxisAlignment.start;
 
     if (fills) {
       return Padding(

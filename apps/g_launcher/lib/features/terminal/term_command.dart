@@ -17,13 +17,13 @@ enum TermGroup { files, apps, system, device, launcher, shell }
 
 extension TermGroupLabel on TermGroup {
   String get label => switch (this) {
-    TermGroup.files => 'files',
-    TermGroup.apps => 'apps',
-    TermGroup.system => 'system',
-    TermGroup.device => 'device',
-    TermGroup.launcher => 'launcher',
-    TermGroup.shell => 'shell',
-  };
+        TermGroup.files => 'files',
+        TermGroup.apps => 'apps',
+        TermGroup.system => 'system',
+        TermGroup.device => 'device',
+        TermGroup.launcher => 'launcher',
+        TermGroup.shell => 'shell',
+      };
 }
 
 /// Mutable across one typed line, so `cd .. && ls` sees the new folder.
@@ -66,8 +66,8 @@ class TermInvocation {
   bool has(String flag) => stage.flags.contains(flag);
 
   TermPath path([int index = 0]) => context.resolve(
-    index < stage.positionals.length ? stage.positionals[index] : null,
-  );
+        index < stage.positionals.length ? stage.positionals[index] : null,
+      );
 }
 
 abstract class TermCommand {

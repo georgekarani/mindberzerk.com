@@ -236,11 +236,13 @@ void debugAssertFontsLoaded() {
           style: TextStyle(fontFamily: family),
         ),
         textDirection: TextDirection.ltr,
-      )..layout()).width;
+      )..layout())
+          .width;
       final roboto = (TextPainter(
         text: const TextSpan(text: 'MWil1'),
         textDirection: TextDirection.ltr,
-      )..layout()).width;
+      )..layout())
+          .width;
       if (styled == roboto) {
         debugPrint(
           '⚠️  Font "$family" measured identically to the default — it is very '

@@ -124,18 +124,15 @@ class _HiddenFolderOverlayState extends ConsumerState<_HiddenFolderOverlay> {
   @override
   Widget build(BuildContext context) {
     final theme = widget.theme;
-    final hidden =
-        ref.watch(globalPrefsProvider).asData?.value.hiddenApps ??
+    final hidden = ref.watch(globalPrefsProvider).asData?.value.hiddenApps ??
         const <String>{};
-    final apps =
-        [
-          for (final a
-              in ref.watch(appListProvider).asData?.value ?? const <AppEntry>[])
-            if (hidden.contains(a.componentKey)) a,
-        ]..sort(
-          (a, b) =>
-              SearchText.fold(a.label).compareTo(SearchText.fold(b.label)),
-        );
+    final apps = [
+      for (final a
+          in ref.watch(appListProvider).asData?.value ?? const <AppEntry>[])
+        if (hidden.contains(a.componentKey)) a,
+    ]..sort(
+        (a, b) => SearchText.fold(a.label).compareTo(SearchText.fold(b.label)),
+      );
 
     // Everything unhidden from inside: nothing left to guard, so close.
     if (apps.isEmpty && ref.watch(appListProvider).hasValue) {

@@ -27,15 +27,18 @@ class DfCommand extends TermCommand {
     if (s == null) return TermResult.line('storage unreadable', TermInk.dim);
     final String percent = (s.fraction * 100).toStringAsFixed(1);
     return TermResult(<TermChunk>[
-      TermLiveChunk(TermLiveKind.storage, <TermLine>[
-        TermLine.pair('size', humanBytes(s.totalBytes), width: 6),
-        TermLine(<TermSpan>[
-          const TermSpan('used  ', TermInk.key),
-          TermSpan(humanBytes(s.usedBytes)),
-          TermSpan('  $percent%', TermInk.dim),
-        ]),
-        TermLine.pair('free', humanBytes(s.freeBytes), width: 6),
-      ], fraction: s.fraction),
+      TermLiveChunk(
+          TermLiveKind.storage,
+          <TermLine>[
+            TermLine.pair('size', humanBytes(s.totalBytes), width: 6),
+            TermLine(<TermSpan>[
+              const TermSpan('used  ', TermInk.key),
+              TermSpan(humanBytes(s.usedBytes)),
+              TermSpan('  $percent%', TermInk.dim),
+            ]),
+            TermLine.pair('free', humanBytes(s.freeBytes), width: 6),
+          ],
+          fraction: s.fraction),
     ]);
   }
 }
@@ -57,17 +60,20 @@ class FreeCommand extends TermCommand {
     final TermMemory? m = await inv.context.host.memory();
     if (m == null) return TermResult.line('memory unreadable', TermInk.dim);
     return TermResult(<TermChunk>[
-      TermLiveChunk(TermLiveKind.memory, <TermLine>[
-        TermLine(<TermSpan>[
-          TermSpan(
-            '${''.padRight(6)}${'total'.padRight(8)}${'used'.padRight(8)}${'free'.padRight(8)}${m.cachedMb == null ? '' : 'cached'}',
-            TermInk.dim,
-          ),
-        ]),
-        TermLine.of(
-          '${'Mem:'.padRight(6)}${'${m.totalMb}M'.padRight(8)}${'${m.usedMb}M'.padRight(8)}${'${m.freeMb}M'.padRight(8)}${m.cachedMb == null ? '' : '${m.cachedMb}M'}',
-        ),
-      ], fraction: m.fraction),
+      TermLiveChunk(
+          TermLiveKind.memory,
+          <TermLine>[
+            TermLine(<TermSpan>[
+              TermSpan(
+                '${''.padRight(6)}${'total'.padRight(8)}${'used'.padRight(8)}${'free'.padRight(8)}${m.cachedMb == null ? '' : 'cached'}',
+                TermInk.dim,
+              ),
+            ]),
+            TermLine.of(
+              '${'Mem:'.padRight(6)}${'${m.totalMb}M'.padRight(8)}${'${m.usedMb}M'.padRight(8)}${'${m.freeMb}M'.padRight(8)}${m.cachedMb == null ? '' : '${m.cachedMb}M'}',
+            ),
+          ],
+          fraction: m.fraction),
     ]);
   }
 }
@@ -102,9 +108,12 @@ class TopCommand extends TermCommand {
       spans.add(TermSpan('${(memory.fraction * 100).round()}%'));
     }
     return TermResult(<TermChunk>[
-      TermLiveChunk(TermLiveKind.cpu, <TermLine>[
-        TermLine(spans),
-      ], fraction: cpu == null ? null : cpu / 100),
+      TermLiveChunk(
+          TermLiveKind.cpu,
+          <TermLine>[
+            TermLine(spans),
+          ],
+          fraction: cpu == null ? null : cpu / 100),
     ]);
   }
 }
@@ -362,20 +371,20 @@ class VolumeCommand extends TermCommand {
 /// pretending would be worse than both.
 class PanelCommand extends TermCommand {
   const PanelCommand.wifi()
-    : commandName = 'wifi',
-      panel = TermSystemPanel.wifi,
-      note =
-          'opens the wifi panel. Android stopped letting apps toggle it at 10';
+      : commandName = 'wifi',
+        panel = TermSystemPanel.wifi,
+        note =
+            'opens the wifi panel. Android stopped letting apps toggle it at 10';
 
   const PanelCommand.bluetooth()
-    : commandName = 'bt',
-      panel = TermSystemPanel.bluetooth,
-      note = 'opens the bluetooth panel, same rule as wifi';
+      : commandName = 'bt',
+        panel = TermSystemPanel.bluetooth,
+        note = 'opens the bluetooth panel, same rule as wifi';
 
   const PanelCommand.doNotDisturb()
-    : commandName = 'dnd',
-      panel = TermSystemPanel.doNotDisturb,
-      note = 'opens do not disturb, which needs policy access once';
+      : commandName = 'dnd',
+        panel = TermSystemPanel.doNotDisturb,
+        note = 'opens do not disturb, which needs policy access once';
 
   final String commandName;
   final TermSystemPanel panel;
@@ -402,24 +411,24 @@ class PanelCommand extends TermCommand {
 
 class LauncherPageCommand extends TermCommand {
   const LauncherPageCommand.settings()
-    : commandName = 'settings',
-      page = TermLauncherPage.settings,
-      note = 'launcher settings';
+      : commandName = 'settings',
+        page = TermLauncherPage.settings,
+        note = 'launcher settings';
 
   const LauncherPageCommand.themes()
-    : commandName = 'themes',
-      page = TermLauncherPage.themes,
-      note = 'the distro picker';
+      : commandName = 'themes',
+        page = TermLauncherPage.themes,
+        note = 'the distro picker';
 
   const LauncherPageCommand.wallpaper()
-    : commandName = 'wall',
-      page = TermLauncherPage.wallpaper,
-      note = 'the wallpaper picker';
+      : commandName = 'wall',
+        page = TermLauncherPage.wallpaper,
+        note = 'the wallpaper picker';
 
   const LauncherPageCommand.icons()
-    : commandName = 'icons',
-      page = TermLauncherPage.icons,
-      note = 'the icon pack picker';
+      : commandName = 'icons',
+        page = TermLauncherPage.icons,
+        note = 'the icon pack picker';
 
   final String commandName;
   final TermLauncherPage page;

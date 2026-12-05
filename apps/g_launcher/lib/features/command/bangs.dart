@@ -20,10 +20,10 @@ class Bang {
       template.replaceAll('%s', Uri.encodeQueryComponent(terms));
 
   Map<String, dynamic> toJson() => {
-    'key': key,
-    'label': label,
-    'template': template,
-  };
+        'key': key,
+        'label': label,
+        'template': template,
+      };
 
   /// Null for an entry that fails [BangRules], so a hand-edited or corrupt
   /// backup cannot smuggle in a bang the editor would have refused.

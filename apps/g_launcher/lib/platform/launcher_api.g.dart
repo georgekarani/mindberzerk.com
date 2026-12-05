@@ -34,11 +34,8 @@ Object? _extractReplyValueOrThrow(
   return replyList.firstOrNull;
 }
 
-List<Object?> wrapResponse({
-  Object? result,
-  PlatformException? error,
-  bool empty = false,
-}) {
+List<Object?> wrapResponse(
+    {Object? result, PlatformException? error, bool empty = false}) {
   if (empty) {
     return <Object?>[];
   }
@@ -60,9 +57,8 @@ bool _deepEquals(Object? a, Object? b) {
   }
   if (a is List && b is List) {
     return a.length == b.length &&
-        a.indexed.every(
-          ((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]),
-        );
+        a.indexed
+            .every(((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]));
   }
   if (a is Map && b is Map) {
     if (a.length != b.length) {
@@ -113,7 +109,12 @@ int _deepHash(Object? value) {
 
 /// Why the app list changed. Native pushes the FULL list every time, so this is
 /// informational — nothing on the Dart side merges deltas.
-enum AppChangeReason { added, removed, changed, availabilityChanged }
+enum AppChangeReason {
+  added,
+  removed,
+  changed,
+  availabilityChanged,
+}
 
 /// The shape an icon is forced into.
 ///
@@ -266,14 +267,20 @@ class AppEntry {
 }
 
 class AppChangeEvent {
-  AppChangeEvent({required this.reason, required this.apps});
+  AppChangeEvent({
+    required this.reason,
+    required this.apps,
+  });
 
   AppChangeReason reason;
 
   List<AppEntry> apps;
 
   List<Object?> _toList() {
-    return <Object?>[reason, apps];
+    return <Object?>[
+      reason,
+      apps,
+    ];
   }
 
   Object encode() {
@@ -324,6 +331,8 @@ class IconStyle {
     this.brandPack,
     this.brandTreatment,
     this.iconTint,
+    this.studioStyle,
+    this.studioAccent,
   });
 
   IconTreatment treatment;
@@ -404,6 +413,15 @@ class IconStyle {
   /// person's own. APPENDED, for the reason [backgroundGradientEnd] gives.
   int? iconTint;
 
+  /// PHASE S. A Studio style id (`glass`, `neon`, ...), or null for none.
+  /// When set, the brand, category and generated tiers draw through the
+  /// studio renderer. A String for the reason [brandTreatment] gives; unknown
+  /// ids draw as if null. APPENDED, for the reason [backgroundGradientEnd] gives.
+  String? studioStyle;
+
+  /// PHASE S. The distro's accent, ARGB, for styles made from it.
+  int? studioAccent;
+
   List<Object?> _toList() {
     return <Object?>[
       treatment,
@@ -417,6 +435,8 @@ class IconStyle {
       brandPack,
       brandTreatment,
       iconTint,
+      studioStyle,
+      studioAccent,
     ];
   }
 
@@ -438,6 +458,8 @@ class IconStyle {
       brandPack: result[8] as String?,
       brandTreatment: result[9] as String?,
       iconTint: result[10] as int?,
+      studioStyle: result[11] as String?,
+      studioAccent: result[12] as int?,
     );
   }
 
@@ -460,7 +482,9 @@ class IconStyle {
         _deepEquals(gradientAngle, other.gradientAngle) &&
         _deepEquals(brandPack, other.brandPack) &&
         _deepEquals(brandTreatment, other.brandTreatment) &&
-        _deepEquals(iconTint, other.iconTint);
+        _deepEquals(iconTint, other.iconTint) &&
+        _deepEquals(studioStyle, other.studioStyle) &&
+        _deepEquals(studioAccent, other.studioAccent);
   }
 
   @override
@@ -469,7 +493,7 @@ class IconStyle {
 
   @override
   String toString() {
-    return 'IconStyle(treatment: $treatment, cornerRadius: $cornerRadius, foregroundScale: $foregroundScale, backgroundColor: $backgroundColor, monochromeTint: $monochromeTint, heroPack: $heroPack, backgroundGradientEnd: $backgroundGradientEnd, gradientAngle: $gradientAngle, brandPack: $brandPack, brandTreatment: $brandTreatment, iconTint: $iconTint)';
+    return 'IconStyle(treatment: $treatment, cornerRadius: $cornerRadius, foregroundScale: $foregroundScale, backgroundColor: $backgroundColor, monochromeTint: $monochromeTint, heroPack: $heroPack, backgroundGradientEnd: $backgroundGradientEnd, gradientAngle: $gradientAngle, brandPack: $brandPack, brandTreatment: $brandTreatment, iconTint: $iconTint, studioStyle: $studioStyle, studioAccent: $studioAccent)';
   }
 }
 
@@ -980,7 +1004,11 @@ class WidgetProviderInfo {
 /// well without a picture, and most publishers ship the same generic glyph for
 /// all of them anyway.
 class AppShortcut {
-  AppShortcut({required this.id, required this.label, required this.disabled});
+  AppShortcut({
+    required this.id,
+    required this.label,
+    required this.disabled,
+  });
 
   /// The shortcut id, unique within its publishing package. Opaque to Dart:
   /// it goes back to [LauncherHostApi.launchShortcut] unread, the same
@@ -1000,7 +1028,11 @@ class AppShortcut {
   bool disabled;
 
   List<Object?> _toList() {
-    return <Object?>[id, label, disabled];
+    return <Object?>[
+      id,
+      label,
+      disabled,
+    ];
   }
 
   Object encode() {
@@ -1180,7 +1212,12 @@ class SearchedShortcut {
   bool disabled;
 
   List<Object?> _toList() {
-    return <Object?>[componentKey, id, label, disabled];
+    return <Object?>[
+      componentKey,
+      id,
+      label,
+      disabled,
+    ];
   }
 
   Object encode() {
@@ -1323,13 +1360,11 @@ class LauncherHostApi {
   /// Constructor for [LauncherHostApi]. The [binaryMessenger] named argument is
   /// available for dependency injection. If it is left null, the default
   /// BinaryMessenger will be used which routes to the host platform.
-  LauncherHostApi({
-    BinaryMessenger? binaryMessenger,
-    String messageChannelSuffix = '',
-  }) : pigeonVar_binaryMessenger = binaryMessenger,
-       pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty
-           ? '.$messageChannelSuffix'
-           : '';
+  LauncherHostApi(
+      {BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
+      : pigeonVar_binaryMessenger = binaryMessenger,
+        pigeonVar_messageChannelSuffix =
+            messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
   final BinaryMessenger? pigeonVar_binaryMessenger;
 
   static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
@@ -1360,13 +1395,8 @@ class LauncherHostApi {
   /// [sourceLeft]..[sourceBottom] are the icon's on-screen rect in logical
   /// pixels, so the system can expand the opening app FROM the icon. All null =
   /// no animation origin.
-  Future<void> launchApp(
-    String componentKey,
-    double? sourceLeft,
-    double? sourceTop,
-    double? sourceRight,
-    double? sourceBottom,
-  ) async {
+  Future<void> launchApp(String componentKey, double? sourceLeft,
+      double? sourceTop, double? sourceRight, double? sourceBottom) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.g_launcher.LauncherHostApi.launchApp$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
@@ -1374,9 +1404,14 @@ class LauncherHostApi {
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[componentKey, sourceLeft, sourceTop, sourceRight, sourceBottom],
-    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel
+        .send(<Object?>[
+      componentKey,
+      sourceLeft,
+      sourceTop,
+      sourceRight,
+      sourceBottom
+    ]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     _extractReplyValueOrThrow(
@@ -1394,9 +1429,8 @@ class LauncherHostApi {
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[componentKey],
-    );
+    final Future<Object?> pigeonVar_sendFuture =
+        pigeonVar_channel.send(<Object?>[componentKey]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     _extractReplyValueOrThrow(
@@ -1441,9 +1475,8 @@ class LauncherHostApi {
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[componentKey],
-    );
+    final Future<Object?> pigeonVar_sendFuture =
+        pigeonVar_channel.send(<Object?>[componentKey]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
@@ -1474,9 +1507,8 @@ class LauncherHostApi {
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[themeId, style],
-    );
+    final Future<Object?> pigeonVar_sendFuture =
+        pigeonVar_channel.send(<Object?>[themeId, style]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     _extractReplyValueOrThrow(
@@ -1499,9 +1531,8 @@ class LauncherHostApi {
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[componentKey, sizePx],
-    );
+    final Future<Object?> pigeonVar_sendFuture =
+        pigeonVar_channel.send(<Object?>[componentKey, sizePx]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
@@ -1539,10 +1570,7 @@ class LauncherHostApi {
   /// One entry per key, in order, null where nothing could be drawn, so a fixed
   /// grid can be laid out without matching lengths.
   Future<List<Uint8List?>> previewIcons(
-    List<String> componentKeys,
-    String tintHex,
-    int sizePx,
-  ) async {
+      List<String> componentKeys, String tintHex, int sizePx) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.g_launcher.LauncherHostApi.previewIcons$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
@@ -1550,9 +1578,8 @@ class LauncherHostApi {
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[componentKeys, tintHex, sizePx],
-    );
+    final Future<Object?> pigeonVar_sendFuture =
+        pigeonVar_channel.send(<Object?>[componentKeys, tintHex, sizePx]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
@@ -1602,9 +1629,7 @@ class LauncherHostApi {
   ///
   /// One entry per key, in order, null where nothing could be drawn.
   Future<List<Uint8List?>> previewGeneratedIcons(
-    List<String> componentKeys,
-    int sizePx,
-  ) async {
+      List<String> componentKeys, int sizePx) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.g_launcher.LauncherHostApi.previewGeneratedIcons$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
@@ -1612,9 +1637,8 @@ class LauncherHostApi {
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[componentKeys, sizePx],
-    );
+    final Future<Object?> pigeonVar_sendFuture =
+        pigeonVar_channel.send(<Object?>[componentKeys, sizePx]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
@@ -1643,9 +1667,8 @@ class LauncherHostApi {
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[packageName, sizePx],
-    );
+    final Future<Object?> pigeonVar_sendFuture =
+        pigeonVar_channel.send(<Object?>[packageName, sizePx]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
@@ -1834,9 +1857,8 @@ class LauncherHostApi {
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[limit],
-    );
+    final Future<Object?> pigeonVar_sendFuture =
+        pigeonVar_channel.send(<Object?>[limit]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
@@ -1872,9 +1894,8 @@ class LauncherHostApi {
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[path],
-    );
+    final Future<Object?> pigeonVar_sendFuture =
+        pigeonVar_channel.send(<Object?>[path]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
@@ -1909,15 +1930,8 @@ class LauncherHostApi {
     return pigeonVar_replyValue! as bool;
   }
 
-  Future<bool> setWallpaper(
-    String source,
-    String target,
-    String fit,
-    int letterboxColor,
-    double focalX,
-    double focalY,
-    double zoom,
-  ) async {
+  Future<bool> setWallpaper(String source, String target, String fit,
+      int letterboxColor, double focalX, double focalY, double zoom) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.g_launcher.LauncherHostApi.setWallpaper$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
@@ -1926,8 +1940,7 @@ class LauncherHostApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[source, target, fit, letterboxColor, focalX, focalY, zoom],
-    );
+        <Object?>[source, target, fit, letterboxColor, focalX, focalY, zoom]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
@@ -1967,13 +1980,12 @@ class LauncherHostApi {
   /// tick. Handing it a string it can store verbatim keeps the whole rotation
   /// path free of a second serialisation format.
   Future<void> scheduleWallpaperRotation(
-    int minutes,
-    List<String> sources,
-    bool applyToLock,
-    String fit,
-    int letterboxColor,
-    String framingJson,
-  ) async {
+      int minutes,
+      List<String> sources,
+      bool applyToLock,
+      String fit,
+      int letterboxColor,
+      String framingJson) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.g_launcher.LauncherHostApi.scheduleWallpaperRotation$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
@@ -1981,16 +1993,15 @@ class LauncherHostApi {
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[
-        minutes,
-        sources,
-        applyToLock,
-        fit,
-        letterboxColor,
-        framingJson,
-      ],
-    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel
+        .send(<Object?>[
+      minutes,
+      sources,
+      applyToLock,
+      fit,
+      letterboxColor,
+      framingJson
+    ]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     _extractReplyValueOrThrow(
@@ -2072,9 +2083,8 @@ class LauncherHostApi {
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[action],
-    );
+    final Future<Object?> pigeonVar_sendFuture =
+        pigeonVar_channel.send(<Object?>[action]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
@@ -2168,9 +2178,8 @@ class LauncherHostApi {
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[action],
-    );
+    final Future<Object?> pigeonVar_sendFuture =
+        pigeonVar_channel.send(<Object?>[action]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     _extractReplyValueOrThrow(
@@ -2266,10 +2275,7 @@ class LauncherHostApi {
   /// front. [providerKey] is the flattened ComponentName from
   /// [WidgetProviderInfo.providerKey].
   Future<Uint8List?> getWidgetPreview(
-    String providerKey,
-    int widthPx,
-    int heightPx,
-  ) async {
+      String providerKey, int widthPx, int heightPx) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.g_launcher.LauncherHostApi.getWidgetPreview$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
@@ -2277,9 +2283,8 @@ class LauncherHostApi {
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[providerKey, widthPx, heightPx],
-    );
+    final Future<Object?> pigeonVar_sendFuture =
+        pigeonVar_channel.send(<Object?>[providerKey, widthPx, heightPx]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
@@ -2308,9 +2313,8 @@ class LauncherHostApi {
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[providerKey],
-    );
+    final Future<Object?> pigeonVar_sendFuture =
+        pigeonVar_channel.send(<Object?>[providerKey]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
@@ -2331,9 +2335,8 @@ class LauncherHostApi {
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[widgetId],
-    );
+    final Future<Object?> pigeonVar_sendFuture =
+        pigeonVar_channel.send(<Object?>[widgetId]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     _extractReplyValueOrThrow(
@@ -2346,13 +2349,8 @@ class LauncherHostApi {
   /// Tell the provider its new footprint after a resize, in dp, so its
   /// RemoteViews re-lays-out (a wide clock shows seconds, a tall calendar shows
   /// more rows). Without this the view keeps its placed layout and just scales.
-  Future<void> updateWidgetSize(
-    int widgetId,
-    int minWidthDp,
-    int minHeightDp,
-    int maxWidthDp,
-    int maxHeightDp,
-  ) async {
+  Future<void> updateWidgetSize(int widgetId, int minWidthDp, int minHeightDp,
+      int maxWidthDp, int maxHeightDp) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.g_launcher.LauncherHostApi.updateWidgetSize$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
@@ -2361,8 +2359,7 @@ class LauncherHostApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[widgetId, minWidthDp, minHeightDp, maxWidthDp, maxHeightDp],
-    );
+        <Object?>[widgetId, minWidthDp, minHeightDp, maxWidthDp, maxHeightDp]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     _extractReplyValueOrThrow(
@@ -2415,9 +2412,8 @@ class LauncherHostApi {
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[packageName],
-    );
+    final Future<Object?> pigeonVar_sendFuture =
+        pigeonVar_channel.send(<Object?>[packageName]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     _extractReplyValueOrThrow(
@@ -2450,9 +2446,8 @@ class LauncherHostApi {
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[overrides],
-    );
+    final Future<Object?> pigeonVar_sendFuture =
+        pigeonVar_channel.send(<Object?>[overrides]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     _extractReplyValueOrThrow(
@@ -2501,9 +2496,8 @@ class LauncherHostApi {
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[action, uri, type],
-    );
+    final Future<Object?> pigeonVar_sendFuture =
+        pigeonVar_channel.send(<Object?>[action, uri, type]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
@@ -2569,9 +2563,8 @@ class LauncherHostApi {
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[prompt],
-    );
+    final Future<Object?> pigeonVar_sendFuture =
+        pigeonVar_channel.send(<Object?>[prompt]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
@@ -2661,9 +2654,8 @@ class LauncherHostApi {
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[role],
-    );
+    final Future<Object?> pigeonVar_sendFuture =
+        pigeonVar_channel.send(<Object?>[role]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
@@ -2757,9 +2749,8 @@ class LauncherHostApi {
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[fileName, bytes],
-    );
+    final Future<Object?> pigeonVar_sendFuture =
+        pigeonVar_channel.send(<Object?>[fileName, bytes]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
@@ -2807,9 +2798,8 @@ class LauncherHostApi {
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[documentUri],
-    );
+    final Future<Object?> pigeonVar_sendFuture =
+        pigeonVar_channel.send(<Object?>[documentUri]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
@@ -2830,9 +2820,8 @@ class LauncherHostApi {
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[documentUri],
-    );
+    final Future<Object?> pigeonVar_sendFuture =
+        pigeonVar_channel.send(<Object?>[documentUri]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
@@ -2866,9 +2855,8 @@ class LauncherHostApi {
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[fileName, bytes],
-    );
+    final Future<Object?> pigeonVar_sendFuture =
+        pigeonVar_channel.send(<Object?>[fileName, bytes]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
@@ -2899,9 +2887,8 @@ class LauncherHostApi {
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[componentKey],
-    );
+    final Future<Object?> pigeonVar_sendFuture =
+        pigeonVar_channel.send(<Object?>[componentKey]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
@@ -2923,13 +2910,12 @@ class LauncherHostApi {
   /// longer holds the right to start it. The caller says so rather than
   /// appearing to work.
   Future<bool> launchShortcut(
-    String componentKey,
-    String shortcutId,
-    double? sourceLeft,
-    double? sourceTop,
-    double? sourceRight,
-    double? sourceBottom,
-  ) async {
+      String componentKey,
+      String shortcutId,
+      double? sourceLeft,
+      double? sourceTop,
+      double? sourceRight,
+      double? sourceBottom) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.g_launcher.LauncherHostApi.launchShortcut$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
@@ -2937,16 +2923,15 @@ class LauncherHostApi {
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[
-        componentKey,
-        shortcutId,
-        sourceLeft,
-        sourceTop,
-        sourceRight,
-        sourceBottom,
-      ],
-    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel
+        .send(<Object?>[
+      componentKey,
+      shortcutId,
+      sourceLeft,
+      sourceTop,
+      sourceRight,
+      sourceBottom
+    ]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
@@ -3009,9 +2994,8 @@ class LauncherHostApi {
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[packageName, command],
-    );
+    final Future<Object?> pigeonVar_sendFuture =
+        pigeonVar_channel.send(<Object?>[packageName, command]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
@@ -3064,9 +3048,8 @@ class LauncherHostApi {
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[title, subtitle],
-    );
+    final Future<Object?> pigeonVar_sendFuture =
+        pigeonVar_channel.send(<Object?>[title, subtitle]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
@@ -3087,9 +3070,8 @@ class LauncherHostApi {
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[text],
-    );
+    final Future<Object?> pigeonVar_sendFuture =
+        pigeonVar_channel.send(<Object?>[text]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
@@ -3106,9 +3088,7 @@ class LauncherHostApi {
   /// app by app on each keystroke would be hundreds. Never cached natively,
   /// for the same reason [shortcutsFor] is not: these are the apps' live state.
   Future<List<SearchedShortcut>> searchShortcuts(
-    String query,
-    int limit,
-  ) async {
+      String query, int limit) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.g_launcher.LauncherHostApi.searchShortcuts$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
@@ -3116,9 +3096,8 @@ class LauncherHostApi {
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[query, limit],
-    );
+    final Future<Object?> pigeonVar_sendFuture =
+        pigeonVar_channel.send(<Object?>[query, limit]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
@@ -3141,9 +3120,8 @@ class LauncherHostApi {
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[style],
-    );
+    final Future<Object?> pigeonVar_sendFuture =
+        pigeonVar_channel.send(<Object?>[style]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     _extractReplyValueOrThrow(
@@ -3183,10 +3161,7 @@ class LauncherHostApi {
   /// the cache is keyed by the saved choice, and an unsaved one must not land
   /// in it. Null when nothing could be drawn.
   Future<Uint8List?> previewIconChoice(
-    String componentKey,
-    String choice,
-    int sizePx,
-  ) async {
+      String componentKey, String choice, int sizePx) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.g_launcher.LauncherHostApi.previewIconChoice$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
@@ -3194,9 +3169,8 @@ class LauncherHostApi {
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[componentKey, choice, sizePx],
-    );
+    final Future<Object?> pigeonVar_sendFuture =
+        pigeonVar_channel.send(<Object?>[componentKey, choice, sizePx]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
@@ -3205,6 +3179,30 @@ class LauncherHostApi {
       isNullValid: true,
     );
     return pigeonVar_replyValue as Uint8List?;
+  }
+
+  /// PHASE S. PNG bytes for several apps in the Studio style [styleId],
+  /// before it is applied: the style store's swatches and try-on. Not cached,
+  /// like the other previews. One entry per key, null where nothing drew.
+  Future<List<Uint8List?>> previewStudioIcons(
+      List<String> componentKeys, String styleId, int sizePx) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.g_launcher.LauncherHostApi.previewStudioIcons$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture =
+        pigeonVar_channel.send(<Object?>[componentKeys, styleId, sizePx]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return (pigeonVar_replyValue! as List<Object?>).cast<Uint8List?>();
   }
 }
 
@@ -3222,15 +3220,13 @@ abstract class LauncherFlutterApi {
     BinaryMessenger? binaryMessenger,
     String messageChannelSuffix = '',
   }) {
-    messageChannelSuffix = messageChannelSuffix.isNotEmpty
-        ? '.$messageChannelSuffix'
-        : '';
+    messageChannelSuffix =
+        messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
     {
       final pigeonVar_channel = BasicMessageChannel<Object?>(
-        'dev.flutter.pigeon.g_launcher.LauncherFlutterApi.onAppsChanged$messageChannelSuffix',
-        pigeonChannelCodec,
-        binaryMessenger: binaryMessenger,
-      );
+          'dev.flutter.pigeon.g_launcher.LauncherFlutterApi.onAppsChanged$messageChannelSuffix',
+          pigeonChannelCodec,
+          binaryMessenger: binaryMessenger);
       if (api == null) {
         pigeonVar_channel.setMessageHandler(null);
       } else {
@@ -3244,8 +3240,7 @@ abstract class LauncherFlutterApi {
             return wrapResponse(error: e);
           } catch (e) {
             return wrapResponse(
-              error: PlatformException(code: 'error', message: e.toString()),
-            );
+                error: PlatformException(code: 'error', message: e.toString()));
           }
         });
       }

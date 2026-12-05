@@ -170,22 +170,22 @@ List<SettingsTopic> topicsFor(String query, String Function(String) label) {
 /// burst of keystrokes cost one native call instead of one each.
 final shortcutSearchProvider = FutureProvider.autoDispose
     .family<List<SearchedShortcut>, String>((ref, query) async {
-      final q = query.trim();
-      if (q.length < _minExtraQuery) return const [];
+  final q = query.trim();
+  if (q.length < _minExtraQuery) return const [];
 
-      var disposed = false;
-      ref.onDispose(() => disposed = true);
-      await Future<void>.delayed(const Duration(milliseconds: 160));
-      if (disposed) return const [];
+  var disposed = false;
+  ref.onDispose(() => disposed = true);
+  await Future<void>.delayed(const Duration(milliseconds: 160));
+  if (disposed) return const [];
 
-      try {
-        return await ref
-            .read(launcherHostApiProvider)
-            .searchShortcuts(q, _maxShortcuts * 3);
-      } catch (_) {
-        return const [];
-      }
-    });
+  try {
+    return await ref
+        .read(launcherHostApiProvider)
+        .searchShortcuts(q, _maxShortcuts * 3);
+  } catch (_) {
+    return const [];
+  }
+});
 
 /// Contacts matching [query], when the person has turned contacts on and the
 /// permission is held. PHASE 9.
@@ -195,16 +195,16 @@ final shortcutSearchProvider = FutureProvider.autoDispose
 /// short pause as shortcuts, so a burst of keystrokes is one query.
 final contactSearchProvider = FutureProvider.autoDispose
     .family<List<ContactHit>, ({String query, bool on})>((ref, key) async {
-      final q = key.query.trim();
-      if (!key.on || q.length < _minExtraQuery) return const [];
-      if (!await ref.watch(contactsGrantedProvider.future)) return const [];
+  final q = key.query.trim();
+  if (!key.on || q.length < _minExtraQuery) return const [];
+  if (!await ref.watch(contactsGrantedProvider.future)) return const [];
 
-      var disposed = false;
-      ref.onDispose(() => disposed = true);
-      await Future<void>.delayed(const Duration(milliseconds: 160));
-      if (disposed) return const [];
-      return searchContacts(q, limit: _maxContacts);
-    });
+  var disposed = false;
+  ref.onDispose(() => disposed = true);
+  await Future<void>.delayed(const Duration(milliseconds: 160));
+  if (disposed) return const [];
+  return searchContacts(q, limit: _maxContacts);
+});
 
 /// Most contact rows shown at once.
 const _maxContacts = 3;
@@ -258,14 +258,12 @@ class UnifiedExtraRows extends ConsumerWidget {
       for (final a in ref.watch(shellAppsProvider(theme))) a.componentKey: a,
     };
     final shortcuts = [
-      for (final s
-          in ref.watch(shortcutSearchProvider(q)).asData?.value ??
-              const <SearchedShortcut>[])
+      for (final s in ref.watch(shortcutSearchProvider(q)).asData?.value ??
+          const <SearchedShortcut>[])
         if (visible[s.componentKey] case final app?) (shortcut: s, app: app),
     ].take(_maxShortcuts).toList();
 
-    final contacts =
-        ref
+    final contacts = ref
             .watch(
               contactSearchProvider((
                 query: q,
@@ -280,8 +278,7 @@ class UnifiedExtraRows extends ConsumerWidget {
     // Only when Settings will show something for it: a row that opens an
     // empty page is a dead end, and "wifi" matches nothing of the launcher's
     // own while matching Android's Wi-Fi page above.
-    final showSettings =
-        q.length >= _minExtraQuery &&
+    final showSettings = q.length >= _minExtraQuery &&
         settingsMatchCount(context, ref, theme, q) > 0;
 
     if (hits.isEmpty &&

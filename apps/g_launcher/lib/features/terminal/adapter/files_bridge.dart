@@ -89,19 +89,19 @@ class FilesBridge {
       _mutate('create', <String, Object?>{'segments': _segments(path)});
 
   Future<TermOutcome> delete(TermPath path, bool recursive) => _mutate(
-    'delete',
-    <String, Object?>{'segments': _segments(path), 'recursive': recursive},
-  );
+        'delete',
+        <String, Object?>{'segments': _segments(path), 'recursive': recursive},
+      );
 
   Future<TermOutcome> copy(TermPath from, TermPath to) => _mutate(
-    'copy',
-    <String, Object?>{'from': _segments(from), 'to': _segments(to)},
-  );
+        'copy',
+        <String, Object?>{'from': _segments(from), 'to': _segments(to)},
+      );
 
   Future<TermOutcome> move(TermPath from, TermPath to) => _mutate(
-    'move',
-    <String, Object?>{'from': _segments(from), 'to': _segments(to)},
-  );
+        'move',
+        <String, Object?>{'from': _segments(from), 'to': _segments(to)},
+      );
 
   Future<TermOutcome> open(TermPath path) =>
       _mutate('open', <String, Object?>{'segments': _segments(path)});

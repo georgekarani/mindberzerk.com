@@ -86,11 +86,11 @@ class FolderSuggestion {
 
   @override
   int get hashCode => Object.hash(
-    id,
-    name,
-    kind,
-    const ListEquality<String>().hash(componentKeys),
-  );
+        id,
+        name,
+        kind,
+        const ListEquality<String>().hash(componentKeys),
+      );
 }
 
 class FolderSuggestions {
@@ -407,8 +407,8 @@ class FolderSuggestions {
   /// Let a dismissed group be offered again — for a "reset suggestions" row.
   static LauncherPrefs clearDismissals(LauncherPrefs p) =>
       p.dismissedSuggestions.isEmpty
-      ? p
-      : p.copyWith(dismissedSuggestions: const {});
+          ? p
+          : p.copyWith(dismissedSuggestions: const {});
 
   /// The vendor segment of a package name: `com.google.android.youtube` →
   /// `google`. Null when the package has no usable vendor segment, or when it

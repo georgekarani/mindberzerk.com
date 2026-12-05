@@ -104,8 +104,7 @@ List<Widget> systemSection(
             accent: true,
             title: context.t('settings.language.title'),
             keepSubtitle: true,
-            subtitle:
-                ref.watch(i18nProvider).selectedLocale?.nativeName ??
+            subtitle: ref.watch(i18nProvider).selectedLocale?.nativeName ??
                 context.t('settings.language.system'),
             trailing: const Chevron(),
             onTap: () => Navigator.of(context).push(
@@ -328,45 +327,45 @@ class _UpdateRow extends ConsumerWidget {
       VoidCallback? tap,
     ) = switch (update.status) {
       UpdateStatus.checking => (
-        check,
-        context.t('settings.update.checking'),
-        null,
-        null,
-      ),
+          check,
+          context.t('settings.update.checking'),
+          null,
+          null,
+        ),
       UpdateStatus.available => (
-        check,
-        context.t('settings.update.available'),
-        context.t('settings.download'),
-        notifier.startDownload,
-      ),
+          check,
+          context.t('settings.update.available'),
+          context.t('settings.download'),
+          notifier.startDownload,
+        ),
       UpdateStatus.downloading => (
-        context.t('settings.update.downloading'),
-        context.t('settings.update.keepUsing'),
-        null,
-        null,
-      ),
+          context.t('settings.update.downloading'),
+          context.t('settings.update.keepUsing'),
+          null,
+          null,
+        ),
       UpdateStatus.readyToInstall => (
-        context.t('settings.update.readyRow'),
-        context.t('settings.update.willReload'),
-        context.t('settings.update.restart'),
-        () => confirmUpdateRestart(context, notifier),
-      ),
+          context.t('settings.update.readyRow'),
+          context.t('settings.update.willReload'),
+          context.t('settings.update.restart'),
+          () => confirmUpdateRestart(context, notifier),
+        ),
       // NOT AN ERROR, AND NOT TAPPABLE. Play will not talk to a sideloaded or
       // debug build, which is the permanent condition of every test device and
       // of a de-Googled ROM. A retry button here would fail identically every
       // time it was pressed.
       UpdateStatus.unavailable => (
-        check,
-        context.t('settings.update.unavailable'),
-        null,
-        null,
-      ),
+          check,
+          context.t('settings.update.unavailable'),
+          null,
+          null,
+        ),
       UpdateStatus.upToDate => (
-        check,
-        _checkedAgo(context, update.lastCheckedAt),
-        context.t('settings.update.upToDate'),
-        notifier.check,
-      ),
+          check,
+          _checkedAgo(context, update.lastCheckedAt),
+          context.t('settings.update.upToDate'),
+          notifier.check,
+        ),
       UpdateStatus.unknown => (check, null, null, notifier.check),
     };
 

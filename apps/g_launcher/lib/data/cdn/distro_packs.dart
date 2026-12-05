@@ -143,14 +143,15 @@ class DistroPackState {
     String? label,
     int? done,
     int? total,
-  }) => DistroPackState(
-    themeId: themeId ?? this.themeId,
-    phase: phase ?? this.phase,
-    themeReady: themeReady ?? this.themeReady,
-    label: label ?? this.label,
-    done: done ?? this.done,
-    total: total ?? this.total,
-  );
+  }) =>
+      DistroPackState(
+        themeId: themeId ?? this.themeId,
+        phase: phase ?? this.phase,
+        themeReady: themeReady ?? this.themeReady,
+        label: label ?? this.label,
+        done: done ?? this.done,
+        total: total ?? this.total,
+      );
 }
 
 class DistroPacks extends Notifier<DistroPackState> {

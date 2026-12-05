@@ -139,9 +139,8 @@ class LaunchCommand extends TermCommand {
   @override
   Future<TermResult> run(TermInvocation inv) async {
     // `am start firefox` is the same verb with the shape Android users know.
-    final List<String> words = inv.positionals
-        .where((String w) => w != 'start')
-        .toList();
+    final List<String> words =
+        inv.positionals.where((String w) => w != 'start').toList();
     if (words.isEmpty) return missing('an app name');
 
     final TermApp? app = await inv.context.vfs.appNamed(words.join(' '));

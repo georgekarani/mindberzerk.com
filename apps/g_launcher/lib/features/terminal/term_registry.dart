@@ -18,10 +18,10 @@ import 'term_parse.dart';
 
 class TermRegistry {
   TermRegistry(List<TermCommand> commands)
-    : _byName = <String, TermCommand>{
-        for (final TermCommand c in commands) c.name: c,
-      },
-      _ordered = List<TermCommand>.unmodifiable(commands);
+      : _byName = <String, TermCommand>{
+          for (final TermCommand c in commands) c.name: c,
+        },
+        _ordered = List<TermCommand>.unmodifiable(commands);
 
   static final TermRegistry instance = TermRegistry(_builtins);
 

@@ -136,5 +136,5 @@ class PendingAppsNotifier extends AsyncNotifier<Map<String, PendingApp>> {
 
 final pendingAppsProvider =
     AsyncNotifierProvider<PendingAppsNotifier, Map<String, PendingApp>>(
-      PendingAppsNotifier.new,
-    );
+  PendingAppsNotifier.new,
+);

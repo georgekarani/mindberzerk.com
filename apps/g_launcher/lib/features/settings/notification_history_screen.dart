@@ -84,9 +84,7 @@ class NotificationHistoryScreen extends ConsumerWidget {
                       ? null
                       : () {
                           HapticFeedback.selectionClick();
-                          ref
-                              .read(launcherHostApiProvider)
-                              .launchApp(
+                          ref.read(launcherHostApiProvider).launchApp(
                                 app.componentKey,
                                 null,
                                 null,

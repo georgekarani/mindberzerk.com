@@ -436,8 +436,7 @@ class _DrawerPagerState extends State<DrawerPager> {
         // ones that will read it.
         _lastWidth = constraints.maxWidth;
 
-        final tileW =
-            (constraints.maxWidth -
+        final tileW = (constraints.maxWidth -
                 hPad * 2 -
                 crossGap * (widget.columns - 1)) /
             widget.columns;
@@ -469,9 +468,9 @@ class _DrawerPagerState extends State<DrawerPager> {
             );
 
         int pagesFor(int rows) => math.max(
-          1,
-          (widget.itemCount / math.max(1, rows * widget.columns)).ceil(),
-        );
+              1,
+              (widget.itemCount / math.max(1, rows * widget.columns)).ceil(),
+            );
 
         var strip = DrawerPager.dotsStripFor(withAdd: widget.onAddPage != null);
         var rows = deriveRows(strip);

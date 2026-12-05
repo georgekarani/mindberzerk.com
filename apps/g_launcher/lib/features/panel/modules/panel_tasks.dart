@@ -135,32 +135,32 @@ class PanelTaskStrip extends ConsumerWidget {
     double icon,
   ) {
     Widget button(String k) => _TaskReorderTarget(
-      componentKey: k,
-      taskKeys: taskKeys,
-      theme: theme,
-      vertical: vertical,
-      child: _TaskButton(
-        vertical: vertical,
-        icon: icon,
-        entry: byKey[k]!,
-        onTap: () {
-          ref.read(appListProvider.notifier).launch(byKey[k]!);
-          ref.read(usageProvider.notifier).record(k);
-        },
-      ),
-    );
+          componentKey: k,
+          taskKeys: taskKeys,
+          theme: theme,
+          vertical: vertical,
+          child: _TaskButton(
+            vertical: vertical,
+            icon: icon,
+            entry: byKey[k]!,
+            onTap: () {
+              ref.read(appListProvider.notifier).launch(byKey[k]!);
+              ref.read(usageProvider.notifier).record(k);
+            },
+          ),
+        );
 
     ListView list(Widget Function(int i, String k) wrap) => ListView(
-      scrollDirection: vertical ? Axis.vertical : Axis.horizontal,
-      // Hugs its icons, so a bar can place it without a flex: inside an
-      // Expanded it still fills, inside a capped box it is exactly as wide
-      // as its apps. A handful of icons makes the cost of shrink-wrapping
-      // negligible.
-      shrinkWrap: true,
-      children: [
-        for (var i = 0; i < taskKeys.length; i++) wrap(i, taskKeys[i]),
-      ],
-    );
+          scrollDirection: vertical ? Axis.vertical : Axis.horizontal,
+          // Hugs its icons, so a bar can place it without a flex: inside an
+          // Expanded it still fills, inside a capped box it is exactly as wide
+          // as its apps. A handful of icons makes the cost of shrink-wrapping
+          // negligible.
+          shrinkWrap: true,
+          children: [
+            for (var i = 0; i < taskKeys.length; i++) wrap(i, taskKeys[i]),
+          ],
+        );
 
     // ─── THE SAME MOTION EVERY DOCK GETS ──────────────────────────────
     //
@@ -328,9 +328,7 @@ class _TaskReorderTarget extends ConsumerWidget {
               : local.dx > box.size.width / 2;
         }
         HapticFeedback.selectionClick();
-        ref
-            .read(prefsProvider(theme.spec.id).notifier)
-            .edit(
+        ref.read(prefsProvider(theme.spec.id).notifier).edit(
               (p) => HomeLayout.reorderDockKeys(
                 HomeLayout.adoptDock(p, taskKeys),
                 moved,

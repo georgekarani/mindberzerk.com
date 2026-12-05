@@ -41,9 +41,8 @@ List<Widget> desktopSection(
   ref.read(launcherHostApiProvider);
 
   // "Top bar" on the top edge, "Panel" on any other. See the Top bar group.
-  final panelWord = theme.panelSide == TopBarSide.top
-      ? 'settings.topBar'
-      : 'settings.panel';
+  final panelWord =
+      theme.panelSide == TopBarSide.top ? 'settings.topBar' : 'settings.panel';
 
   // A section page folds Motion and Modules into one row each; search and
   // the legacy page keep every row flat.
@@ -553,14 +552,14 @@ List<Widget> desktopSection(
             onTap: !theme.hasWorkspaces.available
                 ? null
                 : () => showStepperSheet(
-                    context,
-                    title: context.t('settings.workspaces'),
-                    value: workspaces,
-                    min: WorkspaceCount.min,
-                    max: WorkspaceCount.max,
-                    onChanged: (v) =>
-                        ref.read(workspaceCountProvider.notifier).set(v),
-                  ),
+                      context,
+                      title: context.t('settings.workspaces'),
+                      value: workspaces,
+                      min: WorkspaceCount.min,
+                      max: WorkspaceCount.max,
+                      onChanged: (v) =>
+                          ref.read(workspaceCountProvider.notifier).set(v),
+                    ),
           ),
         ),
         // ─── ONE PAGE INDICATOR SWITCH, EVERY DISTRO (PHASE 9) ────────────
@@ -700,9 +699,8 @@ List<FilterRow> _moduleRows(
           SettingsToggleRow(
             icon: panelModuleIcon(m),
             title: panelModuleLabel(context, m),
-            subtitle: theme.statusBar
-                ? context.t('settings.alsoInStatusBar')
-                : null,
+            subtitle:
+                theme.statusBar ? context.t('settings.alsoInStatusBar') : null,
             value: currentPanelItems(theme).any((e) => e.kind == m),
             onChanged: (v) => setPanelModuleEnabled(ref, theme, m, enabled: v),
           ),

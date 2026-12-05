@@ -3,6 +3,7 @@ package com.mindhunter.g_launcher.icons
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Color
 import android.graphics.drawable.BitmapDrawable
 import android.util.LruCache
 import com.mindhunter.g_launcher.apps.AppRepository
@@ -735,6 +736,10 @@ class IconCache(
         renderWebApp(componentKey, sizePx)
             ?: renderIconPack(componentKey, sizePx)
             ?: renderHero(componentKey, sizePx)
+            // A Studio style replaces the three tiers below with one look, but
+            // keeps their glyphs. Hero and Play packs stay above it: they are
+            // finished art the person chose, and applying a style clears them.
+            ?: StudioStyles.byId(style.studioStyle)?.let { renderStudio(componentKey, sizePx, it, style) }
             ?: renderBrand(componentKey, sizePx)
             // PHASE L4. Below every layer that identifies the APP, above the
             // one that identifies nothing. See CategoryIndex.
@@ -775,6 +780,10 @@ class IconCache(
      * for, and tinting a photo they picked would undo the point of picking it.
      */
     private fun applyTint(bitmap: Bitmap): Bitmap {
+        // A Studio style is a colour design of its own (Neon's glow, Pastel's
+        // plates), and recolouring it in one tint would turn every style into
+        // the same flat shade. The tint returns when the style is removed.
+        if (StudioStyles.byId(style.studioStyle) != null) return bitmap
         val tint = style.iconTint ?: return bitmap
         val out = renderer.tinted(bitmap, tint)
         bitmap.recycle()
@@ -829,6 +838,79 @@ class IconCache(
         )
     }
 
+    /**
+     * [componentKey] in a Studio style. The glyph comes from the same tiers the
+     * plain chain would use (brand paths, then category paths, then the app's
+     * own art), so a style changes how icons look and never which app an icon
+     * says it is.
+     */
+    private fun renderStudio(
+        componentKey: String,
+        sizePx: Int,
+        recipe: StudioRecipe,
+        base: IconStyle,
+    ): Bitmap? {
+        val icon = runCatching { extractor.extract(componentKey) }.getOrNull()
+        val glyph = studioPaths(componentKey)
+            ?: icon?.let {
+                if (it.isAdaptive) {
+                    (it.monochrome ?: it.foreground)?.let { d -> StudioGlyph.Silhouette(d) }
+                } else {
+                    it.foreground?.let { d -> StudioGlyph.Artwork(d) }
+                }
+            }
+            ?: return null
+        val fallback = base.studioAccent ?: Color.GRAY
+        return StudioRenderer.render(
+            recipe = recipe,
+            glyph = glyph,
+            base = base,
+            appColor = StudioRenderer.appColorOf(icon, fallback),
+            accent = fallback,
+            sizePx = sizePx,
+            seed = componentKey.hashCode(),
+            renderer = renderer,
+        )
+    }
+
+    /** The brand pack's drawing for the app, else for its kind of app. */
+    private fun studioPaths(componentKey: String): StudioGlyph? {
+        val glyph = brands.resolve(componentKey)
+            ?: ComponentKey.parse(componentKey)?.packageName
+                ?.let { CategoryIndex.bucketFor(it) }
+                ?.let { brands.resolveCategory(it.key) }
+            ?: return null
+        val paths = brands.parsePaths(glyph)
+        if (paths.isEmpty()) return null
+        return StudioGlyph.Paths(paths, brands.viewBox, brands.stroked, brands.strokeWidth)
+    }
+
+    /**
+     * Several apps in [styleId], before it is applied: the store's swatches
+     * and try-on strip. Uncached for the reason [previewGenerated] is: the
+     * cache is keyed by the APPLIED style.
+     */
+    fun previewStudio(
+        componentKeys: List<String>,
+        styleId: String,
+        sizePx: Int,
+        callback: (List<ByteArray?>) -> Unit,
+    ) {
+        io.execute {
+            val recipe = StudioStyles.byId(styleId)
+            val out = componentKeys.map { key ->
+                runCatching {
+                    val bitmap = (if (recipe != null) renderStudio(key, sizePx, recipe, style) else null)
+                        ?: return@runCatching null
+                    val bytes = bitmap.toPngBytes()
+                    bitmap.recycle()
+                    bytes
+                }.getOrNull()
+            }
+            callback(out)
+        }
+    }
+
     private fun renderGenerated(componentKey: String, sizePx: Int): Bitmap? {
         val icon = extractor.extract(componentKey) ?: return null
         return renderer.render(icon, style, sizePx)
@@ -879,5 +961,6 @@ class IconCache(
     private fun IconStyle.fingerprint(): String =
         "${treatment.name}:$cornerRadius:$foregroundScale:$backgroundColor:" +
             "$monochromeTint:$heroPack:$backgroundGradientEnd:$gradientAngle:" +
-            "$brandPack:${brandTreatment.name}:tint3-$iconTint"
+            "$brandPack:${brandTreatment.name}:tint3-$iconTint:" +
+            "studio1-$studioStyle-$studioAccent"
 }

@@ -116,28 +116,34 @@ enum DeviceCategory {
   /// category arrives with its own vocabulary instead of needing a second edit
   /// somewhere else.
   List<String> get keywords => switch (this) {
-    DeviceCategory.network => const [
-      'wifi',
-      'wi-fi',
-      'internet',
-      'data',
-      'speed',
-      'mobile',
-    ],
-    DeviceCategory.power => const [
-      'battery',
-      'charge',
-      'charging',
-      'temperature',
-      'thermal',
-    ],
-    // 'memory' LEFT THIS LIST. It was here because storage was the only
-    // place a search for it could land, and that stopped being true the
-    // moment there was a Memory page. A word that matches two categories
-    // makes the search useless for both.
-    DeviceCategory.storage => const ['space', 'free', 'disk', 'full'],
-    DeviceCategory.memory => const ['ram', 'memory', 'slow', 'apps', 'usage'],
-  };
+        DeviceCategory.network => const [
+            'wifi',
+            'wi-fi',
+            'internet',
+            'data',
+            'speed',
+            'mobile',
+          ],
+        DeviceCategory.power => const [
+            'battery',
+            'charge',
+            'charging',
+            'temperature',
+            'thermal',
+          ],
+        // 'memory' LEFT THIS LIST. It was here because storage was the only
+        // place a search for it could land, and that stopped being true the
+        // moment there was a Memory page. A word that matches two categories
+        // makes the search useless for both.
+        DeviceCategory.storage => const ['space', 'free', 'disk', 'full'],
+        DeviceCategory.memory => const [
+            'ram',
+            'memory',
+            'slow',
+            'apps',
+            'usage'
+          ],
+      };
 
   /// The one figure worth putting on the landing row.
   ///
@@ -153,23 +159,22 @@ enum DeviceCategory {
     if (s == null) return null;
     return switch (this) {
       DeviceCategory.network => switch (s.transport) {
-        'wifi' => tr('settings.wiFi'),
-        'cellular' => tr('settings.mobile'),
-        'ethernet' => tr('settings.ethernet'),
-        'vpn' => 'VPN',
-        'none' => tr('settings.offline'),
-        _ => null,
-      },
+          'wifi' => tr('settings.wiFi'),
+          'cellular' => tr('settings.mobile'),
+          'ethernet' => tr('settings.ethernet'),
+          'vpn' => 'VPN',
+          'none' => tr('settings.offline'),
+          _ => null,
+        },
       DeviceCategory.power =>
         s.batteryPercent == null ? null : '${s.batteryPercent}%',
       // FREE, not used. Same call the Storage page's headline makes, and the
       // two must agree: a landing row saying one thing and the page it opens
       // saying another is the sort of small disagreement that costs trust in
       // every other number on the screen.
-      DeviceCategory.storage =>
-        s.hasStorage
-            ? '${SystemStats.bytes(s.storageTotalBytes! - s.storageUsedBytes!)} free'
-            : null,
+      DeviceCategory.storage => s.hasStorage
+          ? '${SystemStats.bytes(s.storageTotalBytes! - s.storageUsedBytes!)} free'
+          : null,
       // USED of total, not free, which is the opposite of the choice storage
       // makes directly above and is deliberate. Free space is a budget you
       // spend; free RAM is not, because an operating system that leaves memory
@@ -181,11 +186,11 @@ enum DeviceCategory {
   }
 
   Widget get page => switch (this) {
-    DeviceCategory.network => const NetworkPage(),
-    DeviceCategory.power => const PowerPage(),
-    DeviceCategory.storage => const StoragePage(),
-    DeviceCategory.memory => const MemoryPage(),
-  };
+        DeviceCategory.network => const NetworkPage(),
+        DeviceCategory.power => const PowerPage(),
+        DeviceCategory.storage => const StoragePage(),
+        DeviceCategory.memory => const MemoryPage(),
+      };
 }
 
 // ─── network ─────────────────────────────────────────────────────────────────
@@ -253,12 +258,12 @@ class NetworkPage extends ConsumerWidget {
   }
 
   static String _transportLabel(String t) => switch (t) {
-    'wifi' => tr('settings.wiFi'),
-    'cellular' => tr('settings.mobileData'),
-    'ethernet' => tr('settings.ethernet'),
-    'vpn' => 'VPN',
-    _ => tr('settings.offline'),
-  };
+        'wifi' => tr('settings.wiFi'),
+        'cellular' => tr('settings.mobileData'),
+        'ethernet' => tr('settings.ethernet'),
+        'vpn' => 'VPN',
+        _ => tr('settings.offline'),
+      };
 }
 
 // ─── power ───────────────────────────────────────────────────────────────────
@@ -316,12 +321,10 @@ class _PowerPageState extends ConsumerState<PowerPage> {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final day = _selected ?? today;
-    final week = history.hasValue
-        ? notifier.dailyUsage()
-        : const <BatteryDay>[];
-    final samples = history.hasValue
-        ? notifier.samplesOn(day)
-        : const <BatterySample>[];
+    final week =
+        history.hasValue ? notifier.dailyUsage() : const <BatteryDay>[];
+    final samples =
+        history.hasValue ? notifier.samplesOn(day) : const <BatterySample>[];
     final usedToday = week.isEmpty ? null : week.last.dischargePercent;
 
     return _DevicePage(
@@ -527,15 +530,15 @@ class _DayStrip extends StatelessWidget {
 /// page importing a desklet would make the desklet layer a dependency of the
 /// chrome layer. If a third caller appears, lift it into system_stats.
 String? thermalLabel(int? v) => switch (v) {
-  0 => tr('settings.nominal'),
-  1 => tr('settings.light'),
-  2 => tr('settings.moderate'),
-  3 => tr('settings.severe'),
-  4 => tr('settings.critical'),
-  5 => tr('settings.emergency'),
-  6 => tr('settings.shutdown'),
-  _ => null,
-};
+      0 => tr('settings.nominal'),
+      1 => tr('settings.light'),
+      2 => tr('settings.moderate'),
+      3 => tr('settings.severe'),
+      4 => tr('settings.critical'),
+      5 => tr('settings.emergency'),
+      6 => tr('settings.shutdown'),
+      _ => null,
+    };
 
 // ─── storage ─────────────────────────────────────────────────────────────────
 

@@ -82,5 +82,5 @@ class RecentSearchesNotifier extends AsyncNotifier<List<String>> {
 /// Global recent search terms, most-recent-first. Empty before any search.
 final recentSearchesProvider =
     AsyncNotifierProvider<RecentSearchesNotifier, List<String>>(
-      RecentSearchesNotifier.new,
-    );
+  RecentSearchesNotifier.new,
+);

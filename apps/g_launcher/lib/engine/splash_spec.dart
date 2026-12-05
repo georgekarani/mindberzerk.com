@@ -72,16 +72,16 @@ enum SplashStyle {
   none;
 
   static SplashStyle parse(String? raw) => switch (raw) {
-    'dots' => SplashStyle.dots,
-    'bar' => SplashStyle.bar,
-    'spinner' => SplashStyle.spinner,
-    'text' => SplashStyle.text,
-    'hello' => SplashStyle.hello,
-    'none' => SplashStyle.none,
-    // Unknown style from a newer CDN theme degrades to the safe middle
-    // rather than throwing. Same contract as BootLineKind.parse.
-    _ => SplashStyle.spinner,
-  };
+        'dots' => SplashStyle.dots,
+        'bar' => SplashStyle.bar,
+        'spinner' => SplashStyle.spinner,
+        'text' => SplashStyle.text,
+        'hello' => SplashStyle.hello,
+        'none' => SplashStyle.none,
+        // Unknown style from a newer CDN theme degrades to the safe middle
+        // rather than throwing. Same contract as BootLineKind.parse.
+        _ => SplashStyle.spinner,
+      };
 }
 
 /// What paints behind everything else.
@@ -164,10 +164,10 @@ enum SplashDecorKind {
   stars;
 
   static SplashDecorKind? parse(String? raw) => switch (raw) {
-    'grid' => SplashDecorKind.grid,
-    'stars' => SplashDecorKind.stars,
-    _ => null,
-  };
+        'grid' => SplashDecorKind.grid,
+        'stars' => SplashDecorKind.stars,
+        _ => null,
+      };
 }
 
 class SplashDecor {
@@ -260,12 +260,12 @@ enum SplashIndicatorKind {
   none;
 
   static SplashIndicatorKind? parse(String? raw) => switch (raw) {
-    'dots' => SplashIndicatorKind.dots,
-    'bar' => SplashIndicatorKind.bar,
-    'spinner' => SplashIndicatorKind.spinner,
-    'none' => SplashIndicatorKind.none,
-    _ => null,
-  };
+        'dots' => SplashIndicatorKind.dots,
+        'bar' => SplashIndicatorKind.bar,
+        'spinner' => SplashIndicatorKind.spinner,
+        'none' => SplashIndicatorKind.none,
+        _ => null,
+      };
 }
 
 class SplashIndicator {
@@ -483,8 +483,8 @@ class SplashSpec {
     this.wordmark,
     this.console,
   }) : durationMs = durationMs < minDurationMs
-           ? minDurationMs
-           : (durationMs > maxDurationMs ? maxDurationMs : durationMs);
+            ? minDurationMs
+            : (durationMs > maxDurationMs ? maxDurationMs : durationMs);
 
   /// Long enough to read as intentional, short enough not to be a tax on every
   /// theme switch. The plan's 800ms–1.5s, enforced rather than documented:
@@ -558,23 +558,23 @@ class SplashSpec {
   /// [BootSpec.defaultForShell] follows, and for the same reason: keying on
   /// `theme.id == 'fedora'` is exactly the trap ThemeSpec exists to avoid.
   static SplashSpec defaultForShell(ShellKind shell) => switch (shell) {
-    // Plymouth: logo, pulsing dots underneath.
-    ShellKind.gnome => const SplashSpec(style: SplashStyle.dots),
-    // KDE's splash is a logo over a progress bar.
-    ShellKind.plasma => const SplashSpec(style: SplashStyle.bar),
-    // A tiling WM has no splash. Bare text is the honest version.
-    ShellKind.tiling => const SplashSpec(
-      style: SplashStyle.text,
-      durationMs: 600,
-    ),
-    // The terminal boots into a terminal.
-    ShellKind.tui => const SplashSpec(style: SplashStyle.none),
-    // A Mac boots to a mark over a thin determinate progress bar — the same
-    // shape as KDE's, which is why `bar` already covers it. The MARK itself
-    // is the theme's own logo, and the bundled Aqua theme deliberately
-    // ships none (see its theme.json), so this renders logo-less.
-    ShellKind.aqua => const SplashSpec(style: SplashStyle.bar),
-  };
+        // Plymouth: logo, pulsing dots underneath.
+        ShellKind.gnome => const SplashSpec(style: SplashStyle.dots),
+        // KDE's splash is a logo over a progress bar.
+        ShellKind.plasma => const SplashSpec(style: SplashStyle.bar),
+        // A tiling WM has no splash. Bare text is the honest version.
+        ShellKind.tiling => const SplashSpec(
+            style: SplashStyle.text,
+            durationMs: 600,
+          ),
+        // The terminal boots into a terminal.
+        ShellKind.tui => const SplashSpec(style: SplashStyle.none),
+        // A Mac boots to a mark over a thin determinate progress bar — the same
+        // shape as KDE's, which is why `bar` already covers it. The MARK itself
+        // is the theme's own logo, and the bundled Aqua theme deliberately
+        // ships none (see its theme.json), so this renders logo-less.
+        ShellKind.aqua => const SplashSpec(style: SplashStyle.bar),
+      };
 
   @override
   bool operator ==(Object other) =>
@@ -595,20 +595,20 @@ class SplashSpec {
 
   @override
   int get hashCode => Object.hash(
-    style,
-    logo,
-    durationMs,
-    background,
-    decor,
-    ring,
-    logoGlow,
-    logoSize,
-    gap,
-    indicator,
-    caption,
-    wordmark,
-    console,
-  );
+        style,
+        logo,
+        durationMs,
+        background,
+        decor,
+        ring,
+        logoGlow,
+        logoSize,
+        gap,
+        indicator,
+        caption,
+        wordmark,
+        console,
+      );
 }
 
 /// Every colour in a JSON list that parses; the rest are dropped.

@@ -8,6 +8,7 @@ import 'package:g_account/g_account.dart';
 // The cycle with terminal_entitlement.dart is deliberate and harmless: it reads
 // this file's providers, this file reads its sku constant, and Dart resolves
 // both lazily. boot_spec.dart and theme_spec.dart already pair the same way.
+import '../../features/icons/studio_styles.dart' show kIconsStudioSku;
 import '../../features/terminal/terminal_entitlement.dart';
 import '../../platform/pack_api.g.dart';
 import '../cdn/pack_repository.dart';
@@ -94,6 +95,9 @@ final productSkusProvider = Provider<String>((ref) {
     // A second feature product goes here too. A second product that unlocks a
     // PACK does not: that is an index entitlement.
     kTerminalProSku,
+    // Studio styles: a feature product like Terminal Pro, drawn natively from
+    // recipes rather than downloaded, so the index cannot name it either.
+    kIconsStudioSku,
   };
 
   final sorted = skus.toList()..sort();

@@ -63,6 +63,7 @@ class LauncherPrefs {
     this.wallpaperFollowsPages,
     this.edgeHandleSide,
     this.iconTint,
+    this.iconStudioStyle,
     this.edgeHandlePosition,
     this.edgeHandleVisible,
     this.topBar,
@@ -233,6 +234,11 @@ class LauncherPrefs {
   /// The person's icon tint on this distro: 'accent', 'wallpaper', or null
   /// for none. Resolved to a colour by EffectiveTheme. PHASE 9.
   final String? iconTint;
+
+  /// The Studio icon style worn on this distro (`glass`, `neon`, ...), or null
+  /// for the distro's own look. Per distro, like the line pack it draws over.
+  /// Paid styles are checked when chosen; see `StudioStyleCatalog`. PHASE S.
+  final String? iconStudioStyle;
 
   /// Which third of the edge the handle sits in: `top`, `middle` or `bottom`.
   /// Null is middle.
@@ -1198,6 +1204,7 @@ class LauncherPrefs {
     bool? wallpaperFollowsPages,
     String? edgeHandleSide,
     String? iconTint,
+    String? iconStudioStyle,
     String? edgeHandlePosition,
     bool? edgeHandleVisible,
     bool? topBar,
@@ -1301,6 +1308,7 @@ class LauncherPrefs {
           wallpaperFollowsPages ?? this.wallpaperFollowsPages,
       edgeHandleSide: edgeHandleSide ?? this.edgeHandleSide,
       iconTint: iconTint ?? this.iconTint,
+      iconStudioStyle: iconStudioStyle ?? this.iconStudioStyle,
       edgeHandlePosition: edgeHandlePosition ?? this.edgeHandlePosition,
       edgeHandleVisible: edgeHandleVisible ?? this.edgeHandleVisible,
       topBar: topBar ?? this.topBar,
@@ -1409,6 +1417,7 @@ class LauncherPrefs {
     bool wallpaperFollowsPages = false,
     bool edgeHandleSide = false,
     bool iconTint = false,
+    bool iconStudioStyle = false,
     bool edgeHandlePosition = false,
     bool edgeHandleVisible = false,
     bool topBar = false,
@@ -1489,11 +1498,11 @@ class LauncherPrefs {
       dockPress: dockPress ? null : this.dockPress,
       dockEntrance: dockEntrance ? null : this.dockEntrance,
       launchAnimation: launchAnimation ? null : this.launchAnimation,
-      wallpaperFollowsPages: wallpaperFollowsPages
-          ? null
-          : this.wallpaperFollowsPages,
+      wallpaperFollowsPages:
+          wallpaperFollowsPages ? null : this.wallpaperFollowsPages,
       edgeHandleSide: edgeHandleSide ? null : this.edgeHandleSide,
       iconTint: iconTint ? null : this.iconTint,
+      iconStudioStyle: iconStudioStyle ? null : this.iconStudioStyle,
       edgeHandlePosition: edgeHandlePosition ? null : this.edgeHandlePosition,
       edgeHandleVisible: edgeHandleVisible ? null : this.edgeHandleVisible,
       // Clearable now, for the section resets. It was pass-through, so
@@ -1509,9 +1518,8 @@ class LauncherPrefs {
       rows: rows ? null : this.rows,
       cols: cols ? null : this.cols,
       drawerCols: drawerCols ? null : this.drawerCols,
-      drawerSearchPosition: drawerSearchPosition
-          ? null
-          : this.drawerSearchPosition,
+      drawerSearchPosition:
+          drawerSearchPosition ? null : this.drawerSearchPosition,
       // BUG FIX (D2): this line did not exist, so EVERY call to clearing() —
       // whatever it was clearing — silently reset the drawer scroll style back
       // to null. A field omitted from this method is not "left alone", it is
@@ -1553,9 +1561,8 @@ class LauncherPrefs {
       workspaceDots: workspaceDots ? null : this.workspaceDots,
       layoutLocked: layoutLocked ? null : this.layoutLocked,
       contactsSearch: contactsSearch ? null : this.contactsSearch,
-      notificationHistory: notificationHistory
-          ? null
-          : this.notificationHistory,
+      notificationHistory:
+          notificationHistory ? null : this.notificationHistory,
       iconSizeDp: iconSizeDp ? null : this.iconSizeDp,
       iconTreatment: iconTreatment ? null : this.iconTreatment,
       iconPackId: iconPackId ? null : this.iconPackId,
@@ -1575,9 +1582,8 @@ class LauncherPrefs {
       monoFont: monoFont ? null : this.monoFont,
       gestures: gestures,
       hiddenApps: hiddenApps,
-      hiddenAppsSearchable: hiddenAppsSearchable
-          ? null
-          : this.hiddenAppsSearchable,
+      hiddenAppsSearchable:
+          hiddenAppsSearchable ? null : this.hiddenAppsSearchable,
       appLabels: appLabels,
       badgeMuted: badgeMuted,
       iconOverrides: iconOverrides,
@@ -1602,21 +1608,18 @@ class LauncherPrefs {
       // dropped rather than preserved, which is how drawerScrollStyle was
       // once silently reset by every unrelated clear.
       wallpaperCurrent: wallpaperCurrent ? null : this.wallpaperCurrent,
-      wallpaperLockCurrent: wallpaperLockCurrent
-          ? null
-          : this.wallpaperLockCurrent,
+      wallpaperLockCurrent:
+          wallpaperLockCurrent ? null : this.wallpaperLockCurrent,
       // Clearable now (it was pass-through). The rotation sheet's Off used
       // copyWith(null), which copyWith cannot write, so the interval survived
       // Off forever. Nothing re-read it then; rescheduleRotation does now, and
       // a stale interval would resurrect a rotation the user turned off the
       // next time a collection changed.
       wallpaperLock: wallpaperLock ? null : this.wallpaperLock,
-      wallpaperRotationMinutes: wallpaperRotationMinutes
-          ? null
-          : this.wallpaperRotationMinutes,
-      wallpaperRotationSource: wallpaperRotationSource
-          ? null
-          : this.wallpaperRotationSource,
+      wallpaperRotationMinutes:
+          wallpaperRotationMinutes ? null : this.wallpaperRotationMinutes,
+      wallpaperRotationSource:
+          wallpaperRotationSource ? null : this.wallpaperRotationSource,
       wallpaperFit: wallpaperFit ? null : this.wallpaperFit,
       // Cleared to EMPTY, not null: the field is non-nullable because "no
       // framing anywhere" and "framing I have not loaded" are the same state
@@ -1636,124 +1639,128 @@ class LauncherPrefs {
   }
 
   Map<String, dynamic> toJson() => {
-    'schemaVersion': schemaVersion,
-    if (dockSide != null) 'dockSide': dockSide,
-    if (dockGridButton != null) 'dockGridButton': dockGridButton,
-    if (dockHover != null) 'dockHover': dockHover,
-    if (dockPress != null) 'dockPress': dockPress,
-    if (dockEntrance != null) 'dockEntrance': dockEntrance,
-    if (launchAnimation != null) 'launchAnimation': launchAnimation,
-    if (wallpaperFollowsPages != null)
-      'wallpaperFollowsPages': wallpaperFollowsPages,
-    if (edgeHandleSide != null) 'edgeHandleSide': edgeHandleSide,
-    if (iconTint != null) 'iconTint': iconTint,
-    if (edgeHandlePosition != null) 'edgeHandlePosition': edgeHandlePosition,
-    if (edgeHandleVisible != null) 'edgeHandleVisible': edgeHandleVisible,
-    if (topBar != null) 'topBar': topBar,
-    if (statusBar != null) 'statusBar': statusBar,
-    if (homeLayout != null) 'homeLayout': homeLayout,
-    if (desktopIcons != null) 'desktopIcons': desktopIcons,
-    if (panelModules != null) 'panelModules': panelModules,
-    if (panelHeight != null) 'panelHeight': panelHeight,
-    if (panelSide != null) 'panelSide': panelSide,
-    if (rows != null) 'rows': rows,
-    if (cols != null) 'cols': cols,
-    if (drawerCols != null) 'drawerCols': drawerCols,
-    if (drawerScrollStyle != null) 'drawerScrollStyle': drawerScrollStyle,
-    if (drawerGrouping != null) 'drawerGrouping': drawerGrouping,
-    if (drawerIndexRail != null) 'drawerIndexRail': drawerIndexRail,
-    if (drawerListStyle != null) 'drawerListStyle': drawerListStyle,
-    if (dockLayout != null) 'dockLayout': dockLayout,
-    if (drawerRowExpand != null) 'drawerRowExpand': drawerRowExpand,
-    if (drawerSortMode != null) 'drawerSortMode': drawerSortMode,
-    'drawerSlots': drawerSlots.map((e) => e.toJson()).toList(),
-    if (drawerSlotCols != null) 'drawerSlotCols': drawerSlotCols,
-    if (drawerSlotRows != null) 'drawerSlotRows': drawerSlotRows,
-    if (drawerPageCount != null) 'drawerPageCount': drawerPageCount,
-    if (themeMode != null) 'themeMode': themeMode,
-    if (accentId != null) 'accentId': accentId,
-    if (layoutPreset != null) 'layoutPreset': layoutPreset,
-    if (deskletGridVersion != null) 'deskletGridVersion': deskletGridVersion,
-    if (topBarSide != null) 'topBarSide': topBarSide,
-    if (topBarStats != null) 'topBarStats': topBarStats,
-    if (surfaceOpacity != null) 'surfaceOpacity': surfaceOpacity,
-    if (dockOpacity != null) 'dockOpacity': dockOpacity,
-    if (drawerOpacity != null) 'drawerOpacity': drawerOpacity,
-    if (barOpacity != null) 'barOpacity': barOpacity,
-    if (panelOpacity != null) 'panelOpacity': panelOpacity,
-    if (panelBlur != null) 'panelBlur': panelBlur,
-    if (panelTint != null) 'panelTint': panelTint,
-    if (panelRadius != null) 'panelRadius': panelRadius,
-    if (badgeStyle != null) 'badgeStyle': badgeStyle,
-    if (drawerSearchPosition != null)
-      'drawerSearchPosition': drawerSearchPosition,
-    if (workspaceCount != null) 'workspaceCount': workspaceCount,
-    if (verboseBoot != null) 'verboseBoot': verboseBoot,
-    if (workspaceDots != null) 'workspaceDots': workspaceDots,
-    if (layoutLocked != null) 'layoutLocked': layoutLocked,
-    if (contactsSearch != null) 'contactsSearch': contactsSearch,
-    if (notificationHistory != null) 'notificationHistory': notificationHistory,
-    if (iconSizeDp != null) 'iconSizeDp': iconSizeDp,
-    if (iconTreatment != null) 'iconTreatment': iconTreatment,
-    if (iconPackId != null) 'iconPackId': iconPackId,
-    if (iconBrandPackId != null) 'iconBrandPackId': iconBrandPackId,
-    if (systemIconPack != null) 'systemIconPack': systemIconPack,
-    if (cornerRadius != null) 'cornerRadius': cornerRadius,
-    if (labelLines != null) 'labelLines': labelLines,
-    if (textScale != null) 'textScale': textScale,
-    if (menuActionLabels != null) 'menuActionLabels': menuActionLabels,
-    if (displayFont != null) 'displayFont': displayFont,
-    if (monoFont != null) 'monoFont': monoFont,
-    'gestures': gestures,
-    'hiddenApps': hiddenApps.toList(),
-    if (appLabels.isNotEmpty) 'appLabels': appLabels,
-    if (badgeMuted.isNotEmpty) 'badgeMuted': badgeMuted.toList()..sort(),
-    if (iconOverrides.isNotEmpty) 'iconOverrides': iconOverrides,
-    if (chromeIcons.isNotEmpty) 'chromeIcons': chromeIcons,
-    if (hiddenAppsSearchable != null)
-      // Stored under a new name in 6.2, so a value saved under the old
-      // default (on) does not carry over: finding hidden apps by name now
-      // starts off on every phone, and only the user turns it back on.
-      'hiddenFindByName': hiddenAppsSearchable,
-    'favourites': favourites,
-    'dockExcluded': dockExcluded.toList(),
-    'homeItems': homeItems.map((e) => e.toJson()).toList(),
-    'folders': folders.map((e) => e.toJson()).toList(),
-    'drawerFolders': drawerFolders.map((e) => e.toJson()).toList(),
-    'desklets': desklets.map((e) => e.toJson()).toList(),
-    'dismissedSuggestions': dismissedSuggestions.toList(),
-    if (folderCols != null) 'folderCols': folderCols,
-    if (folderRows != null) 'folderRows': folderRows,
-    if (folderShape != null) 'folderShape': folderShape,
-    if (folderOrderCustom != null) 'folderOrderCustom': folderOrderCustom,
-    'wallpapers': wallpapers,
-    'wallpapersHidden': wallpapersHidden.toList(),
-    if (wallpaperLock != null) 'wallpaperLock': wallpaperLock,
-    if (wallpaperCurrent != null) 'wallpaperCurrent': wallpaperCurrent,
-    if (wallpaperLockCurrent != null)
-      'wallpaperLockCurrent': wallpaperLockCurrent,
-    if (wallpaperRotationMinutes != null)
-      'wallpaperRotationMinutes': wallpaperRotationMinutes,
-    if (wallpaperRotationSource != null)
-      'wallpaperRotationSource': wallpaperRotationSource,
-    if (wallpaperFit != null) 'wallpaperFit': wallpaperFit,
-    // Empty entries are dropped on the way out as well as on the way in,
-    // so a framing reset actually shrinks the blob instead of leaving a
-    // row of defaults behind it.
-    if (wallpaperOrder.isNotEmpty) 'wallpaperOrder': wallpaperOrder,
-    if (wallpaperFraming.isNotEmpty)
-      'wallpaperFraming': {
-        for (final e in wallpaperFraming.entries)
-          if (!e.value.isDefault) e.key: e.value.toJson(),
-      },
-    'wallpaperInitialized': wallpaperInitialized,
-    'deskletsInitialized': deskletsInitialized,
-    if (deskletSeedMark != null) 'deskletSeedMark': deskletSeedMark,
-    if (iconLook != null) 'iconLook': iconLook,
-    'homeInitialized': homeInitialized,
-    'dockInitialized': dockInitialized,
-    'helloShown': helloShown,
-  };
+        'schemaVersion': schemaVersion,
+        if (dockSide != null) 'dockSide': dockSide,
+        if (dockGridButton != null) 'dockGridButton': dockGridButton,
+        if (dockHover != null) 'dockHover': dockHover,
+        if (dockPress != null) 'dockPress': dockPress,
+        if (dockEntrance != null) 'dockEntrance': dockEntrance,
+        if (launchAnimation != null) 'launchAnimation': launchAnimation,
+        if (wallpaperFollowsPages != null)
+          'wallpaperFollowsPages': wallpaperFollowsPages,
+        if (edgeHandleSide != null) 'edgeHandleSide': edgeHandleSide,
+        if (iconTint != null) 'iconTint': iconTint,
+        if (iconStudioStyle != null) 'iconStudioStyle': iconStudioStyle,
+        if (edgeHandlePosition != null)
+          'edgeHandlePosition': edgeHandlePosition,
+        if (edgeHandleVisible != null) 'edgeHandleVisible': edgeHandleVisible,
+        if (topBar != null) 'topBar': topBar,
+        if (statusBar != null) 'statusBar': statusBar,
+        if (homeLayout != null) 'homeLayout': homeLayout,
+        if (desktopIcons != null) 'desktopIcons': desktopIcons,
+        if (panelModules != null) 'panelModules': panelModules,
+        if (panelHeight != null) 'panelHeight': panelHeight,
+        if (panelSide != null) 'panelSide': panelSide,
+        if (rows != null) 'rows': rows,
+        if (cols != null) 'cols': cols,
+        if (drawerCols != null) 'drawerCols': drawerCols,
+        if (drawerScrollStyle != null) 'drawerScrollStyle': drawerScrollStyle,
+        if (drawerGrouping != null) 'drawerGrouping': drawerGrouping,
+        if (drawerIndexRail != null) 'drawerIndexRail': drawerIndexRail,
+        if (drawerListStyle != null) 'drawerListStyle': drawerListStyle,
+        if (dockLayout != null) 'dockLayout': dockLayout,
+        if (drawerRowExpand != null) 'drawerRowExpand': drawerRowExpand,
+        if (drawerSortMode != null) 'drawerSortMode': drawerSortMode,
+        'drawerSlots': drawerSlots.map((e) => e.toJson()).toList(),
+        if (drawerSlotCols != null) 'drawerSlotCols': drawerSlotCols,
+        if (drawerSlotRows != null) 'drawerSlotRows': drawerSlotRows,
+        if (drawerPageCount != null) 'drawerPageCount': drawerPageCount,
+        if (themeMode != null) 'themeMode': themeMode,
+        if (accentId != null) 'accentId': accentId,
+        if (layoutPreset != null) 'layoutPreset': layoutPreset,
+        if (deskletGridVersion != null)
+          'deskletGridVersion': deskletGridVersion,
+        if (topBarSide != null) 'topBarSide': topBarSide,
+        if (topBarStats != null) 'topBarStats': topBarStats,
+        if (surfaceOpacity != null) 'surfaceOpacity': surfaceOpacity,
+        if (dockOpacity != null) 'dockOpacity': dockOpacity,
+        if (drawerOpacity != null) 'drawerOpacity': drawerOpacity,
+        if (barOpacity != null) 'barOpacity': barOpacity,
+        if (panelOpacity != null) 'panelOpacity': panelOpacity,
+        if (panelBlur != null) 'panelBlur': panelBlur,
+        if (panelTint != null) 'panelTint': panelTint,
+        if (panelRadius != null) 'panelRadius': panelRadius,
+        if (badgeStyle != null) 'badgeStyle': badgeStyle,
+        if (drawerSearchPosition != null)
+          'drawerSearchPosition': drawerSearchPosition,
+        if (workspaceCount != null) 'workspaceCount': workspaceCount,
+        if (verboseBoot != null) 'verboseBoot': verboseBoot,
+        if (workspaceDots != null) 'workspaceDots': workspaceDots,
+        if (layoutLocked != null) 'layoutLocked': layoutLocked,
+        if (contactsSearch != null) 'contactsSearch': contactsSearch,
+        if (notificationHistory != null)
+          'notificationHistory': notificationHistory,
+        if (iconSizeDp != null) 'iconSizeDp': iconSizeDp,
+        if (iconTreatment != null) 'iconTreatment': iconTreatment,
+        if (iconPackId != null) 'iconPackId': iconPackId,
+        if (iconBrandPackId != null) 'iconBrandPackId': iconBrandPackId,
+        if (systemIconPack != null) 'systemIconPack': systemIconPack,
+        if (cornerRadius != null) 'cornerRadius': cornerRadius,
+        if (labelLines != null) 'labelLines': labelLines,
+        if (textScale != null) 'textScale': textScale,
+        if (menuActionLabels != null) 'menuActionLabels': menuActionLabels,
+        if (displayFont != null) 'displayFont': displayFont,
+        if (monoFont != null) 'monoFont': monoFont,
+        'gestures': gestures,
+        'hiddenApps': hiddenApps.toList(),
+        if (appLabels.isNotEmpty) 'appLabels': appLabels,
+        if (badgeMuted.isNotEmpty) 'badgeMuted': badgeMuted.toList()..sort(),
+        if (iconOverrides.isNotEmpty) 'iconOverrides': iconOverrides,
+        if (chromeIcons.isNotEmpty) 'chromeIcons': chromeIcons,
+        if (hiddenAppsSearchable != null)
+          // Stored under a new name in 6.2, so a value saved under the old
+          // default (on) does not carry over: finding hidden apps by name now
+          // starts off on every phone, and only the user turns it back on.
+          'hiddenFindByName': hiddenAppsSearchable,
+        'favourites': favourites,
+        'dockExcluded': dockExcluded.toList(),
+        'homeItems': homeItems.map((e) => e.toJson()).toList(),
+        'folders': folders.map((e) => e.toJson()).toList(),
+        'drawerFolders': drawerFolders.map((e) => e.toJson()).toList(),
+        'desklets': desklets.map((e) => e.toJson()).toList(),
+        'dismissedSuggestions': dismissedSuggestions.toList(),
+        if (folderCols != null) 'folderCols': folderCols,
+        if (folderRows != null) 'folderRows': folderRows,
+        if (folderShape != null) 'folderShape': folderShape,
+        if (folderOrderCustom != null) 'folderOrderCustom': folderOrderCustom,
+        'wallpapers': wallpapers,
+        'wallpapersHidden': wallpapersHidden.toList(),
+        if (wallpaperLock != null) 'wallpaperLock': wallpaperLock,
+        if (wallpaperCurrent != null) 'wallpaperCurrent': wallpaperCurrent,
+        if (wallpaperLockCurrent != null)
+          'wallpaperLockCurrent': wallpaperLockCurrent,
+        if (wallpaperRotationMinutes != null)
+          'wallpaperRotationMinutes': wallpaperRotationMinutes,
+        if (wallpaperRotationSource != null)
+          'wallpaperRotationSource': wallpaperRotationSource,
+        if (wallpaperFit != null) 'wallpaperFit': wallpaperFit,
+        // Empty entries are dropped on the way out as well as on the way in,
+        // so a framing reset actually shrinks the blob instead of leaving a
+        // row of defaults behind it.
+        if (wallpaperOrder.isNotEmpty) 'wallpaperOrder': wallpaperOrder,
+        if (wallpaperFraming.isNotEmpty)
+          'wallpaperFraming': {
+            for (final e in wallpaperFraming.entries)
+              if (!e.value.isDefault) e.key: e.value.toJson(),
+          },
+        'wallpaperInitialized': wallpaperInitialized,
+        'deskletsInitialized': deskletsInitialized,
+        if (deskletSeedMark != null) 'deskletSeedMark': deskletSeedMark,
+        if (iconLook != null) 'iconLook': iconLook,
+        'homeInitialized': homeInitialized,
+        'dockInitialized': dockInitialized,
+        'helloShown': helloShown,
+      };
 
   static LauncherPrefs fromJson(Map<String, dynamic> j) {
     // A prefs file written by a NEWER build. Resetting to defaults is ugly but
@@ -1772,15 +1779,15 @@ class LauncherPrefs {
       wallpaperFollowsPages: j['wallpaperFollowsPages'] as bool?,
       edgeHandleSide: j['edgeHandleSide'] as String?,
       iconTint: j['iconTint'] as String?,
+      iconStudioStyle: j['iconStudioStyle'] as String?,
       edgeHandlePosition: j['edgeHandlePosition'] as String?,
       edgeHandleVisible: j['edgeHandleVisible'] as bool?,
       topBar: j['topBar'] as bool?,
       statusBar: j['statusBar'] as bool?,
       homeLayout: j['homeLayout'] as String?,
       desktopIcons: j['desktopIcons'] as bool?,
-      panelModules: (j['panelModules'] as List?)
-          ?.map((e) => e.toString())
-          .toList(),
+      panelModules:
+          (j['panelModules'] as List?)?.map((e) => e.toString()).toList(),
       panelHeight: (j['panelHeight'] as num?)?.toDouble(),
       panelSide: j['panelSide'] as String?,
       rows: (j['rows'] as num?)?.toInt(),
@@ -1845,9 +1852,8 @@ class LauncherPrefs {
       appLabels: ((j['appLabels'] as Map?) ?? const {}).map(
         (k, v) => MapEntry(k.toString(), v.toString()),
       ),
-      badgeMuted: ((j['badgeMuted'] as List?) ?? const [])
-          .whereType<String>()
-          .toSet(),
+      badgeMuted:
+          ((j['badgeMuted'] as List?) ?? const []).whereType<String>().toSet(),
       iconOverrides: ((j['iconOverrides'] as Map?) ?? const {}).map(
         (k, v) => MapEntry(k.toString(), v.toString()),
       ),
@@ -1888,8 +1894,8 @@ class LauncherPrefs {
       wallpaperLock: j['wallpaperLock'] as bool?,
       wallpaperCurrent: j['wallpaperCurrent'] as String?,
       wallpaperLockCurrent: j['wallpaperLockCurrent'] as String?,
-      wallpaperRotationMinutes: (j['wallpaperRotationMinutes'] as num?)
-          ?.toInt(),
+      wallpaperRotationMinutes:
+          (j['wallpaperRotationMinutes'] as num?)?.toInt(),
       wallpaperRotationSource: j['wallpaperRotationSource'] as String?,
       wallpaperFit: j['wallpaperFit'] as String?,
       wallpaperOrder: ((j['wallpaperOrder'] as List?) ?? const [])
@@ -1914,14 +1920,14 @@ class LauncherPrefs {
 
   /// The user's shape choice, as the native enum. null = theme decides.
   api.IconTreatment? get treatmentEnum => switch (iconTreatment) {
-    'circle' => api.IconTreatment.circle,
-    'squircle' => api.IconTreatment.squircle,
-    'roundedSquare' => api.IconTreatment.roundedSquare,
-    'square' => api.IconTreatment.square,
-    'teardrop' => api.IconTreatment.teardrop,
-    'original' => api.IconTreatment.original,
-    _ => null,
-  };
+        'circle' => api.IconTreatment.circle,
+        'squircle' => api.IconTreatment.squircle,
+        'roundedSquare' => api.IconTreatment.roundedSquare,
+        'square' => api.IconTreatment.square,
+        'teardrop' => api.IconTreatment.teardrop,
+        'original' => api.IconTreatment.original,
+        _ => null,
+      };
 
   /// Value equality — this is what makes the `EffectiveTheme` `==` fix pay off.
   ///
@@ -1943,6 +1949,7 @@ class LauncherPrefs {
         other.wallpaperFollowsPages == wallpaperFollowsPages &&
         other.edgeHandleSide == edgeHandleSide &&
         other.iconTint == iconTint &&
+        other.iconStudioStyle == iconStudioStyle &&
         other.edgeHandlePosition == edgeHandlePosition &&
         other.edgeHandleVisible == edgeHandleVisible &&
         other.topBar == topBar &&
@@ -2081,113 +2088,114 @@ class LauncherPrefs {
 
   @override
   int get hashCode => Object.hashAll([
-    dockSide,
-    dockGridButton,
-    dockHover,
-    dockPress,
-    dockEntrance,
-    launchAnimation,
-    wallpaperFollowsPages,
-    edgeHandleSide,
-    iconTint,
-    edgeHandlePosition,
-    edgeHandleVisible,
-    topBar,
-    statusBar,
-    homeLayout,
-    desktopIcons,
-    const ListEquality<String>().hash(panelModules),
-    panelHeight,
-    panelSide,
-    rows,
-    cols,
-    drawerCols,
-    drawerSearchPosition,
-    drawerScrollStyle,
-    drawerGrouping,
-    drawerIndexRail,
-    drawerListStyle,
-    dockLayout,
-    drawerRowExpand,
-    drawerSortMode,
-    const ListEquality<DrawerSlot>().hash(drawerSlots),
-    drawerSlotCols,
-    drawerSlotRows,
-    drawerPageCount,
-    themeMode,
-    accentId,
-    layoutPreset,
-    deskletGridVersion,
-    topBarSide,
-    topBarStats,
-    surfaceOpacity,
-    dockOpacity,
-    drawerOpacity,
-    barOpacity,
-    panelOpacity,
-    panelBlur,
-    panelTint,
-    panelRadius,
-    badgeStyle,
-    workspaceCount,
-    verboseBoot,
-    workspaceDots,
-    layoutLocked,
-    contactsSearch,
-    notificationHistory,
-    iconSizeDp,
-    iconTreatment,
-    iconPackId,
-    iconBrandPackId,
-    systemIconPack,
-    cornerRadius,
-    labelLines,
-    textScale,
-    menuActionLabels,
-    displayFont,
-    monoFont,
-    const MapEquality<String, String>().hash(gestures),
-    const SetEquality<String>().hash(hiddenApps),
-    hiddenAppsSearchable,
-    const MapEquality<String, String>().hash(appLabels),
-    const SetEquality<String>().hash(badgeMuted),
-    const MapEquality<String, String>().hash(iconOverrides),
-    const MapEquality<String, String>().hash(chromeIcons),
-    const ListEquality<String>().hash(favourites),
-    const SetEquality<String>().hash(dockExcluded),
-    const ListEquality<HomeItem>().hash(homeItems),
-    const ListEquality<AppFolder>().hash(folders),
-    const ListEquality<AppFolder>().hash(drawerFolders),
-    const ListEquality<Desklet>().hash(desklets),
-    const SetEquality<String>().hash(dismissedSuggestions),
-    folderCols,
-    folderRows,
-    folderShape,
-    // BUG FIX (D2): folderOrderCustom was in operator== but missing here,
-    // so two prefs differing only in it compared unequal yet hashed equal.
-    // Legal, but the asymmetry is exactly what bites in a Set or a Map key.
-    folderOrderCustom,
-    const ListEquality<String>().hash(wallpapers),
-    const SetEquality<String>().hash(wallpapersHidden),
-    wallpaperLock,
-    wallpaperCurrent,
-    wallpaperLockCurrent,
-    wallpaperRotationMinutes,
-    wallpaperRotationSource,
-    wallpaperFit,
-    // In BOTH == and hashCode. The D2 note a few lines up is about exactly
-    // this omission on folderOrderCustom, and a map is the field where it
-    // bites hardest: prefs go into providers keyed by value.
-    const MapEquality<String, WallpaperFraming>().hash(wallpaperFraming),
-    const ListEquality<String>().hash(wallpaperOrder),
-    wallpaperInitialized,
-    deskletsInitialized,
-    deskletSeedMark,
-    iconLook,
-    homeInitialized,
-    dockInitialized,
-    helloShown,
-  ]);
+        dockSide,
+        dockGridButton,
+        dockHover,
+        dockPress,
+        dockEntrance,
+        launchAnimation,
+        wallpaperFollowsPages,
+        edgeHandleSide,
+        iconTint,
+        iconStudioStyle,
+        edgeHandlePosition,
+        edgeHandleVisible,
+        topBar,
+        statusBar,
+        homeLayout,
+        desktopIcons,
+        const ListEquality<String>().hash(panelModules),
+        panelHeight,
+        panelSide,
+        rows,
+        cols,
+        drawerCols,
+        drawerSearchPosition,
+        drawerScrollStyle,
+        drawerGrouping,
+        drawerIndexRail,
+        drawerListStyle,
+        dockLayout,
+        drawerRowExpand,
+        drawerSortMode,
+        const ListEquality<DrawerSlot>().hash(drawerSlots),
+        drawerSlotCols,
+        drawerSlotRows,
+        drawerPageCount,
+        themeMode,
+        accentId,
+        layoutPreset,
+        deskletGridVersion,
+        topBarSide,
+        topBarStats,
+        surfaceOpacity,
+        dockOpacity,
+        drawerOpacity,
+        barOpacity,
+        panelOpacity,
+        panelBlur,
+        panelTint,
+        panelRadius,
+        badgeStyle,
+        workspaceCount,
+        verboseBoot,
+        workspaceDots,
+        layoutLocked,
+        contactsSearch,
+        notificationHistory,
+        iconSizeDp,
+        iconTreatment,
+        iconPackId,
+        iconBrandPackId,
+        systemIconPack,
+        cornerRadius,
+        labelLines,
+        textScale,
+        menuActionLabels,
+        displayFont,
+        monoFont,
+        const MapEquality<String, String>().hash(gestures),
+        const SetEquality<String>().hash(hiddenApps),
+        hiddenAppsSearchable,
+        const MapEquality<String, String>().hash(appLabels),
+        const SetEquality<String>().hash(badgeMuted),
+        const MapEquality<String, String>().hash(iconOverrides),
+        const MapEquality<String, String>().hash(chromeIcons),
+        const ListEquality<String>().hash(favourites),
+        const SetEquality<String>().hash(dockExcluded),
+        const ListEquality<HomeItem>().hash(homeItems),
+        const ListEquality<AppFolder>().hash(folders),
+        const ListEquality<AppFolder>().hash(drawerFolders),
+        const ListEquality<Desklet>().hash(desklets),
+        const SetEquality<String>().hash(dismissedSuggestions),
+        folderCols,
+        folderRows,
+        folderShape,
+        // BUG FIX (D2): folderOrderCustom was in operator== but missing here,
+        // so two prefs differing only in it compared unequal yet hashed equal.
+        // Legal, but the asymmetry is exactly what bites in a Set or a Map key.
+        folderOrderCustom,
+        const ListEquality<String>().hash(wallpapers),
+        const SetEquality<String>().hash(wallpapersHidden),
+        wallpaperLock,
+        wallpaperCurrent,
+        wallpaperLockCurrent,
+        wallpaperRotationMinutes,
+        wallpaperRotationSource,
+        wallpaperFit,
+        // In BOTH == and hashCode. The D2 note a few lines up is about exactly
+        // this omission on folderOrderCustom, and a map is the field where it
+        // bites hardest: prefs go into providers keyed by value.
+        const MapEquality<String, WallpaperFraming>().hash(wallpaperFraming),
+        const ListEquality<String>().hash(wallpaperOrder),
+        wallpaperInitialized,
+        deskletsInitialized,
+        deskletSeedMark,
+        iconLook,
+        homeInitialized,
+        dockInitialized,
+        helloShown,
+      ]);
 }
 
 /// One slot on a home page. Either an app or a folder, never both.
@@ -2207,18 +2215,18 @@ class HomeItem {
   bool get isFolder => folderId != null;
 
   Map<String, dynamic> toJson() => {
-    'page': page,
-    'index': index,
-    if (componentKey != null) 'componentKey': componentKey,
-    if (folderId != null) 'folderId': folderId,
-  };
+        'page': page,
+        'index': index,
+        if (componentKey != null) 'componentKey': componentKey,
+        if (folderId != null) 'folderId': folderId,
+      };
 
   static HomeItem fromJson(Map<String, dynamic> j) => HomeItem(
-    page: (j['page'] as num).toInt(),
-    index: (j['index'] as num).toInt(),
-    componentKey: j['componentKey'] as String?,
-    folderId: j['folderId'] as String?,
-  );
+        page: (j['page'] as num).toInt(),
+        index: (j['index'] as num).toInt(),
+        componentKey: j['componentKey'] as String?,
+        folderId: j['folderId'] as String?,
+      );
 
   @override
   bool operator ==(Object other) =>
@@ -2257,18 +2265,18 @@ class DrawerSlot {
   bool get isFolder => folderId != null;
 
   Map<String, dynamic> toJson() => {
-    'page': page,
-    'index': index,
-    if (componentKey != null) 'componentKey': componentKey,
-    if (folderId != null) 'folderId': folderId,
-  };
+        'page': page,
+        'index': index,
+        if (componentKey != null) 'componentKey': componentKey,
+        if (folderId != null) 'folderId': folderId,
+      };
 
   static DrawerSlot fromJson(Map<String, dynamic> j) => DrawerSlot(
-    page: (j['page'] as num).toInt(),
-    index: (j['index'] as num).toInt(),
-    componentKey: j['componentKey'] as String?,
-    folderId: j['folderId'] as String?,
-  );
+        page: (j['page'] as num).toInt(),
+        index: (j['index'] as num).toInt(),
+        componentKey: j['componentKey'] as String?,
+        folderId: j['folderId'] as String?,
+      );
 
   @override
   bool operator ==(Object other) =>
@@ -2360,43 +2368,44 @@ class AppFolder {
     String? auto,
     List<String>? autoSeen,
     List<String?>? sort,
-  }) => AppFolder(
-    id: id,
-    name: name ?? this.name,
-    members: members ?? this.members,
-    glyph: glyph == null ? this.glyph : glyph.first,
-    auto: auto ?? this.auto,
-    autoSeen: autoSeen ?? this.autoSeen,
-    sort: sort == null ? this.sort : sort.first,
-  );
+  }) =>
+      AppFolder(
+        id: id,
+        name: name ?? this.name,
+        members: members ?? this.members,
+        glyph: glyph == null ? this.glyph : glyph.first,
+        auto: auto ?? this.auto,
+        autoSeen: autoSeen ?? this.autoSeen,
+        sort: sort == null ? this.sort : sort.first,
+      );
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'name': name,
-    'members': members,
-    // Omitted when absent, so a folder that has never been given an icon
-    // serialises byte for byte the way it did before this field existed.
-    if (glyph != null) 'glyph': glyph,
-    if (auto != null) 'auto': auto,
-    if (autoSeen.isNotEmpty) 'autoSeen': autoSeen,
-    if (sort != null) 'sort': sort,
-  };
+        'id': id,
+        'name': name,
+        'members': members,
+        // Omitted when absent, so a folder that has never been given an icon
+        // serialises byte for byte the way it did before this field existed.
+        if (glyph != null) 'glyph': glyph,
+        if (auto != null) 'auto': auto,
+        if (autoSeen.isNotEmpty) 'autoSeen': autoSeen,
+        if (sort != null) 'sort': sort,
+      };
 
   static AppFolder fromJson(Map<String, dynamic> j) => AppFolder(
-    id: j['id'] as String,
-    name: j['name'] as String,
-    members: ((j['members'] as List?) ?? const [])
-        .map((e) => e as String)
-        .toList(),
-    glyph: (j['glyph'] as String?)?.trim().isEmpty ?? true
-        ? null
-        : (j['glyph'] as String).trim(),
-    auto: j['auto'] as String?,
-    autoSeen: ((j['autoSeen'] as List?) ?? const [])
-        .map((e) => e as String)
-        .toList(),
-    sort: j['sort'] as String?,
-  );
+        id: j['id'] as String,
+        name: j['name'] as String,
+        members: ((j['members'] as List?) ?? const [])
+            .map((e) => e as String)
+            .toList(),
+        glyph: (j['glyph'] as String?)?.trim().isEmpty ?? true
+            ? null
+            : (j['glyph'] as String).trim(),
+        auto: j['auto'] as String?,
+        autoSeen: ((j['autoSeen'] as List?) ?? const [])
+            .map((e) => e as String)
+            .toList(),
+        sort: j['sort'] as String?,
+      );
 
   @override
   bool operator ==(Object other) =>
@@ -2527,50 +2536,51 @@ class Desklet {
     Map<String, Object?>? config,
     String? group,
     bool clearGroup = false,
-  }) => Desklet(
-    id: id,
-    kind: kind,
-    page: page ?? this.page,
-    col: col ?? this.col,
-    row: row ?? this.row,
-    spanX: spanX ?? this.spanX,
-    spanY: spanY ?? this.spanY,
-    config: config ?? this.config,
-    group: clearGroup ? null : (group ?? this.group),
-  );
+  }) =>
+      Desklet(
+        id: id,
+        kind: kind,
+        page: page ?? this.page,
+        col: col ?? this.col,
+        row: row ?? this.row,
+        spanX: spanX ?? this.spanX,
+        spanY: spanY ?? this.spanY,
+        config: config ?? this.config,
+        group: clearGroup ? null : (group ?? this.group),
+      );
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'kind': kind,
-    'page': page,
-    'col': col,
-    'row': row,
-    'spanX': spanX,
-    'spanY': spanY,
-    // Omitted when empty: most desklets never carry config, and writing
-    // `"config": {}` on every one of them bloats a file that is read on
-    // every theme resolve.
-    if (config.isNotEmpty) 'config': config,
-    if (group != null) 'group': group,
-  };
+        'id': id,
+        'kind': kind,
+        'page': page,
+        'col': col,
+        'row': row,
+        'spanX': spanX,
+        'spanY': spanY,
+        // Omitted when empty: most desklets never carry config, and writing
+        // `"config": {}` on every one of them bloats a file that is read on
+        // every theme resolve.
+        if (config.isNotEmpty) 'config': config,
+        if (group != null) 'group': group,
+      };
 
   /// Tolerant by design. A missing span or position reads as the safe minimum
   /// rather than throwing, because this parses content that may have been
   /// authored in an admin panel or shipped in a CDN starter desktop, and one
   /// bad field must not take the whole desktop down.
   static Desklet fromJson(Map<String, dynamic> j) => Desklet(
-    id: j['id'] as String,
-    kind: j['kind'] as String,
-    page: (j['page'] as num?)?.toInt() ?? 0,
-    col: (j['col'] as num?)?.toInt() ?? 0,
-    row: (j['row'] as num?)?.toInt() ?? 0,
-    spanX: (j['spanX'] as num?)?.toInt() ?? 1,
-    spanY: (j['spanY'] as num?)?.toInt() ?? 1,
-    config: ((j['config'] as Map?) ?? const {}).map(
-      (k, v) => MapEntry(k as String, v as Object?),
-    ),
-    group: j['group'] as String?,
-  );
+        id: j['id'] as String,
+        kind: j['kind'] as String,
+        page: (j['page'] as num?)?.toInt() ?? 0,
+        col: (j['col'] as num?)?.toInt() ?? 0,
+        row: (j['row'] as num?)?.toInt() ?? 0,
+        spanX: (j['spanX'] as num?)?.toInt() ?? 1,
+        spanY: (j['spanY'] as num?)?.toInt() ?? 1,
+        config: ((j['config'] as Map?) ?? const {}).map(
+          (k, v) => MapEntry(k as String, v as Object?),
+        ),
+        group: j['group'] as String?,
+      );
 
   @override
   bool operator ==(Object other) =>
@@ -2588,14 +2598,14 @@ class Desklet {
 
   @override
   int get hashCode => Object.hash(
-    id,
-    kind,
-    page,
-    col,
-    row,
-    spanX,
-    spanY,
-    group,
-    const MapEquality<String, Object?>().hash(config),
-  );
+        id,
+        kind,
+        page,
+        col,
+        row,
+        spanX,
+        spanY,
+        group,
+        const MapEquality<String, Object?>().hash(config),
+      );
 }

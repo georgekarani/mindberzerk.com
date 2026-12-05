@@ -110,11 +110,11 @@ class TerminalAlias {
 
   @override
   int get hashCode => Object.hash(
-    name,
-    actionId,
-    summary,
-    const MapEquality<String, Object?>().hash(args),
-  );
+        name,
+        actionId,
+        summary,
+        const MapEquality<String, Object?>().hash(args),
+      );
 }
 
 /// The sixteen, plus the four surfaces a terminal paints that are not text.
@@ -136,8 +136,8 @@ class TerminalPalette {
     required this.ansi,
     Color? cursor,
     Color? selection,
-  }) : _cursor = cursor,
-       _selection = selection;
+  })  : _cursor = cursor,
+        _selection = selection;
 
   final Color bg;
   final Color fg;
@@ -217,12 +217,12 @@ class TerminalPalette {
 
   @override
   int get hashCode => Object.hash(
-    bg,
-    fg,
-    _cursor,
-    _selection,
-    const ListEquality<Color>().hash(ansi),
-  );
+        bg,
+        fg,
+        _cursor,
+        _selection,
+        const ListEquality<Color>().hash(ansi),
+      );
 }
 
 /// The terminal block for one theme.
@@ -235,10 +235,10 @@ class TerminalSpec {
     this.aliases = const [],
     int scrollbackLines = defaultScrollback,
   }) : scrollbackLines = scrollbackLines < minScrollback
-           ? minScrollback
-           : (scrollbackLines > maxScrollback
-                 ? maxScrollback
-                 : scrollbackLines);
+            ? minScrollback
+            : (scrollbackLines > maxScrollback
+                ? maxScrollback
+                : scrollbackLines);
 
   /// Enforced rather than documented, the same way [SplashSpec] clamps its
   /// duration: a CDN theme cannot decide your phone holds fifty thousand lines
@@ -335,150 +335,150 @@ class TerminalSpec {
   /// the distro accent, because a terminal palette that was generated reads as
   /// generated to exactly the people who install a Linux launcher.
   static TerminalSpec defaultForShell(ShellKind shell) => switch (shell) {
-    // Tango, which is what gnome-terminal has shipped for twenty years.
-    ShellKind.gnome => const TerminalSpec(
-      appLabel: 'Terminal',
-      palette: TerminalPalette(
-        bg: Color(0xFF2C0A21),
-        fg: Color(0xFFEEEEEC),
-        ansi: [
-          Color(0xFF2E3436),
-          Color(0xFFCC0000),
-          Color(0xFF4E9A06),
-          Color(0xFFC4A000),
-          Color(0xFF3465A4),
-          Color(0xFF75507B),
-          Color(0xFF06989A),
-          Color(0xFFD3D7CF),
-          Color(0xFF555753),
-          Color(0xFFEF2929),
-          Color(0xFF8AE234),
-          Color(0xFFFCE94F),
-          Color(0xFF729FCF),
-          Color(0xFFAD7FA8),
-          Color(0xFF34E2E2),
-          Color(0xFFEEEEEC),
-        ],
-      ),
-    ),
+        // Tango, which is what gnome-terminal has shipped for twenty years.
+        ShellKind.gnome => const TerminalSpec(
+            appLabel: 'Terminal',
+            palette: TerminalPalette(
+              bg: Color(0xFF2C0A21),
+              fg: Color(0xFFEEEEEC),
+              ansi: [
+                Color(0xFF2E3436),
+                Color(0xFFCC0000),
+                Color(0xFF4E9A06),
+                Color(0xFFC4A000),
+                Color(0xFF3465A4),
+                Color(0xFF75507B),
+                Color(0xFF06989A),
+                Color(0xFFD3D7CF),
+                Color(0xFF555753),
+                Color(0xFFEF2929),
+                Color(0xFF8AE234),
+                Color(0xFFFCE94F),
+                Color(0xFF729FCF),
+                Color(0xFFAD7FA8),
+                Color(0xFF34E2E2),
+                Color(0xFFEEEEEC),
+              ],
+            ),
+          ),
 
-    // Breeze, Konsole's default.
-    ShellKind.plasma => const TerminalSpec(
-      appLabel: 'Konsole',
-      palette: TerminalPalette(
-        bg: Color(0xFF232629),
-        fg: Color(0xFFFCFCFC),
-        ansi: [
-          Color(0xFF232629),
-          Color(0xFFED1515),
-          Color(0xFF11D116),
-          Color(0xFFF67400),
-          Color(0xFF1D99F3),
-          Color(0xFF9B59B6),
-          Color(0xFF1ABC9C),
-          Color(0xFFFCFCFC),
-          Color(0xFF7F8C8D),
-          Color(0xFFC0392B),
-          Color(0xFF1CDC9A),
-          Color(0xFFFDBC4B),
-          Color(0xFF3DAEE9),
-          Color(0xFF8E44AD),
-          Color(0xFF16A085),
-          Color(0xFFFFFFFF),
-        ],
-      ),
-    ),
+        // Breeze, Konsole's default.
+        ShellKind.plasma => const TerminalSpec(
+            appLabel: 'Konsole',
+            palette: TerminalPalette(
+              bg: Color(0xFF232629),
+              fg: Color(0xFFFCFCFC),
+              ansi: [
+                Color(0xFF232629),
+                Color(0xFFED1515),
+                Color(0xFF11D116),
+                Color(0xFFF67400),
+                Color(0xFF1D99F3),
+                Color(0xFF9B59B6),
+                Color(0xFF1ABC9C),
+                Color(0xFFFCFCFC),
+                Color(0xFF7F8C8D),
+                Color(0xFFC0392B),
+                Color(0xFF1CDC9A),
+                Color(0xFFFDBC4B),
+                Color(0xFF3DAEE9),
+                Color(0xFF8E44AD),
+                Color(0xFF16A085),
+                Color(0xFFFFFFFF),
+              ],
+            ),
+          ),
 
-    // A tiling WM user picked their own scheme and it is usually this one.
-    ShellKind.tiling => const TerminalSpec(
-      appLabel: 'Terminal',
-      palette: TerminalPalette(
-        bg: Color(0xFF1D1F21),
-        fg: Color(0xFFC5C8C6),
-        ansi: [
-          Color(0xFF1D1F21),
-          Color(0xFFCC6666),
-          Color(0xFFB5BD68),
-          Color(0xFFF0C674),
-          Color(0xFF81A2BE),
-          Color(0xFFB294BB),
-          Color(0xFF8ABEB7),
-          Color(0xFFC5C8C6),
-          Color(0xFF969896),
-          Color(0xFFCC6666),
-          Color(0xFFB5BD68),
-          Color(0xFFF0C674),
-          Color(0xFF81A2BE),
-          Color(0xFFB294BB),
-          Color(0xFF8ABEB7),
-          Color(0xFFFFFFFF),
-        ],
-      ),
-    ),
+        // A tiling WM user picked their own scheme and it is usually this one.
+        ShellKind.tiling => const TerminalSpec(
+            appLabel: 'Terminal',
+            palette: TerminalPalette(
+              bg: Color(0xFF1D1F21),
+              fg: Color(0xFFC5C8C6),
+              ansi: [
+                Color(0xFF1D1F21),
+                Color(0xFFCC6666),
+                Color(0xFFB5BD68),
+                Color(0xFFF0C674),
+                Color(0xFF81A2BE),
+                Color(0xFFB294BB),
+                Color(0xFF8ABEB7),
+                Color(0xFFC5C8C6),
+                Color(0xFF969896),
+                Color(0xFFCC6666),
+                Color(0xFFB5BD68),
+                Color(0xFFF0C674),
+                Color(0xFF81A2BE),
+                Color(0xFFB294BB),
+                Color(0xFF8ABEB7),
+                Color(0xFFFFFFFF),
+              ],
+            ),
+          ),
 
-    // The TUI shell's own greens, from terminal_tokens. The background is
-    // NOT black: it is a very dark desaturated green, and that five-point
-    // shift is most of why the screen reads as a terminal rather than as a
-    // dark-mode app.
-    ShellKind.tui => const TerminalSpec(
-      appLabel: 'Terminal',
-      prompt: '~ \u276f ',
-      palette: TerminalPalette(
-        bg: Color(0xFF080D08),
-        fg: Color(0xFF52F088),
-        cursor: Color(0xFF52F088),
-        selection: Color(0x2152F088),
-        ansi: [
-          Color(0xFF0A140A),
-          Color(0xFFE85C5C),
-          Color(0xFF52F088),
-          Color(0xFFE8B84B),
-          Color(0xFF5C9CE8),
-          Color(0xFFA98CE8),
-          Color(0xFF4BD6C0),
-          Color(0xFFC8D8C8),
-          Color(0xFF2E7A48),
-          Color(0xFFFF7A7A),
-          Color(0xFF7DF5A8),
-          Color(0xFFFFD166),
-          Color(0xFF82B8F5),
-          Color(0xFFC6AEF5),
-          Color(0xFF7FE8DC),
-          Color(0xFFEAF5EA),
-        ],
-      ),
-    ),
+        // The TUI shell's own greens, from terminal_tokens. The background is
+        // NOT black: it is a very dark desaturated green, and that five-point
+        // shift is most of why the screen reads as a terminal rather than as a
+        // dark-mode app.
+        ShellKind.tui => const TerminalSpec(
+            appLabel: 'Terminal',
+            prompt: '~ \u276f ',
+            palette: TerminalPalette(
+              bg: Color(0xFF080D08),
+              fg: Color(0xFF52F088),
+              cursor: Color(0xFF52F088),
+              selection: Color(0x2152F088),
+              ansi: [
+                Color(0xFF0A140A),
+                Color(0xFFE85C5C),
+                Color(0xFF52F088),
+                Color(0xFFE8B84B),
+                Color(0xFF5C9CE8),
+                Color(0xFFA98CE8),
+                Color(0xFF4BD6C0),
+                Color(0xFFC8D8C8),
+                Color(0xFF2E7A48),
+                Color(0xFFFF7A7A),
+                Color(0xFF7DF5A8),
+                Color(0xFFFFD166),
+                Color(0xFF82B8F5),
+                Color(0xFFC6AEF5),
+                Color(0xFF7FE8DC),
+                Color(0xFFEAF5EA),
+              ],
+            ),
+          ),
 
-    // Terminal.app's Basic scheme: black on white, and the one default in
-    // this list that is not a dark theme. Inverting it to match the others
-    // would be the same lie as a graphical splash in front of the TUI.
-    ShellKind.aqua => const TerminalSpec(
-      appLabel: 'Terminal',
-      palette: TerminalPalette(
-        bg: Color(0xFFFFFFFF),
-        fg: Color(0xFF000000),
-        cursor: Color(0xFF000000),
-        ansi: [
-          Color(0xFF000000),
-          Color(0xFFC23621),
-          Color(0xFF25BC24),
-          Color(0xFFADAD27),
-          Color(0xFF492EE1),
-          Color(0xFFD338D3),
-          Color(0xFF33BBC8),
-          Color(0xFFCBCCCD),
-          Color(0xFF818383),
-          Color(0xFFFC391F),
-          Color(0xFF31E722),
-          Color(0xFFEAEC23),
-          Color(0xFF5833FF),
-          Color(0xFFF935F8),
-          Color(0xFF14F0F0),
-          Color(0xFFE9EBEB),
-        ],
-      ),
-    ),
-  };
+        // Terminal.app's Basic scheme: black on white, and the one default in
+        // this list that is not a dark theme. Inverting it to match the others
+        // would be the same lie as a graphical splash in front of the TUI.
+        ShellKind.aqua => const TerminalSpec(
+            appLabel: 'Terminal',
+            palette: TerminalPalette(
+              bg: Color(0xFFFFFFFF),
+              fg: Color(0xFF000000),
+              cursor: Color(0xFF000000),
+              ansi: [
+                Color(0xFF000000),
+                Color(0xFFC23621),
+                Color(0xFF25BC24),
+                Color(0xFFADAD27),
+                Color(0xFF492EE1),
+                Color(0xFFD338D3),
+                Color(0xFF33BBC8),
+                Color(0xFFCBCCCD),
+                Color(0xFF818383),
+                Color(0xFFFC391F),
+                Color(0xFF31E722),
+                Color(0xFFEAEC23),
+                Color(0xFF5833FF),
+                Color(0xFFF935F8),
+                Color(0xFF14F0F0),
+                Color(0xFFE9EBEB),
+              ],
+            ),
+          ),
+      };
 
   @override
   bool operator ==(Object other) =>
@@ -493,11 +493,11 @@ class TerminalSpec {
 
   @override
   int get hashCode => Object.hash(
-    appLabel,
-    prompt,
-    rootPrompt,
-    scrollbackLines,
-    palette,
-    const ListEquality<TerminalAlias>().hash(aliases),
-  );
+        appLabel,
+        prompt,
+        rootPrompt,
+        scrollbackLines,
+        palette,
+        const ListEquality<TerminalAlias>().hash(aliases),
+      );
 }

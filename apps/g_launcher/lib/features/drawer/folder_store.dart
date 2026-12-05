@@ -119,7 +119,8 @@ abstract class FolderStore {
     EffectiveTheme theme,
     String id,
     FolderSnapshot live,
-  ) async => id;
+  ) async =>
+      id;
 
   /// Apps this folder could absorb: everything not already filed in one.
   ///
@@ -200,9 +201,10 @@ abstract class FolderStore {
     EffectiveTheme theme,
     String id,
     String? sort,
-  ) => ref
-      .read(prefsProvider(theme.spec.id).notifier)
-      .edit((p) => setFolderSort(p, id, sort));
+  ) =>
+      ref
+          .read(prefsProvider(theme.spec.id).notifier)
+          .edit((p) => setFolderSort(p, id, sort));
 
   /// The order on screen, when the folder is sorted, for [freezeFolderOrder].
   /// Null when it is already custom and there is nothing to freeze.
@@ -264,12 +266,14 @@ class DrawerFolderStore extends FolderStore {
     if (!isGenerated(id)) return id;
 
     final next = newDrawerFolderId();
-    await ref
-        .read(prefsProvider(theme.spec.id).notifier)
-        .edit(
-          (p) => DrawerLayout.materialise(p, live.name, [
-            for (final m in live.members) m.componentKey,
-          ], newFolderId: () => next),
+    await ref.read(prefsProvider(theme.spec.id).notifier).edit(
+          (p) => DrawerLayout.materialise(
+              p,
+              live.name,
+              [
+                for (final m in live.members) m.componentKey,
+              ],
+              newFolderId: () => next),
         );
     // ─── THE GLYPH HAS TO COME ACROSS, AND IT IS A SECOND WRITE ───────────
     //
@@ -305,9 +309,10 @@ class DrawerFolderStore extends FolderStore {
     EffectiveTheme theme,
     String id,
     String name,
-  ) => ref
-      .read(prefsProvider(theme.spec.id).notifier)
-      .edit((p) => DrawerLayout.rename(p, id, name));
+  ) =>
+      ref
+          .read(prefsProvider(theme.spec.id).notifier)
+          .edit((p) => DrawerLayout.rename(p, id, name));
 
   @override
   Future<void> addMembers(
@@ -339,9 +344,7 @@ class DrawerFolderStore extends FolderStore {
     // A drag in a sorted folder freezes what is on screen first. See
     // [freezeFolderOrder].
     final shown = _shownOrder(ref, theme, id);
-    return ref
-        .read(prefsProvider(theme.spec.id).notifier)
-        .edit(
+    return ref.read(prefsProvider(theme.spec.id).notifier).edit(
           (p) => DrawerLayout.reorderMembers(
             shown == null ? p : freezeFolderOrder(p, id, shown),
             id,
@@ -358,9 +361,10 @@ class DrawerFolderStore extends FolderStore {
     EffectiveTheme theme,
     String id,
     String componentKey,
-  ) => ref
-      .read(prefsProvider(theme.spec.id).notifier)
-      .edit((p) => DrawerLayout.removeFromFolder(p, id, componentKey));
+  ) =>
+      ref
+          .read(prefsProvider(theme.spec.id).notifier)
+          .edit((p) => DrawerLayout.removeFromFolder(p, id, componentKey));
 
   @override
   Future<void> setGlyph(
@@ -368,9 +372,10 @@ class DrawerFolderStore extends FolderStore {
     EffectiveTheme theme,
     String id,
     String? glyph,
-  ) => ref
-      .read(prefsProvider(theme.spec.id).notifier)
-      .edit((p) => DrawerLayout.setGlyph(p, id, glyph));
+  ) =>
+      ref
+          .read(prefsProvider(theme.spec.id).notifier)
+          .edit((p) => DrawerLayout.setGlyph(p, id, glyph));
 
   @override
   Future<void> dissolve(WidgetRef ref, EffectiveTheme theme, String id) =>
@@ -448,9 +453,10 @@ class HomeFolderStore extends FolderStore {
     EffectiveTheme theme,
     String id,
     String name,
-  ) => ref
-      .read(prefsProvider(theme.spec.id).notifier)
-      .edit((p) => HomeLayout.renameFolder(p, id, name));
+  ) =>
+      ref
+          .read(prefsProvider(theme.spec.id).notifier)
+          .edit((p) => HomeLayout.renameFolder(p, id, name));
 
   @override
   Future<void> addMembers(
@@ -458,13 +464,14 @@ class HomeFolderStore extends FolderStore {
     EffectiveTheme theme,
     String id,
     Iterable<String> keys,
-  ) => ref.read(prefsProvider(theme.spec.id).notifier).edit((p) {
-    var next = p;
-    for (final k in keys) {
-      next = HomeLayout.addToFolder(next, id, k);
-    }
-    return next;
-  });
+  ) =>
+      ref.read(prefsProvider(theme.spec.id).notifier).edit((p) {
+        var next = p;
+        for (final k in keys) {
+          next = HomeLayout.addToFolder(next, id, k);
+        }
+        return next;
+      });
 
   @override
   Future<void> reorder(
@@ -476,9 +483,7 @@ class HomeFolderStore extends FolderStore {
     required bool after,
   }) {
     final shown = _shownOrder(ref, theme, id);
-    return ref
-        .read(prefsProvider(theme.spec.id).notifier)
-        .edit(
+    return ref.read(prefsProvider(theme.spec.id).notifier).edit(
           (p) => HomeLayout.reorderMembers(
             shown == null ? p : freezeFolderOrder(p, id, shown),
             id,
@@ -495,16 +500,15 @@ class HomeFolderStore extends FolderStore {
     EffectiveTheme theme,
     String id,
     String componentKey,
-  ) => ref
-      .read(prefsProvider(theme.spec.id).notifier)
-      .edit(
-        (p) => HomeLayout.removeFromFolder(
-          p,
-          id,
-          componentKey,
-          capacity: _capacity(theme),
-        ),
-      );
+  ) =>
+      ref.read(prefsProvider(theme.spec.id).notifier).edit(
+            (p) => HomeLayout.removeFromFolder(
+              p,
+              id,
+              componentKey,
+              capacity: _capacity(theme),
+            ),
+          );
 
   @override
   Future<void> setGlyph(
@@ -512,9 +516,10 @@ class HomeFolderStore extends FolderStore {
     EffectiveTheme theme,
     String id,
     String? glyph,
-  ) => ref
-      .read(prefsProvider(theme.spec.id).notifier)
-      .edit((p) => HomeLayout.setFolderGlyph(p, id, glyph));
+  ) =>
+      ref
+          .read(prefsProvider(theme.spec.id).notifier)
+          .edit((p) => HomeLayout.setFolderGlyph(p, id, glyph));
 
   @override
   bool canDissolve(WidgetRef ref, EffectiveTheme theme, String id) {

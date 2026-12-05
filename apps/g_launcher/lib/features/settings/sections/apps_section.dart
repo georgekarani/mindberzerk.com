@@ -121,10 +121,9 @@ List<Widget> applicationsSection(
             subtitle: !theme.canChooseDrawerColumns.available
                 ? context.t(theme.canChooseDrawerColumns.why!)
                 : theme.drawerGrouping == 'library'
-                ? tr('settings.theLibraryIsTwo')
-                : tr('settings.thisDistro'),
-            subtitleTint:
-                (!theme.canChooseDrawerColumns.available ||
+                    ? tr('settings.theLibraryIsTwo')
+                    : tr('settings.thisDistro'),
+            subtitleTint: (!theme.canChooseDrawerColumns.available ||
                     theme.drawerGrouping == 'library')
                 ? SettingsSkin.of(context).warn
                 : null,
@@ -146,19 +145,18 @@ List<Widget> applicationsSection(
             // A null `onTap` is how `SettingsRow` says inert; it has no
             // `enabled` flag. The tinted subtitle carries the reason, the same
             // way `_GestureRow` tints its workspace-scrolling warning.
-            onTap:
-                (theme.drawerGrouping == 'library' ||
+            onTap: (theme.drawerGrouping == 'library' ||
                     !theme.canChooseDrawerColumns.available)
                 ? null
                 : () => showStepperSheet(
-                    context,
-                    title: context.t('settings.drawerColumns'),
-                    value: theme.drawerCols,
-                    min: 3,
-                    max: 8,
-                    onChanged: (v) =>
-                        notifier.edit((p) => p.copyWith(drawerCols: v)),
-                  ),
+                      context,
+                      title: context.t('settings.drawerColumns'),
+                      value: theme.drawerCols,
+                      min: 3,
+                      max: 8,
+                      onChanged: (v) =>
+                          notifier.edit((p) => p.copyWith(drawerCols: v)),
+                    ),
           ),
         ),
         // ── THE PICTURE IS THE CONTROL ─────────────────────────────
@@ -207,10 +205,9 @@ List<Widget> applicationsSection(
               subtitle: !theme.canChooseDrawerMotion.available
                   ? context.t(theme.canChooseDrawerMotion.why!)
                   : theme.drawerGrouping == 'library'
-                  ? tr('settings.theLibraryIsAlways')
-                  : context.t('settings.oneLongListOr'),
-              enabled:
-                  theme.drawerGrouping != 'library' &&
+                      ? tr('settings.theLibraryIsAlways')
+                      : context.t('settings.oneLongListOr'),
+              enabled: theme.drawerGrouping != 'library' &&
                   theme.canChooseDrawerMotion.available,
               // Shown as List regardless of what the pref holds, because that is
               // what the drawer is actually doing. Leaving the stored value
@@ -255,12 +252,11 @@ List<Widget> applicationsSection(
                 // alphabetical and so would have looked correct while quietly
                 // putting a value in prefs that no reader matches on.
                 notifier.edit(
-                  (p) =>
-                      v == 'vertical' &&
+                  (p) => v == 'vertical' &&
                           (p.drawerSortMode ?? 'custom') == 'custom'
                       ? p
-                            .copyWith(drawerScrollStyle: v)
-                            .clearing(drawerSortMode: true)
+                          .copyWith(drawerScrollStyle: v)
+                          .clearing(drawerSortMode: true)
                       : p.copyWith(drawerScrollStyle: v),
                 );
                 // PLAYED ON EVERY TAP, including a tap on the style already
@@ -365,8 +361,7 @@ List<Widget> applicationsSection(
           SettingsRow(
             icon: Icons.sort_by_alpha,
             title: context.t('settings.groupAToZ'),
-            subtitle:
-                !theme.canChooseDrawerGrouping.available &&
+            subtitle: !theme.canChooseDrawerGrouping.available &&
                     theme.drawerGrouping != 'library'
                 ? context.t(theme.canChooseDrawerGrouping.why!)
                 : switch (theme.drawerGrouping) {
@@ -380,8 +375,7 @@ List<Widget> applicationsSection(
                     _ => tr('settings.oneFlatRunOf'),
                   },
             trailing: Seg(
-              enabled:
-                  theme.canChooseDrawerGrouping.available ||
+              enabled: theme.canChooseDrawerGrouping.available ||
                   theme.drawerGrouping == 'library',
               value: theme.drawerGrouping,
               // elementary authors `library` and Zorin authors it too. One tap
@@ -691,8 +685,7 @@ List<Widget> applicationsSection(
           ],
           Builder(
             builder: (context) {
-              final search =
-                  ref.watch(searchSettingsProvider).asData?.value ??
+              final search = ref.watch(searchSettingsProvider).asData?.value ??
                   const SearchSettings();
               return SettingsRow(
                 icon: Icons.travel_explore,

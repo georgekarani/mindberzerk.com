@@ -365,17 +365,17 @@ class EffectiveTheme {
 
   /// The edge handle's side: `left`, `right`, or `off` for anything else.
   String get edgeHandleSide => switch (prefs.edgeHandleSide) {
-    'left' => 'left',
-    'right' => 'right',
-    _ => 'off',
-  };
+        'left' => 'left',
+        'right' => 'right',
+        _ => 'off',
+      };
 
   /// Which third of the edge: `top`, `middle` or `bottom`.
   String get edgeHandlePosition => switch (prefs.edgeHandlePosition) {
-    'top' => 'top',
-    'bottom' => 'bottom',
-    _ => 'middle',
-  };
+        'top' => 'top',
+        'bottom' => 'bottom',
+        _ => 'middle',
+      };
 
   /// Drawn, or an invisible strip.
   bool get edgeHandleVisible => prefs.edgeHandleVisible ?? true;
@@ -662,9 +662,9 @@ class EffectiveTheme {
   /// happens. Break the await ordering and this stops being true, which is one
   /// more reason it is guarded as tightly as it is.
   ThemeTypography get typography => ThemeTypography(
-    display: _font(prefs.displayFont, spec.typography.display),
-    mono: _font(prefs.monoFont, spec.typography.mono),
-  );
+        display: _font(prefs.displayFont, spec.typography.display),
+        mono: _font(prefs.monoFont, spec.typography.mono),
+      );
 
   /// One override resolved against what the distro authored.
   ///
@@ -779,6 +779,10 @@ class EffectiveTheme {
       wallpaperColors,
       dark ? spec.palette : (spec.paletteLight ?? spec.palette),
     );
+    // The accent on screen, for Studio styles made from it (Material You).
+    final iconBase = dark ? spec.palette : (spec.paletteLight ?? spec.palette);
+    final studioAccent =
+        _accentFor(spec, prefs, wallpaperColors, iconBase) ?? iconBase.accent;
 
     return EffectiveTheme(
       spec: spec,
@@ -832,6 +836,12 @@ class EffectiveTheme {
         backgroundColor: themeIcons.backgroundColor,
         monochromeTint: themeIcons.monochromeTint,
         iconTint: iconTint?.toARGB32(),
+        // PHASE S. Already in `iconCacheId` below, so a style or accent change
+        // re-keys every cached bitmap.
+        studioStyle: prefs.iconStudioStyle,
+        // Always sent, so the style store's previews draw Material You in
+        // the real accent before any style is worn.
+        studioAccent: studioAccent.toARGB32(),
         // ─── THE ICON PACK OVERRIDE ────────────────────────────────────────
         //
         // The user's pack beats the distro's, and this one line is what makes
@@ -917,9 +927,9 @@ class EffectiveTheme {
         brandPack: prefs.iconBrandPackId == kNoIconPack
             ? null
             : prefs.iconBrandPackId ??
-                  (themeIcons.brandPack == kNoIconPack
-                      ? null
-                      : themeIcons.brandPack ?? defaultLinePackFor(spec.id)),
+                (themeIcons.brandPack == kNoIconPack
+                    ? null
+                    : themeIcons.brandPack ?? defaultLinePackFor(spec.id)),
         brandTreatment: themeIcons.brandTreatment,
       ),
     );
@@ -953,7 +963,9 @@ class EffectiveTheme {
         '|${i.gradientAngle}'
         '|${i.brandPack}'
         '|${i.brandTreatment}'
-        '|${i.iconTint}';
+        '|${i.iconTint}'
+        '|${i.studioStyle}'
+        '|${i.studioAccent}';
   }
 
   /// Value equality — LOAD-BEARING, not boilerplate.
@@ -1055,37 +1067,37 @@ class EffectiveTheme {
   /// getting a theme that compares unequal but hashes the same.
   @override
   int get hashCode => Object.hashAll([
-    Object.hashAll(wallpaperColors),
-    spec.id,
-    prefs,
-    dark,
-    dock,
-    topBar,
-    statusBar,
-    topBarSide,
-    topBarStats,
-    panels.length,
-    workspaceAxis,
-    desktopIcons,
-    panelEdit,
-    panelHeight,
-    panelSide,
-    rows,
-    cols,
-    drawerCols,
-    drawerScrollStyle,
-    drawerGrouping,
-    drawerIndexRail,
-    drawerListStyle,
-    dockLayout,
-    drawerRowExpand,
-    drawerSearchPosition,
-    iconSizeDp,
-    labelLines,
-    textScale,
-    iconScale,
-    iconCacheId,
-  ]);
+        Object.hashAll(wallpaperColors),
+        spec.id,
+        prefs,
+        dark,
+        dock,
+        topBar,
+        statusBar,
+        topBarSide,
+        topBarStats,
+        panels.length,
+        workspaceAxis,
+        desktopIcons,
+        panelEdit,
+        panelHeight,
+        panelSide,
+        rows,
+        cols,
+        drawerCols,
+        drawerScrollStyle,
+        drawerGrouping,
+        drawerIndexRail,
+        drawerListStyle,
+        dockLayout,
+        drawerRowExpand,
+        drawerSearchPosition,
+        iconSizeDp,
+        labelLines,
+        textScale,
+        iconScale,
+        iconCacheId,
+      ]);
 }
 
 /// The line pack a distro ships with, derived from its theme id.
@@ -1290,8 +1302,7 @@ final effectiveThemeProvider = FutureProvider<EffectiveTheme>((ref) async {
     // membership rather than simply taking `wallpaperCurrent` whenever it is
     // set.
     final current = prefs.wallpaperCurrent;
-    final themeManaged =
-        current == null ||
+    final themeManaged = current == null ||
         spec.wallpapers.contains(current) ||
         spec.wallpapersLight.contains(current);
 
@@ -1327,8 +1338,8 @@ final effectiveThemeProvider = FutureProvider<EffectiveTheme>((ref) async {
     // pack's files may have moved underneath the same reference.
     final source = themeManaged
         ? (preset.contains(current)
-              ? current
-              : (preset.isNotEmpty ? preset.first : current))
+            ? current
+            : (preset.isNotEmpty ? preset.first : current))
         : current;
 
     if (source != null) {
@@ -1382,18 +1393,20 @@ final effectiveThemeProvider = FutureProvider<EffectiveTheme>((ref) async {
         // rather than a shortcut: a distro whose wallpaper seeded differently
         // from how it re-applies is a distro that changes on second launch.
         Future<bool> push(String target) => api_.setWallpaper(
-          encodeWallpaperSource(asset?.path ?? source),
-          target,
-          framing.resolvedFit,
-          // Letterbox bars wear the palette this apply is FOR, not
-          // whichever the getter would resolve later.
-          (effective.dark ? spec.palette : (spec.paletteLight ?? spec.palette))
-              .bgTop
-              .toARGB32(),
-          framing.focalX,
-          framing.focalY,
-          framing.zoom,
-        );
+              encodeWallpaperSource(asset?.path ?? source),
+              target,
+              framing.resolvedFit,
+              // Letterbox bars wear the palette this apply is FOR, not
+              // whichever the getter would resolve later.
+              (effective.dark
+                      ? spec.palette
+                      : (spec.paletteLight ?? spec.palette))
+                  .bgTop
+                  .toARGB32(),
+              framing.focalX,
+              framing.focalY,
+              framing.zoom,
+            );
 
         // The home screen decides whether the seed counts as done. A lock push
         // refused by an OEM must not leave this branch un-marked, because the
@@ -1520,11 +1533,11 @@ final effectiveThemeProvider = FutureProvider<EffectiveTheme>((ref) async {
       newId: () => 'dk${DateTime.now().microsecondsSinceEpoch}',
     );
     await prefsNotifier
-    // .edit, never .update. See the wallpaper note above: `.update` mutates
-    // state without writing to disk, so the flag would flip in memory and
-    // revert on the next cold start, re-laying the starter desktop over the
-    // user's arrangement on every launch.
-    .edit(
+        // .edit, never .update. See the wallpaper note above: `.update` mutates
+        // state without writing to disk, so the flag would flip in memory and
+        // revert on the next cold start, re-laying the starter desktop over the
+        // user's arrangement on every launch.
+        .edit(
       (p) => seeded.copyWith(
         deskletsInitialized: true,
         deskletSeedMark: StarterDesktop.seedMark(starterSig, seeded.desklets),
@@ -1613,9 +1626,9 @@ final effectiveThemeProvider = FutureProvider<EffectiveTheme>((ref) async {
     final dock = prefs.favourites.isNotEmpty
         ? prefs.favourites.toSet()
         : keys
-              .take(DockMetrics.defaultCount)
-              .map((a) => a.componentKey)
-              .toSet();
+            .take(DockMetrics.defaultCount)
+            .map((a) => a.componentKey)
+            .toSet();
 
     final seeded = StarterHome.apply(
       prefs,
@@ -1627,10 +1640,10 @@ final effectiveThemeProvider = FutureProvider<EffectiveTheme>((ref) async {
       capacity: effective.rows * effective.cols,
     );
     await prefsNotifier
-    // .edit for the reason the branch above states: `.update` would flip
-    // the flag in memory only, and the seed would re-lay itself over the
-    // user's arrangement on every cold start.
-    .edit((p) => seeded.copyWith(homeInitialized: true));
+        // .edit for the reason the branch above states: `.update` would flip
+        // the flag in memory only, and the seed would re-lay itself over the
+        // user's arrangement on every cold start.
+        .edit((p) => seeded.copyWith(homeInitialized: true));
   }
 
   return effective;

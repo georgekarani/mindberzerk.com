@@ -139,7 +139,8 @@ String wallpaperAppliedToken(
   String themeId, {
   required bool dark,
   required String stamp,
-}) => '$themeId|${dark ? 'dark' : 'light'}|$stamp';
+}) =>
+    '$themeId|${dark ? 'dark' : 'light'}|$stamp';
 
 /// A short, STABLE digest of a theme's wallpaper references.
 ///

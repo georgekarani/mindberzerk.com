@@ -98,8 +98,8 @@ class WallpaperCollectionScreen extends ConsumerWidget {
         added == 0
             ? tr('settings.couldNotAddThose')
             : added == 1
-            ? tr('settings.addedPhoto')
-            : tr('settings.addedPhotos', {'n': '$added'}),
+                ? tr('settings.addedPhoto')
+                : tr('settings.addedPhotos', {'n': '$added'}),
       );
     }
 

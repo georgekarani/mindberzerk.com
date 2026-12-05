@@ -108,18 +108,18 @@ class ThemedSheet {
     final c = data.colors;
     final shape = switch (look) {
       SettingsLook.config => RoundedRectangleBorder(
-        side: BorderSide(color: c.text, width: 2),
-      ),
-      SettingsLook.form => RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(5),
-        side: BorderSide(color: c.line),
-      ),
-      _ => RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(
-          look == SettingsLook.cinnamon ? 8 : 6,
+          side: BorderSide(color: c.text, width: 2),
         ),
-        side: BorderSide(color: c.line),
-      ),
+      SettingsLook.form => RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(5),
+          side: BorderSide(color: c.line),
+        ),
+      _ => RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(
+            look == SettingsLook.cinnamon ? 8 : 6,
+          ),
+          side: BorderSide(color: c.line),
+        ),
     };
     return showDialog<T>(
       context: context,
@@ -248,139 +248,139 @@ class LookSheetHeader extends StatelessWidget {
     final c = d.colors;
 
     Widget grabber() => Center(
-      child: Container(
-        width: 36,
-        height: look == SettingsLook.grouped ? 5 : 4,
-        margin: const EdgeInsets.only(top: 8, bottom: 12),
-        decoration: BoxDecoration(
-          color: c.lineStrong,
-          borderRadius: BorderRadius.circular(3),
-        ),
-      ),
-    );
+          child: Container(
+            width: 36,
+            height: look == SettingsLook.grouped ? 5 : 4,
+            margin: const EdgeInsets.only(top: 8, bottom: 12),
+            decoration: BoxDecoration(
+              color: c.lineStrong,
+              borderRadius: BorderRadius.circular(3),
+            ),
+          ),
+        );
 
     return switch (look) {
       SettingsLook.boxed => Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          grabber(),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-            child: Text(
-              title,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: c.text,
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            grabber(),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+              child: Text(
+                title,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: c.text,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
       SettingsLook.grouped => Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          grabber(),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-            child: Row(
-              children: [
-                const SizedBox(width: 64),
-                Expanded(
-                  child: Text(
-                    title,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: c.text,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-                SizedBox(
-                  width: 64,
-                  child: TextButton(
-                    onPressed: () => Navigator.of(context).maybePop(),
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            grabber(),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+              child: Row(
+                children: [
+                  const SizedBox(width: 64),
+                  Expanded(
                     child: Text(
-                      context.t('common.done'),
+                      title,
+                      textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: c.accent,
+                        color: c.text,
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-      SettingsLook.cinnamon => Container(
-        height: 40,
-        color: c.bar,
-        alignment: Alignment.center,
-        child: Text(
-          title,
-          style: TextStyle(
-            color: c.text,
-            fontSize: 14,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-      ),
-      SettingsLook.form => Container(
-        height: 44,
-        padding: const EdgeInsets.only(left: 14),
-        decoration: BoxDecoration(
-          border: Border(bottom: BorderSide(color: c.line)),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                title,
-                style: TextStyle(
-                  color: c.text,
-                  fontSize: 14.5,
-                  fontWeight: FontWeight.w500,
-                ),
+                  SizedBox(
+                    width: 64,
+                    child: TextButton(
+                      onPressed: () => Navigator.of(context).maybePop(),
+                      child: Text(
+                        context.t('common.done'),
+                        style: TextStyle(
+                          color: c.accent,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ),
-            IconButton(
-              onPressed: () => Navigator.of(context).maybePop(),
-              icon: Icon(Icons.close, size: 18, color: c.textMuted),
-              tooltip: context.t('common.cancel'),
             ),
           ],
         ),
-      ),
+      SettingsLook.cinnamon => Container(
+          height: 40,
+          color: c.bar,
+          alignment: Alignment.center,
+          child: Text(
+            title,
+            style: TextStyle(
+              color: c.text,
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+      SettingsLook.form => Container(
+          height: 44,
+          padding: const EdgeInsets.only(left: 14),
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: c.line)),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    color: c.text,
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+              IconButton(
+                onPressed: () => Navigator.of(context).maybePop(),
+                icon: Icon(Icons.close, size: 18, color: c.textMuted),
+                tooltip: context.t('common.cancel'),
+              ),
+            ],
+          ),
+        ),
       SettingsLook.dialog => Container(
-        height: 36,
-        color: c.bar,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        alignment: Alignment.centerLeft,
-        child: Text(
-          title,
-          style: TextStyle(
-            color: c.text,
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
+          height: 36,
+          color: c.bar,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          alignment: Alignment.centerLeft,
+          child: Text(
+            title,
+            style: TextStyle(
+              color: c.text,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
-      ),
       SettingsLook.config => Padding(
-        padding: const EdgeInsets.only(top: 12, bottom: 6),
-        child: Text(
-          configKey(title),
-          textAlign: TextAlign.center,
-          style: d.text.value.copyWith(
-            color: c.warn,
-            fontWeight: FontWeight.w700,
+          padding: const EdgeInsets.only(top: 12, bottom: 6),
+          child: Text(
+            configKey(title),
+            textAlign: TextAlign.center,
+            style: d.text.value.copyWith(
+              color: c.warn,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
-      ),
     };
   }
 }
@@ -400,46 +400,48 @@ class _WindowFooter extends StatelessWidget {
 
     return switch (look) {
       SettingsLook.cinnamon || SettingsLook.dialog => Container(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-        decoration: look == SettingsLook.dialog
-            ? BoxDecoration(
-                border: Border(top: BorderSide(color: c.line)),
-              )
-            : null,
-        alignment: Alignment.centerRight,
-        child: TextButton(
-          onPressed: close,
-          style: TextButton.styleFrom(
-            backgroundColor: c.surfaceAlt,
-            foregroundColor: c.text,
-            minimumSize: const Size(0, 34),
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(4),
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+          decoration: look == SettingsLook.dialog
+              ? BoxDecoration(
+                  border: Border(top: BorderSide(color: c.line)),
+                )
+              : null,
+          alignment: Alignment.centerRight,
+          child: TextButton(
+            onPressed: close,
+            style: TextButton.styleFrom(
+              backgroundColor: c.surfaceAlt,
+              foregroundColor: c.text,
+              minimumSize: const Size(0, 34),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(4),
+              ),
             ),
+            child: Text(context.t('common.close')),
           ),
-          child: Text(context.t('common.close')),
         ),
-      ),
       SettingsLook.config => Padding(
-        padding: const EdgeInsets.only(bottom: 10, top: 4),
-        child: Center(
-          child: GestureDetector(
-            onTap: close,
-            behavior: HitTestBehavior.opaque,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: Text(
-                '<${context.t('common.cancel')}>',
-                style: d.text.value,
+          padding: const EdgeInsets.only(bottom: 10, top: 4),
+          child: Center(
+            child: GestureDetector(
+              onTap: close,
+              behavior: HitTestBehavior.opaque,
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                child: Text(
+                  '<${context.t('common.cancel')}>',
+                  style: d.text.value,
+                ),
               ),
             ),
           ),
         ),
-      ),
       SettingsLook.boxed ||
       SettingsLook.grouped ||
-      SettingsLook.form => const SizedBox.shrink(),
+      SettingsLook.form =>
+        const SizedBox.shrink(),
     };
   }
 }

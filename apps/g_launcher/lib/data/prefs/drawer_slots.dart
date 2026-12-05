@@ -201,8 +201,7 @@ class DrawerSlots {
       folderId: folderId,
     );
 
-    final stored = [...p.drawerSlots]
-      ..sort(
+    final stored = [...p.drawerSlots]..sort(
         (a, b) =>
             flatOf(p, a.page, a.index).compareTo(flatOf(p, b.page, b.index)),
       );
@@ -492,10 +491,11 @@ class DrawerSlots {
     List<DrawerSlot> slots,
     String? componentKey,
     String? folderId,
-  ) => [
-    for (final s in slots)
-      if (!_sameIdentity(s, componentKey, folderId)) s,
-  ];
+  ) =>
+      [
+        for (final s in slots)
+          if (!_sameIdentity(s, componentKey, folderId)) s,
+      ];
 
   static bool _isLive(
     DrawerSlot s,
@@ -518,7 +518,7 @@ class DrawerSlots {
         for (final s in p.drawerSlots)
           if (_isLive(s, liveAppKeys, liveFolderIds)) s,
       ]..sort(
-        (a, b) =>
-            flatOf(p, a.page, a.index).compareTo(flatOf(p, b.page, b.index)),
-      );
+          (a, b) =>
+              flatOf(p, a.page, a.index).compareTo(flatOf(p, b.page, b.index)),
+        );
 }

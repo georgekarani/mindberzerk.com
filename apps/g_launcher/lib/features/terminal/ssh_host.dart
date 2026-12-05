@@ -118,11 +118,11 @@ class SshHost {
       );
 
   Map<String, Object?> toJson() => {
-    'alias': alias,
-    'user': user,
-    'host': host,
-    'port': port,
-  };
+        'alias': alias,
+        'user': user,
+        'host': host,
+        'port': port,
+      };
 
   /// Null for anything unusable, so one corrupt row cannot take the list with
   /// it. The same tolerance the theme layer parses under, for the same reason:
@@ -207,12 +207,12 @@ class KnownHost {
       this.keyType == keyType && this.fingerprint == fingerprint;
 
   Map<String, Object?> toJson() => {
-    'host': host,
-    'port': port,
-    'keyType': keyType,
-    'fingerprint': fingerprint,
-    'acceptedAt': acceptedAt.toUtc().toIso8601String(),
-  };
+        'host': host,
+        'port': port,
+        'keyType': keyType,
+        'fingerprint': fingerprint,
+        'acceptedAt': acceptedAt.toUtc().toIso8601String(),
+      };
 
   static KnownHost? fromJson(Map<String, Object?> j) {
     final host = (j['host'] as String?)?.trim();
@@ -231,8 +231,7 @@ class KnownHost {
       // date is for display; the fingerprint is the security-bearing field, and
       // discarding a pinned key over a bad date would silently downgrade a
       // known host to an unknown one.
-      acceptedAt:
-          DateTime.tryParse(j['acceptedAt'] as String? ?? '') ??
+      acceptedAt: DateTime.tryParse(j['acceptedAt'] as String? ?? '') ??
           DateTime.now().toUtc(),
     );
   }

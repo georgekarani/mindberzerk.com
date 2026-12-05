@@ -69,8 +69,8 @@ class DeskletLanding {
 /// persisted: a guide is a property of a finger, not of the desktop.
 final deskletLandingProvider =
     NotifierProvider<DeskletLandingNotifier, DeskletLanding?>(
-      DeskletLandingNotifier.new,
-    );
+  DeskletLandingNotifier.new,
+);
 
 /// The live finger offset of a group drag, for the members not under the
 /// finger. PHASE 3c.
@@ -80,8 +80,8 @@ final deskletLandingProvider =
 /// rather than the held tile gliding while the rest jump cell to cell.
 final deskletGroupDragProvider =
     NotifierProvider<DeskletGroupDrag, ({Set<String> ids, Offset offset})?>(
-      DeskletGroupDrag.new,
-    );
+  DeskletGroupDrag.new,
+);
 
 class DeskletGroupDrag extends Notifier<({Set<String> ids, Offset offset})?> {
   @override
@@ -177,10 +177,10 @@ bool _inGroupOf(Desklet d, String id, List<Desklet> items) {
 /// The edges and centre of a rectangle on one axis, in cells. Centres are
 /// doubled so a span of 3 has an exact integer centre.
 List<int> _marks(int start, int span) => [
-  start * 2,
-  start * 2 + span,
-  (start + span) * 2,
-];
+      start * 2,
+      start * 2 + span,
+      (start + span) * 2,
+    ];
 
 class _GuidePainter extends CustomPainter {
   const _GuidePainter({
@@ -249,8 +249,7 @@ class _GuidePainter extends CustomPainter {
         if (!theirX.contains(x)) continue;
         final px = x / 2 * cellW;
         final top = (landing.row < o.row ? landing.row : o.row) * cellH;
-        final bottom =
-            ((landing.row + landing.spanY) > (o.row + o.spanY)
+        final bottom = ((landing.row + landing.spanY) > (o.row + o.spanY)
                 ? landing.row + landing.spanY
                 : o.row + o.spanY) *
             cellH;
@@ -262,8 +261,7 @@ class _GuidePainter extends CustomPainter {
         if (!theirY.contains(y)) continue;
         final py = y / 2 * cellH;
         final left = (landing.col < o.col ? landing.col : o.col) * cellW;
-        final right =
-            ((landing.col + landing.spanX) > (o.col + o.spanX)
+        final right = ((landing.col + landing.spanX) > (o.col + o.spanX)
                 ? landing.col + landing.spanX
                 : o.col + o.spanX) *
             cellW;

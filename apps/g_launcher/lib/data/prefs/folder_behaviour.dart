@@ -24,13 +24,13 @@ abstract final class FolderAuto {
   /// Read off what the app declares (its manifest category, Android's game
   /// flag) plus the explicit social list. Nothing is guessed from a name.
   static bool matches(String kind, AppEntry app) => switch (kind) {
-    games => app.isGame || app.category == FolderSuggestions.categoryGame,
-    social =>
-      !(app.isGame || app.category == FolderSuggestions.categoryGame) &&
-          (FolderSuggestions.socialPackages.contains(app.packageName) ||
-              app.category == FolderSuggestions.categorySocial),
-    _ => false,
-  };
+        games => app.isGame || app.category == FolderSuggestions.categoryGame,
+        social =>
+          !(app.isGame || app.category == FolderSuggestions.categoryGame) &&
+              (FolderSuggestions.socialPackages.contains(app.packageName) ||
+                  app.category == FolderSuggestions.categorySocial),
+        _ => false,
+      };
 
   /// The kind a folder made BEFORE this field existed already had.
   ///

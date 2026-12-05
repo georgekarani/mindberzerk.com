@@ -81,13 +81,13 @@ class SetupInk {
 
   /// Corner radius of a button in this look.
   double get buttonRadius => switch (look) {
-    SettingsLook.boxed => 27,
-    SettingsLook.grouped => 14,
-    SettingsLook.cinnamon => 6,
-    SettingsLook.form || SettingsLook.dialog => 4,
-    SettingsLook.config => 0,
-    null => 14,
-  };
+        SettingsLook.boxed => 27,
+        SettingsLook.grouped => 14,
+        SettingsLook.cinnamon => 6,
+        SettingsLook.form || SettingsLook.dialog => 4,
+        SettingsLook.config => 0,
+        null => 14,
+      };
 
   TextStyle monoStyle(double size, Color color, {FontWeight? weight}) =>
       TextStyle(
@@ -251,15 +251,15 @@ class SetupLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TextButton(
-    onPressed: onPressed,
-    style: TextButton.styleFrom(
-      foregroundColor: ink.text,
-      minimumSize: const Size(48, 44),
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      textStyle: const TextStyle(fontSize: 14),
-    ),
-    child: Text(label, textAlign: TextAlign.center),
-  );
+        onPressed: onPressed,
+        style: TextButton.styleFrom(
+          foregroundColor: ink.text,
+          minimumSize: const Size(48, 44),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          textStyle: const TextStyle(fontSize: 14),
+        ),
+        child: Text(label, textAlign: TextAlign.center),
+      );
 }
 
 /// A square outlined icon button, used for the pager arrows.
@@ -397,16 +397,16 @@ class SetupGrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-    child: Container(
-      width: 36,
-      height: 4,
-      margin: const EdgeInsets.only(top: 10),
-      decoration: BoxDecoration(
-        color: const Color(0x4DFFFFFF),
-        borderRadius: BorderRadius.circular(2),
-      ),
-    ),
-  );
+        child: Container(
+          width: 36,
+          height: 4,
+          margin: const EdgeInsets.only(top: 10),
+          decoration: BoxDecoration(
+            color: const Color(0x4DFFFFFF),
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+      );
 }
 
 /// Kicker, title and optional subtitle, the head of every setup sheet.
@@ -758,35 +758,35 @@ class SetupSegmented<T> extends StatelessWidget {
 // terminal a config file's `[x]`, `true` and `< Next >`.
 
 Widget _lookKicker(SetupKicker w) => Text(
-  '# ${w.text.toLowerCase()}',
-  style: w.ink.monoStyle(11.5, w.ink.textMuted),
-);
+      '# ${w.text.toLowerCase()}',
+      style: w.ink.monoStyle(11.5, w.ink.textMuted),
+    );
 
 Widget _lookHeading(SetupHeading w) => Column(
-  crossAxisAlignment: CrossAxisAlignment.start,
-  mainAxisSize: MainAxisSize.min,
-  children: [
-    if (w.kicker != null) ...[
-      _lookKicker(SetupKicker(w.kicker!, ink: w.ink)),
-      const SizedBox(height: 6),
-    ],
-    Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Expanded(
-          child: Text(
-            w.title,
-            style: w.ink.monoStyle(20, w.ink.text, weight: FontWeight.w700),
-          ),
+        if (w.kicker != null) ...[
+          _lookKicker(SetupKicker(w.kicker!, ink: w.ink)),
+          const SizedBox(height: 6),
+        ],
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                w.title,
+                style: w.ink.monoStyle(20, w.ink.text, weight: FontWeight.w700),
+              ),
+            ),
+            if (w.trailing != null) w.trailing!,
+          ],
         ),
-        if (w.trailing != null) w.trailing!,
+        if (w.subtitle != null) ...[
+          const SizedBox(height: 4),
+          Text(w.subtitle!, style: w.ink.monoStyle(12, w.ink.textMuted)),
+        ],
       ],
-    ),
-    if (w.subtitle != null) ...[
-      const SizedBox(height: 4),
-      Text(w.subtitle!, style: w.ink.monoStyle(12, w.ink.textMuted)),
-    ],
-  ],
-);
+    );
 
 Widget _lookPrimary(SetupPrimaryButton w) {
   final ink = w.ink;
@@ -795,13 +795,13 @@ Widget _lookPrimary(SetupPrimaryButton w) {
   final fill = !enabled
       ? const Color(0x0FFFFFFF)
       : form
-      ? ink.accent.withValues(alpha: 0.32)
-      : ink.accent;
+          ? ink.accent.withValues(alpha: 0.32)
+          : ink.accent;
   final ink2 = !enabled
       ? ink.textMuted
       : form
-      ? ink.text
-      : ink.onAccent;
+          ? ink.text
+          : ink.onAccent;
   final label = ink.isConfig ? '< ${w.label} >' : w.label;
   return Semantics(
     button: true,
@@ -841,24 +841,24 @@ Widget _lookPrimary(SetupPrimaryButton w) {
 }
 
 Widget _lookIconButton(SetupIconButton w) => Tooltip(
-  message: w.tooltip,
-  child: Material(
-    color: Colors.transparent,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(w.ink.buttonRadius),
-      side: BorderSide(color: w.ink.line),
-    ),
-    clipBehavior: Clip.antiAlias,
-    child: InkWell(
-      onTap: w.onPressed,
-      child: SizedBox(
-        width: 52,
-        height: w.ink.isConfig ? 46 : 52,
-        child: Icon(w.icon, size: 20, color: w.ink.text),
+      message: w.tooltip,
+      child: Material(
+        color: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(w.ink.buttonRadius),
+          side: BorderSide(color: w.ink.line),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: w.onPressed,
+          child: SizedBox(
+            width: 52,
+            height: w.ink.isConfig ? 46 : 52,
+            child: Icon(w.icon, size: 20, color: w.ink.text),
+          ),
+        ),
       ),
-    ),
-  ),
-);
+    );
 
 Widget _lookPill(SetupPill w) {
   final ink = w.ink;
@@ -998,18 +998,17 @@ Widget _lookChoice(SetupChoiceRow w) {
   final ink = w.ink;
   final Widget mark = switch (ink.look) {
     SettingsLook.config => Text(
-      w.selected ? '[x]' : '[ ]',
-      style: ink.monoStyle(14, w.selected ? ink.accent : ink.textMuted),
-    ),
+        w.selected ? '[x]' : '[ ]',
+        style: ink.monoStyle(14, w.selected ? ink.accent : ink.textMuted),
+      ),
     SettingsLook.form || SettingsLook.dialog => Icon(
-      w.selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-      size: 20,
-      color: w.selected ? ink.accent : ink.textMuted,
-    ),
-    _ =>
-      w.selected
-          ? Icon(Icons.check_rounded, size: 20, color: ink.accent)
-          : const SizedBox(width: 20),
+        w.selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+        size: 20,
+        color: w.selected ? ink.accent : ink.textMuted,
+      ),
+    _ => w.selected
+        ? Icon(Icons.check_rounded, size: 20, color: ink.accent)
+        : const SizedBox(width: 20),
   };
   return Semantics(
     inMutuallyExclusiveGroup: true,
@@ -1026,46 +1025,47 @@ Widget _lookChoice(SetupChoiceRow w) {
 }
 
 Widget _lookValue(SetupValueRow w) => Semantics(
-  button: true,
-  label: '${w.title}, ${w.value}',
-  excludeSemantics: true,
-  child: _rowFrame(
-    ink: w.ink,
-    onTap: w.onTap,
-    title: configKey(w.title),
-    trailing: Text('= ${w.value}', style: w.ink.monoStyle(13.5, w.ink.accent)),
-  ),
-);
+      button: true,
+      label: '${w.title}, ${w.value}',
+      excludeSemantics: true,
+      child: _rowFrame(
+        ink: w.ink,
+        onTap: w.onTap,
+        title: configKey(w.title),
+        trailing:
+            Text('= ${w.value}', style: w.ink.monoStyle(13.5, w.ink.accent)),
+      ),
+    );
 
 Widget _lookSwitch(SetupSwitchRow w) {
   final ink = w.ink;
   final Widget control = switch (ink.look) {
     SettingsLook.config => Text(
-      w.value ? 'true' : 'false',
-      style: ink.monoStyle(14, w.value ? ink.accent : ink.textMuted),
-    ),
-    SettingsLook.form || SettingsLook.dialog => Checkbox(
-      value: w.value,
-      onChanged: (v) => w.onChanged(v ?? false),
-      activeColor: ink.accent,
-      checkColor: ink.onAccent,
-      side: BorderSide(color: ink.textMuted, width: 1.4),
-    ),
-    _ => Switch(
-      value: w.value,
-      onChanged: w.onChanged,
-      thumbColor: WidgetStatePropertyAll(
-        ink.look == SettingsLook.grouped ? Colors.white : ink.onAccent,
+        w.value ? 'true' : 'false',
+        style: ink.monoStyle(14, w.value ? ink.accent : ink.textMuted),
       ),
-      trackColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected)
-            ? (ink.look == SettingsLook.grouped
+    SettingsLook.form || SettingsLook.dialog => Checkbox(
+        value: w.value,
+        onChanged: (v) => w.onChanged(v ?? false),
+        activeColor: ink.accent,
+        checkColor: ink.onAccent,
+        side: BorderSide(color: ink.textMuted, width: 1.4),
+      ),
+    _ => Switch(
+        value: w.value,
+        onChanged: w.onChanged,
+        thumbColor: WidgetStatePropertyAll(
+          ink.look == SettingsLook.grouped ? Colors.white : ink.onAccent,
+        ),
+        trackColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected)
+              ? (ink.look == SettingsLook.grouped
                   ? const Color(0xFF34C759)
                   : ink.accent)
-            : const Color(0x2EFFFFFF),
+              : const Color(0x2EFFFFFF),
+        ),
+        trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
       ),
-      trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
-    ),
   };
   return MergeSemantics(
     child: _rowFrame(
@@ -1086,7 +1086,8 @@ Widget _lookSegmented<T>(SetupSegmented<T> w) {
     SettingsLook.form ||
     SettingsLook.dialog ||
     SettingsLook.cinnamon ||
-    SettingsLook.config => true,
+    SettingsLook.config =>
+      true,
     _ => false,
   };
   final r = ink.buttonRadius.clamp(0, 13).toDouble();
@@ -1119,8 +1120,8 @@ Widget _lookSegmented<T>(SetupSegmented<T> w) {
                   decoration: BoxDecoration(
                     color: entries[i].key == w.selected
                         ? (ink.look == SettingsLook.form
-                              ? ink.accent.withValues(alpha: 0.32)
-                              : ink.accent)
+                            ? ink.accent.withValues(alpha: 0.32)
+                            : ink.accent)
                         : Colors.transparent,
                     borderRadius: joined ? null : BorderRadius.circular(r - 3),
                     border: joined && i > 0
@@ -1141,8 +1142,7 @@ Widget _lookSegmented<T>(SetupSegmented<T> w) {
                             fontWeight: entries[i].key == w.selected
                                 ? FontWeight.w600
                                 : FontWeight.w400,
-                            color:
-                                entries[i].key == w.selected &&
+                            color: entries[i].key == w.selected &&
                                     ink.look != SettingsLook.form
                                 ? ink.onAccent
                                 : ink.text,

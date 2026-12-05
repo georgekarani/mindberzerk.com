@@ -128,9 +128,8 @@ class TrendChart extends StatelessWidget {
           gridData: FlGridData(
             show: labelFor != null,
             drawVerticalLine: false,
-            horizontalInterval: (top - bottom).abs() < 0.0001
-                ? 1
-                : (top - bottom) / 2,
+            horizontalInterval:
+                (top - bottom).abs() < 0.0001 ? 1 : (top - bottom) / 2,
             getDrawingHorizontalLine: (_) =>
                 FlLine(color: c.line, strokeWidth: 0.5),
           ),
@@ -155,9 +154,8 @@ class TrendChart extends StatelessWidget {
                 reservedSize: 46,
                 // Two labels, the floor and the ceiling. A dense axis on a
                 // 116dp chart is unreadable and a phone has no room for it.
-                interval: (top - bottom).abs() < 0.0001
-                    ? 1
-                    : (top - bottom) / 2,
+                interval:
+                    (top - bottom).abs() < 0.0001 ? 1 : (top - bottom) / 2,
                 getTitlesWidget: (value, meta) => Padding(
                   padding: const EdgeInsets.only(right: 6),
                   child: Text(

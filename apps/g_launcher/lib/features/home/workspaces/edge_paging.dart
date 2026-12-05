@@ -103,13 +103,13 @@ class _EdgePageSensorState extends ConsumerState<EdgePageSensor> {
   }
 
   Widget _sensor(int side) => DragTarget<DrawerDrag>(
-    onWillAcceptWithDetails: (_) {
-      _enter(side);
-      return false;
-    },
-    onLeave: (_) => _leave(side),
-    builder: (_, __, ___) => const SizedBox.expand(),
-  );
+        onWillAcceptWithDetails: (_) {
+          _enter(side);
+          return false;
+        },
+        onLeave: (_) => _leave(side),
+        builder: (_, __, ___) => const SizedBox.expand(),
+      );
 
   @override
   Widget build(BuildContext context) {

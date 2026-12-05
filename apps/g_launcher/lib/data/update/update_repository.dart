@@ -123,12 +123,13 @@ class UpdateState {
     int? availableVersionCode,
     bool? flexibleAllowed,
     DateTime? lastCheckedAt,
-  }) => UpdateState(
-    status: status ?? this.status,
-    availableVersionCode: availableVersionCode ?? this.availableVersionCode,
-    flexibleAllowed: flexibleAllowed ?? this.flexibleAllowed,
-    lastCheckedAt: lastCheckedAt ?? this.lastCheckedAt,
-  );
+  }) =>
+      UpdateState(
+        status: status ?? this.status,
+        availableVersionCode: availableVersionCode ?? this.availableVersionCode,
+        flexibleAllowed: flexibleAllowed ?? this.flexibleAllowed,
+        lastCheckedAt: lastCheckedAt ?? this.lastCheckedAt,
+      );
 
   @override
   bool operator ==(Object other) =>
@@ -319,12 +320,11 @@ class AppUpdateNotifier extends Notifier<UpdateState> {
     }
   }
 
-  Future<void> _writeRecord(DateTime at, int? code) => ref
-      .read(prefsStoreProvider)
-      .write(
-        kUpdateRecordKey,
-        jsonEncode({'at': at.toIso8601String(), 'code': code}),
-      );
+  Future<void> _writeRecord(DateTime at, int? code) =>
+      ref.read(prefsStoreProvider).write(
+            kUpdateRecordKey,
+            jsonEncode({'at': at.toIso8601String(), 'code': code}),
+          );
 
   /// Rebuild state from the stamp, without calling Play.
   ///

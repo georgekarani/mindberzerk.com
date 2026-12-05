@@ -166,8 +166,7 @@ class HiddenFolderItem extends DrawerItem {
 HiddenFolderItem? hiddenFolderTile(Ref ref) {
   final settings = ref.watch(hiddenFolderProvider).asData?.value;
   if (settings == null || !settings.enabled) return null;
-  final hidden =
-      ref.watch(globalPrefsProvider).asData?.value.hiddenApps ??
+  final hidden = ref.watch(globalPrefsProvider).asData?.value.hiddenApps ??
       const <String>{};
   if (hidden.isEmpty) return null;
   final installed = ref.watch(appListProvider).asData?.value ?? const [];
@@ -653,13 +652,13 @@ final drawerItemsProvider = Provider.family<List<DrawerItem>, EffectiveTheme>((
     final recent = !libraryShelves
         ? const <AppEntry>[]
         : ([
-                for (final a in byKey.values)
-                  if (countsAsRecentlyAdded(a)) a,
-              ]..sort(
+            for (final a in byKey.values)
+              if (countsAsRecentlyAdded(a)) a,
+          ]..sort(
                 (a, b) => b.firstInstallTime.compareTo(a.firstInstallTime),
               ))
-              .take(_kSuggestions)
-              .toList();
+            .take(_kSuggestions)
+            .toList();
 
     // ─── CATEGORY ORDER FOLLOWS USE ON AN APP LIBRARY ─────────────────────
     //
@@ -827,7 +826,8 @@ typedef DrawerCustomGrid = ({
 /// which is what they should have done from the start.
 typedef DrawerGridKey = ({EffectiveTheme theme, int cols, int rows});
 
-final drawerCustomGridProvider = Provider.family<DrawerCustomGrid, DrawerGridKey>((
+final drawerCustomGridProvider =
+    Provider.family<DrawerCustomGrid, DrawerGridKey>((
   ref,
   key,
 ) {
@@ -906,9 +906,8 @@ final drawerCustomGridProvider = Provider.family<DrawerCustomGrid, DrawerGridKey
   final hiddenTile = hiddenFolderTile(ref);
   if (hiddenTile != null) append(hiddenTile);
 
-  final maxFlat = placed.isEmpty
-      ? DrawerSlots.reservedSlots
-      : placed.keys.reduce(math.max);
+  final maxFlat =
+      placed.isEmpty ? DrawerSlots.reservedSlots : placed.keys.reduce(math.max);
 
   // Exactly as many pages as the contents occupy, PLUS any the user has grown
   // the drawer to with the "+" beside the page dots.
@@ -957,18 +956,18 @@ final drawerCustomGridProvider = Provider.family<DrawerCustomGrid, DrawerGridKey
 /// own filter made the same call.
 final drawerSearchProvider =
     Provider.family<List<DrawerItem>, ({EffectiveTheme theme, String query})>((
-      ref,
-      arg,
-    ) {
-      final items = ref.watch(drawerItemsProvider(arg.theme));
-      final q = arg.query.trim();
-      if (SearchText.compact(q).isEmpty) return q.isEmpty ? items : const [];
+  ref,
+  arg,
+) {
+  final items = ref.watch(drawerItemsProvider(arg.theme));
+  final q = arg.query.trim();
+  if (SearchText.compact(q).isEmpty) return q.isEmpty ? items : const [];
 
-      return [
-        for (final i in items)
-          if (_matches(i, q)) i,
-      ];
-    });
+  return [
+    for (final i in items)
+      if (_matches(i, q)) i,
+  ];
+});
 
 /// The launcher-owned entries a query should surface, in pinned order.
 ///
@@ -1016,7 +1015,8 @@ bool _matches(DrawerItem item, String query) {
     // Folders match on the name the user gave them, which is already the label.
     AppDrawerItem() ||
     FolderDrawerItem() ||
-    HiddenFolderItem() => const <String>[],
+    HiddenFolderItem() =>
+      const <String>[],
   };
 
   for (final a in aliases) {
