@@ -11,11 +11,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 class GradientRing extends StatelessWidget {
-  const GradientRing({
-    super.key,
-    required this.size,
-    required this.colors,
-  });
+  const GradientRing({super.key, required this.size, required this.colors});
 
   final double size;
 
@@ -25,11 +21,8 @@ class GradientRing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RepaintBoundary(
-        child: CustomPaint(
-          size: Size.square(size),
-          painter: _RingPainter(colors),
-        ),
-      );
+    child: CustomPaint(size: Size.square(size), painter: _RingPainter(colors)),
+  );
 }
 
 class _RingPainter extends CustomPainter {

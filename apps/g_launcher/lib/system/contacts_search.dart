@@ -58,10 +58,10 @@ Future<bool> requestContactsAccess() async {
 Future<List<ContactHit>> searchContacts(String query, {int limit = 3}) async {
   if (query.trim().length < 2) return const [];
   try {
-    final raw = await _channel.invokeListMethod<Object?>(
-      'search',
-      {'query': query.trim(), 'limit': limit},
-    );
+    final raw = await _channel.invokeListMethod<Object?>('search', {
+      'query': query.trim(),
+      'limit': limit,
+    });
     return [
       for (final e in raw ?? const <Object?>[])
         if (e is Map && e['name'] is String && e['uri'] is String)

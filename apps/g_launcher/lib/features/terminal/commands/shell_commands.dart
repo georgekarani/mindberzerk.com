@@ -30,16 +30,20 @@ class HelpCommand extends TermCommand {
     for (final TermGroup group in TermGroup.values) {
       final List<TermCommand> commands = TermRegistry.instance.inGroup(group);
       if (commands.isEmpty) continue;
-      lines.add(TermLine(<TermSpan>[
-        TermSpan(group.label.padRight(10), TermInk.key),
-        TermSpan(commands.map((TermCommand c) => c.name).join(' ')),
-      ]));
+      lines.add(
+        TermLine(<TermSpan>[
+          TermSpan(group.label.padRight(10), TermInk.key),
+          TermSpan(commands.map((TermCommand c) => c.name).join(' ')),
+        ]),
+      );
     }
     lines.add(TermLine.blank);
-    lines.add(TermLine.of(
-      'chain with && , filter with | grep , man <cmd> for one line',
-      TermInk.dim,
-    ));
+    lines.add(
+      TermLine.of(
+        'chain with && , filter with | grep , man <cmd> for one line',
+        TermInk.dim,
+      ),
+    );
     return TermResult.lines(lines);
   }
 }
@@ -281,13 +285,9 @@ class WcFilter extends TermFilter {
 /// follow one, which is exactly how they behave in a real shell. One registry
 /// entry, one name, two positions.
 class HeadTailCommand extends TermCommand {
-  const HeadTailCommand.head()
-      : commandName = 'head',
-        fromEnd = false;
+  const HeadTailCommand.head() : commandName = 'head', fromEnd = false;
 
-  const HeadTailCommand.tail()
-      : commandName = 'tail',
-        fromEnd = true;
+  const HeadTailCommand.tail() : commandName = 'tail', fromEnd = true;
 
   final String commandName;
   final bool fromEnd;

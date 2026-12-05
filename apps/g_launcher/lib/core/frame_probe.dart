@@ -186,18 +186,19 @@ abstract final class FrameProbe {
     final rasterMicros = _rasterMicros;
     _rasterMicros = 0;
 
-    final top = (_rebuilds.entries.toList()
-          ..sort((a, b) => b.value.compareTo(a.value)))
-        .take(6)
-        .map((e) => '${e.key} x${e.value}')
-        .join(', ');
+    final top =
+        (_rebuilds.entries.toList()..sort((a, b) => b.value.compareTo(a.value)))
+            .take(6)
+            .map((e) => '${e.key} x${e.value}')
+            .join(', ');
     _rebuilds.clear();
 
-    final anims = (_animations.entries.toList()
-          ..sort((a, b) => b.value.compareTo(a.value)))
-        .take(6)
-        .map((e) => e.key)
-        .join(', ');
+    final anims =
+        (_animations.entries.toList()
+              ..sort((a, b) => b.value.compareTo(a.value)))
+            .take(6)
+            .map((e) => e.key)
+            .join(', ');
     _animations.clear();
 
     // DevTools and the IDE switch widget-rebuild tracking off on attach by

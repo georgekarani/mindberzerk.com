@@ -89,18 +89,17 @@ class WallpaperCollectionScreen extends ConsumerWidget {
       final picked = await SingleFlightPicker.pickMultiImage();
       if (picked.isEmpty) return;
 
-      final added = await notifier.addImages(
-        collectionId,
-        [for (final x in picked) x.path],
-      );
+      final added = await notifier.addImages(collectionId, [
+        for (final x in picked) x.path,
+      ]);
       await resync();
       if (!context.mounted) return;
       context.showMessage(
         added == 0
             ? tr('settings.couldNotAddThose')
             : added == 1
-                ? tr('settings.addedPhoto')
-                : tr('settings.addedPhotos', {'n': '$added'}),
+            ? tr('settings.addedPhoto')
+            : tr('settings.addedPhotos', {'n': '$added'}),
       );
     }
 
@@ -129,8 +128,9 @@ class WallpaperCollectionScreen extends ConsumerWidget {
     Future<void> deleteCollection() async {
       final ok = await ThemedDialog.confirm(
         context,
-        title: context
-            .t('settings.deleteCollectionConfirm', {'name': collection.name}),
+        title: context.t('settings.deleteCollectionConfirm', {
+          'name': collection.name,
+        }),
         message: context.t('settings.theCopiesInThis'),
         confirmLabel: context.t('settings.delete'),
         danger: true,

@@ -46,8 +46,10 @@ class GlyphRequest {
 }
 
 /// PNG bytes, or null when the applied pack has no drawing for the package.
-final bareGlyphProvider =
-    FutureProvider.family<Uint8List?, GlyphRequest>((ref, request) async {
+final bareGlyphProvider = FutureProvider.family<Uint8List?, GlyphRequest>((
+  ref,
+  request,
+) async {
   // No style yet means no pack loaded: answer null and let the fallback draw,
   // rather than asking native a question it cannot answer correctly.
   if (request.styleId.isEmpty) return null;
@@ -79,20 +81,23 @@ class DistroGlyph extends ConsumerWidget {
     // `hasValue`, not `asData`, for the reason spelled out in `AppIcon`: a
     // refresh must not blank the key and send every glyph back to loading.
     final styleId = ref.watch(
-      effectiveThemeProvider
-          .select((t) => t.hasValue ? t.requireValue.iconCacheId : ''),
+      effectiveThemeProvider.select(
+        (t) => t.hasValue ? t.requireValue.iconCacheId : '',
+      ),
     );
     final generation = ref.watch(iconPackGenerationProvider);
     final sizePx = (size * MediaQuery.devicePixelRatioOf(context)).round();
 
     final bytes = ref
-        .watch(bareGlyphProvider(
-          GlyphRequest(
-            packageName,
-            sizePx,
-            styleId.isEmpty ? '' : '$styleId|$generation',
+        .watch(
+          bareGlyphProvider(
+            GlyphRequest(
+              packageName,
+              sizePx,
+              styleId.isEmpty ? '' : '$styleId|$generation',
+            ),
           ),
-        ))
+        )
         .asData
         ?.value;
 

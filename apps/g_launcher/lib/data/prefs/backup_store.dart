@@ -97,17 +97,17 @@ class BackupRecord {
       themeCount == 0 && collectionCount == 0 && photoCount == 0;
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'savedAt': savedAt.toUtc().toIso8601String(),
-        'createdAt': createdAt?.toUtc().toIso8601String(),
-        'themeCount': themeCount,
-        'collectionCount': collectionCount,
-        'photoCount': photoCount,
-        'sizeBytes': sizeBytes,
-        'device': device,
-        'fileFormat': fileFormat,
-        'imported': imported,
-      };
+    'id': id,
+    'savedAt': savedAt.toUtc().toIso8601String(),
+    'createdAt': createdAt?.toUtc().toIso8601String(),
+    'themeCount': themeCount,
+    'collectionCount': collectionCount,
+    'photoCount': photoCount,
+    'sizeBytes': sizeBytes,
+    'device': device,
+    'fileFormat': fileFormat,
+    'imported': imported,
+  };
 
   static BackupRecord? fromJson(Map<String, dynamic> j) {
     final id = j['id'] as String?;
@@ -116,8 +116,9 @@ class BackupRecord {
     return BackupRecord(
       id: id,
       savedAt: saved.toLocal(),
-      createdAt:
-          DateTime.tryParse((j['createdAt'] as String?) ?? '')?.toLocal(),
+      createdAt: DateTime.tryParse(
+        (j['createdAt'] as String?) ?? '',
+      )?.toLocal(),
       themeCount: (j['themeCount'] as num?)?.toInt() ?? 0,
       collectionCount: (j['collectionCount'] as num?)?.toInt() ?? 0,
       photoCount: (j['photoCount'] as num?)?.toInt() ?? 0,
@@ -170,8 +171,9 @@ final backupContentsProvider = FutureProvider<BackupContents>((ref) async {
   }
 
   return BackupContents(
-    distroCount:
-        keys.where((k) => k.startsWith(PrefsBackup.themePrefix)).length,
+    distroCount: keys
+        .where((k) => k.startsWith(PrefsBackup.themePrefix))
+        .length,
     collectionCount: collections.length,
     photoCount: photos,
     photoBytes: bytes,
@@ -219,8 +221,8 @@ class IncludeWallpapersNotifier extends AsyncNotifier<bool> {
 
 final includeWallpapersProvider =
     AsyncNotifierProvider<IncludeWallpapersNotifier, bool>(
-  IncludeWallpapersNotifier.new,
-);
+      IncludeWallpapersNotifier.new,
+    );
 
 class BackupsNotifier extends AsyncNotifier<List<BackupRecord>> {
   static const storageKey = 'backups.index.v1';
@@ -279,8 +281,9 @@ class BackupsNotifier extends AsyncNotifier<List<BackupRecord>> {
       final src = File('${(await cloudBackupDir()).path}/$_cloudFile');
       if (!await src.exists()) return;
       final dir = await backupsDir();
-      final already =
-          await dir.list().any((e) => e is File && e.path.endsWith('.glbak'));
+      final already = await dir.list().any(
+        (e) => e is File && e.path.endsWith('.glbak'),
+      );
       if (already) return;
       final id = (await src.lastModified()).microsecondsSinceEpoch;
       await src.copy('${dir.path}/g-launcher-$id.glbak');
@@ -315,18 +318,20 @@ class BackupsNotifier extends AsyncNotifier<List<BackupRecord>> {
         final bytes = await entity.readAsBytes();
         final summary = PrefsBackup.inspect(bytes);
         if (summary == null) continue;
-        found.add(BackupRecord(
-          id: m.group(1)!,
-          savedAt: await entity.lastModified(),
-          createdAt: summary.takenAt,
-          themeCount: summary.themeCount,
-          collectionCount: summary.collectionCount,
-          photoCount: summary.photoCount,
-          sizeBytes: bytes.length,
-          device: summary.device,
-          fileFormat: m.group(2)!,
-          imported: true,
-        ));
+        found.add(
+          BackupRecord(
+            id: m.group(1)!,
+            savedAt: await entity.lastModified(),
+            createdAt: summary.takenAt,
+            themeCount: summary.themeCount,
+            collectionCount: summary.collectionCount,
+            photoCount: summary.photoCount,
+            sizeBytes: bytes.length,
+            device: summary.device,
+            fileFormat: m.group(2)!,
+            imported: true,
+          ),
+        );
       }
     } catch (_) {
       return known;
@@ -335,7 +340,9 @@ class BackupsNotifier extends AsyncNotifier<List<BackupRecord>> {
 
     final merged = [...known, ...found]
       ..sort((a, b) => b.savedAt.compareTo(a.savedAt));
-    await ref.read(prefsStoreProvider).write(
+    await ref
+        .read(prefsStoreProvider)
+        .write(
           storageKey,
           jsonEncode({
             'schemaVersion': schemaVersion,
@@ -351,7 +358,9 @@ class BackupsNotifier extends AsyncNotifier<List<BackupRecord>> {
 
   Future<void> _write(List<BackupRecord> next) async {
     state = AsyncData(next);
-    await ref.read(prefsStoreProvider).write(
+    await ref
+        .read(prefsStoreProvider)
+        .write(
           storageKey,
           jsonEncode({
             'schemaVersion': schemaVersion,
@@ -400,11 +409,13 @@ class BackupsNotifier extends AsyncNotifier<List<BackupRecord>> {
     // A blank backup stays local. Sent to Google it would replace the real
     // copy a reinstall restores from.
     if (record != null && !summary.isBlank) {
-      unawaited(_writeCloudCopy(
-        bytes,
-        withWallpapers: summary.photoCount > 0,
-        themeNames: themeNames,
-      ));
+      unawaited(
+        _writeCloudCopy(
+          bytes,
+          withWallpapers: summary.photoCount > 0,
+          themeNames: themeNames,
+        ),
+      );
     }
     return record;
   }
@@ -762,5 +773,5 @@ Future<Directory> backupsDir() async {
 
 final backupsProvider =
     AsyncNotifierProvider<BackupsNotifier, List<BackupRecord>>(
-  BackupsNotifier.new,
-);
+      BackupsNotifier.new,
+    );

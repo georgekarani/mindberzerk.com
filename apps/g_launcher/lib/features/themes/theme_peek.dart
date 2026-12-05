@@ -141,8 +141,10 @@ class PeekedTheme {
 /// anything else that asks share a single in-flight future. That matters
 /// because opening the detail page for a card that is already drawn must not
 /// start a second fetch for the same bytes.
-final peekedThemeProvider =
-    FutureProvider.family<PeekedTheme?, PeekRequest>((ref, req) async {
+final peekedThemeProvider = FutureProvider.family<PeekedTheme?, PeekRequest>((
+  ref,
+  req,
+) async {
   // Watched, not read: the preview should follow the phone's own dark mode the
   // way the desktop does, so a distro with both palettes previews as it would
   // actually look on this device right now.
@@ -168,9 +170,7 @@ final peekedThemeProvider =
 
   final ThemeSpec spec;
   try {
-    spec = ThemeSpec.fromJson(
-      (jsonDecode(raw) as Map).cast<String, dynamic>(),
-    );
+    spec = ThemeSpec.fromJson((jsonDecode(raw) as Map).cast<String, dynamic>());
   } catch (_) {
     // Malformed, or authored against a newer schema than this build parses.
     // Null, like every other failure here: the card draws its index preview,

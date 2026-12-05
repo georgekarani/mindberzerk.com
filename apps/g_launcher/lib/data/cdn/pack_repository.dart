@@ -109,8 +109,8 @@ class PackProgressNotifier extends Notifier<Map<String, double>> {
 
 final packProgressProvider =
     NotifierProvider<PackProgressNotifier, Map<String, double>>(
-  PackProgressNotifier.new,
-);
+      PackProgressNotifier.new,
+    );
 
 /// The distro that just updated UNDERNEATH the desktop, or null.
 ///
@@ -161,8 +161,9 @@ final activeDistroUpdatedProvider =
 ///
 /// Moved here from `data/repositories/pack_repository.dart` when the two
 /// storefronts merged. `AppIcon` reads it; see the note on [IconRequest.cacheId].
-final iconPackGenerationProvider =
-    NotifierProvider<IconPackGeneration, int>(IconPackGeneration.new);
+final iconPackGenerationProvider = NotifierProvider<IconPackGeneration, int>(
+  IconPackGeneration.new,
+);
 
 class IconPackGeneration extends Notifier<int> {
   @override
@@ -187,10 +188,9 @@ class PackFlutterApiImpl extends PackFlutterApi {
   @override
   void onPackProgress(PackProgress progress) {
     if (progress.bytesTotal <= 0) return;
-    _ref.read(packProgressProvider.notifier).report(
-          progress.packId,
-          progress.bytesDone / progress.bytesTotal,
-        );
+    _ref
+        .read(packProgressProvider.notifier)
+        .report(progress.packId, progress.bytesDone / progress.bytesTotal);
   }
 
   @override

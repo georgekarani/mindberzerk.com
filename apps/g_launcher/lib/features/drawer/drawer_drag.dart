@@ -80,24 +80,14 @@ enum DragOrigin {
 
 /// A real app, identified by its component key.
 class AppDrag extends DrawerDrag {
-  const AppDrag(
-    this.componentKey, {
-    super.from,
-    super.page,
-    super.index,
-  });
+  const AppDrag(this.componentKey, {super.from, super.page, super.index});
 
   final String componentKey;
 }
 
 /// A drawer folder, identified by its folder id.
 class FolderDrag extends DrawerDrag {
-  const FolderDrag(
-    this.folderId, {
-    super.from,
-    super.page,
-    super.index,
-  });
+  const FolderDrag(this.folderId, {super.from, super.page, super.index});
 
   final String folderId;
 }

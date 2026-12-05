@@ -291,44 +291,44 @@ class ResolvedLayout {
   /// hashes the same, which is the quiet kind of wrong.
   @override
   int get hashCode => Object.hashAll([
-        dock,
-        topBar,
-        statusBar,
-        topBarSide,
-        topBarStats,
-        panels.length,
-        panelsAuthored,
-        workspaceAxis,
-        appsSurface,
-        desktopIcons,
-        panelEdit,
-        panelHeight,
-        panelSide,
-        rows,
-        cols,
-        drawerCols,
-        drawerScrollStyle,
-        drawerGrouping,
-        drawerIndexRail,
-        drawerListStyle,
-        dockLayout,
-        drawerRowExpand,
-        drawerSearchPosition,
-        kickoffRail,
-        tilingLauncher,
-        appDrawer,
-        homeLayout,
-        dockStyle,
-        dockHover,
-        dockPress,
-        dockEntrance,
-        launchAnimation,
-        dockReveal,
-        iconSizeDp,
-        labelLines,
-        textScale,
-        iconScale,
-      ]);
+    dock,
+    topBar,
+    statusBar,
+    topBarSide,
+    topBarStats,
+    panels.length,
+    panelsAuthored,
+    workspaceAxis,
+    appsSurface,
+    desktopIcons,
+    panelEdit,
+    panelHeight,
+    panelSide,
+    rows,
+    cols,
+    drawerCols,
+    drawerScrollStyle,
+    drawerGrouping,
+    drawerIndexRail,
+    drawerListStyle,
+    dockLayout,
+    drawerRowExpand,
+    drawerSearchPosition,
+    kickoffRail,
+    tilingLauncher,
+    appDrawer,
+    homeLayout,
+    dockStyle,
+    dockHover,
+    dockPress,
+    dockEntrance,
+    launchAnimation,
+    dockReveal,
+    iconSizeDp,
+    labelLines,
+    textScale,
+    iconScale,
+  ]);
 }
 
 /// Resolves [ThemeSpec] defaults against [LauncherPrefs] overrides. A null
@@ -573,8 +573,7 @@ abstract final class LayoutResolver {
       switch (spec.shell) {
         ShellKind.plasma ||
         ShellKind.tiling ||
-        ShellKind.aqua =>
-          base.appsSurface,
+        ShellKind.aqua => base.appsSurface,
         ShellKind.gnome || ShellKind.tui => AppsSurface.overlay,
       };
 
@@ -605,16 +604,13 @@ abstract final class LayoutResolver {
     final base = spec.layoutFor(prefs.layoutPreset);
 
     return ResolvedLayout(
-      dock: _drawableDock(
-        spec.shell,
-        switch (prefs.dockSide) {
-          'left' => DockSide.left,
-          'bottom' => DockSide.bottom,
-          'off' => DockSide.off,
-          'right' => DockSide.right,
-          _ => base.dock,
-        },
-      ),
+      dock: _drawableDock(spec.shell, switch (prefs.dockSide) {
+        'left' => DockSide.left,
+        'bottom' => DockSide.bottom,
+        'off' => DockSide.off,
+        'right' => DockSide.right,
+        _ => base.dock,
+      }),
       topBar: prefs.topBar ?? base.topBar,
       statusBar: prefs.statusBar ?? base.statusBar,
       topBarSide: switch (prefs.topBarSide) {
@@ -669,68 +665,68 @@ abstract final class LayoutResolver {
       panels: !(prefs.topBar ?? base.topBar)
           ? const <PanelSpec>[]
           : prefs.panelModules != null
-              ? [
-                  PanelSpec(
-                    // ── THE THEME'S EDGE, EVEN HERE ─────────────────────────
-                    //
-                    // This branch fires when the user has rearranged the panel in edit
-                    // mode, and it rebuilds the panel from THEIR modules. The edge is
-                    // still a separate decision: reordering the clock should not also
-                    // move the bar to the bottom, which is what passing prefs alone did
-                    // once `_panelSide` learned to read the theme.
-                    side: _panelSide(prefs, base),
-                    // `PanelItem.parseAll`, not `PanelModule.parse`: the stored
-                    // strings can read `app:com.example.files`, and parsing to the
-                    // kind alone would drop the package and render a button that
-                    // launches nothing. Unrecognised entries are still dropped
-                    // rather than fatal.
-                    //
-                    // ── AND IT EXPANDS `tray` FOR THE SAME REASON THE THEME DOES
-                    //
-                    // Edit mode writes the panel it rendered, so a list saved after
-                    // the expansion landed holds the three modules already and this
-                    // is a no-op on it. A list saved BEFORE it still says `tray`,
-                    // and running it through the same function is what stops an
-                    // early adopter's saved panel being the one panel in the app
-                    // whose tray cannot be tapped. The side is the resolved one, so
-                    // a saved panel moved to the top edge collapses back to the
-                    // Quick Settings button rather than duplicating the status bar.
-                    items: PanelItem.parseAll(
-                      prefs.panelModules!,
-                      side: _panelSide(prefs, base),
-                    ),
-                  ),
-                ]
-              // ─── THE FLAG, NOT THE SHAPE ────────────────────────────────
-              //
-              // This asked `panels.length == 1 && panels.first.height == null`,
-              // which was a guess at "was this panel synthesised" made from the
-              // only evidence available at the time, and it is wrong in the one
-              // direction that matters. Those are exactly the properties of the
-              // synthesised panel, and ALSO the properties of a real authored
-              // panel that happens to be alone and to take the shell default
-              // height. Such a distro had its authored edge silently rebound to
-              // the user's `topBarSide` pref, which is the control for the
-              // SYNTHESISED bar and means nothing on an authored one.
-              //
-              // `panelsAuthored` answers the question directly, at the only point
-              // where it is still answerable. The `length == 1` test stays as a
-              // guard on `.first`, not as evidence: synthesis returns either one
-              // panel or `const []`, and the empty case must not reach `.first`.
-              : !base.panelsAuthored && base.panels.length == 1
-                  ? [
-                      PanelSpec(
-                        side: switch (prefs.topBarSide) {
-                          'top' => TopBarSide.top,
-                          'bottom' => TopBarSide.bottom,
-                          'left' => TopBarSide.left,
-                          'right' => TopBarSide.right,
-                          _ => base.panels.first.side,
-                        },
-                        items: base.panels.first.items,
-                      ),
-                    ]
-                  : base.panels,
+          ? [
+              PanelSpec(
+                // ── THE THEME'S EDGE, EVEN HERE ─────────────────────────
+                //
+                // This branch fires when the user has rearranged the panel in edit
+                // mode, and it rebuilds the panel from THEIR modules. The edge is
+                // still a separate decision: reordering the clock should not also
+                // move the bar to the bottom, which is what passing prefs alone did
+                // once `_panelSide` learned to read the theme.
+                side: _panelSide(prefs, base),
+                // `PanelItem.parseAll`, not `PanelModule.parse`: the stored
+                // strings can read `app:com.example.files`, and parsing to the
+                // kind alone would drop the package and render a button that
+                // launches nothing. Unrecognised entries are still dropped
+                // rather than fatal.
+                //
+                // ── AND IT EXPANDS `tray` FOR THE SAME REASON THE THEME DOES
+                //
+                // Edit mode writes the panel it rendered, so a list saved after
+                // the expansion landed holds the three modules already and this
+                // is a no-op on it. A list saved BEFORE it still says `tray`,
+                // and running it through the same function is what stops an
+                // early adopter's saved panel being the one panel in the app
+                // whose tray cannot be tapped. The side is the resolved one, so
+                // a saved panel moved to the top edge collapses back to the
+                // Quick Settings button rather than duplicating the status bar.
+                items: PanelItem.parseAll(
+                  prefs.panelModules!,
+                  side: _panelSide(prefs, base),
+                ),
+              ),
+            ]
+          // ─── THE FLAG, NOT THE SHAPE ────────────────────────────────
+          //
+          // This asked `panels.length == 1 && panels.first.height == null`,
+          // which was a guess at "was this panel synthesised" made from the
+          // only evidence available at the time, and it is wrong in the one
+          // direction that matters. Those are exactly the properties of the
+          // synthesised panel, and ALSO the properties of a real authored
+          // panel that happens to be alone and to take the shell default
+          // height. Such a distro had its authored edge silently rebound to
+          // the user's `topBarSide` pref, which is the control for the
+          // SYNTHESISED bar and means nothing on an authored one.
+          //
+          // `panelsAuthored` answers the question directly, at the only point
+          // where it is still answerable. The `length == 1` test stays as a
+          // guard on `.first`, not as evidence: synthesis returns either one
+          // panel or `const []`, and the empty case must not reach `.first`.
+          : !base.panelsAuthored && base.panels.length == 1
+          ? [
+              PanelSpec(
+                side: switch (prefs.topBarSide) {
+                  'top' => TopBarSide.top,
+                  'bottom' => TopBarSide.bottom,
+                  'left' => TopBarSide.left,
+                  'right' => TopBarSide.right,
+                  _ => base.panels.first.side,
+                },
+                items: base.panels.first.items,
+              ),
+            ]
+          : base.panels,
       panelsAuthored: base.panelsAuthored,
       workspaceAxis: base.workspaceAxis,
       appsSurface: _appsSurface(spec, base),
@@ -794,40 +790,32 @@ abstract final class LayoutResolver {
         },
         defaultDrawerScrollStyle,
       ),
-      drawerGrouping: _pick(
-        prefs.drawerGrouping,
-        base.drawerGrouping,
-        const {'none', 'az', 'library'},
-        defaultDrawerGrouping,
-      ),
+      drawerGrouping: _pick(prefs.drawerGrouping, base.drawerGrouping, const {
+        'none',
+        'az',
+        'library',
+      }, defaultDrawerGrouping),
       // Null theme arm, like `kickoffRail` and `tilingLauncher` above, but for
       // the opposite reason: those are capabilities a user should not vote on,
       // this is a preference no distro can currently express. Keep this set and
       // `IndexRail.parse` edited together.
-      drawerIndexRail: _pick(
-        prefs.drawerIndexRail,
-        null,
-        const {'off', 'plain', 'arc'},
-        defaultDrawerIndexRail,
-      ),
-      drawerListStyle: _pick(
-        prefs.drawerListStyle,
-        null,
-        const {'grid', 'rows'},
-        defaultDrawerListStyle,
-      ),
-      dockLayout: _pick(
-        prefs.dockLayout,
-        null,
-        const {'bar', 'list'},
-        defaultDockLayout,
-      ),
-      drawerRowExpand: _pick(
-        prefs.drawerRowExpand,
-        null,
-        const {'off', 'on'},
-        defaultDrawerRowExpand,
-      ),
+      drawerIndexRail: _pick(prefs.drawerIndexRail, null, const {
+        'off',
+        'plain',
+        'arc',
+      }, defaultDrawerIndexRail),
+      drawerListStyle: _pick(prefs.drawerListStyle, null, const {
+        'grid',
+        'rows',
+      }, defaultDrawerListStyle),
+      dockLayout: _pick(prefs.dockLayout, null, const {
+        'bar',
+        'list',
+      }, defaultDockLayout),
+      drawerRowExpand: _pick(prefs.drawerRowExpand, null, const {
+        'off',
+        'on',
+      }, defaultDrawerRowExpand),
       // A PREFS ARM, unlike the four below it. Where the search bar sits is a
       // reach preference on a phone, so a user who has moved it keeps it on
       // every distro they visit; the distro only answers for someone who never
@@ -840,30 +828,24 @@ abstract final class LayoutResolver {
         defaultDrawerSearchPosition,
       ),
       // No prefs argument: a capability, not a preference. See the field doc.
-      kickoffRail: _pick(
-        null,
-        base.kickoffRail,
-        const {'tabs', 'categories'},
-        defaultKickoffRail,
-      ),
+      kickoffRail: _pick(null, base.kickoffRail, const {
+        'tabs',
+        'categories',
+      }, defaultKickoffRail),
       // Null prefs arm for the same reason. Which launcher a tiling distro has
       // is not a setting someone forgot to expose.
-      tilingLauncher: _pick(
-        null,
-        base.tilingLauncher,
-        const {'rofi', 'dmenu'},
-        defaultTilingLauncher,
-      ),
+      tilingLauncher: _pick(null, base.tilingLauncher, const {
+        'rofi',
+        'dmenu',
+      }, defaultTilingLauncher),
       // A PREFS ARM since the tiling toggle: COSMIC's auto-tile switch is a
       // thing the user flips, so tiled versus grid is their answer first and
       // the theme's second. An unknown stored value falls back to the theme
       // through the allow-list below, like every other field here.
-      homeLayout: _pick(
-        prefs.homeLayout,
-        base.homeLayout,
-        const {'grid', 'tiled'},
-        defaultHomeLayout,
-      ),
+      homeLayout: _pick(prefs.homeLayout, base.homeLayout, const {
+        'grid',
+        'tiled',
+      }, defaultHomeLayout),
       // ─── `magnified` STAYS, AND SEEDS THE NEW FIELD ──────────────────
       //
       // The tidy version of this split rewrote it to `floating`, on the grounds
@@ -875,12 +857,11 @@ abstract final class LayoutResolver {
       // So the split is additive. This field is untouched and every published
       // pack resolves exactly as before; `dockHover` below reads it as its
       // default, and only the SWELL moves to the new field.
-      dockStyle: _pick(
-        null,
-        base.dockStyle,
-        const {'flat', 'floating', 'magnified'},
-        defaultDockStyle,
-      ),
+      dockStyle: _pick(null, base.dockStyle, const {
+        'flat',
+        'floating',
+        'magnified',
+      }, defaultDockStyle),
       dockHover: _pick(
         prefs.dockHover,
         base.dockHover ?? (base.dockStyle == 'magnified' ? 'magnify' : null),
@@ -891,29 +872,26 @@ abstract final class LayoutResolver {
         const {'none', 'magnify', 'lift', 'tilt', 'part', 'focus', 'arc'},
         defaultDockHover,
       ),
-      dockPress: _pick(
-        prefs.dockPress,
-        base.dockPress,
-        const {
-          'sink',
-          'bounce',
-          'jelly',
-          'pop',
-          'flip',
-          'swing',
-          'pulse',
-          'ripple',
-          'wave',
-          'launch',
-        },
-        defaultDockPress,
-      ),
-      dockEntrance: _pick(
-        prefs.dockEntrance,
-        base.dockEntrance,
-        const {'none', 'slide', 'expand', 'blur', 'stagger', 'gloss'},
-        defaultDockEntrance,
-      ),
+      dockPress: _pick(prefs.dockPress, base.dockPress, const {
+        'sink',
+        'bounce',
+        'jelly',
+        'pop',
+        'flip',
+        'swing',
+        'pulse',
+        'ripple',
+        'wave',
+        'launch',
+      }, defaultDockPress),
+      dockEntrance: _pick(prefs.dockEntrance, base.dockEntrance, const {
+        'none',
+        'slide',
+        'expand',
+        'blur',
+        'stagger',
+        'gloss',
+      }, defaultDockEntrance),
       launchAnimation: _pick(
         prefs.launchAnimation,
         base.launchAnimation,
@@ -978,7 +956,7 @@ abstract final class LayoutResolver {
 /// Settings offers only what this returns unchanged: see
 /// `ThemeCapabilities.dockPositions`.
 DockSide _drawableDock(ShellKind shell, DockSide side) => switch (shell) {
-      ShellKind.plasma when side == DockSide.left || side == DockSide.right =>
-        DockSide.bottom,
-      _ => side,
-    };
+  ShellKind.plasma when side == DockSide.left || side == DockSide.right =>
+    DockSide.bottom,
+  _ => side,
+};

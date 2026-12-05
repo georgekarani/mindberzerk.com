@@ -46,21 +46,26 @@ Set<int> iconCells(
   required double cellH,
   required int cols,
   required int rows,
-}) =>
-    {
-      for (final icon in icons)
-        ...dockCells(
-          icon,
-          cellW: cellW,
-          cellH: cellH,
-          cols: cols,
-          rows: rows,
-          gap: 0,
-        ),
-    };
+}) => {
+  for (final icon in icons)
+    ...dockCells(
+      icon,
+      cellW: cellW,
+      cellH: cellH,
+      cols: cols,
+      rows: rows,
+      gap: 0,
+    ),
+};
 
 Set<int>? footprint(
-    int col, int row, int spanX, int spanY, int cols, int rows) {
+  int col,
+  int row,
+  int spanX,
+  int spanY,
+  int cols,
+  int rows,
+) {
   if (col < 0 || row < 0 || col + spanX > cols || row + spanY > rows) {
     return null;
   }
@@ -127,8 +132,9 @@ Map<String, CellPos> placeAroundDock(
       taken.addAll(cells);
     }
   }
-  displaced.sort((a, b) =>
-      a.row != b.row ? a.row.compareTo(b.row) : a.col.compareTo(b.col));
+  displaced.sort(
+    (a, b) => a.row != b.row ? a.row.compareTo(b.row) : a.col.compareTo(b.col),
+  );
   for (final d in displaced) {
     final spot = nearestClear(
       col: d.col,
@@ -143,7 +149,8 @@ Map<String, CellPos> placeAroundDock(
     final at = spot ?? (col: d.col, row: d.row);
     shown[d.id] = at;
     taken.addAll(
-        footprint(at.col, at.row, d.spanX, d.spanY, cols, rows) ?? const {});
+      footprint(at.col, at.row, d.spanX, d.spanY, cols, rows) ?? const {},
+    );
   }
   return shown;
 }

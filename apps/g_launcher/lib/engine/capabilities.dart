@@ -138,26 +138,26 @@ extension ThemeCapabilities on EffectiveTheme {
   /// The reason a drawer row is inert, named for the drawer that is actually
   /// there. One place, so twelve rows cannot disagree about what Kali has.
   String get _drawerWhy => switch (drawerWidget) {
-        DrawerWidget.kickoff => 'why.kickoffIsAList',
-        DrawerWidget.prompt => tilingLauncher == 'dmenu'
-            ? 'why.dmenuIsOneLine'
-            : 'why.rofiIsARankedList',
-        DrawerWidget.tools => 'why.toolMenuIsCategories',
-        DrawerWidget.library => 'why.libraryFilesByCategory',
-        // ─── ONE KEY FOR FIVE MENUS, ON PURPOSE ───────────────────────────
-        //
-        // Five separate sentences would each have to name a menu the reader
-        // has never heard called that, and all five say the same thing: this
-        // distro draws its own menu, so the grid's rows are not describing what
-        // is on screen. The distro's name is already at the top of the page.
-        DrawerWidget.card ||
-        DrawerWidget.whisker ||
-        DrawerWidget.cinnamon ||
-        DrawerWidget.zorin ||
-        DrawerWidget.query =>
-          'why.thisDistroDrawsItsOwnMenu',
-        DrawerWidget.grid => '',
-      };
+    DrawerWidget.kickoff => 'why.kickoffIsAList',
+    DrawerWidget.prompt =>
+      tilingLauncher == 'dmenu'
+          ? 'why.dmenuIsOneLine'
+          : 'why.rofiIsARankedList',
+    DrawerWidget.tools => 'why.toolMenuIsCategories',
+    DrawerWidget.library => 'why.libraryFilesByCategory',
+    // ─── ONE KEY FOR FIVE MENUS, ON PURPOSE ───────────────────────────
+    //
+    // Five separate sentences would each have to name a menu the reader
+    // has never heard called that, and all five say the same thing: this
+    // distro draws its own menu, so the grid's rows are not describing what
+    // is on screen. The distro's name is already at the top of the page.
+    DrawerWidget.card ||
+    DrawerWidget.whisker ||
+    DrawerWidget.cinnamon ||
+    DrawerWidget.zorin ||
+    DrawerWidget.query => 'why.thisDistroDrawsItsOwnMenu',
+    DrawerWidget.grid => '',
+  };
 
   /// Strictly `AppDrawer`. Gate a row on this only when the pref behind it has
   /// been PROVEN to reach nowhere else, by grepping the field across `lib/`.
@@ -194,8 +194,7 @@ extension ThemeCapabilities on EffectiveTheme {
     final base = switch (drawerWidget) {
       DrawerWidget.kickoff ||
       DrawerWidget.prompt ||
-      DrawerWidget.tools =>
-        Capability(false, _drawerWhy),
+      DrawerWidget.tools => Capability(false, _drawerWhy),
       _ => const Capability(true),
     };
     if (!base.available) return base;
@@ -286,20 +285,20 @@ extension ThemeCapabilities on EffectiveTheme {
   /// unused string costs nothing and deleting it would break any pack or
   /// screenshot still pointing at it.
   Capability get canMoveSearchBar => switch (drawerWidget) {
-        DrawerWidget.grid ||
-        DrawerWidget.tools ||
-        DrawerWidget.kickoff =>
-          const Capability(true),
-        DrawerWidget.prompt =>
-          const Capability(false, 'why.thePromptIsTheSearch'),
-        DrawerWidget.card ||
-        DrawerWidget.whisker ||
-        DrawerWidget.cinnamon ||
-        DrawerWidget.zorin ||
-        DrawerWidget.query ||
-        DrawerWidget.library =>
-          const Capability(false, 'why.thisDistroDrawsItsOwnMenu'),
-      };
+    DrawerWidget.grid ||
+    DrawerWidget.tools ||
+    DrawerWidget.kickoff => const Capability(true),
+    DrawerWidget.prompt => const Capability(false, 'why.thePromptIsTheSearch'),
+    DrawerWidget.card ||
+    DrawerWidget.whisker ||
+    DrawerWidget.cinnamon ||
+    DrawerWidget.zorin ||
+    DrawerWidget.query ||
+    DrawerWidget.library => const Capability(
+      false,
+      'why.thisDistroDrawsItsOwnMenu',
+    ),
+  };
 
   /// Is there a dock to position or fade?
   ///
@@ -322,22 +321,16 @@ extension ThemeCapabilities on EffectiveTheme {
           ShellKind.gnome || ShellKind.plasma => const Capability(true),
           ShellKind.aqua => const Capability(false, 'why.theDockHasOneHome'),
           ShellKind.tiling ||
-          ShellKind.tui =>
-            const Capability(false, 'why.noDockOnThisDesktop'),
+          ShellKind.tui => const Capability(false, 'why.noDockOnThisDesktop'),
         };
 
   /// The dock positions this distro can draw, in the order Settings shows
   /// them. Plasma's dock runs along the bottom or is off; `LayoutResolver`
   /// folds any other saved side into bottom for the same reason.
   List<DockSide> get dockPositions => switch (shell) {
-        ShellKind.plasma => const [DockSide.bottom, DockSide.off],
-        _ => const [
-            DockSide.left,
-            DockSide.bottom,
-            DockSide.right,
-            DockSide.off,
-          ],
-      };
+    ShellKind.plasma => const [DockSide.bottom, DockSide.off],
+    _ => const [DockSide.left, DockSide.bottom, DockSide.right, DockSide.off],
+  };
 
   /// Can this distro file its apps into the Library?
   ///
@@ -370,8 +363,8 @@ extension ThemeCapabilities on EffectiveTheme {
   /// and wants it back. Everyone else never offers it again.
   Capability get canUseLibrary =>
       spec.layout.drawerGrouping == 'library' || appDrawer == 'library'
-          ? const Capability(true)
-          : const Capability(false, 'why.thisDistroDrawsItsOwnMenu');
+      ? const Capability(true)
+      : const Capability(false, 'why.thisDistroDrawsItsOwnMenu');
 
   /// Can the dock be a list of names instead of a bar of icons?
   ///
@@ -402,8 +395,7 @@ extension ThemeCapabilities on EffectiveTheme {
       ShellKind.aqua => const Capability(false, 'why.theDockHasOneHome'),
       ShellKind.plasma ||
       ShellKind.tiling ||
-      ShellKind.tui =>
-        const Capability(false, 'why.noDockOnThisDesktop'),
+      ShellKind.tui => const Capability(false, 'why.noDockOnThisDesktop'),
     };
   }
 
@@ -454,19 +446,19 @@ extension ThemeCapabilities on EffectiveTheme {
   /// On a workspace-surface distro nothing does: you swipe, so a control for
   /// where the button lives is a control for a button that is not there.
   Capability get hasActivitiesButton => switch (appsSurface) {
-        AppsSurface.workspace => const Capability(false, 'why.appsAreAPage'),
-        // ─── ONLY GNOME'S DOCK CARRIES ONE ─────────────────────────────
-        //
-        // `dockGridButton` is read by the GNOME dock and nothing else. Plasma
-        // opens apps from Kickoff on the panel, Aqua's dock always ends in its
-        // Launchpad, and the tiling desktops launch from the bar, so on those
-        // the control moved a button that does not exist.
-        AppsSurface.overlay => switch (shell) {
-            ShellKind.gnome => const Capability(true),
-            ShellKind.tui => const Capability(false, 'why.noBarOnThisDesktop'),
-            _ => const Capability(false, 'why.thisDistroDrawsItsOwnMenu'),
-          },
-      };
+    AppsSurface.workspace => const Capability(false, 'why.appsAreAPage'),
+    // ─── ONLY GNOME'S DOCK CARRIES ONE ─────────────────────────────
+    //
+    // `dockGridButton` is read by the GNOME dock and nothing else. Plasma
+    // opens apps from Kickoff on the panel, Aqua's dock always ends in its
+    // Launchpad, and the tiling desktops launch from the bar, so on those
+    // the control moved a button that does not exist.
+    AppsSurface.overlay => switch (shell) {
+      ShellKind.gnome => const Capability(true),
+      ShellKind.tui => const Capability(false, 'why.noBarOnThisDesktop'),
+      _ => const Capability(false, 'why.thisDistroDrawsItsOwnMenu'),
+    },
+  };
 
   /// Is there a light palette to switch to?
   ///
@@ -506,8 +498,8 @@ extension ThemeCapabilities on EffectiveTheme {
       ? const Capability(false, 'why.theTerminalPaintsItsOwn')
       : const Capability(true);
 
-// `hasAuthoredCategories` was here and is deleted for the same reason. It was
-// written for the folders screen, which I have not read, so it was a getter
-// built against a guess at what that screen needed. It comes back when a
-// caller does.
+  // `hasAuthoredCategories` was here and is deleted for the same reason. It was
+  // written for the folders screen, which I have not read, so it was a getter
+  // built against a guess at what that screen needed. It comes back when a
+  // caller does.
 }

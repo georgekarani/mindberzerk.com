@@ -112,12 +112,12 @@ class SetupScreen extends ConsumerStatefulWidget {
 /// what lets a switch like this be translated at all: `ref.t` needs a WidgetRef
 /// and a switch on an enum has no business taking one.
 String _taglineKeyFor(ShellKind shell) => switch (shell) {
-      ShellKind.gnome => 'setup.topBarDockDown',
-      ShellKind.plasma => 'setup.bottomPanelKickoffMenu',
-      ShellKind.tiling => 'setup.noDockAStatus',
-      ShellKind.tui => 'setup.noDesktopAtAll',
-      ShellKind.aqua => 'setup.menuBarAcrossThe',
-    };
+  ShellKind.gnome => 'setup.topBarDockDown',
+  ShellKind.plasma => 'setup.bottomPanelKickoffMenu',
+  ShellKind.tiling => 'setup.noDockAStatus',
+  ShellKind.tui => 'setup.noDesktopAtAll',
+  ShellKind.aqua => 'setup.menuBarAcrossThe',
+};
 
 /// The specs behind [bundledThemes], loaded from their assets.
 ///
@@ -262,10 +262,9 @@ class _SetupScreenState extends ConsumerState<SetupScreen>
     if (_packsAskedFor == themeId) return;
     _packsAskedFor = themeId;
     unawaited(
-      ref.read(distroPacksProvider.notifier).ensure(
-            themeId,
-            scope: DistroPackScope.themeOnly,
-          ),
+      ref
+          .read(distroPacksProvider.notifier)
+          .ensure(themeId, scope: DistroPackScope.themeOnly),
     );
   }
 
@@ -348,10 +347,9 @@ class _SetupScreenState extends ConsumerState<SetupScreen>
         (p) => p.clearing(iconPackId: true, iconBrandPackId: true),
       );
       unawaited(
-        ref.read(distroPacksProvider.notifier).ensure(
-              theme.spec.id,
-              scope: DistroPackScope.iconsOnly,
-            ),
+        ref
+            .read(distroPacksProvider.notifier)
+            .ensure(theme.spec.id, scope: DistroPackScope.iconsOnly),
       );
       return;
     }
@@ -360,10 +358,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen>
     // so "app icons" would mean hand-drawn art for whatever a hero pack covers
     // and generated icons for the rest. See [kNoIconPack].
     await notifier.edit(
-      (p) => p.copyWith(
-        iconPackId: kNoIconPack,
-        iconBrandPackId: kNoIconPack,
-      ),
+      (p) => p.copyWith(iconPackId: kNoIconPack, iconBrandPackId: kNoIconPack),
     );
   }
 
@@ -545,8 +540,9 @@ class _SetupScreenState extends ConsumerState<SetupScreen>
     // Copied in BEFORE the restore is offered, and kept either way. A file
     // opened on a fresh phone should still be in the Backups list afterwards,
     // and the picker's own path cannot be relied on to find it again.
-    final record =
-        await ref.read(backupsProvider.notifier).adopt(bytes, summary);
+    final record = await ref
+        .read(backupsProvider.notifier)
+        .adopt(bytes, summary);
     if (!mounted) return null;
     if (record == null) {
       context.showMessage(context.t('settings.couldNotReadThat'));
@@ -557,10 +553,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen>
   Future<void> _restore(BackupRecord record) async {
     final restored = await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
-        builder: (_) => BackupRestoreScreen(
-          record: record,
-          completesSetup: true,
-        ),
+        builder: (_) =>
+            BackupRestoreScreen(record: record, completesSetup: true),
       ),
     );
 
@@ -792,11 +786,14 @@ class _SetupScreenState extends ConsumerState<SetupScreen>
         // partial selection needs no new engine call: the folders the user
         // unticked simply are not in the list handed to it. Everything about
         // ids, membership and ordering stays where it already lives.
-        final suggestions = FolderSuggestions.propose(apps, theme.prefs)
-            .where((sg) => !_skippedFolders.contains(sg.name))
-            .toList();
+        final suggestions = FolderSuggestions.propose(
+          apps,
+          theme.prefs,
+        ).where((sg) => !_skippedFolders.contains(sg.name)).toList();
         if (suggestions.isNotEmpty) {
-          await ref.read(prefsProvider(theme.spec.id).notifier).edit(
+          await ref
+              .read(prefsProvider(theme.spec.id).notifier)
+              .edit(
                 (p) => FolderSuggestions.acceptAll(
                   p,
                   suggestions,
@@ -1083,15 +1080,17 @@ class _SetupScreenState extends ConsumerState<SetupScreen>
                       // The list can shrink under the user (terminal drops two
                       // pages), so never trust a stale page: fall back to the
                       // first rather than rendering nothing.
-                      final i =
-                          !pages.contains(_page) ? 0 : pages.indexOf(_page);
+                      final i = !pages.contains(_page)
+                          ? 0
+                          : pages.indexOf(_page);
                       final page = pages[i];
                       final lead = _pageSteps(page, theme.shell).first;
 
                       return SetupInstallerFrame(
                         skin: skin,
                         steps: [
-                          for (final pg in pages) ref.t('setup.page.${pg.name}')
+                          for (final pg in pages)
+                            ref.t('setup.page.${pg.name}'),
                         ],
                         step: i,
                         windowTitle: _windowTitle(theme, skin),
@@ -1106,17 +1105,19 @@ class _SetupScreenState extends ConsumerState<SetupScreen>
                         footerNote: page == _SetupPage.hello
                             ? _RestoreLine(onRestore: _openRestore)
                             : !_isDefault && i > 0
-                                ? _NagLine(onFix: _openHomePicker)
-                                : null,
-                        onBack:
-                            i == 0 || page == _SetupPage.install ? null : _back,
+                            ? _NagLine(onFix: _openHomePicker)
+                            : null,
+                        onBack: i == 0 || page == _SetupPage.install
+                            ? null
+                            : _back,
                         onNext: _next,
                         nextLabel: switch (page) {
                           _SetupPage.hello => ref.t('setup.next.getStarted'),
                           // The page before install, whichever it is: on the
                           // terminal that is Desktop.
-                          final pg when pg == pages[pages.length - 2] =>
-                            ref.t('setup.next.install'),
+                          final pg when pg == pages[pages.length - 2] => ref.t(
+                            'setup.next.install',
+                          ),
                           _ => ref.t('setup.next.continue'),
                         },
                         body: _pageBody(theme, skin, page),
@@ -1230,14 +1231,17 @@ class _SetupScreenState extends ConsumerState<SetupScreen>
     if (theme == null || packs.themeId != theme.spec.id) return null;
     return switch (packs.phase) {
       DistroPackPhase.refreshing => ref.t('setup.pack.refreshing'),
-      DistroPackPhase.installing when packs.total > 1 =>
-        ref.t('setup.pack.installingOf', {
+      DistroPackPhase.installing when packs.total > 1 => ref.t(
+        'setup.pack.installingOf',
+        {
           'label': packs.label ?? '',
           'n': '${packs.done + 1}',
           'total': '${packs.total}',
-        }),
-      DistroPackPhase.installing =>
-        ref.t('setup.pack.installing', {'label': packs.label ?? ''}),
+        },
+      ),
+      DistroPackPhase.installing => ref.t('setup.pack.installing', {
+        'label': packs.label ?? '',
+      }),
       _ => null,
     };
   }
@@ -1329,10 +1333,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen>
     // three distros under a stage showing the selected one drew the same
     // desktop twice, once at 62dp inside a row and once at 260dp above it.
     if (step == _SetupStep.distro) {
-      return _DistroDeck(
-        active: theme.spec.id,
-        onSelected: _ensurePacksFor,
-      );
+      return _DistroDeck(active: theme.spec.id, onSelected: _ensurePacksFor);
     }
 
     final mode = switch (step) {
@@ -1436,7 +1437,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen>
                   height: slot.kind.defaultSpanY * cellH,
                   child: Padding(
                     padding: const EdgeInsets.all(6),
-                    child: buildDesklet(
+                    child:
+                        buildDesklet(
                           theme,
                           Desklet(
                             id: 'stage_${slot.kind.id}',
@@ -1447,8 +1449,10 @@ class _SetupScreenState extends ConsumerState<SetupScreen>
                             spanX: slot.kind.defaultSpanX,
                             spanY: slot.kind.defaultSpanY,
                           ),
-                          theme.spec.desklets
-                              .skinFor(theme.shell, slot.kind.id),
+                          theme.spec.desklets.skinFor(
+                            theme.shell,
+                            slot.kind.id,
+                          ),
                         ) ??
                         const SizedBox.shrink(),
                   ),
@@ -1530,8 +1534,9 @@ class _SetupScreenState extends ConsumerState<SetupScreen>
   /// the resolution rule rather than the guard is how the app previously ended
   /// up with four copies of the wallpaper decision.
   ImageProvider? _stageWallpaper(EffectiveTheme theme) {
-    final source =
-        theme.spec.wallpapers.isNotEmpty ? theme.spec.wallpapers.first : null;
+    final source = theme.spec.wallpapers.isNotEmpty
+        ? theme.spec.wallpapers.first
+        : null;
     if (source == null || !isThemeAssetRef(source)) return null;
     return theme.spec.asset(source).image;
   }
@@ -1549,8 +1554,9 @@ class _SetupScreenState extends ConsumerState<SetupScreen>
   DecorationImage? _wallpaperFor(EffectiveTheme? theme) {
     if (theme == null) return null;
 
-    final source =
-        theme.spec.wallpapers.isNotEmpty ? theme.spec.wallpapers.first : null;
+    final source = theme.spec.wallpapers.isNotEmpty
+        ? theme.spec.wallpapers.first
+        : null;
     if (source == null || !isThemeAssetRef(source)) return null;
 
     return DecorationImage(
@@ -1575,8 +1581,9 @@ class _SetupScreenState extends ConsumerState<SetupScreen>
   /// own installer with no code change.
   String _windowTitle(EffectiveTheme theme, SetupSkin skin) {
     if (skin.kind == SetupFrameKind.console) {
-      return ref
-          .t('setup.window.console', {'name': theme.spec.name.toLowerCase()});
+      return ref.t('setup.window.console', {
+        'name': theme.spec.name.toLowerCase(),
+      });
     }
     // The reference titles its first page "Welcome to Ubuntu" and only later
     // pages "Install ...", so the window title tracks the step.
@@ -1586,52 +1593,53 @@ class _SetupScreenState extends ConsumerState<SetupScreen>
   }
 
   String _title(_SetupStep step) => switch (step) {
-        _SetupStep.welcome => ref.t('setup.welcome.chooseLanguage'),
-        _SetupStep.distro => ref.t('setup.title.distro'),
-        // LITERAL, not a key, matching the widgets step below: the i18n
-        // migration has not run over this step, and `ref.t` against a missing
-        // key renders the key itself, which is worse on screen than English is.
-        _SetupStep.icons => ref.t('setup.title.icons'),
-        _SetupStep.appearance => ref.t('setup.title.appearance'),
-        _SetupStep.dock => ref.t('setup.title.dock'),
-        _SetupStep.drawer => ref.t('setup.title.drawer'),
-        _SetupStep.folders => ref.t('setup.title.folders'),
-        // LITERAL, not a key. The i18n migration has not run over this step
-        // yet, and a `ref.t` against a key that does not exist renders the key
-        // itself, which is worse on screen than English is.
-        _SetupStep.widgets => ref.t('setup.title.widgets'),
-        _SetupStep.notifications => ref.t('setup.title.notifications'),
-        _SetupStep.install => ref.t('setup.title.install'),
-      };
+    _SetupStep.welcome => ref.t('setup.welcome.chooseLanguage'),
+    _SetupStep.distro => ref.t('setup.title.distro'),
+    // LITERAL, not a key, matching the widgets step below: the i18n
+    // migration has not run over this step, and `ref.t` against a missing
+    // key renders the key itself, which is worse on screen than English is.
+    _SetupStep.icons => ref.t('setup.title.icons'),
+    _SetupStep.appearance => ref.t('setup.title.appearance'),
+    _SetupStep.dock => ref.t('setup.title.dock'),
+    _SetupStep.drawer => ref.t('setup.title.drawer'),
+    _SetupStep.folders => ref.t('setup.title.folders'),
+    // LITERAL, not a key. The i18n migration has not run over this step
+    // yet, and a `ref.t` against a key that does not exist renders the key
+    // itself, which is worse on screen than English is.
+    _SetupStep.widgets => ref.t('setup.title.widgets'),
+    _SetupStep.notifications => ref.t('setup.title.notifications'),
+    _SetupStep.install => ref.t('setup.title.install'),
+  };
 
   String? _subtitle(_SetupStep step) => switch (step) {
-        // The reference has no line under "Choose your language:".
-        _SetupStep.welcome => null,
-        _SetupStep.distro => ref.t('setup.subtitle.distro'),
-        _SetupStep.icons => ref.t('setup.subtitle.icons'),
-        _SetupStep.appearance => ref.t('setup.subtitle.appearance'),
-        _SetupStep.dock => ref.t('setup.subtitle.dock'),
-        _SetupStep.drawer => ref.t('setup.subtitle.drawer'),
-        _SetupStep.folders => ref.t('setup.subtitle.folders'),
-        _SetupStep.widgets => ref.t('setup.subtitle.widgets'),
-        _SetupStep.notifications => ref.t('setup.subtitle.notifications'),
-        _SetupStep.install => ref.t('setup.subtitle.install'),
-      };
+    // The reference has no line under "Choose your language:".
+    _SetupStep.welcome => null,
+    _SetupStep.distro => ref.t('setup.subtitle.distro'),
+    _SetupStep.icons => ref.t('setup.subtitle.icons'),
+    _SetupStep.appearance => ref.t('setup.subtitle.appearance'),
+    _SetupStep.dock => ref.t('setup.subtitle.dock'),
+    _SetupStep.drawer => ref.t('setup.subtitle.drawer'),
+    _SetupStep.folders => ref.t('setup.subtitle.folders'),
+    _SetupStep.widgets => ref.t('setup.subtitle.widgets'),
+    _SetupStep.notifications => ref.t('setup.subtitle.notifications'),
+    _SetupStep.install => ref.t('setup.subtitle.install'),
+  };
 
   String _pageTitle(_SetupPage page) => switch (page) {
-        _SetupPage.hello => ref.t('setup.welcome.chooseLanguage'),
-        _SetupPage.desktop => ref.t('setup.title.distro'),
-        _SetupPage.look => ref.t('setup.page.look.title'),
-        _SetupPage.screens => ref.t('setup.page.screens.title'),
-        _SetupPage.install => ref.t('setup.title.install'),
-      };
+    _SetupPage.hello => ref.t('setup.welcome.chooseLanguage'),
+    _SetupPage.desktop => ref.t('setup.title.distro'),
+    _SetupPage.look => ref.t('setup.page.look.title'),
+    _SetupPage.screens => ref.t('setup.page.screens.title'),
+    _SetupPage.install => ref.t('setup.title.install'),
+  };
 
   String? _pageSubtitle(_SetupPage page, EffectiveTheme theme) =>
       switch (page) {
         _SetupPage.hello => null,
         _SetupPage.desktop => ref.t('setup.subtitle.distro'),
-        _SetupPage.look =>
-          ref.t('setup.page.look.subtitle', {'name': theme.spec.name}),
+        _SetupPage.look => ref.t('setup.page.look.subtitle', {
+          'name': theme.spec.name,
+        }),
         _SetupPage.screens => ref.t('setup.page.screens.subtitle'),
         _SetupPage.install => ref.t('setup.subtitle.install'),
       };
@@ -1644,11 +1652,11 @@ class _SetupScreenState extends ConsumerState<SetupScreen>
   /// those sections are left out rather than drawn and ignored. Their
   /// commits (none for these two) are unaffected.
   List<_SetupStep> _shownOn(_SetupPage page, EffectiveTheme theme) => [
-        for (final st in _pageSteps(page, theme.shell))
-          if (!(theme.phoneHome &&
-              (st == _SetupStep.dock || st == _SetupStep.drawer)))
-            st,
-      ];
+    for (final st in _pageSteps(page, theme.shell))
+      if (!(theme.phoneHome &&
+          (st == _SetupStep.dock || st == _SetupStep.drawer)))
+        st,
+  ];
 
   /// A page: its steps one under another, each under its own heading. The
   /// first needs none, because the page title already says what it is.
@@ -1692,48 +1700,51 @@ class _SetupScreenState extends ConsumerState<SetupScreen>
   Widget _body(EffectiveTheme theme, SetupSkin skin, _SetupStep step) =>
       switch (step) {
         _SetupStep.welcome => _StepWelcome(
-            mono: skin.mono,
-            isDefault: _isDefault,
-            showWarning: _showHomeWarning,
-            onRequest: _openHomePicker,
-          ),
+          mono: skin.mono,
+          isDefault: _isDefault,
+          showWarning: _showHomeWarning,
+          onRequest: _openHomePicker,
+        ),
         _SetupStep.distro => _StepDistro(mono: skin.mono),
         _SetupStep.icons => _StepIcons(
-            theme: theme,
-            mono: skin.mono,
-            distroIcons: _distroIcons,
-            onChanged: (v) => setState(() => _distroIcons = v),
-          ),
+          theme: theme,
+          mono: skin.mono,
+          distroIcons: _distroIcons,
+          onChanged: (v) => setState(() => _distroIcons = v),
+        ),
         _SetupStep.appearance => _StepAppearance(theme: theme, mono: skin.mono),
         _SetupStep.dock => _StepDock(theme: theme, mono: skin.mono),
         _SetupStep.drawer => _StepDrawer(theme: theme, mono: skin.mono),
         _SetupStep.folders => _StepFolders(
-            theme: theme,
-            mono: skin.mono,
-            skipped: _skippedFolders,
-            onToggle: (name) => setState(() {
-              if (!_skippedFolders.remove(name)) _skippedFolders.add(name);
-            }),
-          ),
+          theme: theme,
+          mono: skin.mono,
+          skipped: _skippedFolders,
+          onToggle: (name) => setState(() {
+            if (!_skippedFolders.remove(name)) _skippedFolders.add(name);
+          }),
+        ),
         _SetupStep.widgets => _StepWidgets(
-            theme: theme,
-            mono: skin.mono,
-            chosen: _chosenWidgets(theme),
-            spot: _widgetSpot,
-            onToggle: (id) => setState(() {
-              final set = _widgets ??= <String>{};
-              if (!set.remove(id)) set.add(id);
-            }),
-            onSpot: (v) => setState(() => _widgetSpot = v),
-          ),
+          theme: theme,
+          mono: skin.mono,
+          chosen: _chosenWidgets(theme),
+          spot: _widgetSpot,
+          onToggle: (id) => setState(() {
+            final set = _widgets ??= <String>{};
+            if (!set.remove(id)) set.add(id);
+          }),
+          onSpot: (v) => setState(() => _widgetSpot = v),
+        ),
         _SetupStep.notifications => _StepNotifications(
-            theme: theme,
-            mono: skin.mono,
-            want: _wantBadges,
-            onWantChanged: (v) => setState(() => _wantBadges = v),
-          ),
-        _SetupStep.install =>
-          _StepInstall(theme: theme, skin: skin, onDone: _finish),
+          theme: theme,
+          mono: skin.mono,
+          want: _wantBadges,
+          onWantChanged: (v) => setState(() => _wantBadges = v),
+        ),
+        _SetupStep.install => _StepInstall(
+          theme: theme,
+          skin: skin,
+          onDone: _finish,
+        ),
       };
 }
 
@@ -1779,11 +1790,7 @@ enum _SetupStep {
 /// and the third is the hand-off to the boot sequence.
 List<_SetupStep> _stepsFor(ShellKind? shell) {
   if (shell == ShellKind.tui) {
-    return const [
-      _SetupStep.welcome,
-      _SetupStep.distro,
-      _SetupStep.install,
-    ];
+    return const [_SetupStep.welcome, _SetupStep.distro, _SetupStep.install];
   }
   return const [
     _SetupStep.welcome,
@@ -1852,30 +1859,27 @@ List<_SetupStep> _stepsFor(ShellKind? shell) {
 enum _SetupPage { hello, desktop, look, screens, install }
 
 _SetupPage _pageOf(_SetupStep step) => switch (step) {
-      _SetupStep.welcome => _SetupPage.hello,
-      _SetupStep.distro || _SetupStep.icons => _SetupPage.desktop,
-      _SetupStep.appearance ||
-      _SetupStep.dock ||
-      _SetupStep.drawer =>
-        _SetupPage.look,
-      _SetupStep.folders ||
-      _SetupStep.widgets ||
-      _SetupStep.notifications =>
-        _SetupPage.screens,
-      _SetupStep.install => _SetupPage.install,
-    };
+  _SetupStep.welcome => _SetupPage.hello,
+  _SetupStep.distro || _SetupStep.icons => _SetupPage.desktop,
+  _SetupStep.appearance ||
+  _SetupStep.dock ||
+  _SetupStep.drawer => _SetupPage.look,
+  _SetupStep.folders ||
+  _SetupStep.widgets ||
+  _SetupStep.notifications => _SetupPage.screens,
+  _SetupStep.install => _SetupPage.install,
+};
 
 /// The pages this shell shows, in order. Derived from [_stepsFor], so the
 /// terminal's shorter list stays the one rule about what a shell is asked.
-List<_SetupPage> _pagesFor(ShellKind? shell) => <_SetupPage>{
-      for (final st in _stepsFor(shell)) _pageOf(st),
-    }.toList();
+List<_SetupPage> _pagesFor(ShellKind? shell) =>
+    <_SetupPage>{for (final st in _stepsFor(shell)) _pageOf(st)}.toList();
 
 /// The steps on [page] for this shell, in order.
 List<_SetupStep> _pageSteps(_SetupPage page, ShellKind? shell) => [
-      for (final st in _stepsFor(shell))
-        if (_pageOf(st) == page) st,
-    ];
+  for (final st in _stepsFor(shell))
+    if (_pageOf(st) == page) st,
+];
 
 /// A heading between two steps on one page.
 class _SectionHeading extends StatelessWidget {
@@ -2187,7 +2191,8 @@ class _DistroDeckState extends ConsumerState<_DistroDeck> {
           // The SPEC's own wallpaper, so each page is that distro rather than
           // the selected one wearing a different palette. Guarded the same way
           // the backdrop is: see _stageWallpaper.
-          background: spec.wallpapers.isNotEmpty &&
+          background:
+              spec.wallpapers.isNotEmpty &&
                   isThemeAssetRef(spec.wallpapers.first)
               ? spec.asset(spec.wallpapers.first).image
               : null,
@@ -2593,8 +2598,10 @@ class _AppIconGrid extends ConsumerWidget {
 /// The generator tier for eight of this phone's apps. Sibling of
 /// [iconPreviewProvider], keyed only by size because there is no colour to
 /// substitute: the artwork IS the app's own.
-final _appIconPreviewProvider =
-    FutureProvider.family<List<Uint8List?>, int>((ref, sizePx) async {
+final _appIconPreviewProvider = FutureProvider.family<List<Uint8List?>, int>((
+  ref,
+  sizePx,
+) async {
   final apps = ref.watch(appListProvider).asData?.value ?? const <AppEntry>[];
   if (apps.isEmpty) return const [];
 
@@ -2628,8 +2635,10 @@ class _Eight extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, box) {
-        final side =
-            ((box.maxWidth - gap * (cols - 1)) / cols).clamp(24.0, 56.0);
+        final side = ((box.maxWidth - gap * (cols - 1)) / cols).clamp(
+          24.0,
+          56.0,
+        );
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -2748,10 +2757,9 @@ class _Radio extends StatelessWidget {
     if (mono) {
       return Text(
         on ? '[x]' : '[ ]',
-        style: ChromeScope.of(context)
-            .text
-            .label
-            .copyWith(color: on ? c.accent : c.textMuted),
+        style: ChromeScope.of(
+          context,
+        ).text.label.copyWith(color: on ? c.accent : c.textMuted),
       );
     }
 
@@ -2760,8 +2768,10 @@ class _Radio extends StatelessWidget {
       height: 15,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        border:
-            Border.all(color: on ? c.accent : c.line, width: on ? 4.5 : 1.5),
+        border: Border.all(
+          color: on ? c.accent : c.line,
+          width: on ? 4.5 : 1.5,
+        ),
       ),
     );
   }
@@ -2845,10 +2855,8 @@ class _StepAppearance extends ConsumerWidget {
           theme.statusBar
               ? ref.t('settings.statusBarShownSub')
               : theme.panels.isEmpty
-                  ? ref.t('settings.statusBarHiddenSub', {
-                      'name': theme.spec.name,
-                    })
-                  : ref.t('settings.panelStatusIconsSub'),
+              ? ref.t('settings.statusBarHiddenSub', {'name': theme.spec.name})
+              : ref.t('settings.panelStatusIconsSub'),
           softWrap: true,
           style: d.text.caption.copyWith(color: d.colors.textMuted),
         ),
@@ -2999,8 +3007,9 @@ class _StepDrawer extends ConsumerWidget {
                   mono: mono,
                   marker: mono ? SetupMarker.chevron : SetupMarker.radio,
                   onTap: () {
-                    notifier
-                        .edit((p) => p.copyWith(drawerScrollStyle: t.value));
+                    notifier.edit(
+                      (p) => p.copyWith(drawerScrollStyle: t.value),
+                    );
                     // Every tap plays, including one on the row that is already
                     // selected. A picker whose second tap does nothing reads as
                     // broken rather than as already answered.
@@ -3044,8 +3053,8 @@ class _StepDrawer extends ConsumerWidget {
                 onTap: () => notifier.edit(
                   (p) => (p.drawerSortMode ?? 'custom') == 'custom'
                       ? p
-                          .copyWith(drawerScrollStyle: 'vertical')
-                          .clearing(drawerSortMode: true)
+                            .copyWith(drawerScrollStyle: 'vertical')
+                            .clearing(drawerSortMode: true)
                       : p.copyWith(drawerScrollStyle: 'vertical'),
                 ),
                 preview: SizedBox(
@@ -3237,8 +3246,9 @@ class _PickableFolder extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
               decoration: BoxDecoration(
-                color:
-                    chosen && !mono ? c.accent.withValues(alpha: 0.12) : null,
+                color: chosen && !mono
+                    ? c.accent.withValues(alpha: 0.12)
+                    : null,
                 border: Border.all(
                   color: chosen ? c.accent : c.line,
                   width: chosen ? 1.5 : 1,
@@ -3295,31 +3305,31 @@ class _StepInstallState extends State<_StepInstall> {
   late final List<String> _lines = _linesFor(widget.theme.shell);
 
   static List<String> _linesFor(ShellKind shell) => switch (shell) {
-        ShellKind.tui => const [
-            'mounting /proc /sys /dev',
-            'installing base packages',
-            'reading installed applications',
-            'writing profile',
-            'enabling g-tty autologin',
-            'done',
-          ],
-        ShellKind.aqua => [
-            tr('setup.preparingYourDesktop'),
-            tr('setup.applyingAppearance'),
-            tr('setup.readingYourApps'),
-            tr('setup.settingUpTheDock'),
-            tr('setup.almostThere'),
-            tr('common.done'),
-          ],
-        _ => [
-            tr('setup.copyingDesktopFiles'),
-            tr('setup.applyingThemeAndIcons'),
-            tr('setup.readingInstalledApplications'),
-            tr('setup.buildingTheDock'),
-            tr('setup.configuringFolders'),
-            tr('common.done'),
-          ],
-      };
+    ShellKind.tui => const [
+      'mounting /proc /sys /dev',
+      'installing base packages',
+      'reading installed applications',
+      'writing profile',
+      'enabling g-tty autologin',
+      'done',
+    ],
+    ShellKind.aqua => [
+      tr('setup.preparingYourDesktop'),
+      tr('setup.applyingAppearance'),
+      tr('setup.readingYourApps'),
+      tr('setup.settingUpTheDock'),
+      tr('setup.almostThere'),
+      tr('common.done'),
+    ],
+    _ => [
+      tr('setup.copyingDesktopFiles'),
+      tr('setup.applyingThemeAndIcons'),
+      tr('setup.readingInstalledApplications'),
+      tr('setup.buildingTheDock'),
+      tr('setup.configuringFolders'),
+      tr('common.done'),
+    ],
+  };
 
   @override
   void initState() {
@@ -3463,8 +3473,10 @@ class _NagLine extends StatelessWidget {
           ),
           Text(
             context.t('setup.fix'),
-            style: d.text.caption
-                .copyWith(color: c.warn, fontWeight: FontWeight.w600),
+            style: d.text.caption.copyWith(
+              color: c.warn,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ],
       ),
@@ -3547,8 +3559,9 @@ class _StepWidgets extends ConsumerWidget {
       for (final dk in theme.prefs.desklets)
         if (dk.page == 0) dk.kind,
     };
-    final willPlace =
-        kinds.any((k) => chosen.contains(k.id) && !placed.contains(k.id));
+    final willPlace = kinds.any(
+      (k) => chosen.contains(k.id) && !placed.contains(k.id),
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

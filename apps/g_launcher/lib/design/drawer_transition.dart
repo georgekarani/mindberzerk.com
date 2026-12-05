@@ -125,31 +125,31 @@ enum DrawerTransition {
   /// against a key that does not exist renders the key, which is worse on
   /// screen than English is.
   (String, String) get copy => switch (this) {
-        DrawerTransition.slide => (
-            tr('settings.pages'),
-            tr('setup.swipeSidewaysWrapsAround')
-          ),
-        DrawerTransition.cube => (
-            tr('settings.cube'),
-            tr('setup.thePagesAreFaces')
-          ),
-        DrawerTransition.cylinder => (
-            tr('design.cylinder'),
-            tr('design.theCubeCurvedFaces')
-          ),
-        DrawerTransition.sphere => (
-            tr('design.sphere'),
-            tr('design.theCubePinchedTop')
-          ),
-        DrawerTransition.depth => (
-            tr('design.depth'),
-            tr('design.thePageYouLeaveSinks')
-          ),
-        DrawerTransition.stack => (
-            tr('desklet_spec.stack'),
-            tr('design.thePageYouLeaveHolds')
-          ),
-      };
+    DrawerTransition.slide => (
+      tr('settings.pages'),
+      tr('setup.swipeSidewaysWrapsAround'),
+    ),
+    DrawerTransition.cube => (
+      tr('settings.cube'),
+      tr('setup.thePagesAreFaces'),
+    ),
+    DrawerTransition.cylinder => (
+      tr('design.cylinder'),
+      tr('design.theCubeCurvedFaces'),
+    ),
+    DrawerTransition.sphere => (
+      tr('design.sphere'),
+      tr('design.theCubePinchedTop'),
+    ),
+    DrawerTransition.depth => (
+      tr('design.depth'),
+      tr('design.thePageYouLeaveSinks'),
+    ),
+    DrawerTransition.stack => (
+      tr('desklet_spec.stack'),
+      tr('design.thePageYouLeaveHolds'),
+    ),
+  };
 
   /// Every style a picker offers, in the order it should read.
   ///
@@ -170,13 +170,13 @@ enum DrawerTransition {
   ];
 
   static DrawerTransition parse(String? raw) => switch (raw) {
-        'cube' => DrawerTransition.cube,
-        'cylinder' => DrawerTransition.cylinder,
-        'sphere' => DrawerTransition.sphere,
-        'depth' => DrawerTransition.depth,
-        'stack' => DrawerTransition.stack,
-        _ => DrawerTransition.slide,
-      };
+    'cube' => DrawerTransition.cube,
+    'cylinder' => DrawerTransition.cylinder,
+    'sphere' => DrawerTransition.sphere,
+    'depth' => DrawerTransition.depth,
+    'stack' => DrawerTransition.stack,
+    _ => DrawerTransition.slide,
+  };
 }
 
 /// One page's transform for one frame.
@@ -323,13 +323,8 @@ TransformSpec drawerTransformFor(
             // reads as sinking behind the arriving page rather than sliding
             // out from under it.
             ? (Matrix4.identity()
-              ..translateByDouble(-delta * 0.78 * width, 0.0, 0.0, 1.0)
-              ..scaleByDouble(
-                1.0 - away * 0.22,
-                1.0 - away * 0.22,
-                1.0,
-                1.0,
-              ))
+                ..translateByDouble(-delta * 0.78 * width, 0.0, 0.0, 1.0)
+                ..scaleByDouble(1.0 - away * 0.22, 1.0 - away * 0.22, 1.0, 1.0))
             // Arriving. Full size and the PageView's own travel untouched,
             // so it slides in over the top.
             : Matrix4.identity(),
@@ -347,13 +342,12 @@ TransformSpec drawerTransformFor(
       // deck being dealt rather than a strip being panned, and it is the
       // only style here where the two pages move at different speeds.
       return TransformSpec(
-        Matrix4.identity()
-          ..translateByDouble(
-            delta < 0 ? -delta * 0.78 * width : 0.0,
-            0.0,
-            0.0,
-            1.0,
-          ),
+        Matrix4.identity()..translateByDouble(
+          delta < 0 ? -delta * 0.78 * width : 0.0,
+          0.0,
+          0.0,
+          1.0,
+        ),
         Alignment.center,
         delta < 0 ? (1 - delta.abs() * 0.55).clamp(0.0, 1.0) : 1,
       );

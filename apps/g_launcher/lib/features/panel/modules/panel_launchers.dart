@@ -4,11 +4,13 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../data/prefs/chrome_icons.dart';
 import '../../../data/repositories/shell_apps.dart';
 import '../../../design/theme_mark.dart';
 import '../../../engine/effective_theme.dart';
 import '../../drawer/app_icon.dart';
 import '../../drawer/drawer_actions.dart';
+import '../../icons/chrome_icon.dart';
 import '../panel_skin.dart';
 
 /// The kickoff button: Plasma's start menu, and Mint's Menu.
@@ -58,35 +60,42 @@ class PanelKickoffButton extends StatelessWidget {
         width: 48,
         height: 48,
         child: Center(
-          child: logo == null
-              ? Container(
-                  width: 34,
-                  height: 34,
-                  decoration: BoxDecoration(
-                    color: accent.withValues(alpha: 0.16),
-                    borderRadius: BorderRadius.circular(8),
+          // A chosen menu icon beats the distro's mark: the person picked it
+          // for this button, on every distro.
+          child: ChromeIcon(
+            slot: ChromeIcons.menu,
+            size: 22,
+            color: accent,
+            fallback: logo == null
+                ? Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      color: accent.withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Icon(
+                      Icons.grid_view_rounded,
+                      size: 20,
+                      color: accent,
+                    ),
+                  )
+                : ThemeMark(
+                    asset: logo,
+                    size: 24,
+                    // AS AUTHORED. The dark-surface variant is already artwork
+                    // for chrome like this, and tinting it would turn Mint's leaf
+                    // into a flat green shape and Garuda's bird into a pink one.
+                    // The fallback below is still tinted, because a system glyph
+                    // is nobody's mark.
+                    tint: null,
+                    fallback: Icon(
+                      Icons.grid_view_rounded,
+                      size: 20,
+                      color: accent,
+                    ),
                   ),
-                  child: Icon(
-                    Icons.grid_view_rounded,
-                    size: 20,
-                    color: accent,
-                  ),
-                )
-              : ThemeMark(
-                  asset: logo,
-                  size: 24,
-                  // AS AUTHORED. The dark-surface variant is already artwork
-                  // for chrome like this, and tinting it would turn Mint's leaf
-                  // into a flat green shape and Garuda's bird into a pink one.
-                  // The fallback below is still tinted, because a system glyph
-                  // is nobody's mark.
-                  tint: null,
-                  fallback: Icon(
-                    Icons.grid_view_rounded,
-                    size: 20,
-                    color: accent,
-                  ),
-                ),
+          ),
         ),
       ),
     );
@@ -99,11 +108,7 @@ class PanelKickoffButton extends StatelessWidget {
 /// capacity rules, and a panel holding Files beside a dock that does not is the
 /// arrangement `PanelModule.app` exists to allow.
 class PanelAppButton extends ConsumerWidget {
-  const PanelAppButton({
-    super.key,
-    required this.theme,
-    required this.package,
-  });
+  const PanelAppButton({super.key, required this.theme, required this.package});
 
   final EffectiveTheme theme;
   final String package;
@@ -136,7 +141,9 @@ class PanelAppButton extends ConsumerWidget {
             padding: vertical
                 ? const EdgeInsets.symmetric(vertical: panelIconGap / 2)
                 : const EdgeInsets.symmetric(horizontal: panelIconGap / 2),
-            child: Center(child: AppIcon(entry: entry, size: icon)),
+            child: Center(
+              child: AppIcon(entry: entry, size: icon),
+            ),
           ),
         );
       },

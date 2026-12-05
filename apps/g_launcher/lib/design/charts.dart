@@ -106,8 +106,10 @@ class TrendChart extends StatelessWidget {
     // steady value visible as a steady value.
     final pad = (top - bottom).abs() < 0.0001 ? (top.abs() * 0.1 + 1) : 0.0;
 
-    final count = [series.length, secondSeries?.length ?? 0]
-        .reduce((a, b) => a > b ? a : b);
+    final count = [
+      series.length,
+      secondSeries?.length ?? 0,
+    ].reduce((a, b) => a > b ? a : b);
 
     return SizedBox(
       height: height,
@@ -126,33 +128,36 @@ class TrendChart extends StatelessWidget {
           gridData: FlGridData(
             show: labelFor != null,
             drawVerticalLine: false,
-            horizontalInterval:
-                (top - bottom).abs() < 0.0001 ? 1 : (top - bottom) / 2,
-            getDrawingHorizontalLine: (_) => FlLine(
-              color: c.line,
-              strokeWidth: 0.5,
-            ),
+            horizontalInterval: (top - bottom).abs() < 0.0001
+                ? 1
+                : (top - bottom) / 2,
+            getDrawingHorizontalLine: (_) =>
+                FlLine(color: c.line, strokeWidth: 0.5),
           ),
           borderData: FlBorderData(show: false),
           titlesData: FlTitlesData(
             show: labelFor != null,
-            topTitles:
-                const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-            rightTitles:
-                const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+            topTitles: const AxisTitles(
+              sideTitles: SideTitles(showTitles: false),
+            ),
+            rightTitles: const AxisTitles(
+              sideTitles: SideTitles(showTitles: false),
+            ),
             // No bottom axis: the x axis is "the last few minutes", and
             // stamping numbers on it would imply a precision the three-second
             // poll does not have.
-            bottomTitles:
-                const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+            bottomTitles: const AxisTitles(
+              sideTitles: SideTitles(showTitles: false),
+            ),
             leftTitles: AxisTitles(
               sideTitles: SideTitles(
                 showTitles: labelFor != null,
                 reservedSize: 46,
                 // Two labels, the floor and the ceiling. A dense axis on a
                 // 116dp chart is unreadable and a phone has no room for it.
-                interval:
-                    (top - bottom).abs() < 0.0001 ? 1 : (top - bottom) / 2,
+                interval: (top - bottom).abs() < 0.0001
+                    ? 1
+                    : (top - bottom) / 2,
                 getTitlesWidget: (value, meta) => Padding(
                   padding: const EdgeInsets.only(right: 6),
                   child: Text(
@@ -175,8 +180,11 @@ class TrendChart extends StatelessWidget {
     );
   }
 
-  LineChartBarData _line(List<double> data, Color colour,
-      {required bool fill}) {
+  LineChartBarData _line(
+    List<double> data,
+    Color colour, {
+    required bool fill,
+  }) {
     return LineChartBarData(
       spots: [
         for (var i = 0; i < data.length; i++) FlSpot(i.toDouble(), data[i]),
@@ -199,11 +207,8 @@ class TrendChart extends StatelessWidget {
         show: true,
         checkToShowDot: (spot, bar) =>
             bar.spots.isNotEmpty && spot.x == bar.spots.last.x,
-        getDotPainter: (spot, pct, bar, i) => FlDotCirclePainter(
-          radius: 3,
-          color: colour,
-          strokeWidth: 0,
-        ),
+        getDotPainter: (spot, pct, bar, i) =>
+            FlDotCirclePainter(radius: 3, color: colour, strokeWidth: 0),
       ),
       belowBarData: BarAreaData(
         show: fill,
@@ -280,8 +285,10 @@ class RingGauge extends StatelessWidget {
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(label,
-                  style: d.text.display.copyWith(fontSize: size * 0.19)),
+              Text(
+                label,
+                style: d.text.display.copyWith(fontSize: size * 0.19),
+              ),
               if (caption != null)
                 Text(
                   caption!,

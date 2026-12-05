@@ -123,13 +123,12 @@ class UpdateState {
     int? availableVersionCode,
     bool? flexibleAllowed,
     DateTime? lastCheckedAt,
-  }) =>
-      UpdateState(
-        status: status ?? this.status,
-        availableVersionCode: availableVersionCode ?? this.availableVersionCode,
-        flexibleAllowed: flexibleAllowed ?? this.flexibleAllowed,
-        lastCheckedAt: lastCheckedAt ?? this.lastCheckedAt,
-      );
+  }) => UpdateState(
+    status: status ?? this.status,
+    availableVersionCode: availableVersionCode ?? this.availableVersionCode,
+    flexibleAllowed: flexibleAllowed ?? this.flexibleAllowed,
+    lastCheckedAt: lastCheckedAt ?? this.lastCheckedAt,
+  );
 
   @override
   bool operator ==(Object other) =>
@@ -282,8 +281,10 @@ class AppUpdateNotifier extends Notifier<UpdateState> {
     });
   }
 
-  static const _screen =
-      BasicMessageChannel<String>('g_launcher/screen', StringCodec());
+  static const _screen = BasicMessageChannel<String>(
+    'g_launcher/screen',
+    StringCodec(),
+  );
 
   /// The Play listing for this app, for the case Play refuses the flexible flow.
   Future<void> openStoreListing() async {
@@ -294,7 +295,8 @@ class AppUpdateNotifier extends Notifier<UpdateState> {
     if (!await launchUrl(market, mode: LaunchMode.externalApplication)) {
       await launchUrl(
         Uri.parse(
-            'https://play.google.com/store/apps/details?id=$kApplicationId'),
+          'https://play.google.com/store/apps/details?id=$kApplicationId',
+        ),
         mode: LaunchMode.externalApplication,
       );
     }
@@ -317,11 +319,12 @@ class AppUpdateNotifier extends Notifier<UpdateState> {
     }
   }
 
-  Future<void> _writeRecord(DateTime at, int? code) =>
-      ref.read(prefsStoreProvider).write(
-            kUpdateRecordKey,
-            jsonEncode({'at': at.toIso8601String(), 'code': code}),
-          );
+  Future<void> _writeRecord(DateTime at, int? code) => ref
+      .read(prefsStoreProvider)
+      .write(
+        kUpdateRecordKey,
+        jsonEncode({'at': at.toIso8601String(), 'code': code}),
+      );
 
   /// Rebuild state from the stamp, without calling Play.
   ///
@@ -365,8 +368,9 @@ class AppUpdateNotifier extends Notifier<UpdateState> {
   }
 }
 
-final appUpdateProvider =
-    NotifierProvider<AppUpdateNotifier, UpdateState>(AppUpdateNotifier.new);
+final appUpdateProvider = NotifierProvider<AppUpdateNotifier, UpdateState>(
+  AppUpdateNotifier.new,
+);
 
 /// Watched once, from `_Root`. Returns nothing; it exists for its side effect.
 ///
@@ -399,7 +403,8 @@ final appUpdateWatchProvider = Provider<void>((ref) {
 /// fail on any device, and the one above is a Play call that fails on plenty.
 /// Folding them together would let a de-Googled ROM hide its own version.
 final appVersionProvider = FutureProvider<String>(
-    (ref) => ref.read(launcherHostApiProvider).getVersionName());
+  (ref) => ref.read(launcherHostApiProvider).getVersionName(),
+);
 
 /// The applicationId, spelled once.
 ///

@@ -37,9 +37,10 @@ class RestoreScreen extends ConsumerWidget {
     final async = ref.watch(effectiveThemeProvider);
     if (!async.hasValue) {
       return ThemedScaffold(
-          settingsLook: true,
-          title: context.t('settings.restoreDefaults'),
-          body: const SizedBox());
+        settingsLook: true,
+        title: context.t('settings.restoreDefaults'),
+        body: const SizedBox(),
+      );
     }
     final theme = async.requireValue;
     final notifier = ref.read(prefsProvider(theme.spec.id).notifier);
@@ -70,21 +71,20 @@ class RestoreScreen extends ConsumerWidget {
       required String subtitle,
       required PrefsSection which,
       Future<void> Function()? also,
-    }) =>
-        ThemedListRow(
-          icon: icon,
-          title: title,
-          subtitle: subtitle,
-          onTap: () => run(
-            title: '$title?',
-            message: context.t('settings.theseSettingsReturnTo'),
-            done: tr('settings.restored'),
-            action: () async {
-              await notifier.edit((p) => PrefsReset.section(p, which));
-              if (also != null) await also();
-            },
-          ),
-        );
+    }) => ThemedListRow(
+      icon: icon,
+      title: title,
+      subtitle: subtitle,
+      onTap: () => run(
+        title: '$title?',
+        message: context.t('settings.theseSettingsReturnTo'),
+        done: tr('settings.restored'),
+        action: () async {
+          await notifier.edit((p) => PrefsReset.section(p, which));
+          if (also != null) await also();
+        },
+      ),
+    );
 
     return ThemedScaffold(
       settingsLook: true,

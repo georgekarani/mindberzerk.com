@@ -62,8 +62,9 @@ class _UpdatePromptState extends ConsumerState<UpdatePrompt> {
     // State automatically.
     ref.listenManual<UpdateState>(
       appUpdateProvider,
-      (prev, next) => WidgetsBinding.instance
-          .addPostFrameCallback((_) => _onChange(prev, next)),
+      (prev, next) => WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _onChange(prev, next),
+      ),
       fireImmediately: true,
     );
   }
@@ -78,7 +79,8 @@ class _UpdatePromptState extends ConsumerState<UpdatePrompt> {
         // Only when a build first appears. Declining Play's own dialog drops
         // the state from downloading back to available, and that answer must
         // not re-open this sheet.
-        final seen = prev?.status == UpdateStatus.available ||
+        final seen =
+            prev?.status == UpdateStatus.available ||
             prev?.status == UpdateStatus.downloading;
         if (!seen) _maybeOffer(next);
       case UpdateStatus.readyToInstall:
@@ -146,69 +148,63 @@ class _UpdatePromptState extends ConsumerState<UpdatePrompt> {
   /// The offer: the app's icon, one title, one line, two choices. Framed by
   /// [ThemedSheet], so it slides up on GNOME and iOS and opens as a window on
   /// the desktops whose own dialogs do.
-  static Future<bool?> _showOffer(BuildContext context) =>
-      ThemedSheet.show<bool>(
-        context,
-        builder: (ctx) {
-          final c = ChromeScope.of(ctx).colors;
-          return Padding(
-            padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(18),
-                    child: Image.asset(
-                      'assets/brand/g_launcher_icon.png',
-                      width: 72,
-                      height: 72,
-                      filterQuality: FilterQuality.medium,
-                      errorBuilder: (_, __, ___) => Icon(
-                        Icons.system_update_alt,
-                        size: 56,
-                        color: c.accent,
-                      ),
-                    ),
-                  ),
+  static Future<bool?> _showOffer(
+    BuildContext context,
+  ) => ThemedSheet.show<bool>(
+    context,
+    builder: (ctx) {
+      final c = ChromeScope.of(ctx).colors;
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(18),
+                child: Image.asset(
+                  'assets/brand/g_launcher_icon.png',
+                  width: 72,
+                  height: 72,
+                  filterQuality: FilterQuality.medium,
+                  errorBuilder: (_, __, ___) =>
+                      Icon(Icons.system_update_alt, size: 56, color: c.accent),
                 ),
-                const SizedBox(height: 18),
-                Text(
-                  ctx.t('update.newVersionTitle'),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: c.text,
-                    fontSize: 21,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  ctx.t('update.newVersionBody'),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: c.textMuted,
-                    fontSize: 15,
-                    height: 1.35,
-                  ),
-                ),
-                const SizedBox(height: 24),
-                ThemedButton(
-                  label: ctx.t('update.now'),
-                  expand: true,
-                  onPressed: () => Navigator.of(ctx).pop(true),
-                ),
-                const SizedBox(height: 8),
-                ThemedButton(
-                  label: ctx.t('update.later'),
-                  kind: ThemedButtonKind.text,
-                  expand: true,
-                  onPressed: () => Navigator.of(ctx).pop(false),
-                ),
-              ],
+              ),
             ),
-          );
-        },
+            const SizedBox(height: 18),
+            Text(
+              ctx.t('update.newVersionTitle'),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: c.text,
+                fontSize: 21,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              ctx.t('update.newVersionBody'),
+              textAlign: TextAlign.center,
+              style: TextStyle(color: c.textMuted, fontSize: 15, height: 1.35),
+            ),
+            const SizedBox(height: 24),
+            ThemedButton(
+              label: ctx.t('update.now'),
+              expand: true,
+              onPressed: () => Navigator.of(ctx).pop(true),
+            ),
+            const SizedBox(height: 8),
+            ThemedButton(
+              label: ctx.t('update.later'),
+              kind: ThemedButtonKind.text,
+              expand: true,
+              onPressed: () => Navigator.of(ctx).pop(false),
+            ),
+          ],
+        ),
       );
+    },
+  );
 }

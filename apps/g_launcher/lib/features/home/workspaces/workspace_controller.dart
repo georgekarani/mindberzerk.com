@@ -41,8 +41,9 @@ import '../../drawer/drawer_state.dart';
 /// Now read/written through the active theme's per-theme prefs JSON, with a 1–5
 /// stepper in Settings. Capped at 5 — nobody swipes to workspace 7, and every
 /// extra dot is clutter on a screen whose entire argument is that it's empty.
-final workspaceCountProvider =
-    NotifierProvider<WorkspaceCount, int>(WorkspaceCount.new);
+final workspaceCountProvider = NotifierProvider<WorkspaceCount, int>(
+  WorkspaceCount.new,
+);
 
 class WorkspaceCount extends Notifier<int> {
   static const min = 1;
@@ -106,7 +107,9 @@ class WorkspaceCount extends Notifier<int> {
     final specId = ref.read(activeThemeSpecProvider).value?.id;
     if (specId == null) return;
 
-    await ref.read(prefsProvider(specId).notifier).edit(
+    await ref
+        .read(prefsProvider(specId).notifier)
+        .edit(
           (p) => p.copyWith(
             desklets: [
               for (final d in p.desklets)
@@ -178,7 +181,9 @@ class WorkspaceCount extends Notifier<int> {
     final specId = ref.read(activeThemeSpecProvider).value?.id;
     if (specId == null) return;
 
-    await ref.read(prefsProvider(specId).notifier).edit(
+    await ref
+        .read(prefsProvider(specId).notifier)
+        .edit(
           (p) => p.copyWith(
             desklets: [
               for (final d in p.desklets)
@@ -217,8 +222,9 @@ class WorkspaceCount extends Notifier<int> {
 }
 
 /// The live workspace, 0-indexed.
-final activeWorkspaceProvider =
-    NotifierProvider<ActiveWorkspace, int>(ActiveWorkspace.new);
+final activeWorkspaceProvider = NotifierProvider<ActiveWorkspace, int>(
+  ActiveWorkspace.new,
+);
 
 class ActiveWorkspace extends Notifier<int> {
   @override

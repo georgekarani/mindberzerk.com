@@ -161,8 +161,9 @@ class _PressPopState extends State<PressPop>
                       opacity: ((t - 0.3) / 0.4).clamp(0.0, 1.0),
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          borderRadius:
-                              BorderRadius.circular(widget.radius + 4),
+                          borderRadius: BorderRadius.circular(
+                            widget.radius + 4,
+                          ),
                           border: Border.all(color: widget.ringColor, width: 2),
                         ),
                       ),

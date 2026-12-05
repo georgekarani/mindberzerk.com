@@ -20,8 +20,9 @@ abstract final class UserAuthStatus {
 
 /// Whether this phone can confirm its owner. Re-read whenever the Hide apps
 /// page opens, because a screen lock can be added or removed in between.
-final userAuthAvailabilityProvider =
-    FutureProvider.autoDispose<String>((ref) async {
+final userAuthAvailabilityProvider = FutureProvider.autoDispose<String>((
+  ref,
+) async {
   try {
     return await ref.read(launcherHostApiProvider).userAuthAvailability();
   } catch (_) {
@@ -56,8 +57,9 @@ class HiddenLockNotifier extends AsyncNotifier<bool> {
   }
 }
 
-final hiddenLockProvider =
-    AsyncNotifierProvider<HiddenLockNotifier, bool>(HiddenLockNotifier.new);
+final hiddenLockProvider = AsyncNotifierProvider<HiddenLockNotifier, bool>(
+  HiddenLockNotifier.new,
+);
 
 /// A confirmation already given, held while the Hidden folder is open.
 ///
@@ -75,8 +77,9 @@ class HiddenSessionNotifier extends Notifier<bool> {
   void close() => state = false;
 }
 
-final hiddenSessionProvider =
-    NotifierProvider<HiddenSessionNotifier, bool>(HiddenSessionNotifier.new);
+final hiddenSessionProvider = NotifierProvider<HiddenSessionNotifier, bool>(
+  HiddenSessionNotifier.new,
+);
 
 /// The one gate every protected action goes through.
 ///

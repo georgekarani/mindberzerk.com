@@ -115,7 +115,9 @@ class ThemedButton extends StatelessWidget {
               const SizedBox(width: GSpace.sm),
             ],
             if (constraints.hasBoundedWidth)
-              Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: text))
+              Flexible(
+                child: FittedBox(fit: BoxFit.scaleDown, child: text),
+              )
             else
               text,
           ],

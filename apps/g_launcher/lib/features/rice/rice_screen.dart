@@ -32,7 +32,8 @@ Future<void> applyRice(
   for (final c in cards) {
     if (c.specId == rice.distroId) card = c;
   }
-  final onPhone = rice.distroId == current ||
+  final onPhone =
+      rice.distroId == current ||
       card?.status == CardStatus.bundled ||
       card?.status == CardStatus.installed ||
       card?.status == CardStatus.updateAvailable;
@@ -40,7 +41,8 @@ Future<void> applyRice(
   if (!context.mounted) return;
   if (!onPhone) {
     context.showMessage(
-        context.t('rice.getDistroFirst', {'name': rice.distroName}));
+      context.t('rice.getDistroFirst', {'name': rice.distroName}),
+    );
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) =>
@@ -59,9 +61,9 @@ Future<void> applyRice(
     message: tr('rice.beforeRiceFrom', {'name': rice.distroName}),
     auto: true,
   );
-  await ref.read(prefsProvider(id).notifier).edit(
-        (p) => LauncherPrefs.fromJson(RiceCode.applyTo(p.toJson(), rice)),
-      );
+  await ref
+      .read(prefsProvider(id).notifier)
+      .edit((p) => LauncherPrefs.fromJson(RiceCode.applyTo(p.toJson(), rice)));
   if (id != current) {
     await ref.read(selectedThemeIdProvider.notifier).select(id);
   }
@@ -109,9 +111,9 @@ class _RiceScreenState extends ConsumerState<RiceScreen> {
   }
 
   String _message() => context.t('rice.shareMessage', {
-        'name': widget.theme.spec.name,
-        'code': _code,
-      });
+    'name': widget.theme.spec.name,
+    'code': _code,
+  });
 
   Future<void> _share() async {
     final ok = await ref.read(launcherHostApiProvider).shareText(_message());
@@ -167,9 +169,9 @@ class _RiceScreenState extends ConsumerState<RiceScreen> {
               controller: field,
               autofocus: true,
               maxLines: 4,
-              style: ChromeScope.of(sheet).text.body.copyWith(
-                    fontFamily: widget.theme.typography.mono,
-                  ),
+              style: ChromeScope.of(
+                sheet,
+              ).text.body.copyWith(fontFamily: widget.theme.typography.mono),
               decoration: InputDecoration(
                 hintText: 'GRICE1.',
                 hintStyle: ChromeScope.of(sheet).text.caption,
@@ -228,8 +230,9 @@ class _RiceScreenState extends ConsumerState<RiceScreen> {
                     [
                       rice.distroName,
                       if (rice.iconPack != null) rice.iconPack!,
-                      context.t(
-                          'rice.deskletCount', {'n': '${rice.deskletCount}'}),
+                      context.t('rice.deskletCount', {
+                        'n': '${rice.deskletCount}',
+                      }),
                       if (rice.includesApps)
                         context.t('rice.dockCount', {'n': '${rice.dockCount}'}),
                     ].join('  ·  '),

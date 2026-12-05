@@ -52,8 +52,8 @@ class TerminalCell {
 /// The screen.
 class TerminalGrid {
   TerminalGrid({required int cols, required int rows})
-      : _cols = cols < 1 ? 1 : cols,
-        _rows = rows < 1 ? 1 : rows {
+    : _cols = cols < 1 ? 1 : cols,
+      _rows = rows < 1 ? 1 : rows {
     _lines = List.generate(_rows, (_) => _blankLine());
     _scrollBottom = _rows - 1;
   }
@@ -108,10 +108,7 @@ class TerminalGrid {
   /// A blank cell carrying the CURRENT background, which is what erasing means
   /// when a background colour is set. Erasing with plain blanks would leave
   /// holes in a program that paints a coloured panel.
-  TerminalCell get _erasure => TerminalCell(
-        '',
-        AnsiStyle(bg: style.bg),
-      );
+  TerminalCell get _erasure => TerminalCell('', AnsiStyle(bg: style.bg));
 
   List<TerminalCell> _erasedLine() =>
       List.filled(_cols, _erasure, growable: false);
@@ -392,11 +389,13 @@ class TerminalGrid {
     final next = <List<TerminalCell>>[];
     for (var y = 0; y < r; y++) {
       final old = y < _lines.length ? _lines[y] : const <TerminalCell>[];
-      next.add(List.generate(
-        c,
-        (x) => x < old.length ? old[x] : TerminalCell.blank,
-        growable: false,
-      ));
+      next.add(
+        List.generate(
+          c,
+          (x) => x < old.length ? old[x] : TerminalCell.blank,
+          growable: false,
+        ),
+      );
     }
 
     _cols = c;
@@ -428,9 +427,8 @@ class TerminalGrid {
   AnsiLine toAnsiLine(int row) => gridLineToAnsiLine(_lines[row]);
 
   /// The visible screen as text, for tests and for copy.
-  String get text => [
-        for (var y = 0; y < _rows; y++) toAnsiLine(y).text,
-      ].join('\n');
+  String get text =>
+      [for (var y = 0; y < _rows; y++) toAnsiLine(y).text].join('\n');
 }
 
 /// A row of cells as styled spans.

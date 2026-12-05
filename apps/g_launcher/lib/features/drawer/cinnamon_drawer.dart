@@ -161,8 +161,8 @@ class CinnamonDrawer extends ConsumerWidget {
     final listed = query.isNotEmpty
         ? [for (final r in ref.watch(paletteResultsProvider(theme))) r.item]
         : active == null
-            ? apps
-            : (buckets[active] ?? const <AppEntry>[]);
+        ? apps
+        : (buckets[active] ?? const <AppEntry>[]);
 
     final byKey = {for (final a in apps) a.componentKey: a};
     final favourites = <AppEntry>[
@@ -212,8 +212,8 @@ class CinnamonDrawer extends ConsumerWidget {
     final rawOpen = ref.watch(_flyoutProvider);
     final open =
         (rawOpen == null || rawOpen == _allKey || named.contains(rawOpen))
-            ? rawOpen
-            : null;
+        ? rawOpen
+        : null;
 
     // Typing opens the flyout on the results, whatever is selected, and
     // searches everything, for the reason Cinnamon mode does.
@@ -221,10 +221,10 @@ class CinnamonDrawer extends ConsumerWidget {
     final List<AppEntry>? flyApps = query.isNotEmpty
         ? [for (final r in ref.watch(paletteResultsProvider(theme))) r.item]
         : open == null
-            ? null
-            : open == _allKey
-                ? apps
-                : (buckets[open] ?? const <AppEntry>[]);
+        ? null
+        : open == _allKey
+        ? apps
+        : (buckets[open] ?? const <AppEntry>[]);
 
     final byKey = {for (final a in apps) a.componentKey: a};
     final favourites = <AppEntry>[
@@ -246,8 +246,9 @@ class CinnamonDrawer extends ConsumerWidget {
     final flyWidth = (size.width * 0.58).clamp(200.0, 320.0);
     final maxLeft = size.width - _inset - flyWidth;
     const wantLeft = _inset + menuWidth - 6;
-    final flyLeft =
-        maxLeft < _inset ? _inset : (wantLeft < maxLeft ? wantLeft : maxLeft);
+    final flyLeft = maxLeft < _inset
+        ? _inset
+        : (wantLeft < maxLeft ? wantLeft : maxLeft);
 
     void toggle(String key) {
       HapticFeedback.selectionClick();
@@ -307,8 +308,9 @@ class _Flyout extends StatelessWidget {
       child: Container(
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color:
-              palette.bgBottom.withValues(alpha: 0.985 * theme.drawerOpacity),
+          color: palette.bgBottom.withValues(
+            alpha: 0.985 * theme.drawerOpacity,
+          ),
           borderRadius: BorderRadius.circular(theme.icons.cornerRadius * 8),
           border: Border.all(color: palette.onDark.withValues(alpha: 0.16)),
           boxShadow: [
@@ -360,8 +362,9 @@ class _Menu extends ConsumerWidget {
       color: Colors.transparent,
       child: Container(
         decoration: BoxDecoration(
-          color:
-              palette.bgBottom.withValues(alpha: 0.985 * theme.drawerOpacity),
+          color: palette.bgBottom.withValues(
+            alpha: 0.985 * theme.drawerOpacity,
+          ),
           // Near-square. Mint authors a 0.14 corner radius and its whole visual
           // argument is that nothing has changed since 2011.
           borderRadius: BorderRadius.circular(theme.icons.cornerRadius * 8),
@@ -409,7 +412,9 @@ class _Menu extends ConsumerWidget {
                       line: line,
                       onCategory: onCategory,
                     ),
-                    Expanded(child: _Apps(theme: theme, apps: apps)),
+                    Expanded(
+                      child: _Apps(theme: theme, apps: apps),
+                    ),
                   ],
                 ],
               ),
@@ -612,8 +617,9 @@ class _Categories extends StatelessWidget {
                 fontWeight: on ? FontWeight.w600 : FontWeight.w400,
                 // The BAR colour on the accent. Mint's green is bright enough
                 // that white on it is unreadable.
-                color:
-                    on ? palette.bar : palette.onDark.withValues(alpha: 0.66),
+                color: on
+                    ? palette.bar
+                    : palette.onDark.withValues(alpha: 0.66),
               ),
             ),
           ),
@@ -832,8 +838,9 @@ class _Foot extends ConsumerWidget {
                       context,
                       ref,
                       query: v,
-                      hasApps:
-                          ref.read(paletteResultsProvider(theme)).isNotEmpty,
+                      hasApps: ref
+                          .read(paletteResultsProvider(theme))
+                          .isNotEmpty,
                       fillQuery: (q) {
                         ref.read(_queryProvider.notifier).state = q;
                         ref.read(paletteQueryProvider.notifier).state = q;

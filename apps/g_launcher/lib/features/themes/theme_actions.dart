@@ -56,10 +56,10 @@ import 'theme_catalog.dart';
 /// value, so the ring simply stays put. It is NOT `valueOrNull`: that was the
 /// 2.x spelling and does not exist here.
 bool themeCardIsActive(WidgetRef ref, ThemeCard card) => _active(
-      card,
-      ref.watch(effectiveThemeProvider).value?.spec.id,
-      ref.watch(themeCatalogProvider).value ?? const <ThemeCard>[],
-    );
+  card,
+  ref.watch(effectiveThemeProvider).value?.spec.id,
+  ref.watch(themeCatalogProvider).value ?? const <ThemeCard>[],
+);
 
 /// The same question, asked from a TAP HANDLER rather than from `build`.
 ///
@@ -71,10 +71,10 @@ bool themeCardIsActive(WidgetRef ref, ThemeCard card) => _active(
 /// not a dependency on it. Two entry points, one rule below, so the storefront
 /// ring and the action can never disagree about which distro is worn.
 bool _themeCardIsActiveNow(WidgetRef ref, ThemeCard card) => _active(
-      card,
-      ref.read(effectiveThemeProvider).value?.spec.id,
-      ref.read(themeCatalogProvider).value ?? const <ThemeCard>[],
-    );
+  card,
+  ref.read(effectiveThemeProvider).value?.spec.id,
+  ref.read(themeCatalogProvider).value ?? const <ThemeCard>[],
+);
 
 bool _active(ThemeCard card, String? activeId, List<ThemeCard> cards) {
   // If nothing string-matches the resolved spec, the bundled card is the active
@@ -107,11 +107,7 @@ bool _active(ThemeCard card, String? activeId, List<ThemeCard> cards) {
 /// distro that is applied and visible must not sit behind a network call on a
 /// bad connection. The icons appear when they land: `onPackInstalled` bumps
 /// `iconPackGenerationProvider`, which re-keys every icon in the app.
-Future<void> _apply(
-  BuildContext context,
-  WidgetRef ref,
-  ThemeCard card,
-) async {
+Future<void> _apply(BuildContext context, WidgetRef ref, ThemeCard card) async {
   await ref.read(selectedThemeIdProvider.notifier).select(card.specId!);
   _ensurePacks(ref, card.specId!);
   if (context.mounted) {
@@ -156,12 +152,14 @@ Future<void> _download(
       break;
     case 'notEntitled':
       context.showMessage(
-          context.t('themes.needsPurchaseFirst', {'name': card.name}));
+        context.t('themes.needsPurchaseFirst', {'name': card.name}),
+      );
     case 'appTooOld':
       context.showMessage(tr('themes.msg.needsAppUpdate', {'name': card.name}));
     case 'noSpace':
       context.showMessage(
-          context.t('themes.notEnoughFreeSpace', {'name': card.name}));
+        context.t('themes.notEnoughFreeSpace', {'name': card.name}),
+      );
     case 'cancelled':
       break;
     case 'rejected':
@@ -169,10 +167,12 @@ Future<void> _download(
       // plainly rather than dressing up as a network blip: retrying a bad
       // signature produces the same answer and burns someone's data.
       context.showMessage(
-          context.t('themes.failedVerification', {'name': card.name}));
+        context.t('themes.failedVerification', {'name': card.name}),
+      );
     default:
       context.showMessage(
-          context.t('themes.couldNotDownload', {'name': card.name}));
+        context.t('themes.couldNotDownload', {'name': card.name}),
+      );
   }
 }
 
@@ -197,7 +197,8 @@ Future<void> runThemeCardAction(
       return;
     }
     context.showMessage(
-        context.t('themes.isYourCurrentDistro', {'name': card.name}));
+      context.t('themes.isYourCurrentDistro', {'name': card.name}),
+    );
     return;
   }
 
@@ -250,7 +251,8 @@ Future<void> runThemeCardAction(
         // console. Both render as a card with no price, so say something honest
         // rather than nothing.
         context.showMessage(
-            context.t('themes.notAvailableToBuy', {'name': card.name}));
+          context.t('themes.notAvailableToBuy', {'name': card.name}),
+        );
       }
 
     case CardStatus.requiresAppUpdate:
@@ -286,7 +288,8 @@ Future<void> runBundlePurchase(
     await PendingApply.clear(store);
     if (context.mounted) {
       context.showMessage(
-          context.t('themes.notAvailableToBuy', {'name': offer.title}));
+        context.t('themes.notAvailableToBuy', {'name': offer.title}),
+      );
     }
   }
 }

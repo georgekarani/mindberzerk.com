@@ -222,10 +222,7 @@ class DeskletKinds {
     // rows do not.
     defaultSpanX: 6,
     defaultSpanY: 4,
-    defaults: {
-      'title': '',
-      'rows': <Object?>[],
-    },
+    defaults: {'title': '', 'rows': <Object?>[]},
   );
 
   /// Big, and the proof of the skin layer: it looks radically different on all
@@ -457,10 +454,7 @@ class DeskletKinds {
     maxSpanY: 12,
     defaultSpanX: 4,
     defaultSpanY: 6,
-    defaults: {
-      'source': 'recent',
-      'grid': 2,
-    },
+    defaults: {'source': 'recent', 'grid': 2},
   );
 
   static const all = <DeskletKind>[
@@ -486,9 +480,7 @@ class DeskletKinds {
     folder,
   ];
 
-  static final Map<String, DeskletKind> _byId = {
-    for (final k in all) k.id: k,
-  };
+  static final Map<String, DeskletKind> _byId = {for (final k in all) k.id: k};
 
   /// Null for a kind this build has never heard of.
   ///

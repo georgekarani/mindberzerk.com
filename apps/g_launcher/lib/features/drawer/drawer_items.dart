@@ -166,7 +166,8 @@ class HiddenFolderItem extends DrawerItem {
 HiddenFolderItem? hiddenFolderTile(Ref ref) {
   final settings = ref.watch(hiddenFolderProvider).asData?.value;
   if (settings == null || !settings.enabled) return null;
-  final hidden = ref.watch(globalPrefsProvider).asData?.value.hiddenApps ??
+  final hidden =
+      ref.watch(globalPrefsProvider).asData?.value.hiddenApps ??
       const <String>{};
   if (hidden.isEmpty) return null;
   final installed = ref.watch(appListProvider).asData?.value ?? const [];
@@ -433,8 +434,10 @@ class CategorySet {
   }
 }
 
-final drawerItemsProvider =
-    Provider.family<List<DrawerItem>, EffectiveTheme>((ref, theme) {
+final drawerItemsProvider = Provider.family<List<DrawerItem>, EffectiveTheme>((
+  ref,
+  theme,
+) {
   final apps = ref.watch(shellAppsProvider(theme));
   final byKey = {for (final a in apps) a.componentKey: a};
 
@@ -468,13 +471,10 @@ final drawerItemsProvider =
   // their own order (see DrawerLayout.orderedFolders).
   final folders = <DrawerItem>[
     for (final f in DrawerLayout.orderedFolders(prefs))
-      FolderDrawerItem(
-        f,
-        [
-          for (final k in f.members)
-            if (byKey[k] != null) byKey[k]!,
-        ],
-      ),
+      FolderDrawerItem(f, [
+        for (final k in f.members)
+          if (byKey[k] != null) byKey[k]!,
+      ]),
   ];
 
   // LAUNCHER ENTRIES ARE PINNED, NOT SORTED.
@@ -653,11 +653,13 @@ final drawerItemsProvider =
     final recent = !libraryShelves
         ? const <AppEntry>[]
         : ([
-            for (final a in byKey.values)
-              if (countsAsRecentlyAdded(a)) a,
-          ]..sort((a, b) => b.firstInstallTime.compareTo(a.firstInstallTime)))
-            .take(_kSuggestions)
-            .toList();
+                for (final a in byKey.values)
+                  if (countsAsRecentlyAdded(a)) a,
+              ]..sort(
+                (a, b) => b.firstInstallTime.compareTo(a.firstInstallTime),
+              ))
+              .take(_kSuggestions)
+              .toList();
 
     // ─── CATEGORY ORDER FOLLOWS USE ON AN APP LIBRARY ─────────────────────
     //
@@ -733,11 +735,13 @@ final drawerItemsProvider =
     // order is unchanged by how many rows the screen happens to fit, and this
     // provider has no screen to ask. The BODY is what renders the grid, and it
     // passes the derived count.
-    final grid = ref.watch(drawerCustomGridProvider((
-      theme: theme,
-      cols: math.max(1, prefs.drawerSlotCols ?? 4),
-      rows: math.max(1, prefs.drawerSlotRows ?? 5),
-    )));
+    final grid = ref.watch(
+      drawerCustomGridProvider((
+        theme: theme,
+        cols: math.max(1, prefs.drawerSlotCols ?? 4),
+        rows: math.max(1, prefs.drawerSlotRows ?? 5),
+      )),
+    );
     return [
       for (final cell in grid.cells)
         if (cell != null) cell,
@@ -823,8 +827,10 @@ typedef DrawerCustomGrid = ({
 /// which is what they should have done from the start.
 typedef DrawerGridKey = ({EffectiveTheme theme, int cols, int rows});
 
-final drawerCustomGridProvider =
-    Provider.family<DrawerCustomGrid, DrawerGridKey>((ref, key) {
+final drawerCustomGridProvider = Provider.family<DrawerCustomGrid, DrawerGridKey>((
+  ref,
+  key,
+) {
   final theme = key.theme;
   final apps = ref.watch(shellAppsProvider(theme));
   final byKey = {for (final a in apps) a.componentKey: a};
@@ -848,13 +854,10 @@ final drawerCustomGridProvider =
     }
     final f = folderById[s.folderId];
     if (f == null) return null;
-    return FolderDrawerItem(
-      f,
-      [
-        for (final m in f.members)
-          if (byKey[m] != null) byKey[m]!,
-      ],
-    );
+    return FolderDrawerItem(f, [
+      for (final m in f.members)
+        if (byKey[m] != null) byKey[m]!,
+    ]);
   }
 
   final placed = <int, DrawerItem>{};
@@ -887,13 +890,12 @@ final drawerCustomGridProvider =
 
   for (final f in DrawerLayout.orderedFolders(prefs)) {
     if (placedFolders.contains(f.id)) continue;
-    append(FolderDrawerItem(
-      f,
-      [
+    append(
+      FolderDrawerItem(f, [
         for (final m in f.members)
           if (byKey[m] != null) byKey[m]!,
-      ],
-    ));
+      ]),
+    );
   }
   for (final a in apps) {
     if (folded.contains(a.componentKey)) continue;
@@ -904,8 +906,9 @@ final drawerCustomGridProvider =
   final hiddenTile = hiddenFolderTile(ref);
   if (hiddenTile != null) append(hiddenTile);
 
-  final maxFlat =
-      placed.isEmpty ? DrawerSlots.reservedSlots : placed.keys.reduce(math.max);
+  final maxFlat = placed.isEmpty
+      ? DrawerSlots.reservedSlots
+      : placed.keys.reduce(math.max);
 
   // Exactly as many pages as the contents occupy, PLUS any the user has grown
   // the drawer to with the "+" beside the page dots.
@@ -953,17 +956,19 @@ final drawerCustomGridProvider =
 /// under a substring they typed reads as the list fighting them. `AppDrawer`'s
 /// own filter made the same call.
 final drawerSearchProvider =
-    Provider.family<List<DrawerItem>, ({EffectiveTheme theme, String query})>(
-        (ref, arg) {
-  final items = ref.watch(drawerItemsProvider(arg.theme));
-  final q = arg.query.trim();
-  if (SearchText.compact(q).isEmpty) return q.isEmpty ? items : const [];
+    Provider.family<List<DrawerItem>, ({EffectiveTheme theme, String query})>((
+      ref,
+      arg,
+    ) {
+      final items = ref.watch(drawerItemsProvider(arg.theme));
+      final q = arg.query.trim();
+      if (SearchText.compact(q).isEmpty) return q.isEmpty ? items : const [];
 
-  return [
-    for (final i in items)
-      if (_matches(i, q)) i,
-  ];
-});
+      return [
+        for (final i in items)
+          if (_matches(i, q)) i,
+      ];
+    });
 
 /// The launcher-owned entries a query should surface, in pinned order.
 ///
@@ -1011,8 +1016,7 @@ bool _matches(DrawerItem item, String query) {
     // Folders match on the name the user gave them, which is already the label.
     AppDrawerItem() ||
     FolderDrawerItem() ||
-    HiddenFolderItem() =>
-      const <String>[],
+    HiddenFolderItem() => const <String>[],
   };
 
   for (final a in aliases) {
@@ -1040,12 +1044,7 @@ const launcherSettingsAliases = <String>[
   'icons',
 ];
 
-const deviceSettingsAliases = <String>[
-  'android',
-  'system',
-  'device',
-  'phone',
-];
+const deviceSettingsAliases = <String>['android', 'system', 'device', 'phone'];
 
 /// The words that should find the terminal.
 ///

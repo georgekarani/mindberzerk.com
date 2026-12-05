@@ -110,9 +110,9 @@ class _SearchPageState extends ConsumerState<SearchPage> {
   /// or the Activity rebuilt while the recogniser was on screen. All four mean
   /// leave the field exactly as the user left it.
   Future<void> _dictate() async {
-    final heard = await ref.read(launcherHostApiProvider).recognizeSpeech(
-          tr('drawer.searchApps'),
-        );
+    final heard = await ref
+        .read(launcherHostApiProvider)
+        .recognizeSpeech(tr('drawer.searchApps'));
 
     // The recogniser was a full-screen Activity, so this page has been off
     // screen and may not be coming back.
@@ -211,8 +211,9 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     String? type,
     required String missing,
   }) async {
-    final ok =
-        await ref.read(launcherHostApiProvider).openIntent(action, uri, type);
+    final ok = await ref
+        .read(launcherHostApiProvider)
+        .openIntent(action, uri, type);
     if (!ok && mounted) context.showMessage(missing);
   }
 
@@ -542,16 +543,16 @@ class _SearchPageState extends ConsumerState<SearchPage> {
 
     // A card in the same treatment as the Apps and Launcher cards.
     Widget card(Widget child) => SliverToBoxAdapter(
-          child: Container(
-            margin: const EdgeInsets.fromLTRB(8, 8, 8, 6),
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            decoration: BoxDecoration(
-              color: d.colors.surface,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: child,
-          ),
-        );
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(8, 8, 8, 6),
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        decoration: BoxDecoration(
+          color: d.colors.surface,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: child,
+      ),
+    );
 
     final commandCard = route.hits.isEmpty
         ? null
@@ -663,8 +664,10 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                   SliverPadding(
                     padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
                     sliver: SliverToBoxAdapter(
-                      child:
-                          Text(context.t('search.apps'), style: d.text.title),
+                      child: Text(
+                        context.t('search.apps'),
+                        style: d.text.title,
+                      ),
                     ),
                   ),
                   SliverPadding(
@@ -689,8 +692,10 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                 children: [
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
-                    child:
-                        Text(context.t('search.launcher'), style: d.text.title),
+                    child: Text(
+                      context.t('search.launcher'),
+                      style: d.text.title,
+                    ),
                   ),
                   for (final item in launcherHits)
                     _LauncherHit(
@@ -892,18 +897,36 @@ class _Topic {
 }
 
 final _settingsTopics = <_Topic>[
-  _Topic(Icons.brightness_6_outlined, tr('search.display'),
-      'android.settings.DISPLAY_SETTINGS'),
-  _Topic(Icons.shield_outlined, tr('search.security'),
-      'android.settings.SECURITY_SETTINGS'),
-  _Topic(Icons.battery_charging_full_outlined, tr('search.battery'),
-      'android.intent.action.POWER_USAGE_SUMMARY'),
-  _Topic(Icons.wifi, tr('search.connections'),
-      'android.settings.WIRELESS_SETTINGS'),
-  _Topic(Icons.apps_outlined, tr('search.apps'),
-      'android.settings.APPLICATION_SETTINGS'),
-  _Topic(Icons.sd_storage_outlined, tr('desklet_spec.storage'),
-      'android.settings.INTERNAL_STORAGE_SETTINGS'),
+  _Topic(
+    Icons.brightness_6_outlined,
+    tr('search.display'),
+    'android.settings.DISPLAY_SETTINGS',
+  ),
+  _Topic(
+    Icons.shield_outlined,
+    tr('search.security'),
+    'android.settings.SECURITY_SETTINGS',
+  ),
+  _Topic(
+    Icons.battery_charging_full_outlined,
+    tr('search.battery'),
+    'android.intent.action.POWER_USAGE_SUMMARY',
+  ),
+  _Topic(
+    Icons.wifi,
+    tr('search.connections'),
+    'android.settings.WIRELESS_SETTINGS',
+  ),
+  _Topic(
+    Icons.apps_outlined,
+    tr('search.apps'),
+    'android.settings.APPLICATION_SETTINGS',
+  ),
+  _Topic(
+    Icons.sd_storage_outlined,
+    tr('desklet_spec.storage'),
+    'android.settings.INTERNAL_STORAGE_SETTINGS',
+  ),
 ];
 
 // ── Small themed pieces ───────────────────────────────────────────────────────
@@ -1242,25 +1265,24 @@ class _LauncherHit extends StatelessWidget {
     // handled here too. Apps and folders never reach this widget.
     final (icon, subtitle) = switch (item) {
       LauncherSettingsItem() => (
-          // The theme's own brand mark, matching the drawer tile so the same
-          // entry looks like itself wherever it turns up.
-          LauncherBrandIcon(theme: theme, size: 30),
-          tr('search.themesLayoutGesturesIcons'),
-        ),
+        // The theme's own brand mark, matching the drawer tile so the same
+        // entry looks like itself wherever it turns up.
+        LauncherBrandIcon(theme: theme, size: 30),
+        tr('search.themesLayoutGesturesIcons'),
+      ),
       DeviceSettingsItem() => (
-          Icon(Icons.settings, size: 26, color: c.textMuted),
-          tr('settings.opensAndroidSettings'),
-        ),
+        Icon(Icons.settings, size: 26, color: c.textMuted),
+        tr('settings.opensAndroidSettings'),
+      ),
       TerminalDrawerItem() => (
-          Icon(Icons.terminal, size: 26, color: c.textMuted),
-          tr('search.commandsSystemInfoShell'),
-        ),
+        Icon(Icons.terminal, size: 26, color: c.textMuted),
+        tr('search.commandsSystemInfoShell'),
+      ),
       // Never reach this widget: apps and folders have their own rows, and
       // the Hidden folder is kept out of search.
-      AppDrawerItem() || FolderDrawerItem() || HiddenFolderItem() => (
-          const SizedBox.shrink(),
-          '',
-        ),
+      AppDrawerItem() ||
+      FolderDrawerItem() ||
+      HiddenFolderItem() => (const SizedBox.shrink(), ''),
     };
 
     return InkWell(
@@ -1315,7 +1337,7 @@ class _ActionsCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final all =
         ref.watch(appShortcutsProvider(app.componentKey)).asData?.value ??
-            const <AppShortcut>[];
+        const <AppShortcut>[];
     final shown = [
       for (final s in all)
         if (!s.disabled && SearchText.contains(s.label, filter)) s,
@@ -1344,8 +1366,10 @@ class _ActionsCard extends ConsumerWidget {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 48),
                 child: Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
                   child: Row(
                     children: [
                       AppIcon(entry: app, size: 28, showBadge: false),

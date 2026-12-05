@@ -48,7 +48,8 @@ class FitLabel extends StatelessWidget {
         final direction = Directionality.of(context);
         var size = style.fontSize ?? 12;
         if (box.maxWidth.isFinite) {
-          final key = '$text|${box.maxWidth.toStringAsFixed(1)}|$maxLines|'
+          final key =
+              '$text|${box.maxWidth.toStringAsFixed(1)}|$maxLines|'
               '$size|$minFontSize|${style.fontFamily}|${style.fontWeight}|'
               '${style.height}|${scaler.scale(1)}|$direction';
           final known = _sizes[key];

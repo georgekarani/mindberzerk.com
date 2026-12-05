@@ -87,34 +87,48 @@ class TerminalKeyRow extends StatelessWidget {
         child: ListView(
           scrollDirection: Axis.horizontal,
           children: [
-            _key(context,
-                label: 'esc',
-                event: const TerminalKeySpecial(TerminalSpecialKey.escape)),
-            _key(context,
-                label: 'tab',
-                event: const TerminalKeySpecial(TerminalSpecialKey.tab)),
-            _key(context,
-                label: 'ctrl',
-                event: const TerminalKeyCtrl(),
-                active: ctrlActive),
+            _key(
+              context,
+              label: 'esc',
+              event: const TerminalKeySpecial(TerminalSpecialKey.escape),
+            ),
+            _key(
+              context,
+              label: 'tab',
+              event: const TerminalKeySpecial(TerminalSpecialKey.tab),
+            ),
+            _key(
+              context,
+              label: 'ctrl',
+              event: const TerminalKeyCtrl(),
+              active: ctrlActive,
+            ),
             _key(context, label: '|', event: const TerminalKeyText('|')),
             _key(context, label: '/', event: const TerminalKeyText('/')),
             _key(context, label: '-', event: const TerminalKeyText('-')),
             _key(context, label: '~', event: const TerminalKeyText('~')),
             // Kept together and last, where a thumb reaching from the bottom of
             // the screen finds them without scrolling the row.
-            _key(context,
-                icon: Icons.keyboard_arrow_up,
-                event: const TerminalKeySpecial(TerminalSpecialKey.up)),
-            _key(context,
-                icon: Icons.keyboard_arrow_down,
-                event: const TerminalKeySpecial(TerminalSpecialKey.down)),
-            _key(context,
-                icon: Icons.keyboard_arrow_left,
-                event: const TerminalKeySpecial(TerminalSpecialKey.left)),
-            _key(context,
-                icon: Icons.keyboard_arrow_right,
-                event: const TerminalKeySpecial(TerminalSpecialKey.right)),
+            _key(
+              context,
+              icon: Icons.keyboard_arrow_up,
+              event: const TerminalKeySpecial(TerminalSpecialKey.up),
+            ),
+            _key(
+              context,
+              icon: Icons.keyboard_arrow_down,
+              event: const TerminalKeySpecial(TerminalSpecialKey.down),
+            ),
+            _key(
+              context,
+              icon: Icons.keyboard_arrow_left,
+              event: const TerminalKeySpecial(TerminalSpecialKey.left),
+            ),
+            _key(
+              context,
+              icon: Icons.keyboard_arrow_right,
+              event: const TerminalKeySpecial(TerminalSpecialKey.right),
+            ),
           ],
         ),
       ),
@@ -174,18 +188,18 @@ class TerminalKeyRow extends StatelessWidget {
 /// means, and separating an enum from its wire encoding is how the two end up
 /// disagreeing.
 String bytesForSpecial(TerminalSpecialKey key) => switch (key) {
-      TerminalSpecialKey.escape => '\x1b',
-      TerminalSpecialKey.tab => '\t',
-      // The CSI forms, which is what a shell in its default mode expects. The
-      // SS3 spelling (`ESC O A`) is what an application-mode program asks for,
-      // and switching between them needs the mode tracking a full emulator has.
-      TerminalSpecialKey.up => '\x1b[A',
-      TerminalSpecialKey.down => '\x1b[B',
-      TerminalSpecialKey.right => '\x1b[C',
-      TerminalSpecialKey.left => '\x1b[D',
-      TerminalSpecialKey.home => '\x1b[H',
-      TerminalSpecialKey.end => '\x1b[F',
-    };
+  TerminalSpecialKey.escape => '\x1b',
+  TerminalSpecialKey.tab => '\t',
+  // The CSI forms, which is what a shell in its default mode expects. The
+  // SS3 spelling (`ESC O A`) is what an application-mode program asks for,
+  // and switching between them needs the mode tracking a full emulator has.
+  TerminalSpecialKey.up => '\x1b[A',
+  TerminalSpecialKey.down => '\x1b[B',
+  TerminalSpecialKey.right => '\x1b[C',
+  TerminalSpecialKey.left => '\x1b[D',
+  TerminalSpecialKey.home => '\x1b[H',
+  TerminalSpecialKey.end => '\x1b[F',
+};
 
 /// The byte a control chord sends, or null when the pairing is meaningless.
 ///

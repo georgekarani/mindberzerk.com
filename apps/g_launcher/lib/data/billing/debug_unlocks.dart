@@ -61,5 +61,6 @@ class DebugUnlocks extends Notifier<Set<String>> {
 }
 
 /// The SKUs a debug build treats as owned. Always empty in a release build.
-final debugUnlocksProvider =
-    NotifierProvider<DebugUnlocks, Set<String>>(DebugUnlocks.new);
+final debugUnlocksProvider = NotifierProvider<DebugUnlocks, Set<String>>(
+  DebugUnlocks.new,
+);

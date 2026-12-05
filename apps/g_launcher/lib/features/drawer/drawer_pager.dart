@@ -257,8 +257,9 @@ class _DrawerPagerState extends State<DrawerPager> {
   /// the modulo makes the anchor's divisibility irrelevant.
   static const _wrapBase = 100000;
 
-  late final PageController _controller =
-      PageController(initialPage: _wrapBase + widget.initialPage);
+  late final PageController _controller = PageController(
+    initialPage: _wrapBase + widget.initialPage,
+  );
 
   /// Live page offset, driven by the controller so the transform tracks the
   /// FINGER rather than an animation. A cube that only animates on release
@@ -275,8 +276,9 @@ class _DrawerPagerState extends State<DrawerPager> {
   /// So it is published rather than stored. `_cube` and `_Dots` listen; nothing
   /// else does; `build` runs when the widget's inputs change and not when a
   /// finger moves.
-  late final ValueNotifier<double> _page =
-      ValueNotifier<double>((_wrapBase + widget.initialPage).toDouble());
+  late final ValueNotifier<double> _page = ValueNotifier<double>(
+    (_wrapBase + widget.initialPage).toDouble(),
+  );
 
   /// The page count from the last build, so the listener can turn a raw
   /// controller index into a logical page. Layout owns the real number; this is
@@ -434,7 +436,8 @@ class _DrawerPagerState extends State<DrawerPager> {
         // ones that will read it.
         _lastWidth = constraints.maxWidth;
 
-        final tileW = (constraints.maxWidth -
+        final tileW =
+            (constraints.maxWidth -
                 hPad * 2 -
                 crossGap * (widget.columns - 1)) /
             widget.columns;
@@ -466,9 +469,9 @@ class _DrawerPagerState extends State<DrawerPager> {
             );
 
         int pagesFor(int rows) => math.max(
-              1,
-              (widget.itemCount / math.max(1, rows * widget.columns)).ceil(),
-            );
+          1,
+          (widget.itemCount / math.max(1, rows * widget.columns)).ceil(),
+        );
 
         var strip = DrawerPager.dotsStripFor(withAdd: widget.onAddPage != null);
         var rows = deriveRows(strip);
@@ -532,8 +535,10 @@ class _DrawerPagerState extends State<DrawerPager> {
         final wanted = rows * tileH + (rows - 1) * mainGap;
 
         final tileHFit = wanted > available && rows > 0
-            ? ((available - (rows - 1) * mainGap) / rows)
-                .clamp(1.0, double.infinity)
+            ? ((available - (rows - 1) * mainGap) / rows).clamp(
+                1.0,
+                double.infinity,
+              )
             : tileH;
 
         // The delegate takes an aspect, not a height, so the squeeze has to be
@@ -586,10 +591,7 @@ class _DrawerPagerState extends State<DrawerPager> {
                   crossAxisSpacing: crossGap,
                   mainAxisSpacing: spread,
                 ),
-                itemCount: math.min(
-                  perPage,
-                  widget.itemCount - page * perPage,
-                ),
+                itemCount: math.min(perPage, widget.itemCount - page * perPage),
                 itemBuilder: (context, i) =>
                     widget.itemBuilder(context, page * perPage + i),
               ),

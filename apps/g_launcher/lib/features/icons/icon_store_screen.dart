@@ -17,6 +17,7 @@ import '../../platform/pack_api.g.dart';
 import '../themes/theme_catalog.dart' show CardStatus;
 import 'icon_family_page.dart';
 import 'icon_pack_actions.dart';
+import 'icon_preview.dart';
 import 'icon_store_model.dart';
 import 'icon_store_widgets.dart';
 import 'icon_theme_screen.dart' show packCoverageProvider;
@@ -55,22 +56,23 @@ class _IconStoreScreenState extends ConsumerState<IconStoreScreen> {
     if (theme == null) return const ThemedScaffold(body: SizedBox.shrink());
     final actions = IconPackActions(context, ref, theme);
 
-    bool yours(IconFamily f) => f.variants.any((p) =>
-        actions.isApplied(p) ||
-        switch (actions.statusOf(p)) {
-          CardStatus.bundled ||
-          CardStatus.installed ||
-          CardStatus.updateAvailable =>
-            true,
-          _ => false,
-        });
+    bool yours(IconFamily f) => f.variants.any(
+      (p) =>
+          actions.isApplied(p) ||
+          switch (actions.statusOf(p)) {
+            CardStatus.bundled ||
+            CardStatus.installed ||
+            CardStatus.updateAvailable => true,
+            _ => false,
+          },
+    );
 
     bool shown(IconFamily f) => switch (_tab) {
-          _Tab.all => true,
-          _Tab.line => f.kind == IconSetKind.line,
-          _Tab.linux => f.kind == IconSetKind.linux,
-          _Tab.yours => yours(f),
-        };
+      _Tab.all => true,
+      _Tab.line => f.kind == IconSetKind.line,
+      _Tab.linux => f.kind == IconSetKind.linux,
+      _Tab.yours => yours(f),
+    };
 
     final visible = [
       for (final f in families)
@@ -96,11 +98,15 @@ class _IconStoreScreenState extends ConsumerState<IconStoreScreen> {
                 style: d.text.display,
               ),
             ),
-            _Tabs(
-              current: _tab,
-              onPick: (t) => setState(() => _tab = t),
-            ),
-            if (visible.isEmpty)
+            _Tabs(current: _tab, onPick: (t) => setState(() => _tab = t)),
+            // Original first: the way back to every app's own icon, which no
+            // pack card can offer because it is the absence of a pack.
+            if (_tab == _Tab.all || (_tab == _Tab.yours && actions.isOriginal))
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
+                child: _OriginalCard(actions: actions),
+              ),
+            if (visible.isEmpty && !(_tab == _Tab.yours && actions.isOriginal))
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 28, 16, 28),
                 child: Text(
@@ -179,14 +185,17 @@ class _Tabs extends StatelessWidget {
               child: InkWell(
                 onTap: () => onPick(t),
                 child: Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 7,
+                  ),
                   child: Text(
                     context.t(t.key),
                     style: TextStyle(
                       fontSize: 13,
-                      fontWeight:
-                          t == current ? FontWeight.w600 : FontWeight.w400,
+                      fontWeight: t == current
+                          ? FontWeight.w600
+                          : FontWeight.w400,
                       color: t == current ? c.bg : c.textMuted,
                     ),
                   ),
@@ -237,11 +246,11 @@ class _FamilyCard extends ConsumerWidget {
     final subtitle = family.kind == IconSetKind.line
         ? context.t('icons.colourCount', {'n': '${family.variants.length}'})
         : coverage != null && coverage.total > 0
-            ? context.t('icons.coveredOfTotalApps', {
-                'covered': '${coverage.covered.clamp(0, coverage.total)}',
-                'total': '${coverage.total}',
-              })
-            : lead.summary;
+        ? context.t('icons.coveredOfTotalApps', {
+            'covered': '${coverage.covered.clamp(0, coverage.total)}',
+            'total': '${coverage.total}',
+          })
+        : lead.summary;
 
     return Material(
       color: c.surface,
@@ -307,6 +316,89 @@ class _FamilyCard extends ConsumerWidget {
                   else if (packActionLabel(context, ref, lead, status)
                       case final label?)
                     StorePill(label, filled: status == CardStatus.locked),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Every app with its own icon. Applied in one tap, because there is nothing
+/// to download and nothing to buy.
+class _OriginalCard extends ConsumerWidget {
+  const _OriginalCard({required this.actions});
+
+  final IconPackActions actions;
+
+  static const _count = 10;
+  static const _size = 36.0;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = ChromeScope.of(context).colors;
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final icons =
+        ref
+            .watch(
+              generatedIconPreviewProvider((
+                sizePx: (_size * dpr).round(),
+                count: _count,
+              )),
+            )
+            .value ??
+        const [];
+    final applied = actions.isOriginal;
+
+    return Material(
+      color: c.surface,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: applied ? null : actions.useOriginalIcons,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              GridView.count(
+                crossAxisCount: 5,
+                mainAxisSpacing: 10,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                children: [
+                  for (var i = 0; i < _count; i++)
+                    Center(
+                      child: SizedBox.square(
+                        dimension: _size,
+                        child: i < icons.length && icons[i] != null
+                            ? Image.memory(icons[i]!, fit: BoxFit.contain)
+                            : null,
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      context.t('icons.original'),
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: c.text,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  if (applied)
+                    const AppliedMark()
+                  else
+                    StorePill(context.t('themes.apply')),
                 ],
               ),
             ],

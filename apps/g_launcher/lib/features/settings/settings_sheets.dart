@@ -52,7 +52,10 @@ Future<T?> settingsSheet<T>(
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
     ),
-    builder: (_) => ChromeScope(data: data, child: SafeArea(child: child)),
+    builder: (_) => ChromeScope(
+      data: data,
+      child: SafeArea(child: child),
+    ),
   );
 }
 
@@ -479,8 +482,9 @@ class SheetOption extends StatelessWidget {
                           style: TextStyle(
                             color: colour,
                             fontSize: 15,
-                            fontWeight:
-                                selected ? FontWeight.w600 : FontWeight.w400,
+                            fontWeight: selected
+                                ? FontWeight.w600
+                                : FontWeight.w400,
                           ),
                         ),
                         if (description != null)
@@ -607,8 +611,9 @@ Future<void> confirmReset(
   final ok = await ThemedDialog.confirm(
     context,
     title: context.t('settings.resetSettings'),
-    message:
-        context.t('settings.resetDistroMessage', {'name': theme.spec.name}),
+    message: context.t('settings.resetDistroMessage', {
+      'name': theme.spec.name,
+    }),
     confirmLabel: context.t('settings.reset'),
     cancelLabel: context.t('common.cancel'),
   );
@@ -688,9 +693,11 @@ Future<void> confirmUpdateRestart(
                   child: Icon(
                     Icons.restart_alt,
                     size: 28,
-                    color: ThemeData.estimateBrightnessForColor(c.accent) ==
+                    color:
+                        ThemeData.estimateBrightnessForColor(c.accent) ==
                             Brightness.dark
-                        ? Colors.white // theme-exempt: ink on the accent
+                        ? Colors
+                              .white // theme-exempt: ink on the accent
                         : const Color(0xFF111111), // theme-exempt: ink
                   ),
                 ),

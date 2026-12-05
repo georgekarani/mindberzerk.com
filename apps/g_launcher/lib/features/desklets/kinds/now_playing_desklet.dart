@@ -141,16 +141,17 @@ class _NowPlayingDeskletState extends ConsumerState<NowPlayingDesklet> {
     // `.value`, not `asData`: a re-read keeps the previous answer on screen
     // instead of flashing the idle face every six seconds.
     final granted = ref.watch(notificationAccessProvider).value;
-    final session =
-        granted == true ? ref.watch(clockPanelMediaProvider).value : null;
+    final session = granted == true
+        ? ref.watch(clockPanelMediaProvider).value
+        : null;
 
     final state = granted == false
         ? _State.noAccess
         : session == null
-            ? _State.idle
-            : session.playing
-                ? _State.playing
-                : _State.paused;
+        ? _State.idle
+        : session.playing
+        ? _State.playing
+        : _State.paused;
 
     final entry = session == null ? null : _entryFor(session.packageName);
 
@@ -352,7 +353,11 @@ class _Player extends StatelessWidget {
     final head = Row(
       children: [
         _PlayerIcon(
-            theme: theme, skin: skin, entry: view.entry, size: iconSize),
+          theme: theme,
+          skin: skin,
+          entry: view.entry,
+          size: iconSize,
+        ),
         const SizedBox(width: 10),
         Expanded(child: titles),
         if (compact) ...[
@@ -504,8 +509,9 @@ class _TransportButton extends StatelessWidget {
             decoration: BoxDecoration(
               color: filled ? p.accent : null,
               border: primary && panel ? Border.all(color: p.accent) : null,
-              borderRadius:
-                  BorderRadius.circular(panel ? skin.num_('radius', 4) : 22),
+              borderRadius: BorderRadius.circular(
+                panel ? skin.num_('radius', 4) : 22,
+              ),
             ),
             child: Icon(icon, size: 22, color: ink),
           ),
@@ -550,8 +556,9 @@ class _AllowButton extends StatelessWidget {
           child: Text(
             panel ? label.toLowerCase() : label,
             style: TextStyle(
-              fontFamily:
-                  panel ? theme.typography.mono : theme.typography.display,
+              fontFamily: panel
+                  ? theme.typography.mono
+                  : theme.typography.display,
               fontSize: 14,
               fontWeight: FontWeight.w700,
               color: panel ? p.accent : p.bgBottom,
@@ -639,29 +646,29 @@ class _ShellButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        button: true,
-        label: label,
-        excludeSemantics: true,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 44),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              widthFactor: 1,
-              child: Text(
-                '[ $word ]',
-                style: TextStyle(
-                  fontFamily: theme.typography.mono,
-                  fontSize: 13,
-                  color: accent
-                      ? theme.palette.accent
-                      : theme.palette.onDark.withValues(alpha: 0.8),
-                ),
-              ),
+    button: true,
+    label: label,
+    excludeSemantics: true,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 44),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          widthFactor: 1,
+          child: Text(
+            '[ $word ]',
+            style: TextStyle(
+              fontFamily: theme.typography.mono,
+              fontSize: 13,
+              color: accent
+                  ? theme.palette.accent
+                  : theme.palette.onDark.withValues(alpha: 0.8),
             ),
           ),
         ),
-      );
+      ),
+    ),
+  );
 }

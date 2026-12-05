@@ -30,9 +30,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:g_launcher/i18n/i18n.dart';
 
+import '../../../data/prefs/chrome_icons.dart';
 import '../../../engine/theme_spec.dart' show ThemePalette;
 import '../../../system/gvpn_status.dart';
 import '../../home/quick_settings.dart';
+import '../../icons/chrome_icon.dart';
 
 class PanelTrayButton extends ConsumerWidget {
   const PanelTrayButton({
@@ -77,8 +79,9 @@ class PanelTrayButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final open = ref.watch(quickSettingsProvider);
-    final ink =
-        open ? palette.bgBottom : palette.onDark.withValues(alpha: 0.85);
+    final ink = open
+        ? palette.bgBottom
+        : palette.onDark.withValues(alpha: 0.85);
 
     // The compact button wears the distro pack's own Settings drawing, so the
     // way into Quick Settings looks like this distro's rather than Material's.
@@ -127,11 +130,15 @@ class PanelTrayButton extends ConsumerWidget {
                 // The compact tray is SLIDERS, never Settings' gear. It opens
                 // Quick Settings, which has its own gear for Settings, and two
                 // gears one tap apart read as one control drawn twice.
-                Icon(
-                  glyphs[i],
-                  size: glyphs[i] == Icons.tune ? _settingsSize : 16,
-                  color: ink,
-                ),
+                if (glyphs[i] == Icons.tune)
+                  ChromeIcon(
+                    slot: ChromeIcons.quickSettings,
+                    size: _settingsSize,
+                    color: ink,
+                    fallback: Icon(Icons.tune, size: _settingsSize, color: ink),
+                  )
+                else
+                  Icon(glyphs[i], size: 16, color: ink),
               ],
             ],
           ),

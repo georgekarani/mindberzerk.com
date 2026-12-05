@@ -379,8 +379,10 @@ class _FolderCard extends ConsumerWidget {
           title: host.t('drawer.folderIcon'),
           onTap: () async {
             Navigator.pop(menu);
-            final picked =
-                await showFolderGlyphPicker(host, current: folder.glyph);
+            final picked = await showFolderGlyphPicker(
+              host,
+              current: folder.glyph,
+            );
             // Null is cancelled; the sentinel is "back to the folder".
             if (picked == null) return;
             await notifier.edit(
@@ -451,8 +453,8 @@ class _SuggestionCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                    child:
-                        Center(child: Icon(icon, size: 40, color: c.accent))),
+                  child: Center(child: Icon(icon, size: 40, color: c.accent)),
+                ),
                 const SizedBox(height: 8),
                 Text(
                   suggestion.name,
@@ -524,10 +526,12 @@ class _DashedBorder extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5;
     final path = Path()
-      ..addRRect(RRect.fromRectAndRadius(
-        (Offset.zero & size).deflate(0.75),
-        Radius.circular(radius),
-      ));
+      ..addRRect(
+        RRect.fromRectAndRadius(
+          (Offset.zero & size).deflate(0.75),
+          Radius.circular(radius),
+        ),
+      );
     for (final metric in path.computeMetrics()) {
       var d = 0.0;
       while (d < metric.length) {
@@ -636,7 +640,8 @@ class _FolderPickerState extends ConsumerState<_FolderPicker> {
     final c = d.colors;
     final theme = widget.theme;
     final prefs = theme.prefs;
-    final apps = [...ref.watch(shellAppsProvider(theme))]..sort(
+    final apps = [...ref.watch(shellAppsProvider(theme))]
+      ..sort(
         (a, b) => SearchText.fold(a.label).compareTo(SearchText.fold(b.label)),
       );
     final byKey = {for (final a in apps) a.componentKey: a};
@@ -684,8 +689,10 @@ class _FolderPickerState extends ConsumerState<_FolderPicker> {
                 itemBuilder: (context, i) {
                   final a = shown[i];
                   final picked = _picked.contains(a.componentKey);
-                  final elsewhere =
-                      DrawerLayout.folderOf(prefs, a.componentKey);
+                  final elsewhere = DrawerLayout.folderOf(
+                    prefs,
+                    a.componentKey,
+                  );
                   return _PickCell(
                     entry: a,
                     iconSize: theme.iconSizeDp,
@@ -718,13 +725,14 @@ class _FolderPickerState extends ConsumerState<_FolderPicker> {
                   ),
                   const SizedBox(width: 8),
                   ThemedButton(
-                    label:
-                        context.t(_adding ? 'folders.add' : 'settings.create'),
+                    label: context.t(
+                      _adding ? 'folders.add' : 'settings.create',
+                    ),
                     onPressed: ready
                         ? () => Navigator.of(context).pop((
-                              name: _resolvedName(byKey),
-                              keys: List<String>.of(_picked),
-                            ))
+                            name: _resolvedName(byKey),
+                            keys: List<String>.of(_picked),
+                          ))
                         : null,
                   ),
                 ],
@@ -734,9 +742,7 @@ class _FolderPickerState extends ConsumerState<_FolderPicker> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                 child: Text(
-                  context.t(
-                    _adding ? 'folders.pickOne' : 'folders.pickTwo',
-                  ),
+                  context.t(_adding ? 'folders.pickOne' : 'folders.pickTwo'),
                   style: d.text.caption.copyWith(color: c.textFaint),
                 ),
               ),

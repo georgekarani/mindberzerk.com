@@ -61,18 +61,19 @@ class PanelReadouts extends ConsumerWidget {
     final wanted = show.isEmpty ? statModules : show;
 
     String? render(PanelModule m) => switch (m) {
-          PanelModule.network when s.hasNet =>
-            '\u2193 ${SystemStats.rate(s.netDownBytesPerSec)}'
-                '${stacked ? '\n' : '  '}'
-                '\u2191 ${SystemStats.rate(s.netUpBytesPerSec)}',
-          PanelModule.memory when s.hasMemory => s.memLabel,
-          PanelModule.storage when s.hasStorage =>
-            SystemStats.bytes(s.storageTotalBytes! - s.storageUsedBytes!),
-          // A stat this device will not report REMOVES its module rather than
-          // printing a placeholder, which is the rule every stat surface in
-          // this app follows.
-          _ => null,
-        };
+      PanelModule.network when s.hasNet =>
+        '\u2193 ${SystemStats.rate(s.netDownBytesPerSec)}'
+            '${stacked ? '\n' : '  '}'
+            '\u2191 ${SystemStats.rate(s.netUpBytesPerSec)}',
+      PanelModule.memory when s.hasMemory => s.memLabel,
+      PanelModule.storage when s.hasStorage => SystemStats.bytes(
+        s.storageTotalBytes! - s.storageUsedBytes!,
+      ),
+      // A stat this device will not report REMOVES its module rather than
+      // printing a placeholder, which is the rule every stat surface in
+      // this app follows.
+      _ => null,
+    };
 
     final parts = <String>[
       for (final m in wanted)

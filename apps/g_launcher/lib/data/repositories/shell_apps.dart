@@ -24,8 +24,10 @@ import 'app_repository.dart';
 /// re-decodes, and you get a launcher that rebuilds itself into the ground. If
 /// it isn't already equatable, that is the single most important thing to fix in
 /// this patch.
-final shellAppsProvider =
-    Provider.family<List<AppEntry>, EffectiveTheme>((ref, theme) {
+final shellAppsProvider = Provider.family<List<AppEntry>, EffectiveTheme>((
+  ref,
+  theme,
+) {
   // asData?.value — Riverpod 3 removed valueOrNull.
   final apps = ref.watch(appListProvider).asData?.value ?? const <AppEntry>[];
 
@@ -64,9 +66,8 @@ final shellAppsProvider =
         a,
   ];
 
-  final sorted = [...visible]..sort(
-      (a, b) => a.label.toLowerCase().compareTo(b.label.toLowerCase()),
-    );
+  final sorted = [...visible]
+    ..sort((a, b) => a.label.toLowerCase().compareTo(b.label.toLowerCase()));
 
   return sorted;
 });
@@ -87,8 +88,10 @@ final shellAppsProvider =
 /// LauncherPrefs — component keys, ordered — plus a Settings row, "Pin to dock"
 /// in the drawer's long-press sheet, and drag-to-reorder (`edge_pager.dart` is
 /// dormant and was written for exactly that).
-final dockEntriesProvider =
-    Provider.family<List<AppEntry>, EffectiveTheme>((ref, theme) {
+final dockEntriesProvider = Provider.family<List<AppEntry>, EffectiveTheme>((
+  ref,
+  theme,
+) {
   final apps = ref.watch(shellAppsProvider(theme));
 
   // TODO(george): read theme.prefs.dockItems, resolve componentKeys against

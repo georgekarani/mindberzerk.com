@@ -35,8 +35,8 @@ class TerminalEmulator {
     this.maxScrollback = 5000,
     this.onBell,
     this.onTitle,
-  })  : _primary = TerminalGrid(cols: cols, rows: rows),
-        _alternate = TerminalGrid(cols: cols, rows: rows);
+  }) : _primary = TerminalGrid(cols: cols, rows: rows),
+       _alternate = TerminalGrid(cols: cols, rows: rows);
 
   final int maxScrollback;
   final void Function()? onBell;

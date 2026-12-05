@@ -111,12 +111,14 @@ class DrawerSlots {
     final slots = <DrawerSlot>[];
     var flat = reservedSlots;
     void place({String? componentKey, String? folderId}) {
-      slots.add(DrawerSlot(
-        page: flat ~/ per,
-        index: flat % per,
-        componentKey: componentKey,
-        folderId: folderId,
-      ));
+      slots.add(
+        DrawerSlot(
+          page: flat ~/ per,
+          index: flat % per,
+          componentKey: componentKey,
+          folderId: folderId,
+        ),
+      );
       flat++;
     }
 
@@ -199,20 +201,19 @@ class DrawerSlots {
       folderId: folderId,
     );
 
-    final stored = [...p.drawerSlots]..sort(
-        (a, b) => flatOf(p, a.page, a.index).compareTo(
-          flatOf(p, b.page, b.index),
-        ),
+    final stored = [...p.drawerSlots]
+      ..sort(
+        (a, b) =>
+            flatOf(p, a.page, a.index).compareTo(flatOf(p, b.page, b.index)),
       );
 
-    final hadDragged =
-        stored.any((s) => _sameIdentity(s, componentKey, folderId));
+    final hadDragged = stored.any(
+      (s) => _sameIdentity(s, componentKey, folderId),
+    );
 
     // Every occupied position, in order, INCLUDING the dragged entry's own:
     // the sequence rotates through them.
-    final positions = <int>[
-      for (final s in stored) flatOf(p, s.page, s.index),
-    ];
+    final positions = <int>[for (final s in stored) flatOf(p, s.page, s.index)];
     if (!hadDragged) {
       positions.add(math.max(lastOccupiedFlat(p) + 1, reservedSlots));
     }
@@ -467,7 +468,10 @@ class DrawerSlots {
   // ── internals ─────────────────────────────────────────────────────────────
 
   static bool _sameIdentity(
-      DrawerSlot s, String? componentKey, String? folderId) {
+    DrawerSlot s,
+    String? componentKey,
+    String? folderId,
+  ) {
     if (componentKey != null) return s.componentKey == componentKey;
     if (folderId != null) return s.folderId == folderId;
     return false;
@@ -488,11 +492,10 @@ class DrawerSlots {
     List<DrawerSlot> slots,
     String? componentKey,
     String? folderId,
-  ) =>
-      [
-        for (final s in slots)
-          if (!_sameIdentity(s, componentKey, folderId)) s,
-      ];
+  ) => [
+    for (final s in slots)
+      if (!_sameIdentity(s, componentKey, folderId)) s,
+  ];
 
   static bool _isLive(
     DrawerSlot s,
@@ -515,8 +518,7 @@ class DrawerSlots {
         for (final s in p.drawerSlots)
           if (_isLive(s, liveAppKeys, liveFolderIds)) s,
       ]..sort(
-          (a, b) => flatOf(p, a.page, a.index).compareTo(
-            flatOf(p, b.page, b.index),
-          ),
-        );
+        (a, b) =>
+            flatOf(p, a.page, a.index).compareTo(flatOf(p, b.page, b.index)),
+      );
 }

@@ -33,16 +33,16 @@ import '../../platform/launcher_api.g.dart';
 /// nothing else. A caller cannot act differently on any of them, so giving it
 /// three ways to be told the same thing would be three branches that all lead
 /// to one widget.
-final appShortcutsProvider =
-    FutureProvider.autoDispose.family<List<AppShortcut>, String>(
-  (ref, componentKey) async {
-    try {
-      return await ref.read(launcherHostApiProvider).shortcutsFor(componentKey);
-    } catch (_) {
-      return const [];
-    }
-  },
-);
+final appShortcutsProvider = FutureProvider.autoDispose
+    .family<List<AppShortcut>, String>((ref, componentKey) async {
+      try {
+        return await ref
+            .read(launcherHostApiProvider)
+            .shortcutsFor(componentKey);
+      } catch (_) {
+        return const [];
+      }
+    });
 
 /// The media session this app owns, or null.
 ///
@@ -67,20 +67,18 @@ final appShortcutsProvider =
 /// transport buttons invalidate this themselves, because pressing one is the
 /// moment the state definitely changed, so the only way to see a stale line is
 /// to open a row and wait for a track to end without touching anything.
-final nowPlayingProvider =
-    FutureProvider.autoDispose.family<NowPlaying?, String>(
-  (ref, packageName) async {
-    try {
-      final all = await ref.read(launcherHostApiProvider).activeSessions();
-      for (final s in all) {
-        if (s.packageName == packageName) return s;
+final nowPlayingProvider = FutureProvider.autoDispose
+    .family<NowPlaying?, String>((ref, packageName) async {
+      try {
+        final all = await ref.read(launcherHostApiProvider).activeSessions();
+        for (final s in all) {
+          if (s.packageName == packageName) return s;
+        }
+        return null;
+      } catch (_) {
+        return null;
       }
-      return null;
-    } catch (_) {
-      return null;
-    }
-  },
-);
+    });
 
 /// The payload under an open row.
 ///
@@ -146,27 +144,27 @@ class RowExpansion extends ConsumerWidget {
     return shortcuts == null
         ? _Skeleton(theme: theme)
         : shortcuts.isEmpty
-            ? const SizedBox(height: 4)
-            : Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final s in shortcuts)
-                    _Chip(
-                      label: s.label,
-                      theme: theme,
-                      // ─── DISABLED IS SHOWN, NOT HIDDEN ──────────────
-                      //
-                      // The publisher has switched it off without removing
-                      // it, which is where a chat shortcut lands when you
-                      // leave the conversation. Dropping it would make the
-                      // row's contents shuffle every time someone archives
-                      // something; greying it says what happened.
-                      disabled: s.disabled,
-                      onTap: s.disabled ? null : (rect) => onLaunch(s.id, rect),
-                    ),
-                ],
-              );
+        ? const SizedBox(height: 4)
+        : Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final s in shortcuts)
+                _Chip(
+                  label: s.label,
+                  theme: theme,
+                  // ─── DISABLED IS SHOWN, NOT HIDDEN ──────────────
+                  //
+                  // The publisher has switched it off without removing
+                  // it, which is where a chat shortcut lands when you
+                  // leave the conversation. Dropping it would make the
+                  // row's contents shuffle every time someone archives
+                  // something; greying it says what happened.
+                  disabled: s.disabled,
+                  onTap: s.disabled ? null : (rect) => onLaunch(s.id, rect),
+                ),
+            ],
+          );
   }
 }
 
@@ -277,11 +275,7 @@ class _ChipState extends State<_Chip> {
 /// Play and pause are always drawn. A session that publishes no transport at
 /// all is vanishingly rare and the button reports its own refusal.
 class _Transport extends ConsumerWidget {
-  const _Transport({
-    required this.now,
-    required this.theme,
-    required this.pkg,
-  });
+  const _Transport({required this.now, required this.theme, required this.pkg});
 
   final NowPlaying now;
   final EffectiveTheme theme;
@@ -357,11 +351,7 @@ class _Transport extends ConsumerWidget {
 /// sit in a cluster inside a surface the user opened deliberately, so the group
 /// is a far larger target than any one of them.
 class _Button extends StatelessWidget {
-  const _Button({
-    required this.icon,
-    required this.theme,
-    required this.onTap,
-  });
+  const _Button({required this.icon, required this.theme, required this.onTap});
 
   final IconData icon;
   final EffectiveTheme theme;

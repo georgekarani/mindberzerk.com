@@ -158,8 +158,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               context.t('home.themeFailedToLoad', {'error': e.toString()}),
               textAlign: TextAlign.center,
               style: const TextStyle(
-                  color: Colors
-                      .white70), // theme-exempt: bootstrap, this renders precisely when the theme failed to load
+                color: Colors.white70,
+              ), // theme-exempt: bootstrap, this renders precisely when the theme failed to load
             ),
           ),
         ),

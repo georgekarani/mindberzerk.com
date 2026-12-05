@@ -52,8 +52,9 @@ class ClockPanelStyle {
 
 /// The session worth showing: the one playing, else the most recent.
 /// Read when the panel opens and after each button, never polled.
-final clockPanelMediaProvider =
-    FutureProvider.autoDispose<NowPlaying?>((ref) async {
+final clockPanelMediaProvider = FutureProvider.autoDispose<NowPlaying?>((
+  ref,
+) async {
   try {
     final all = await ref.read(launcherHostApiProvider).activeSessions();
     if (all.isEmpty) return null;
@@ -101,14 +102,14 @@ class _Card extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        margin: const EdgeInsets.fromLTRB(12, 4, 12, 6),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: style.surface,
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: child,
-      );
+    margin: const EdgeInsets.fromLTRB(12, 4, 12, 6),
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+    decoration: BoxDecoration(
+      color: style.surface,
+      borderRadius: BorderRadius.circular(14),
+    ),
+    child: child,
+  );
 }
 
 TextStyle _body(ClockPanelStyle s) =>
@@ -136,10 +137,10 @@ class _Media extends ConsumerWidget {
     if (s == null) return const SizedBox.shrink();
 
     Widget button(IconData icon, String tip, VoidCallback? onTap) => IconButton(
-          icon: Icon(icon, color: onTap == null ? style.muted : style.text),
-          tooltip: tip,
-          onPressed: onTap,
-        );
+      icon: Icon(icon, color: onTap == null ? style.muted : style.text),
+      tooltip: tip,
+      onPressed: onTap,
+    );
 
     // ─── TWO ROWS, NOT ONE ─────────────────────────────────────────────
     //
@@ -228,7 +229,8 @@ class _Vpn extends ConsumerWidget {
       return const SizedBox.shrink();
     }
 
-    final busy = status.state == GVpnState.connecting ||
+    final busy =
+        status.state == GVpnState.connecting ||
         status.state == GVpnState.reconnecting;
     final title = status.protected && status.label != null
         ? 'G VPN · ${status.label}'
@@ -236,8 +238,7 @@ class _Vpn extends ConsumerWidget {
     final sub = switch (status.state) {
       GVpnState.on => context.t('panel.vpnOn'),
       GVpnState.connecting ||
-      GVpnState.reconnecting =>
-        context.t('panel.vpnConnecting'),
+      GVpnState.reconnecting => context.t('panel.vpnConnecting'),
       GVpnState.paused => context.t('panel.vpnPaused'),
       _ => context.t('panel.vpnOff'),
     };
@@ -269,8 +270,9 @@ class _Vpn extends ConsumerWidget {
             Switch(
               value: status.protected,
               activeThumbColor: style.accent,
-              onChanged:
-                  busy ? null : (on) => on ? GVpn.connect() : GVpn.disconnect(),
+              onChanged: busy
+                  ? null
+                  : (on) => on ? GVpn.connect() : GVpn.disconnect(),
             ),
           ],
         ),
@@ -335,8 +337,10 @@ class _Counts extends ConsumerWidget {
           if (rows.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
-              child:
-                  Text(context.t('panel.noNotifications'), style: _sub(style)),
+              child: Text(
+                context.t('panel.noNotifications'),
+                style: _sub(style),
+              ),
             ),
           for (final (app, n) in rows.take(_max))
             InkWell(
@@ -351,9 +355,7 @@ class _Counts extends ConsumerWidget {
                   children: [
                     AppIcon(entry: app, size: 24, showBadge: false),
                     const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(app.label, style: _body(style)),
-                    ),
+                    Expanded(child: Text(app.label, style: _body(style))),
                     Text('$n', style: _sub(style)),
                   ],
                 ),

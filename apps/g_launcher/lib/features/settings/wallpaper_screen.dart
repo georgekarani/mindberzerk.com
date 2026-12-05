@@ -130,38 +130,37 @@ Future<({bool home, bool lock})?> chooseApplyTarget(
             required bool on,
             required VoidCallback toggle,
             required Widget preview,
-          }) =>
-              Expanded(
-                child: GestureDetector(
-                  onTap: toggle,
-                  behavior: HitTestBehavior.opaque,
-                  child: Column(
-                    children: [
-                      // Dimmed rather than removed when off, so the pair keeps
-                      // its shape and the choice reads as two switches rather
-                      // than a picture appearing and disappearing.
-                      Opacity(opacity: on ? 1 : 0.4, child: preview),
-                      const SizedBox(height: 10),
-                      Text(label, style: d.text.body.copyWith(color: c.text)),
-                      const SizedBox(height: 8),
-                      Container(
-                        width: 28,
-                        height: 28,
-                        decoration: BoxDecoration(
-                          color: on ? c.accent : c.surfaceAlt,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: on ? c.accent : c.line),
-                        ),
-                        child: Icon(
-                          Icons.check,
-                          size: 16,
-                          color: on ? c.onAccent : c.textFaint,
-                        ),
-                      ),
-                    ],
+          }) => Expanded(
+            child: GestureDetector(
+              onTap: toggle,
+              behavior: HitTestBehavior.opaque,
+              child: Column(
+                children: [
+                  // Dimmed rather than removed when off, so the pair keeps
+                  // its shape and the choice reads as two switches rather
+                  // than a picture appearing and disappearing.
+                  Opacity(opacity: on ? 1 : 0.4, child: preview),
+                  const SizedBox(height: 10),
+                  Text(label, style: d.text.body.copyWith(color: c.text)),
+                  const SizedBox(height: 8),
+                  Container(
+                    width: 28,
+                    height: 28,
+                    decoration: BoxDecoration(
+                      color: on ? c.accent : c.surfaceAlt,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: on ? c.accent : c.line),
+                    ),
+                    child: Icon(
+                      Icons.check,
+                      size: 16,
+                      color: on ? c.onAccent : c.textFaint,
+                    ),
                   ),
-                ),
-              );
+                ],
+              ),
+            ),
+          );
 
           return SingleChildScrollView(
             child: Column(
@@ -344,7 +343,8 @@ Future<bool> applyWallpaper(
   // resolved", which is what the old fit sheet is actually asking for.
   final forLock = surface == WallpaperSurface.lock;
 
-  final resolved = framing ??
+  final resolved =
+      framing ??
       resolveWallpaperFraming(
         user: theme.prefs.wallpaperFraming,
         authored: theme.spec.wallpaperMeta,
@@ -361,16 +361,16 @@ Future<bool> applyWallpaper(
   // `theme.prefs` here would send the value it started with and the very first
   // apply would miss the screen the user had just asked for.
   Future<bool> push(String target) => api.setWallpaper(
-        encodeWallpaperFor(theme, source),
-        target,
-        fit ?? resolved.resolvedFit,
-        // The theme's own background fills the bars contain and center leave,
-        // so a letterboxed photo still reads as this distro's desktop.
-        theme.palette.bgTop.toARGB32(),
-        resolved.focalX,
-        resolved.focalY,
-        resolved.zoom,
-      );
+    encodeWallpaperFor(theme, source),
+    target,
+    fit ?? resolved.resolvedFit,
+    // The theme's own background fills the bars contain and center leave,
+    // so a letterboxed photo still reads as this distro's desktop.
+    theme.palette.bgTop.toARGB32(),
+    resolved.focalX,
+    resolved.focalY,
+    resolved.zoom,
+  );
 
   // The home screen is the one whose result counts. A lock push refused by an
   // OEM must not report the whole apply as failed and leave the picture the
@@ -451,7 +451,8 @@ Future<bool> applyWallpaper(
   }
   if (context.mounted) {
     context.showMessage(
-        ok ? tr('settings.wallpaperSet') : tr('settings.couldNotSetThat'));
+      ok ? tr('settings.wallpaperSet') : tr('settings.couldNotSetThat'),
+    );
   }
   return ok;
 }
@@ -491,15 +492,8 @@ Future<void> setWallpaperHidden(
     ref.read(otherDistroWallpapersProvider).value ?? const [],
   );
 
-  Future<void> write(bool hidden) => _writeHidden(
-        notifier,
-        host,
-        theme,
-        collections,
-        others,
-        src,
-        hidden,
-      );
+  Future<void> write(bool hidden) =>
+      _writeHidden(notifier, host, theme, collections, others, src, hidden);
 
   await write(hide);
   if (!context.mounted) return;
@@ -689,10 +683,7 @@ List<String> orderedPresets(EffectiveTheme theme) {
 /// look itself up by. Getting this wrong is silent: every wallpaper in the
 /// rotation renders centred with the schedule's fit, which is exactly what it
 /// did before framing existed, so nothing looks broken and nothing works.
-String rotationFramingJson(
-  EffectiveTheme theme,
-  List<String> pool,
-) {
+String rotationFramingJson(EffectiveTheme theme, List<String> pool) {
   final out = <String, dynamic>{};
   for (final source in pool) {
     final framing = resolveWallpaperFraming(
@@ -726,9 +717,9 @@ List<String> rotationPoolFor(
   // shows what the user has hidden.
   final skip = hidden ?? theme.prefs.wallpapersHidden;
   List<String> shown(Iterable<String> xs) => [
-        for (final x in xs)
-          if (!skip.contains(x)) x,
-      ];
+    for (final x in xs)
+      if (!skip.contains(x)) x,
+  ];
   final presets = shown(orderedPresets(theme));
   final photos = shown(theme.prefs.wallpapers);
   final otherShown = shown(others);
@@ -743,10 +734,10 @@ List<String> rotationPoolFor(
     RotationSource.collections => every,
     RotationSource.all => [...presets, ...otherShown, ...photos, ...every],
     final s? when s.startsWith(RotationSource.collectionPrefix) => [
-        for (final c in collections)
-          if (c.id == s.substring(RotationSource.collectionPrefix.length))
-            ...c.paths,
-      ],
+      for (final c in collections)
+        if (c.id == s.substring(RotationSource.collectionPrefix.length))
+          ...c.paths,
+    ],
     _ => own,
   };
   return pool.isEmpty ? own : pool;
@@ -778,9 +769,9 @@ abstract final class RotationSource {
 
 /// Every other installed distro's wallpapers as one list, in catalogue order.
 List<String> otherDistroFiles(List<OtherDistroWallpapers> others) => [
-      for (final o in others)
-        for (final file in o.files) o.source.asset(file).path,
-    ];
+  for (final o in others)
+    for (final file in o.files) o.source.asset(file).path,
+];
 
 /// What the source row calls [source]. Falls to 'This distro' exactly when
 /// [rotationPoolFor] falls to the distro pool, so the label and the behaviour
@@ -948,8 +939,9 @@ class OtherDistroWallpapers {
 /// The active distro is excluded because its wallpapers are the strip directly
 /// above, and listing them twice under another heading would read as two
 /// different sets.
-final otherDistroWallpapersProvider =
-    FutureProvider<List<OtherDistroWallpapers>>((ref) async {
+final otherDistroWallpapersProvider = FutureProvider<List<OtherDistroWallpapers>>((
+  ref,
+) async {
   final packs = await ref.watch(catalogueProvider.future);
   final activeId = (await ref.watch(activeThemeSpecProvider.future)).id;
 
@@ -973,12 +965,14 @@ final otherDistroWallpapersProvider =
     final spec = await ref.watch(packSpecProvider(p.packId).future);
     if (spec == null || spec.wallpapers.isEmpty) continue;
 
-    out.add(OtherDistroWallpapers(
-      packId: p.packId,
-      title: p.title,
-      source: spec.source,
-      files: spec.wallpapers,
-    ));
+    out.add(
+      OtherDistroWallpapers(
+        packId: p.packId,
+        title: p.title,
+        source: spec.source,
+        files: spec.wallpapers,
+      ),
+    );
   }
   return out;
 });
@@ -1019,8 +1013,9 @@ Future<void> pickMotion(BuildContext context, WidgetRef ref) async {
     return;
   }
 
-  final opened =
-      await ref.read(launcherHostApiProvider).openMotionWallpaper(picked.path);
+  final opened = await ref
+      .read(launcherHostApiProvider)
+      .openMotionWallpaper(picked.path);
 
   // False means the PREVIEW did not open, which on a device with no
   // live-wallpaper picker is the whole story. Success says nothing about
@@ -1059,8 +1054,9 @@ Future<void> pickLockMotion(BuildContext context, WidgetRef ref) async {
   final mb = await source.length() / (1024 * 1024);
   if (!context.mounted) return;
   if (mb > cap) {
-    context
-        .showMessage(context.t('settings.thatVideoIsTooBig', {'mb': '$cap'}));
+    context.showMessage(
+      context.t('settings.thatVideoIsTooBig', {'mb': '$cap'}),
+    );
     return;
   }
   try {
@@ -1082,7 +1078,8 @@ Future<void> clearLockMotion(WidgetRef ref) async {
 }
 
 int motionSizeCapMb(BuildContext context) {
-  final w = MediaQuery.of(context).size.width *
+  final w =
+      MediaQuery.of(context).size.width *
       MediaQuery.of(context).devicePixelRatio;
   if (w >= 1440) return 25;
   if (w >= 1080) return 15;
@@ -1293,22 +1290,19 @@ Future<void> showMotionInfo(BuildContext context, VoidCallback onPick) {
       final c = ChromeScope.of(ctx).colors;
 
       Widget line(String label, String value) => Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    label,
-                    style: TextStyle(fontSize: 12.5, color: c.textFaint),
-                  ),
-                ),
-                Text(
-                  value,
-                  style: TextStyle(fontSize: 12.5, color: c.text),
-                ),
-              ],
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(fontSize: 12.5, color: c.textFaint),
+              ),
             ),
-          );
+            Text(value, style: TextStyle(fontSize: 12.5, color: c.text)),
+          ],
+        ),
+      );
 
       return Column(
         mainAxisSize: MainAxisSize.min,
@@ -1333,8 +1327,10 @@ Future<void> showMotionInfo(BuildContext context, VoidCallback onPick) {
                   line(ctx.t('settings.yourScreen'), '$w \u00d7 $h'),
                   line(ctx.t('settings.goodSize'), '$wide \u00d7 $h'),
                   line(ctx.t('settings.keepItUnder'), '$cap MB'),
-                  line(ctx.t('settings.length'),
-                      ctx.t('settings.aboutTenSeconds')),
+                  line(
+                    ctx.t('settings.length'),
+                    ctx.t('settings.aboutTenSeconds'),
+                  ),
                 ],
               ),
             ),
@@ -1422,7 +1418,9 @@ Future<void> migrateOwnWallpapers(WidgetRef ref, EffectiveTheme theme) async {
   }
   if (moved.isEmpty) return;
 
-  await ref.read(prefsProvider(theme.spec.id).notifier).edit(
+  await ref
+      .read(prefsProvider(theme.spec.id).notifier)
+      .edit(
         (p) => p.copyWith(
           wallpapers: [for (final w in p.wallpapers) moved[w] ?? w],
           // The applied wallpaper follows its entry. Without this the record
@@ -1567,16 +1565,17 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
       _Source.distro => RotationSource.distro,
       _Source.others => RotationSource.others,
       _Source.photos => RotationSource.photos,
-      _Source.collections => RotationSource.isCollections(rotationSource)
-          ? rotationSource
-          : RotationSource.collections,
+      _Source.collections =>
+        RotationSource.isCollections(rotationSource)
+            ? rotationSource
+            : RotationSource.collections,
       _Source.live => null,
     };
     // All tabs, once chosen, holds on every tab but Live.
     final tabSource =
         rotationSource == RotationSource.all && perTabSource != null
-            ? RotationSource.all
-            : perTabSource;
+        ? RotationSource.all
+        : perTabSource;
     final pool = tabSource == null
         ? const <String>[]
         : rotationPoolFor(theme, collections, tabSource, others: otherFiles);
@@ -1588,18 +1587,20 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
       _Source.others => otherFiles.length,
       _Source.photos => mine.length,
       _Source.collections => [
-          for (final c in collections)
-            if (tabSource == RotationSource.collections ||
-                tabSource == RotationSource.collection(c.id))
-              ...c.paths,
-        ].length,
+        for (final c in collections)
+          if (tabSource == RotationSource.collections ||
+              tabSource == RotationSource.collection(c.id))
+            ...c.paths,
+      ].length,
       _Source.live => 0,
     };
-    final canRotate = tabSource != null &&
+    final canRotate =
+        tabSource != null &&
         (tabSource == RotationSource.all ? pool.length : tabCount) >= 2;
     // Is the running rotation this tab's? Drives the button label and the
     // check in the sheet, so another tab's rotation reads as Off here.
-    final rotatingHere = tabSource != null &&
+    final rotatingHere =
+        tabSource != null &&
         currentMinutes != null &&
         rotationSource == tabSource;
 
@@ -1644,7 +1645,8 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
               for (final e in rotationOptions.entries)
                 ThemedListRow(
                   title: e.key,
-                  trailing: (e.value == null
+                  trailing:
+                      (e.value == null
                           ? !rotatingHere
                           : rotatingHere && e.value == currentMinutes)
                       ? Icon(Icons.check, size: 20, color: c.accent)
@@ -1698,26 +1700,26 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
         builder: (ctx) {
           final c = ChromeScope.of(ctx).colors;
           Widget option(String label, String? value) => ThemedListRow(
-                title: label,
-                trailing: value == rotationSource
-                    ? Icon(Icons.check, size: 20, color: c.accent)
-                    : null,
-                onTap: () async {
-                  Navigator.pop(ctx);
-                  await notifier.edit(
-                    (p) => value == null
-                        ? p.clearing(wallpaperRotationSource: true)
-                        : p.copyWith(wallpaperRotationSource: value),
-                  );
-                  await rescheduleRotation(
-                    api,
-                    theme,
-                    collections,
-                    source: value,
-                    others: otherFiles,
-                  );
-                },
+            title: label,
+            trailing: value == rotationSource
+                ? Icon(Icons.check, size: 20, color: c.accent)
+                : null,
+            onTap: () async {
+              Navigator.pop(ctx);
+              await notifier.edit(
+                (p) => value == null
+                    ? p.clearing(wallpaperRotationSource: true)
+                    : p.copyWith(wallpaperRotationSource: value),
               );
+              await rescheduleRotation(
+                api,
+                theme,
+                collections,
+                source: value,
+                others: otherFiles,
+              );
+            },
+          );
           return Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -1778,18 +1780,19 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
 
     // Edit is where hidden pictures come back, so every tab a hold can hide
     // from gets it.
-    final canEdit = tab == _Source.distro ||
+    final canEdit =
+        tab == _Source.distro ||
         tab == _Source.others ||
         (tab == _Source.photos && mine.isNotEmpty);
     final editing = _editing && canEdit;
 
     String tabLabel(_Source s) => context.t(switch (s) {
-          _Source.distro => 'wallpaper.tabDistro',
-          _Source.others => 'wallpaper.tabMyDistros',
-          _Source.photos => 'wallpaper.tabPhotos',
-          _Source.collections => 'settings.collections',
-          _Source.live => 'wallpaper.tabLive',
-        });
+      _Source.distro => 'wallpaper.tabDistro',
+      _Source.others => 'wallpaper.tabMyDistros',
+      _Source.photos => 'wallpaper.tabPhotos',
+      _Source.collections => 'settings.collections',
+      _Source.live => 'wallpaper.tabLive',
+    });
 
     ThemeSource ownSource(String _) => theme.spec.source;
     ThemeSource otherSource(String path) =>
@@ -1917,103 +1920,88 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
     }
 
     Widget padded(Widget child) => Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          child: child,
-        );
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      child: child,
+    );
 
     final Widget content = switch (tab) {
       _Source.distro => padded(
-          _WallpaperGrid(
-            kit: kit,
-            sources: editing ? presets : visiblePresets,
-            sourceFor: ownSource,
-            current: current,
-            editing: editing,
-            hidden: editing ? hiddenPresets : const {},
-            onOpen: (i) => preview(visiblePresets, i, ownSource),
-            onHide: (src, hide) => setWallpaperHidden(
-              context,
-              ref,
-              theme,
-              collections,
-              src,
-              hide,
-            ),
-            onReorder: reorderPresets,
-          ),
+        _WallpaperGrid(
+          kit: kit,
+          sources: editing ? presets : visiblePresets,
+          sourceFor: ownSource,
+          current: current,
+          editing: editing,
+          hidden: editing ? hiddenPresets : const {},
+          onOpen: (i) => preview(visiblePresets, i, ownSource),
+          onHide: (src, hide) =>
+              setWallpaperHidden(context, ref, theme, collections, src, hide),
+          onReorder: reorderPresets,
         ),
+      ),
       _Source.others => padded(
-          _WallpaperGrid(
-            kit: kit,
-            sources: editing ? otherFiles : visibleOthers,
-            sourceFor: otherSource,
-            current: current,
-            editing: editing,
-            hidden: editing ? hiddenOthers : const {},
-            onOpen: (i) => preview(visibleOthers, i, otherSource),
-            onHide: (src, hide) => setWallpaperHidden(
-              context,
-              ref,
-              theme,
-              collections,
-              src,
-              hide,
+        _WallpaperGrid(
+          kit: kit,
+          sources: editing ? otherFiles : visibleOthers,
+          sourceFor: otherSource,
+          current: current,
+          editing: editing,
+          hidden: editing ? hiddenOthers : const {},
+          onOpen: (i) => preview(visibleOthers, i, otherSource),
+          onHide: (src, hide) =>
+              setWallpaperHidden(context, ref, theme, collections, src, hide),
+        ),
+      ),
+      _Source.photos => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          padded(
+            _WallpaperGrid(
+              kit: kit,
+              sources: editing ? mine : visibleMine,
+              sourceFor: ownSource,
+              current: current,
+              editing: editing,
+              hidden: editing ? hiddenMine : const {},
+              onOpen: (i) => preview(visibleMine, i, ownSource),
+              onHide: (src, hide) => setWallpaperHidden(
+                context,
+                ref,
+                theme,
+                collections,
+                src,
+                hide,
+              ),
+              onRemove: (src) => _forget(context, ref, theme, src, apply),
+              onReorder: reorderMine,
+              onAdd: addPhoto,
+              addLabel: context.t('settings.addAPhoto'),
             ),
           ),
-        ),
-      _Source.photos => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            padded(
-              _WallpaperGrid(
-                kit: kit,
-                sources: editing ? mine : visibleMine,
-                sourceFor: ownSource,
-                current: current,
-                editing: editing,
-                hidden: editing ? hiddenMine : const {},
-                onOpen: (i) => preview(visibleMine, i, ownSource),
-                onHide: (src, hide) => setWallpaperHidden(
-                  context,
-                  ref,
-                  theme,
-                  collections,
-                  src,
-                  hide,
-                ),
-                onRemove: (src) => _forget(context, ref, theme, src, apply),
-                onReorder: reorderMine,
-                onAdd: addPhoto,
-                addLabel: context.t('settings.addAPhoto'),
-              ),
+          const SizedBox(height: 16),
+          _RecentStrip(onKeep: keepPhoto),
+          // Asked in place, only when there is something to gain.
+          if (galleryAccess == 'denied' && mine.isNotEmpty)
+            _AddCard(
+              icon: Icons.photo_library_outlined,
+              title: context.t('settings.showMyPhotos'),
+              subtitle: context.t('settings.soYouCanPickWithout'),
+              onTap: () async {
+                await ref.read(launcherHostApiProvider).requestGalleryAccess();
+                ref.invalidate(galleryAccessProvider);
+              },
             ),
-            const SizedBox(height: 16),
-            _RecentStrip(onKeep: keepPhoto),
-            // Asked in place, only when there is something to gain.
-            if (galleryAccess == 'denied' && mine.isNotEmpty)
-              _AddCard(
-                icon: Icons.photo_library_outlined,
-                title: context.t('settings.showMyPhotos'),
-                subtitle: context.t('settings.soYouCanPickWithout'),
-                onTap: () async {
-                  await ref
-                      .read(launcherHostApiProvider)
-                      .requestGalleryAccess();
-                  ref.invalidate(galleryAccessProvider);
-                },
-              ),
-          ],
-        ),
-      _Source.collections => padded(_CollectionsGrid(
+        ],
+      ),
+      _Source.collections => padded(
+        _CollectionsGrid(
           kit: kit,
           collections: collections,
           rotationSource: rotationSource,
           onOpen: (id) => Navigator.of(context).push(
             MaterialPageRoute<void>(
-              builder: (_) => WallpaperCollectionScreen(
-                theme: theme,
-                collectionId: id,
-              ),
+              builder: (_) =>
+                  WallpaperCollectionScreen(theme: theme, collectionId: id),
             ),
           ),
           onNew: () => promptCollectionName(
@@ -2034,10 +2022,11 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
               );
             },
           ),
-        )),
-      _Source.live => padded(
-          _LiveGrid(kit: kit, onPick: () => pickMotion(context, ref)),
         ),
+      ),
+      _Source.live => padded(
+        _LiveGrid(kit: kit, onPick: () => pickMotion(context, ref)),
+      ),
     };
 
     final rotationLabel = rotationOptions.entries
@@ -2075,8 +2064,9 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
                     ),
             ),
             const Positioned.fill(
-              child:
-                  ColoredBox(color: Color(0x4D000000)), // theme-exempt: scrim
+              child: ColoredBox(
+                color: Color(0x4D000000),
+              ), // theme-exempt: scrim
             ),
             CustomScrollView(
               slivers: [
@@ -2169,42 +2159,44 @@ class _WallpaperScreenState extends ConsumerState<WallpaperScreen> {
                 SliverToBoxAdapter(
                   // Under ThemedScaffold's ChromeScope, so the sheet and the
                   // strips it reuses read this distro's chrome.
-                  child: Builder(builder: (context) {
-                    final c = ChromeScope.of(context).colors;
-                    return Container(
-                      margin: const EdgeInsets.only(top: 22),
-                      constraints: BoxConstraints(
-                        minHeight: MediaQuery.sizeOf(context).height * 0.55,
-                      ),
-                      padding: EdgeInsets.only(
-                        top: 14,
-                        bottom: context.bottomInset + 24,
-                      ),
-                      decoration: BoxDecoration(
-                        color: c.bg.withValues(alpha: 0.92),
-                        borderRadius: BorderRadius.vertical(
-                          top: Radius.circular(kit.sheetRadius),
+                  child: Builder(
+                    builder: (context) {
+                      final c = ChromeScope.of(context).colors;
+                      return Container(
+                        margin: const EdgeInsets.only(top: 22),
+                        constraints: BoxConstraints(
+                          minHeight: MediaQuery.sizeOf(context).height * 0.55,
                         ),
-                        border: Border(top: BorderSide(color: c.line)),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _KitTabs(
-                            kit: kit,
-                            labels: [for (final t in tabs) tabLabel(t)],
-                            selected: tabs.indexOf(tab),
-                            onSelect: (i) => setState(() {
-                              _tab = tabs[i];
-                              _editing = false;
-                            }),
+                        padding: EdgeInsets.only(
+                          top: 14,
+                          bottom: context.bottomInset + 24,
+                        ),
+                        decoration: BoxDecoration(
+                          color: c.bg.withValues(alpha: 0.92),
+                          borderRadius: BorderRadius.vertical(
+                            top: Radius.circular(kit.sheetRadius),
                           ),
-                          const SizedBox(height: 14),
-                          content,
-                        ],
-                      ),
-                    );
-                  }),
+                          border: Border(top: BorderSide(color: c.line)),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _KitTabs(
+                              kit: kit,
+                              labels: [for (final t in tabs) tabLabel(t)],
+                              selected: tabs.indexOf(tab),
+                              onSelect: (i) => setState(() {
+                                _tab = tabs[i];
+                                _editing = false;
+                              }),
+                            ),
+                            const SizedBox(height: 14),
+                            content,
+                          ],
+                        ),
+                      );
+                    },
+                  ),
                 ),
               ],
             ),

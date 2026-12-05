@@ -23,7 +23,11 @@ import 'settings_sheets.dart';
 /// One answer for every distro, so it is read from its own provider rather
 /// than this theme's prefs, and the sheet shows each choice moving rather than
 /// describing it.
-FilterRow heldAppRow(BuildContext context, WidgetRef ref, EffectiveTheme theme) {
+FilterRow heldAppRow(
+  BuildContext context,
+  WidgetRef ref,
+  EffectiveTheme theme,
+) {
   final motion = ref.watch(heldMotionProvider);
   return FilterRow(
     const [
@@ -142,8 +146,9 @@ class _HeldPickerState extends ConsumerState<_HeldPicker> {
                     margin: const EdgeInsets.symmetric(horizontal: 3),
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     decoration: BoxDecoration(
-                      color:
-                          m == current ? accent.withValues(alpha: 0.16) : null,
+                      color: m == current
+                          ? accent.withValues(alpha: 0.16)
+                          : null,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
                         // theme-exempt: an unselected tile has no edge.
@@ -180,8 +185,9 @@ class _HeldPickerState extends ConsumerState<_HeldPicker> {
                           child: Text(
                             context.t('held.${m.name}'),
                             maxLines: 1,
-                            style:
-                                d.text.caption.copyWith(color: d.colors.text),
+                            style: d.text.caption.copyWith(
+                              color: d.colors.text,
+                            ),
                           ),
                         ),
                       ],

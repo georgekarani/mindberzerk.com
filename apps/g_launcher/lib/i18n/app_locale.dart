@@ -47,63 +47,109 @@ class AppLocale {
 /// the right trade.
 const List<AppLocale> kBundledLocales = [
   AppLocale(
-      locale: Locale('en'), englishName: 'English', nativeName: 'English'),
+    locale: Locale('en'),
+    englishName: 'English',
+    nativeName: 'English',
+  ),
 
   // Europe / Americas
   AppLocale(
-      locale: Locale('es'), englishName: 'Spanish', nativeName: 'Español'),
+    locale: Locale('es'),
+    englishName: 'Spanish',
+    nativeName: 'Español',
+  ),
   AppLocale(
-      locale: Locale('fr'), englishName: 'French', nativeName: 'Français'),
+    locale: Locale('fr'),
+    englishName: 'French',
+    nativeName: 'Français',
+  ),
   AppLocale(
-      locale: Locale('pt'), englishName: 'Portuguese', nativeName: 'Português'),
+    locale: Locale('pt'),
+    englishName: 'Portuguese',
+    nativeName: 'Português',
+  ),
   AppLocale(locale: Locale('de'), englishName: 'German', nativeName: 'Deutsch'),
   AppLocale(
-      locale: Locale('it'), englishName: 'Italian', nativeName: 'Italiano'),
+    locale: Locale('it'),
+    englishName: 'Italian',
+    nativeName: 'Italiano',
+  ),
   AppLocale(
-      locale: Locale('nl'), englishName: 'Dutch', nativeName: 'Nederlands'),
+    locale: Locale('nl'),
+    englishName: 'Dutch',
+    nativeName: 'Nederlands',
+  ),
   AppLocale(locale: Locale('pl'), englishName: 'Polish', nativeName: 'Polski'),
   AppLocale(locale: Locale('tr'), englishName: 'Turkish', nativeName: 'Türkçe'),
   AppLocale(
-      locale: Locale('ru'), englishName: 'Russian', nativeName: 'Русский'),
+    locale: Locale('ru'),
+    englishName: 'Russian',
+    nativeName: 'Русский',
+  ),
   AppLocale(
-      locale: Locale('uk'), englishName: 'Ukrainian', nativeName: 'Українська'),
+    locale: Locale('uk'),
+    englishName: 'Ukrainian',
+    nativeName: 'Українська',
+  ),
   AppLocale(
-      locale: Locale('ro'), englishName: 'Romanian', nativeName: 'Română'),
+    locale: Locale('ro'),
+    englishName: 'Romanian',
+    nativeName: 'Română',
+  ),
   AppLocale(locale: Locale('cs'), englishName: 'Czech', nativeName: 'Čeština'),
   AppLocale(locale: Locale('el'), englishName: 'Greek', nativeName: 'Ελληνικά'),
   AppLocale(
-      locale: Locale('hu'), englishName: 'Hungarian', nativeName: 'Magyar'),
+    locale: Locale('hu'),
+    englishName: 'Hungarian',
+    nativeName: 'Magyar',
+  ),
   AppLocale(
-      locale: Locale('sv'), englishName: 'Swedish', nativeName: 'Svenska'),
+    locale: Locale('sv'),
+    englishName: 'Swedish',
+    nativeName: 'Svenska',
+  ),
   AppLocale(locale: Locale('da'), englishName: 'Danish', nativeName: 'Dansk'),
   AppLocale(locale: Locale('fi'), englishName: 'Finnish', nativeName: 'Suomi'),
   AppLocale(
-      locale: Locale('no'), englishName: 'Norwegian', nativeName: 'Norsk'),
+    locale: Locale('no'),
+    englishName: 'Norwegian',
+    nativeName: 'Norsk',
+  ),
 
   // Asia-Pacific
   AppLocale(
-      locale: Locale('id'),
-      englishName: 'Indonesian',
-      nativeName: 'Bahasa Indonesia'),
+    locale: Locale('id'),
+    englishName: 'Indonesian',
+    nativeName: 'Bahasa Indonesia',
+  ),
   AppLocale(
-      locale: Locale('ms'), englishName: 'Malay', nativeName: 'Bahasa Melayu'),
+    locale: Locale('ms'),
+    englishName: 'Malay',
+    nativeName: 'Bahasa Melayu',
+  ),
   AppLocale(
-      locale: Locale('vi'),
-      englishName: 'Vietnamese',
-      nativeName: 'Tiếng Việt'),
+    locale: Locale('vi'),
+    englishName: 'Vietnamese',
+    nativeName: 'Tiếng Việt',
+  ),
   AppLocale(locale: Locale('th'), englishName: 'Thai', nativeName: 'ไทย'),
   AppLocale(
-      locale: Locale('tl'), englishName: 'Filipino', nativeName: 'Filipino'),
+    locale: Locale('tl'),
+    englishName: 'Filipino',
+    nativeName: 'Filipino',
+  ),
   AppLocale(locale: Locale('ja'), englishName: 'Japanese', nativeName: '日本語'),
   AppLocale(locale: Locale('ko'), englishName: 'Korean', nativeName: '한국어'),
   AppLocale(
-      locale: Locale('zh', 'CN'),
-      englishName: 'Chinese (Simplified)',
-      nativeName: '简体中文'),
+    locale: Locale('zh', 'CN'),
+    englishName: 'Chinese (Simplified)',
+    nativeName: '简体中文',
+  ),
   AppLocale(
-      locale: Locale('zh', 'TW'),
-      englishName: 'Chinese (Traditional)',
-      nativeName: '繁體中文'),
+    locale: Locale('zh', 'TW'),
+    englishName: 'Chinese (Traditional)',
+    nativeName: '繁體中文',
+  ),
 
   // South Asia
   AppLocale(locale: Locale('hi'), englishName: 'Hindi', nativeName: 'हिन्दी'),
@@ -112,10 +158,16 @@ const List<AppLocale> kBundledLocales = [
   AppLocale(locale: Locale('ta'), englishName: 'Tamil', nativeName: 'தமிழ்'),
   AppLocale(locale: Locale('te'), englishName: 'Telugu', nativeName: 'తెలుగు'),
   AppLocale(
-      locale: Locale('ml'), englishName: 'Malayalam', nativeName: 'മലയാളം'),
+    locale: Locale('ml'),
+    englishName: 'Malayalam',
+    nativeName: 'മലയാളം',
+  ),
   AppLocale(locale: Locale('mr'), englishName: 'Marathi', nativeName: 'मराठी'),
   AppLocale(
-      locale: Locale('gu'), englishName: 'Gujarati', nativeName: 'ગુજરાતી'),
+    locale: Locale('gu'),
+    englishName: 'Gujarati',
+    nativeName: 'ગુજરાતી',
+  ),
   AppLocale(locale: Locale('pa'), englishName: 'Punjabi', nativeName: 'ਪੰਜਾਬੀ'),
 
   // Middle East
@@ -125,14 +177,20 @@ const List<AppLocale> kBundledLocales = [
 
   // Africa
   AppLocale(
-      locale: Locale('sw'), englishName: 'Swahili', nativeName: 'Kiswahili'),
+    locale: Locale('sw'),
+    englishName: 'Swahili',
+    nativeName: 'Kiswahili',
+  ),
   AppLocale(locale: Locale('am'), englishName: 'Amharic', nativeName: 'አማርኛ'),
   AppLocale(locale: Locale('ha'), englishName: 'Hausa', nativeName: 'Hausa'),
   AppLocale(locale: Locale('yo'), englishName: 'Yoruba', nativeName: 'Yorùbá'),
   AppLocale(locale: Locale('ig'), englishName: 'Igbo', nativeName: 'Igbo'),
   AppLocale(locale: Locale('zu'), englishName: 'Zulu', nativeName: 'isiZulu'),
   AppLocale(
-      locale: Locale('af'), englishName: 'Afrikaans', nativeName: 'Afrikaans'),
+    locale: Locale('af'),
+    englishName: 'Afrikaans',
+    nativeName: 'Afrikaans',
+  ),
 ];
 
 /// Bundled locales sorted by native name for display, the way Ubuntu's
@@ -140,8 +198,9 @@ const List<AppLocale> kBundledLocales = [
 /// display-only.
 List<AppLocale> localesForDisplay() {
   final list = [...kBundledLocales];
-  list.sort((a, b) =>
-      a.nativeName.toLowerCase().compareTo(b.nativeName.toLowerCase()));
+  list.sort(
+    (a, b) => a.nativeName.toLowerCase().compareTo(b.nativeName.toLowerCase()),
+  );
   return list;
 }
 
@@ -160,8 +219,9 @@ String systemMatchCode(Locale device) {
         ? 'zh_TW'
         : 'zh_CN';
   }
-  final hit = kBundledLocales
-      .firstWhereOrNull((l) => l.locale.languageCode == device.languageCode);
+  final hit = kBundledLocales.firstWhereOrNull(
+    (l) => l.locale.languageCode == device.languageCode,
+  );
   return hit?.code ?? 'en';
 }
 

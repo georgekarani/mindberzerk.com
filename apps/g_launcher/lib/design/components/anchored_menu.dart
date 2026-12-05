@@ -226,8 +226,9 @@ class AnchoredMenu {
     // The header's icon names the menu; it is not the app on the home screen,
     // so it stays still.
     final lead = leading == null ? null : HeldExempt(child: leading);
-    final container =
-        held == null ? null : ProviderScope.containerOf(context, listen: false);
+    final container = held == null
+        ? null
+        : ProviderScope.containerOf(context, listen: false);
     if (held != null) container!.read(heldAppProvider.notifier).hold(held);
 
     return showGeneralDialog<void>(
@@ -267,7 +268,8 @@ class AnchoredMenu {
         // managers draw ordinary menus as lists, but an app menu reads better
         // as icons on every one of them. The two phone-like families keep the
         // list, because that is how an iPhone and a Mac answer a long press.
-        final iosList = chrome.family == ChromeFamily.pocket ||
+        final iosList =
+            chrome.family == ChromeFamily.pocket ||
             chrome.family == ChromeFamily.aqua;
         final stripFirst = rowsFirst && !iosList;
         final listActions = asList && !stripFirst;
@@ -280,7 +282,8 @@ class AnchoredMenu {
           data: chrome.asMenu(),
           child: CustomSingleChildLayout(
             delegate: _AnchorDelegate(
-              anchor: anchor ??
+              anchor:
+                  anchor ??
                   Rect.fromCenter(
                     center: media.size.center(Offset.zero),
                     width: 1,
@@ -404,8 +407,10 @@ class AnchoredMenu {
         );
       },
       transitionBuilder: (_, animation, __, child) {
-        final curved =
-            CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
+        final curved = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutCubic,
+        );
         return FadeTransition(
           opacity: curved,
           // A small scale rather than a slide. A slide has to know which
@@ -553,10 +558,7 @@ class _Header extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          if (leading != null) ...[
-            leading!,
-            const SizedBox(width: 10),
-          ],
+          if (leading != null) ...[leading!, const SizedBox(width: 10)],
           Expanded(
             child: Text(
               title,
@@ -581,10 +583,7 @@ class _Header extends StatelessWidget {
                   Navigator.pop(menuContext);
                   onInfo!();
                 },
-                icon: Icon(
-                  Icons.info_outline,
-                  color: chrome.colors.textMuted,
-                ),
+                icon: Icon(Icons.info_outline, color: chrome.colors.textMuted),
                 tooltip: context.t('shell.appInfo'),
               ),
             ),
@@ -602,7 +601,8 @@ class _Header extends StatelessWidget {
 /// The destructive red. See [MenuAction.danger] for why this is not from the
 /// palette.
 const _danger = Color(
-    0xFFFF6B6B); // theme-exempt: destructive is a meaning, not a distro colour
+  0xFFFF6B6B,
+); // theme-exempt: destructive is a meaning, not a distro colour
 
 class _Actions extends StatelessWidget {
   const _Actions({

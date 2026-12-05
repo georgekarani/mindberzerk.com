@@ -197,9 +197,7 @@ class TerminalCommands {
 
   static void _push(BuildContext context, Widget screen) {
     HapticFeedback.selectionClick();
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => screen),
-    );
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
   }
 
   static void _spawnKind(

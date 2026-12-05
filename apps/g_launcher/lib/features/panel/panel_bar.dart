@@ -98,8 +98,9 @@ class PanelBar extends ConsumerWidget {
               edit.exit();
             },
       child: Material(
-        color: theme.palette.bar
-            .withValues(alpha: panelBaseOpacity * theme.barOpacity),
+        color: theme.palette.bar.withValues(
+          alpha: panelBaseOpacity * theme.barOpacity,
+        ),
         // The ONLY thing edit mode does to the panel: a rule on its inner edge
         // saying which panel the sheet is about. A phone has one, but the
         // MATE layout has two and the sheet has to be attributable to one.

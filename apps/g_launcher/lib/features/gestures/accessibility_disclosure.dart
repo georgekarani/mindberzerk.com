@@ -89,23 +89,20 @@ Future<bool> requestGestureService(BuildContext context, WidgetRef ref) async {
 /// Keys are passed to `context.t` as literals, not stored in a const list, so
 /// tools/i18n_audit.py can see them and never offers them up as unused.
 List<(IconData, String)> _capabilities(BuildContext context) => [
-      (
-        Icons.notifications_none_rounded,
-        context.t('gestures.actionNotifications'),
-      ),
-      (Icons.toggle_on_outlined, context.t('gestures.actionQuickSettings')),
-      (Icons.filter_none_rounded, context.t('gestures.actionRecents')),
-      (Icons.lock_outline_rounded, context.t('gestures.actionLock')),
-    ];
+  (Icons.notifications_none_rounded, context.t('gestures.actionNotifications')),
+  (Icons.toggle_on_outlined, context.t('gestures.actionQuickSettings')),
+  (Icons.filter_none_rounded, context.t('gestures.actionRecents')),
+  (Icons.lock_outline_rounded, context.t('gestures.actionLock')),
+];
 
 /// The privacy promises. Every line is checkable against
 /// accessibility_service_config.xml, which requests no event types, no
 /// package list and no canRetrieveWindowContent.
 List<String> _promises(BuildContext context) => [
-      context.t('gestures.privacyNoRead'),
-      context.t('gestures.privacyNoData'),
-      context.t('gestures.privacyOnlyGestures'),
-    ];
+  context.t('gestures.privacyNoRead'),
+  context.t('gestures.privacyNoData'),
+  context.t('gestures.privacyOnlyGestures'),
+];
 
 /// The disclosure itself: one screen, no scrolling at default text scale, the
 /// four actions as a list and the privacy promise as its own card.

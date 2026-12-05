@@ -46,10 +46,7 @@ import 'folder_glyphs.dart';
 /// default", anything else is a catalogue id.
 ///
 /// [context] must sit BELOW the caller's [ChromeScope]. See the library doc.
-Future<String?> showFolderGlyphPicker(
-  BuildContext context, {
-  String? current,
-}) {
+Future<String?> showFolderGlyphPicker(BuildContext context, {String? current}) {
   return ThemedSheet.show<String>(
     context,
     title: context.t('drawer.folderIcon'),
@@ -160,16 +157,9 @@ class _Cell extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected ? c.accent : c.surfaceAlt,
           borderRadius: GRadius.smAll,
-          border: Border.all(
-            color: selected ? c.accent : c.line,
-            width: 0.5,
-          ),
+          border: Border.all(color: selected ? c.accent : c.line, width: 0.5),
         ),
-        child: Icon(
-          icon,
-          size: 24,
-          color: selected ? c.onAccent : c.text,
-        ),
+        child: Icon(icon, size: 24, color: selected ? c.onAccent : c.text),
       ),
     );
   }

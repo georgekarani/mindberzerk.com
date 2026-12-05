@@ -223,8 +223,9 @@ class FoldersScreen extends ConsumerWidget {
                   confirmLabel: host.t('settings.reset'),
                 );
                 if (ok != true) return;
-                await notifier
-                    .edit((p) => PrefsReset.section(p, PrefsSection.folders));
+                await notifier.edit(
+                  (p) => PrefsReset.section(p, PrefsSection.folders),
+                );
                 if (host.mounted) {
                   host.showMessage(host.t('settings.folderAppearanceReset'));
                 }
@@ -272,11 +273,11 @@ class FoldersScreen extends ConsumerWidget {
       };
 
   static String _shapeLabel(String id) => switch (id) {
-        'circle' => tr('settings.circle'),
-        'squircle' => tr('settings.squircle'),
-        'square' => tr('settings.square'),
-        _ => tr('settings.roundedSquare'),
-      };
+    'circle' => tr('settings.circle'),
+    'squircle' => tr('settings.squircle'),
+    'square' => tr('settings.square'),
+    _ => tr('settings.roundedSquare'),
+  };
 
   void _showShapeSheet(
     BuildContext context,
@@ -290,7 +291,7 @@ class FoldersScreen extends ConsumerWidget {
       'roundedSquare',
       'squircle',
       'circle',
-      'square'
+      'square',
     ];
     final current = theme.prefs.folderShape;
 
@@ -376,11 +377,7 @@ class _Stepper extends StatelessWidget {
 }
 
 class _Btn extends StatelessWidget {
-  const _Btn({
-    required this.icon,
-    required this.enabled,
-    required this.onTap,
-  });
+  const _Btn({required this.icon, required this.enabled, required this.onTap});
 
   final IconData icon;
   final bool enabled;

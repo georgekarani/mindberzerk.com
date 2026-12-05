@@ -24,7 +24,7 @@ import 'ansi.dart';
 /// case: eviction is rare and reads are constant, so pay on eviction.
 class TerminalBuffer {
   TerminalBuffer({required int maxLines})
-      : _maxLines = maxLines < 1 ? 1 : maxLines;
+    : _maxLines = maxLines < 1 ? 1 : maxLines;
 
   int _maxLines;
 

@@ -122,14 +122,15 @@ class _SetupDesktopPagerState extends ConsumerState<SetupDesktopPager> {
   }
 
   void _go(int i, int count) => _controller.animateToPage(
-        (i + count) % count,
-        duration: const Duration(milliseconds: 320),
-        curve: Curves.easeOutCubic,
-      );
+    (i + count) % count,
+    duration: const Duration(milliseconds: 320),
+    curve: Curves.easeOutCubic,
+  );
 
   @override
   Widget build(BuildContext context) {
-    final more = ref.watch(setupMoreDistrosProvider).asData?.value ??
+    final more =
+        ref.watch(setupMoreDistrosProvider).asData?.value ??
         const <ThemeCard>[];
     final pages = <_DeskPage>[
       for (final s in widget.free) _FreePage(s),
@@ -143,11 +144,11 @@ class _SetupDesktopPagerState extends ConsumerState<SetupDesktopPager> {
     final (title, meta) = switch (page) {
       _FreePage(:final spec) => (spec.name, widget.describe(spec)),
       _MorePage(:final cards) => (
-          cards.isEmpty
-              ? ref.t('setup.desktop.moreTitle')
-              : ref.t('setup.desktop.moreCount', {'n': '${cards.length}'}),
-          ref.t('setup.desktop.moreBody'),
-        ),
+        cards.isEmpty
+            ? ref.t('setup.desktop.moreTitle')
+            : ref.t('setup.desktop.moreCount', {'n': '${cards.length}'}),
+        ref.t('setup.desktop.moreBody'),
+      ),
     };
 
     return Stack(
@@ -159,8 +160,10 @@ class _SetupDesktopPagerState extends ConsumerState<SetupDesktopPager> {
           onPageChanged: (i) => _settled(pages, i),
           itemBuilder: (context, i) => switch (pages[i]) {
             _FreePage(:final spec) => _FreeDesktop(spec: spec),
-            _MorePage(:final cards) =>
-              _MoreDesktops(cards: cards, palette: _chosen.palette),
+            _MorePage(:final cards) => _MoreDesktops(
+              cards: cards,
+              palette: _chosen.palette,
+            ),
           },
         ),
         Positioned(
@@ -248,8 +251,9 @@ class _SetupDesktopPagerState extends ConsumerState<SetupDesktopPager> {
                     Expanded(
                       child: SetupPrimaryButton(
                         ink: ink,
-                        label:
-                            ref.t('setup.desktop.use', {'name': _chosen.name}),
+                        label: ref.t('setup.desktop.use', {
+                          'name': _chosen.name,
+                        }),
                         onPressed: widget.onUse,
                       ),
                     ),
@@ -271,9 +275,9 @@ class _SetupDesktopPagerState extends ConsumerState<SetupDesktopPager> {
   }
 
   String _labelOf(_DeskPage p) => switch (p) {
-        _FreePage(:final spec) => spec.name,
-        _MorePage() => ref.t('setup.desktop.moreTitle'),
-      };
+    _FreePage(:final spec) => spec.name,
+    _MorePage() => ref.t('setup.desktop.moreTitle'),
+  };
 }
 
 /// A free distro's desktop, drawn from its real spec and wallpaper.
@@ -394,32 +398,31 @@ class _Dots extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          for (var k = 0; k < count; k++)
-            Semantics(
-              button: true,
-              selected: k == index,
-              label: labels[k],
-              excludeSemantics: true,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => onTap(k),
-                child: Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    width: k == index ? 22 : 8,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      color: k == index ? ink.text : const Color(0x59FFFFFF),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                  ),
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: [
+      for (var k = 0; k < count; k++)
+        Semantics(
+          button: true,
+          selected: k == index,
+          label: labels[k],
+          excludeSemantics: true,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => onTap(k),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                width: k == index ? 22 : 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  color: k == index ? ink.text : const Color(0x59FFFFFF),
+                  borderRadius: BorderRadius.circular(4),
                 ),
               ),
             ),
-        ],
-      );
+          ),
+        ),
+    ],
+  );
 }

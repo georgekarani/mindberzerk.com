@@ -234,8 +234,9 @@ class _Dot extends StatelessWidget {
               gradient: isActive && gradient.length >= 2
                   ? LinearGradient(
                       colors: gradient,
-                      begin:
-                          vertical ? Alignment.topCenter : Alignment.centerLeft,
+                      begin: vertical
+                          ? Alignment.topCenter
+                          : Alignment.centerLeft,
                       end: vertical
                           ? Alignment.bottomCenter
                           : Alignment.centerRight,
@@ -246,9 +247,10 @@ class _Dot extends StatelessWidget {
               borderRadius: BorderRadius.circular(isActive ? 3 : dotSize / 2),
               boxShadow: const [
                 BoxShadow(
-                    color: Color(0x40000000),
-                    blurRadius: 3,
-                    offset: Offset(0, 1)),
+                  color: Color(0x40000000),
+                  blurRadius: 3,
+                  offset: Offset(0, 1),
+                ),
               ],
             ),
           );

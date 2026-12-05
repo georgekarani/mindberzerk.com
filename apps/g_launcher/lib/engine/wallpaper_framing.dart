@@ -132,22 +132,18 @@ class WallpaperFraming {
     double? focalX,
     double? focalY,
     double? zoom,
-  }) =>
-      WallpaperFraming(
-        fit: fit ?? this.fit,
-        focalX: focalX ?? this.focalX,
-        focalY: focalY ?? this.focalY,
-        zoom: zoom ?? this.zoom,
-      );
+  }) => WallpaperFraming(
+    fit: fit ?? this.fit,
+    focalX: focalX ?? this.focalX,
+    focalY: focalY ?? this.focalY,
+    zoom: zoom ?? this.zoom,
+  );
 
   /// Drops the fit back to "no opinion". Not expressible through [copyWith],
   /// whose null means "keep", which is the same trap `clearing` exists for on
   /// LauncherPrefs.
-  WallpaperFraming clearingFit() => WallpaperFraming(
-        focalX: focalX,
-        focalY: focalY,
-        zoom: zoom,
-      );
+  WallpaperFraming clearingFit() =>
+      WallpaperFraming(focalX: focalX, focalY: focalY, zoom: zoom);
 
   /// Only what differs from the default is written.
   ///
@@ -155,11 +151,11 @@ class WallpaperFraming {
   /// writer drops empty entries, so resetting genuinely removes the key rather
   /// than storing a row of defaults forever.
   Map<String, dynamic> toJson() => {
-        if (fit != null) 'fit': fit,
-        if (focalX != 0.5) 'focalX': focalX,
-        if (focalY != 0.5) 'focalY': focalY,
-        if (zoom != 1.0) 'zoom': zoom,
-      };
+    if (fit != null) 'fit': fit,
+    if (focalX != 0.5) 'focalX': focalX,
+    if (focalY != 0.5) 'focalY': focalY,
+    if (zoom != 1.0) 'zoom': zoom,
+  };
 
   static String? _fit(Object? raw) {
     final value = (raw as String?)?.trim();

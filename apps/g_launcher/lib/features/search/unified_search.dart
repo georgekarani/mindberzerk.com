@@ -70,54 +70,79 @@ class SettingsTopic {
 }
 
 const androidSettingsTopics = <SettingsTopic>[
-  SettingsTopic(Icons.wifi, 'search.wifi', 'android.settings.WIFI_SETTINGS',
-      ['wifi', 'wi-fi', 'wlan', 'internet', 'network']),
+  SettingsTopic(Icons.wifi, 'search.wifi', 'android.settings.WIFI_SETTINGS', [
+    'wifi',
+    'wi-fi',
+    'wlan',
+    'internet',
+    'network',
+  ]),
   SettingsTopic(
-      Icons.bluetooth,
-      'search.bluetooth',
-      'android.settings.BLUETOOTH_SETTINGS',
-      ['bluetooth', 'pair', 'headphones']),
+    Icons.bluetooth,
+    'search.bluetooth',
+    'android.settings.BLUETOOTH_SETTINGS',
+    ['bluetooth', 'pair', 'headphones'],
+  ),
   SettingsTopic(
-      Icons.cell_tower,
-      'search.connections',
-      'android.settings.WIRELESS_SETTINGS',
-      ['connections', 'mobile data', 'airplane', 'hotspot', 'network']),
+    Icons.cell_tower,
+    'search.connections',
+    'android.settings.WIRELESS_SETTINGS',
+    ['connections', 'mobile data', 'airplane', 'hotspot', 'network'],
+  ),
   SettingsTopic(
-      Icons.brightness_6_outlined,
-      'search.display',
-      'android.settings.DISPLAY_SETTINGS',
-      ['display', 'brightness', 'screen', 'dark mode', 'font size']),
+    Icons.brightness_6_outlined,
+    'search.display',
+    'android.settings.DISPLAY_SETTINGS',
+    ['display', 'brightness', 'screen', 'dark mode', 'font size'],
+  ),
   SettingsTopic(
-      Icons.volume_up_outlined,
-      'search.sound',
-      'android.settings.SOUND_SETTINGS',
-      ['sound', 'volume', 'ringtone', 'vibration', 'do not disturb']),
+    Icons.volume_up_outlined,
+    'search.sound',
+    'android.settings.SOUND_SETTINGS',
+    ['sound', 'volume', 'ringtone', 'vibration', 'do not disturb'],
+  ),
   SettingsTopic(
-      Icons.battery_charging_full_outlined,
-      'search.battery',
-      'android.intent.action.POWER_USAGE_SUMMARY',
-      ['battery', 'power', 'charging']),
+    Icons.battery_charging_full_outlined,
+    'search.battery',
+    'android.intent.action.POWER_USAGE_SUMMARY',
+    ['battery', 'power', 'charging'],
+  ),
   SettingsTopic(
-      Icons.sd_storage_outlined,
-      'desklet_spec.storage',
-      'android.settings.INTERNAL_STORAGE_SETTINGS',
-      ['storage', 'space', 'memory', 'free up']),
+    Icons.sd_storage_outlined,
+    'desklet_spec.storage',
+    'android.settings.INTERNAL_STORAGE_SETTINGS',
+    ['storage', 'space', 'memory', 'free up'],
+  ),
   SettingsTopic(
-      Icons.apps_outlined,
-      'search.apps',
-      'android.settings.APPLICATION_SETTINGS',
-      ['apps', 'applications', 'uninstall', 'default apps']),
-  SettingsTopic(Icons.location_on_outlined, 'search.location',
-      'android.settings.LOCATION_SOURCE_SETTINGS', ['location', 'gps']),
+    Icons.apps_outlined,
+    'search.apps',
+    'android.settings.APPLICATION_SETTINGS',
+    ['apps', 'applications', 'uninstall', 'default apps'],
+  ),
   SettingsTopic(
-      Icons.shield_outlined,
-      'search.security',
-      'android.settings.SECURITY_SETTINGS',
-      ['security', 'lock screen', 'password', 'fingerprint', 'pin']),
-  SettingsTopic(Icons.schedule, 'search.dateTime',
-      'android.settings.DATE_SETTINGS', ['date', 'time', 'time zone', 'clock']),
-  SettingsTopic(Icons.language, 'search.language',
-      'android.settings.LOCALE_SETTINGS', ['language', 'locale', 'keyboard']),
+    Icons.location_on_outlined,
+    'search.location',
+    'android.settings.LOCATION_SOURCE_SETTINGS',
+    ['location', 'gps'],
+  ),
+  SettingsTopic(
+    Icons.shield_outlined,
+    'search.security',
+    'android.settings.SECURITY_SETTINGS',
+    ['security', 'lock screen', 'password', 'fingerprint', 'pin'],
+  ),
+  SettingsTopic(
+    Icons.schedule,
+    'search.dateTime',
+    'android.settings.DATE_SETTINGS',
+    ['date', 'time', 'time zone', 'clock'],
+  ),
+  SettingsTopic(
+    Icons.language,
+    'search.language',
+    'android.settings.LOCALE_SETTINGS',
+    ['language', 'locale', 'keyboard'],
+  ),
 ];
 
 /// The topics [query] names, best first: a label or synonym that STARTS with
@@ -145,22 +170,22 @@ List<SettingsTopic> topicsFor(String query, String Function(String) label) {
 /// burst of keystrokes cost one native call instead of one each.
 final shortcutSearchProvider = FutureProvider.autoDispose
     .family<List<SearchedShortcut>, String>((ref, query) async {
-  final q = query.trim();
-  if (q.length < _minExtraQuery) return const [];
+      final q = query.trim();
+      if (q.length < _minExtraQuery) return const [];
 
-  var disposed = false;
-  ref.onDispose(() => disposed = true);
-  await Future<void>.delayed(const Duration(milliseconds: 160));
-  if (disposed) return const [];
+      var disposed = false;
+      ref.onDispose(() => disposed = true);
+      await Future<void>.delayed(const Duration(milliseconds: 160));
+      if (disposed) return const [];
 
-  try {
-    return await ref
-        .read(launcherHostApiProvider)
-        .searchShortcuts(q, _maxShortcuts * 3);
-  } catch (_) {
-    return const [];
-  }
-});
+      try {
+        return await ref
+            .read(launcherHostApiProvider)
+            .searchShortcuts(q, _maxShortcuts * 3);
+      } catch (_) {
+        return const [];
+      }
+    });
 
 /// Contacts matching [query], when the person has turned contacts on and the
 /// permission is held. PHASE 9.
@@ -170,16 +195,16 @@ final shortcutSearchProvider = FutureProvider.autoDispose
 /// short pause as shortcuts, so a burst of keystrokes is one query.
 final contactSearchProvider = FutureProvider.autoDispose
     .family<List<ContactHit>, ({String query, bool on})>((ref, key) async {
-  final q = key.query.trim();
-  if (!key.on || q.length < _minExtraQuery) return const [];
-  if (!await ref.watch(contactsGrantedProvider.future)) return const [];
+      final q = key.query.trim();
+      if (!key.on || q.length < _minExtraQuery) return const [];
+      if (!await ref.watch(contactsGrantedProvider.future)) return const [];
 
-  var disposed = false;
-  ref.onDispose(() => disposed = true);
-  await Future<void>.delayed(const Duration(milliseconds: 160));
-  if (disposed) return const [];
-  return searchContacts(q, limit: _maxContacts);
-});
+      var disposed = false;
+      ref.onDispose(() => disposed = true);
+      await Future<void>.delayed(const Duration(milliseconds: 160));
+      if (disposed) return const [];
+      return searchContacts(q, limit: _maxContacts);
+    });
 
 /// Most contact rows shown at once.
 const _maxContacts = 3;
@@ -233,15 +258,20 @@ class UnifiedExtraRows extends ConsumerWidget {
       for (final a in ref.watch(shellAppsProvider(theme))) a.componentKey: a,
     };
     final shortcuts = [
-      for (final s in ref.watch(shortcutSearchProvider(q)).asData?.value ??
-          const <SearchedShortcut>[])
+      for (final s
+          in ref.watch(shortcutSearchProvider(q)).asData?.value ??
+              const <SearchedShortcut>[])
         if (visible[s.componentKey] case final app?) (shortcut: s, app: app),
     ].take(_maxShortcuts).toList();
 
-    final contacts = ref
-            .watch(contactSearchProvider(
-              (query: q, on: theme.prefs.contactsSearch == true),
-            ))
+    final contacts =
+        ref
+            .watch(
+              contactSearchProvider((
+                query: q,
+                on: theme.prefs.contactsSearch == true,
+              )),
+            )
             .asData
             ?.value ??
         const <ContactHit>[];
@@ -250,7 +280,8 @@ class UnifiedExtraRows extends ConsumerWidget {
     // Only when Settings will show something for it: a row that opens an
     // empty page is a dead end, and "wifi" matches nothing of the launcher's
     // own while matching Android's Wi-Fi page above.
-    final showSettings = q.length >= _minExtraQuery &&
+    final showSettings =
+        q.length >= _minExtraQuery &&
         settingsMatchCount(context, ref, theme, q) > 0;
 
     if (hits.isEmpty &&
@@ -335,8 +366,11 @@ class UnifiedExtraRows extends ConsumerWidget {
         if (showSettings)
           _ExtraRow(
             style: style,
-            leading:
-                Icon(Icons.tune, size: 22 * style.scale, color: style.accent),
+            leading: Icon(
+              Icons.tune,
+              size: 22 * style.scale,
+              color: style.accent,
+            ),
             title: context.t('search.inSettings', {'query': q}),
             subtitle: context.t('search.launcherSettings'),
             onTap: () {
@@ -434,7 +468,10 @@ class _ExtraRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
           child: Row(
             children: [
-              SizedBox(width: 28 * s.scale, child: Center(child: leading)),
+              SizedBox(
+                width: 28 * s.scale,
+                child: Center(child: leading),
+              ),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(

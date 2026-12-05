@@ -1707,5 +1707,15 @@
   "held.pulse": "Pulso",
   "held.wiggle": "Vaivén",
   "held.lift": "Elevar",
-  "held.none": "Ninguna"
+  "held.none": "Ninguna",
+  "icons.buttonIcons": "Iconos de botones",
+  "icons.button.appGrid": "Cuadrícula de apps",
+  "icons.button.menu": "Menú",
+  "icons.button.default": "Predeterminado",
+  "icons.button.custom": "Personalizado",
+  "icons.button.glyph": "Símbolo",
+  "icons.button.plate": "Fondo",
+  "icons.button.photo": "Foto",
+  "icons.button.choosePhoto": "Elegir foto",
+  "icons.button.resetAll": "Restablecer todo"
 }

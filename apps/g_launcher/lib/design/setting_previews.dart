@@ -75,9 +75,7 @@ class SettingPreview extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 22),
         child: SizedBox(
           height: 168,
-          child: FittedBox(
-            child: SizedBox(width: 300, child: child),
-          ),
+          child: FittedBox(child: SizedBox(width: 300, child: child)),
         ),
       );
     }
@@ -113,8 +111,9 @@ class SinglePreview extends StatelessWidget {
   final double width;
 
   @override
-  Widget build(BuildContext context) =>
-      Center(child: SizedBox(width: width, child: child));
+  Widget build(BuildContext context) => Center(
+    child: SizedBox(width: width, child: child),
+  );
 }
 
 /// One option in a [PreviewChoice]: the picture, the word, and the value.
@@ -260,18 +259,18 @@ class PreviewChoice<T> extends StatelessWidget {
         onTap: !enabled
             ? null
             : () => showLookSheet(
-                  context,
-                  title: heading,
-                  builder: (sheet) => PreviewChoice<T>(
-                    options: options,
-                    value: value,
-                    perRow: perRow,
-                    onSelect: (v) {
-                      Navigator.of(sheet).pop();
-                      onSelect(v);
-                    },
-                  ),
+                context,
+                title: heading,
+                builder: (sheet) => PreviewChoice<T>(
+                  options: options,
+                  value: value,
+                  perRow: perRow,
+                  onSelect: (v) {
+                    Navigator.of(sheet).pop();
+                    onSelect(v);
+                  },
                 ),
+              ),
       );
     }
 
@@ -283,62 +282,63 @@ class PreviewChoice<T> extends StatelessWidget {
     final across = options.length < perRow ? options.length : perRow;
 
     Widget tile(int i) => GestureDetector(
-          // Opaque, so the gap under the label is part of the target.
-          // The picture is the affordance but the whole column is the
-          // tap, which is what makes this usable with a thumb.
-          behavior: HitTestBehavior.opaque,
-          // Null, not an ignored call. A GestureDetector with no callback
-          // registers no recognizer at all, so a disabled row does not
-          // quietly swallow a tap that the scroll underneath it could have
-          // used.
-          onTap: enabled ? () => onSelect(options[i].value) : null,
-          child: Column(
-            children: [
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: options[i].value == value ? c.accent : c.line,
-                    width: options[i].value == value ? 2 : 1,
-                  ),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(3),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(7),
-                    child: AspectRatio(
-                      aspectRatio: 10 / 15,
-                      child: options[i].child,
-                    ),
-                  ),
+      // Opaque, so the gap under the label is part of the target.
+      // The picture is the affordance but the whole column is the
+      // tap, which is what makes this usable with a thumb.
+      behavior: HitTestBehavior.opaque,
+      // Null, not an ignored call. A GestureDetector with no callback
+      // registers no recognizer at all, so a disabled row does not
+      // quietly swallow a tap that the scroll underneath it could have
+      // used.
+      onTap: enabled ? () => onSelect(options[i].value) : null,
+      child: Column(
+        children: [
+          DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: options[i].value == value ? c.accent : c.line,
+                width: options[i].value == value ? 2 : 1,
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(3),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(7),
+                child: AspectRatio(
+                  aspectRatio: 10 / 15,
+                  child: options[i].child,
                 ),
               ),
-              const SizedBox(height: 7),
-              Text(
-                options[i].label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 12.5,
-                  color: options[i].value == value ? c.accent : c.textMuted,
-                ),
-              ),
-              const SizedBox(height: 3),
-              Icon(
-                options[i].value == value
-                    ? Icons.radio_button_checked
-                    : Icons.radio_button_unchecked,
-                size: 16,
-                color: options[i].value == value ? c.accent : c.textFaint,
-              ),
-            ],
+            ),
           ),
-        );
+          const SizedBox(height: 7),
+          Text(
+            options[i].label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 12.5,
+              color: options[i].value == value ? c.accent : c.textMuted,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Icon(
+            options[i].value == value
+                ? Icons.radio_button_checked
+                : Icons.radio_button_unchecked,
+            size: 16,
+            color: options[i].value == value ? c.accent : c.textFaint,
+          ),
+        ],
+      ),
+    );
 
     final lines = <Widget>[];
     for (var start = 0; start < options.length; start += across) {
-      final end =
-          (start + across) < options.length ? (start + across) : options.length;
+      final end = (start + across) < options.length
+          ? (start + across)
+          : options.length;
       lines.add(
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -447,27 +447,27 @@ class SplitTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-        children: [
-          Expanded(
-            child: ClipRect(
-              child: Align(
-                alignment: Alignment.centerLeft,
-                widthFactor: 0.5,
-                child: FractionallySizedBox(widthFactor: 2, child: left),
-              ),
-            ),
+    children: [
+      Expanded(
+        child: ClipRect(
+          child: Align(
+            alignment: Alignment.centerLeft,
+            widthFactor: 0.5,
+            child: FractionallySizedBox(widthFactor: 2, child: left),
           ),
-          Expanded(
-            child: ClipRect(
-              child: Align(
-                alignment: Alignment.centerRight,
-                widthFactor: 0.5,
-                child: FractionallySizedBox(widthFactor: 2, child: right),
-              ),
-            ),
+        ),
+      ),
+      Expanded(
+        child: ClipRect(
+          child: Align(
+            alignment: Alignment.centerRight,
+            widthFactor: 0.5,
+            child: FractionallySizedBox(widthFactor: 2, child: right),
           ),
-        ],
-      );
+        ),
+      ),
+    ],
+  );
 }
 
 /// How the drawer moves, as a picture.
@@ -548,29 +548,29 @@ class ScrollStyleTile extends StatelessWidget {
     final ink = palette.onDark;
 
     Widget tile() => DecoratedBox(
-          decoration: BoxDecoration(
-            color: ink.withValues(alpha: 0.34),
-            borderRadius: BorderRadius.circular(2),
-          ),
-        );
+      decoration: BoxDecoration(
+        color: ink.withValues(alpha: 0.34),
+        borderRadius: BorderRadius.circular(2),
+      ),
+    );
     Widget grid(int rows) => Column(
-          children: [
-            for (var r = 0; r < rows; r++)
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 1.5),
-                  child: Row(
-                    children: [
-                      for (var col = 0; col < 3; col++) ...[
-                        if (col > 0) const SizedBox(width: 3),
-                        Expanded(child: tile()),
-                      ],
-                    ],
-                  ),
-                ),
+      children: [
+        for (var r = 0; r < rows; r++)
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 1.5),
+              child: Row(
+                children: [
+                  for (var col = 0; col < 3; col++) ...[
+                    if (col > 0) const SizedBox(width: 3),
+                    Expanded(child: tile()),
+                  ],
+                ],
               ),
-          ],
-        );
+            ),
+          ),
+      ],
+    );
 
     final body = style == 'vertical'
         // Runs past the bottom edge, which is the whole of what a list does
@@ -702,7 +702,8 @@ class ScrollStylePlayer extends StatefulWidget {
     double phase,
     String? playing,
     void Function(String style) play,
-  ) builder;
+  )
+  builder;
 
   @override
   State<ScrollStylePlayer> createState() => _ScrollStylePlayerState();
@@ -720,8 +721,10 @@ class _ScrollStylePlayerState extends State<ScrollStylePlayer>
 
   /// Eases at both ends, so the turn starts from a settled page and arrives at
   /// one rather than snapping out of and into rest.
-  late final Animation<double> _phase =
-      CurvedAnimation(parent: _c, curve: Curves.easeInOutCubic);
+  late final Animation<double> _phase = CurvedAnimation(
+    parent: _c,
+    curve: Curves.easeInOutCubic,
+  );
 
   /// Which style is mid-demonstration, or null when the row is at rest.
   String? _playing;
@@ -884,8 +887,10 @@ class PanelPreview extends StatelessWidget {
                           child: Column(
                             children: [
                               Padding(
-                                padding:
-                                    const EdgeInsets.only(top: 10, bottom: 8),
+                                padding: const EdgeInsets.only(
+                                  top: 10,
+                                  bottom: 8,
+                                ),
                                 child: Container(
                                   width: 36,
                                   height: 4,
@@ -899,7 +904,8 @@ class PanelPreview extends StatelessWidget {
                                 alignment: Alignment.centerLeft,
                                 child: Padding(
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: 18),
+                                    horizontal: 18,
+                                  ),
                                   child: Text(
                                     inner.t('settings.panels.previewTitle'),
                                     style: p.text.title,
@@ -911,7 +917,8 @@ class PanelPreview extends StatelessWidget {
                                 alignment: Alignment.centerLeft,
                                 child: Padding(
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: 18),
+                                    horizontal: 18,
+                                  ),
                                   child: Text(
                                     inner.t('settings.panels.previewSub'),
                                     style: p.text.caption,

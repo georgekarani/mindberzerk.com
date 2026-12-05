@@ -126,8 +126,9 @@ class PrefsBackup {
         // Parsed and re-encoded rather than copied verbatim, so a corrupt entry
         // is dropped HERE rather than travelling into the backup and failing on
         // the far side, where the user has no idea which distro is at fault.
-        final prefs =
-            LauncherPrefs.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+        final prefs = LauncherPrefs.fromJson(
+          jsonDecode(raw) as Map<String, dynamic>,
+        );
         themes[key.substring(themePrefix.length)] = prefs.toJson();
         // Collected from the PARSED prefs rather than by reading field names
         // out of the JSON. The typed accessor moves when the model does; a
@@ -230,8 +231,9 @@ class PrefsBackup {
 
     // Indented on purpose. It is a file the user owns and may well open, and a
     // single-line blob invites the conclusion that it is not for them.
-    final manifest =
-        utf8.encode(const JsonEncoder.withIndent('  ').convert(data));
+    final manifest = utf8.encode(
+      const JsonEncoder.withIndent('  ').convert(data),
+    );
     archive.addFile(ArchiveFile(manifestName, manifest.length, manifest));
 
     final zipped = ZipEncoder().encode(archive);
@@ -310,8 +312,9 @@ class PrefsBackup {
       themeCount: ((j['themes'] as Map?) ?? const {}).length,
       collectionCount: ((j['collections'] as List?) ?? const []).length,
       photoCount: entries.length,
-      themeIds:
-          ((j['themes'] as Map?) ?? const {}).keys.cast<String>().toList(),
+      themeIds: ((j['themes'] as Map?) ?? const {}).keys
+          .cast<String>()
+          .toList(),
       themeNames: ((j['themeNames'] as Map?) ?? const {})
           .cast<String, dynamic>()
           .map((k, v) => MapEntry(k, v as String)),
@@ -350,8 +353,9 @@ class PrefsBackup {
       // dropped and a malformed entry cannot land in storage. A backup is
       // untrusted input: the user may well have edited it.
       try {
-        final prefs =
-            LauncherPrefs.fromJson((e.value as Map).cast<String, dynamic>());
+        final prefs = LauncherPrefs.fromJson(
+          (e.value as Map).cast<String, dynamic>(),
+        );
         await store.write('$themePrefix${e.key}', jsonEncode(prefs.toJson()));
         restored.add(e.key);
       } catch (_) {}

@@ -20,6 +20,7 @@ import '../../platform/launcher_api.g.dart';
 import '../../platform/pack_api.g.dart';
 import '../drawer/app_icon.dart';
 import '../settings/settings_rows.dart';
+import 'button_icons_screen.dart';
 import 'icon_appearance_rows.dart';
 import 'icon_pack_actions.dart';
 import 'icon_store_screen.dart';
@@ -52,8 +53,10 @@ final installedIconThemesProvider = FutureProvider<Map<String, String>>((ref) {
 ///
 /// Null when the pack is not in the app list, which happens for a pack that has
 /// no launcher activity. The card falls back to the schematic.
-final iconThemeAppProvider =
-    Provider.family<AppEntry?, String>((ref, packageName) {
+final iconThemeAppProvider = Provider.family<AppEntry?, String>((
+  ref,
+  packageName,
+) {
   final apps = ref.watch(appListProvider).asData?.value ?? const <AppEntry>[];
   for (final a in apps) {
     if (a.componentKey.split('/').first == packageName) return a;
@@ -83,8 +86,10 @@ final iconThemeAppProvider =
 /// and the honest reading here: a `0 of 46` would describe a pack that covers
 /// nothing, which is a different and much worse thing than one that has not
 /// been asked yet.
-final packCoverageProvider =
-    FutureProvider.family<PackCoverage?, String>((ref, packId) async {
+final packCoverageProvider = FutureProvider.family<PackCoverage?, String>((
+  ref,
+  packId,
+) async {
   ref.watch(appListProvider);
   ref.watch(catalogueProvider);
   // Swallowed rather than surfaced. A missing caption costs nothing and the
@@ -142,7 +147,8 @@ class _Settings extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final actions = IconPackActions(context, ref, theme);
     final catalogue = ref.watch(catalogueProvider).value ?? const <PackInfo>[];
-    final installed = ref.watch(installedIconThemesProvider).value ??
+    final installed =
+        ref.watch(installedIconThemesProvider).value ??
         const <String, String>{};
 
     String? titleOf(String? id) {
@@ -156,13 +162,15 @@ class _Settings extends ConsumerWidget {
     // What is drawn on top: a Linux theme when one is worn, else the line pack,
     // else the apps' own icons.
     final line = actions.appliedLine;
-    final current = titleOf(theme.prefs.iconPackId) ??
+    final current =
+        titleOf(theme.prefs.iconPackId) ??
         titleOf(line) ??
         context.t(line == null ? 'icons.original' : 'icons.distroDefault');
 
     final system = theme.prefs.systemIconPack;
-    final systemLabel =
-        system == null ? context.t('icons.none') : installed[system] ?? system;
+    final systemLabel = system == null
+        ? context.t('icons.none')
+        : installed[system] ?? system;
 
     return ThemedScaffold(
       title: context.t('settings.icons'),
@@ -192,6 +200,25 @@ class _Settings extends ConsumerWidget {
                     ),
                   ),
                 ),
+                FilterRow(
+                  const ['button icons', 'buttons', 'app grid', 'activities'],
+                  SettingsRow(
+                    icon: Icons.radio_button_checked_outlined,
+                    title: context.t('icons.buttonIcons'),
+                    trailing: ValueLabel(
+                      context.t(
+                        theme.prefs.chromeIcons.isEmpty
+                            ? 'icons.button.default'
+                            : 'icons.button.custom',
+                      ),
+                    ),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const ButtonIconsScreen(),
+                      ),
+                    ),
+                  ),
+                ),
               ],
             ),
             // The live picture stays out: the row of real icons above is it.
@@ -206,12 +233,8 @@ class _Settings extends ConsumerWidget {
                     icon: Icons.apps_outlined,
                     title: context.t('icons.playPacks'),
                     trailing: ValueLabel(systemLabel),
-                    onTap: () => _pickSystemPack(
-                      context,
-                      actions,
-                      installed,
-                      system,
-                    ),
+                    onTap: () =>
+                        _pickSystemPack(context, actions, installed, system),
                   ),
                 ),
               ],
@@ -228,54 +251,52 @@ class _Settings extends ConsumerWidget {
     IconPackActions actions,
     Map<String, String> installed,
     String? selected,
-  ) =>
-      showLookSheet(
-        context,
-        title: context.t('icons.playPacks'),
-        builder: (sheet) {
-          final c = ChromeScope.of(sheet).colors;
+  ) => showLookSheet(
+    context,
+    title: context.t('icons.playPacks'),
+    builder: (sheet) {
+      final c = ChromeScope.of(sheet).colors;
 
-          Widget option(String? id, String label) => InkWell(
-                onTap: () {
-                  Navigator.of(sheet).pop();
-                  if (id != selected) unawaited(actions.chooseSystemPack(id));
-                },
-                child: SizedBox(
-                  height: 52,
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 15, color: c.text),
-                        ),
-                      ),
-                      if (id == selected)
-                        Icon(Icons.check, size: 20, color: c.accent),
-                    ],
-                  ),
-                ),
-              );
-
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              option(null, context.t('icons.none')),
-              for (final e in installed.entries) option(e.key, e.value),
-              if (installed.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8, bottom: 4),
-                  child: Text(
-                    context.t('icons.noPlayPacks'),
-                    style: TextStyle(fontSize: 12.5, color: c.textMuted),
-                  ),
-                ),
-            ],
-          );
+      Widget option(String? id, String label) => InkWell(
+        onTap: () {
+          Navigator.of(sheet).pop();
+          if (id != selected) unawaited(actions.chooseSystemPack(id));
         },
+        child: SizedBox(
+          height: 52,
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 15, color: c.text),
+                ),
+              ),
+              if (id == selected) Icon(Icons.check, size: 20, color: c.accent),
+            ],
+          ),
+        ),
       );
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          option(null, context.t('icons.none')),
+          for (final e in installed.entries) option(e.key, e.value),
+          if (installed.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 8, bottom: 4),
+              child: Text(
+                context.t('icons.noPlayPacks'),
+                style: TextStyle(fontSize: 12.5, color: c.textMuted),
+              ),
+            ),
+        ],
+      );
+    },
+  );
 }
 
 /// Five of this phone's apps, drawn exactly as the drawer draws them now.

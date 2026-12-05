@@ -59,12 +59,14 @@ class _IconFamilyPageState extends ConsumerState<IconFamilyPage> {
       return null;
     }
 
-    final variant = pick((p) => p.packId == _picked) ??
+    final variant =
+        pick((p) => p.packId == _picked) ??
         pick(actions.isApplied) ??
         pick((p) => p.packId == actions.distroPack) ??
         fam.variants.first;
 
-    final original = fam.kind == IconSetKind.line &&
+    final original =
+        fam.kind == IconSetKind.line &&
         _picked == null &&
         theme.prefs.iconBrandPackId == kNoIconPack;
     final coverage = ref.watch(packCoverageProvider(variant.packId)).value;
@@ -85,8 +87,9 @@ class _IconFamilyPageState extends ConsumerState<IconFamilyPage> {
                   child: IconButton(
                     onPressed: () => Navigator.of(context).maybePop(),
                     icon: Icon(Icons.arrow_back, color: c.text),
-                    tooltip:
-                        MaterialLocalizations.of(context).backButtonTooltip,
+                    tooltip: MaterialLocalizations.of(
+                      context,
+                    ).backButtonTooltip,
                   ),
                 ),
                 Padding(
@@ -109,7 +112,8 @@ class _IconFamilyPageState extends ConsumerState<IconFamilyPage> {
                     columns: 4,
                     size: 50,
                     labels: true,
-                    liveGeometry: actions.appliedLine != null &&
+                    liveGeometry:
+                        actions.appliedLine != null &&
                         brandFamilyOf(actions.appliedLine!) == fam.id,
                   ),
                 ),
@@ -145,8 +149,10 @@ class _IconFamilyPageState extends ConsumerState<IconFamilyPage> {
                                   '${coverage.covered.clamp(0, coverage.total)}',
                               'total': '${coverage.total}',
                             }),
-                            style:
-                                TextStyle(fontSize: 13.5, color: c.textMuted),
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              color: c.textMuted,
+                            ),
                           ),
                         ],
                       ),
@@ -226,7 +232,8 @@ class _Colours extends ConsumerWidget {
               itemBuilder: (context, i) {
                 final p = variants[i];
                 final status = actions.statusOf(p);
-                final owned = status != CardStatus.locked &&
+                final owned =
+                    status != CardStatus.locked &&
                     status != CardStatus.requiresAppUpdate;
                 return _Swatch(
                   color: tintColorOf(p) ?? c.text,
@@ -300,10 +307,13 @@ class _Swatch extends StatelessWidget {
                   ),
                 ),
                 child: DecoratedBox(
-                  decoration:
-                      BoxDecoration(color: color, shape: BoxShape.circle),
-                  child:
-                      owned ? Icon(Icons.check, size: 16, color: c.bg) : null,
+                  decoration: BoxDecoration(
+                    color: color,
+                    shape: BoxShape.circle,
+                  ),
+                  child: owned
+                      ? Icon(Icons.check, size: 16, color: c.bg)
+                      : null,
                 ),
               ),
               const SizedBox(height: 6),
@@ -364,11 +374,13 @@ class _Action extends ConsumerWidget {
 
     final label = switch (status) {
       CardStatus.locked => context.t('icons.buyFor', {
-          'price': ref.watch(productPriceProvider(variant.sku)) ??
-              context.t('themes.buy'),
-        }),
-      _ => packActionLabel(context, ref, variant, status) ??
-          context.t('themes.apply'),
+        'price':
+            ref.watch(productPriceProvider(variant.sku)) ??
+            context.t('themes.buy'),
+      }),
+      _ =>
+        packActionLabel(context, ref, variant, status) ??
+            context.t('themes.apply'),
     };
 
     return ThemedButton(

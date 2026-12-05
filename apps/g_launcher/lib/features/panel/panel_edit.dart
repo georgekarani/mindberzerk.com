@@ -145,20 +145,21 @@ void reorderPanelModule(
   // once, in the one place that does the move.
   next.insert(from < to ? to - 1 : to, moved);
 
-  ref.read(prefsProvider(theme.spec.id).notifier).edit(
-        (p) => p.copyWith(
-          panelModules: [for (final e in next) e.toStorage()],
-        ),
+  ref
+      .read(prefsProvider(theme.spec.id).notifier)
+      .edit(
+        (p) => p.copyWith(panelModules: [for (final e in next) e.toStorage()]),
       );
 }
 
 /// Set the panel's thickness, clamped to the stepper's range.
 void setPanelHeight(WidgetRef ref, EffectiveTheme theme, double dp) {
   HapticFeedback.selectionClick();
-  ref.read(prefsProvider(theme.spec.id).notifier).edit(
-        (p) => p.copyWith(
-          panelHeight: dp.clamp(minPanelHeight, maxPanelHeight),
-        ),
+  ref
+      .read(prefsProvider(theme.spec.id).notifier)
+      .edit(
+        (p) =>
+            p.copyWith(panelHeight: dp.clamp(minPanelHeight, maxPanelHeight)),
       );
 }
 
@@ -218,7 +219,9 @@ void setPanelModuleEnabled(
   final current = currentPanelItems(theme);
 
   if (!enabled) {
-    ref.read(prefsProvider(theme.spec.id).notifier).edit(
+    ref
+        .read(prefsProvider(theme.spec.id).notifier)
+        .edit(
           (p) => p.copyWith(
             panelModules: [
               for (final item in current)
@@ -247,9 +250,9 @@ void setPanelModuleEnabled(
       if (!authored.any((a) => a.kind == item.kind)) item,
   ];
 
-  ref.read(prefsProvider(theme.spec.id).notifier).edit(
-        (p) => p.copyWith(
-          panelModules: [for (final e in next) e.toStorage()],
-        ),
+  ref
+      .read(prefsProvider(theme.spec.id).notifier)
+      .edit(
+        (p) => p.copyWith(panelModules: [for (final e in next) e.toStorage()]),
       );
 }

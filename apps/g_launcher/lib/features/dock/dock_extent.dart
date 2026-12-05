@@ -36,8 +36,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// The dock's measured cross-axis extent in dp, or null before the first
 /// layout. Excludes the gap the shell positions it away from the edge, which
 /// the shell owns and `dockInsets` adds back.
-final dockExtentProvider =
-    NotifierProvider<DockExtentController, double?>(DockExtentController.new);
+final dockExtentProvider = NotifierProvider<DockExtentController, double?>(
+  DockExtentController.new,
+);
 
 class DockExtentController extends Notifier<double?> {
   @override
@@ -81,8 +82,9 @@ class DockExtentController extends Notifier<double?> {
 /// The dock's box on screen, in global coordinates; null while no dock is
 /// shown. Desklets avoid exactly this box rather than a whole strip down one
 /// side (see features/desklets/dock_avoid.dart).
-final dockRectProvider =
-    NotifierProvider<DockRectController, Rect?>(DockRectController.new);
+final dockRectProvider = NotifierProvider<DockRectController, Rect?>(
+  DockRectController.new,
+);
 
 class DockRectController extends Notifier<Rect?> {
   @override
@@ -179,8 +181,11 @@ class _DockExtentProbeState extends ConsumerState<DockExtentProbe> {
 /// A `LayoutBuilder` cannot do this: it reports the constraints going IN, and
 /// the dock's size is decided by its contents, not by what it was offered.
 class _Measure extends SingleChildRenderObjectWidget {
-  const _Measure(
-      {required this.onSize, required this.onRect, required super.child});
+  const _Measure({
+    required this.onSize,
+    required this.onRect,
+    required super.child,
+  });
 
   final ValueChanged<Size> onSize;
   final ValueChanged<Rect> onRect;

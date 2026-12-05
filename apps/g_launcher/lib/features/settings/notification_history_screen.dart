@@ -13,7 +13,8 @@ import '../drawer/app_icon.dart';
 Future<void> openNotificationHistory(BuildContext context) =>
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-          builder: (_) => const NotificationHistoryScreen()),
+        builder: (_) => const NotificationHistoryScreen(),
+      ),
     );
 
 /// The last week of notifications, newest first, kept on the phone.
@@ -71,8 +72,10 @@ class NotificationHistoryScreen extends ConsumerWidget {
                 final title = r.title.isNotEmpty ? r.title : (app?.label ?? '');
                 return _HistoryRow(
                   icon: app == null
-                      ? Icon(Icons.notifications_none,
-                          color: d.colors.textMuted)
+                      ? Icon(
+                          Icons.notifications_none,
+                          color: d.colors.textMuted,
+                        )
                       : AppIcon(entry: app, size: 32, showBadge: false),
                   title: title,
                   text: r.text,
@@ -81,7 +84,9 @@ class NotificationHistoryScreen extends ConsumerWidget {
                       ? null
                       : () {
                           HapticFeedback.selectionClick();
-                          ref.read(launcherHostApiProvider).launchApp(
+                          ref
+                              .read(launcherHostApiProvider)
+                              .launchApp(
                                 app.componentKey,
                                 null,
                                 null,
@@ -171,9 +176,7 @@ class _HistoryRow extends StatelessWidget {
                       text,
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
-                      style: d.text.caption.copyWith(
-                        color: d.colors.textMuted,
-                      ),
+                      style: d.text.caption.copyWith(color: d.colors.textMuted),
                     ),
                   ],
                 ],

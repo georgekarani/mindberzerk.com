@@ -39,7 +39,8 @@ class _Kit {
       shell: t.shell,
       accent: accent,
       onAccent: ThemeData.estimateBrightnessForColor(accent) == Brightness.dark
-          ? Colors.white // theme-exempt: legible ink on the accent
+          ? Colors
+                .white // theme-exempt: legible ink on the accent
           : const Color(0xFF111111), // theme-exempt: legible ink
       font: mono ? t.typography.mono : t.typography.display,
       scale: t.textScale,
@@ -60,35 +61,35 @@ class _Kit {
 
   /// Corner radius of a button.
   double get radius => switch (shell) {
-        ShellKind.gnome => 24,
-        ShellKind.plasma => 5,
-        ShellKind.aqua => 25,
-        ShellKind.tiling => 4,
-        ShellKind.tui => 0,
-      };
+    ShellKind.gnome => 24,
+    ShellKind.plasma => 5,
+    ShellKind.aqua => 25,
+    ShellKind.tiling => 4,
+    ShellKind.tui => 0,
+  };
 
   double get tileRadius => switch (shell) {
-        ShellKind.gnome => 12,
-        ShellKind.plasma => 6,
-        ShellKind.aqua => 18,
-        ShellKind.tiling => 4,
-        ShellKind.tui => 0,
-      };
+    ShellKind.gnome => 12,
+    ShellKind.plasma => 6,
+    ShellKind.aqua => 18,
+    ShellKind.tiling => 4,
+    ShellKind.tui => 0,
+  };
 
   double get sheetRadius => switch (shell) {
-        ShellKind.gnome => 28,
-        ShellKind.plasma => 12,
-        ShellKind.aqua => 34,
-        ShellKind.tiling => 8,
-        ShellKind.tui => 0,
-      };
+    ShellKind.gnome => 28,
+    ShellKind.plasma => 12,
+    ShellKind.aqua => 34,
+    ShellKind.tiling => 8,
+    ShellKind.tui => 0,
+  };
 
   /// An idle control over the photo.
   Color get glass => _breeze
       ? const Color(0xE02A2E32) // theme-exempt: Breeze button face
       : _sharp
-          ? Colors.black.withValues(alpha: 0.45) // theme-exempt: scrim
-          : _ink.withValues(alpha: _aqua ? 0.22 : 0.16);
+      ? Colors.black.withValues(alpha: 0.45) // theme-exempt: scrim
+      : _ink.withValues(alpha: _aqua ? 0.22 : 0.16);
 
   BorderSide get glassBorder => _breeze || _sharp
       ? BorderSide(color: _ink.withValues(alpha: _sharp ? 0.4 : 0.22))
@@ -101,9 +102,9 @@ class _Kit {
 
   /// The ring around the wallpaper in use.
   BorderSide get ring => BorderSide(
-        color: _aqua ? _ink : accent,
-        width: _breeze || _sharp ? 2 : 3,
-      );
+    color: _aqua ? _ink : accent,
+    width: _breeze || _sharp ? 2 : 3,
+  );
 
   TextStyle label(Color color, {double size = 15, FontWeight? weight}) =>
       TextStyle(
@@ -116,7 +117,9 @@ class _Kit {
 
   ShapeBorder shape(double r, [BorderSide side = BorderSide.none]) =>
       RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(r), side: side);
+        borderRadius: BorderRadius.circular(r),
+        side: side,
+      );
 }
 
 /// A 44dp icon button over the photo.
@@ -200,8 +203,10 @@ class _KitButton extends StatelessWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 48),
               child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 10,
+                ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -345,13 +350,13 @@ class _KitTabs extends StatelessWidget {
             child: row,
           )
         : kit._breeze
-            ? DecoratedBox(
-                decoration: BoxDecoration(
-                  border: Border(bottom: BorderSide(color: c.line)),
-                ),
-                child: row,
-              )
-            : row;
+        ? DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: c.line)),
+            ),
+            child: row,
+          )
+        : row;
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -509,23 +514,29 @@ class _WallpaperGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, box) {
-      const gap = 8.0;
-      final cell = _phoneCells(box.maxWidth, gap: gap);
-      final w = cell.w;
-      final h = cell.h;
-      final add = onAdd;
-      return Wrap(
-        spacing: gap,
-        runSpacing: gap,
-        children: [
-          for (var i = 0; i < sources.length; i++)
-            SizedBox(width: w, height: h, child: _tile(context, i, Size(w, h))),
-          if (add != null && !editing)
-            SizedBox(width: w, height: h, child: _addTile(context, add)),
-        ],
-      );
-    });
+    return LayoutBuilder(
+      builder: (context, box) {
+        const gap = 8.0;
+        final cell = _phoneCells(box.maxWidth, gap: gap);
+        final w = cell.w;
+        final h = cell.h;
+        final add = onAdd;
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: [
+            for (var i = 0; i < sources.length; i++)
+              SizedBox(
+                width: w,
+                height: h,
+                child: _tile(context, i, Size(w, h)),
+              ),
+            if (add != null && !editing)
+              SizedBox(width: w, height: h, child: _addTile(context, add)),
+          ],
+        );
+      },
+    );
   }
 
   Widget _addTile(BuildContext context, VoidCallback add) =>
@@ -547,8 +558,8 @@ class _WallpaperGrid extends StatelessWidget {
           _wallpaperImage(src, sourceFor(src)),
           if (isHidden)
             ColoredBox(
-                color: Colors.black
-                    .withValues(alpha: 0.6)), // theme-exempt: dims a photo
+              color: Colors.black.withValues(alpha: 0.6),
+            ), // theme-exempt: dims a photo
           if (editing && reorder != null)
             Positioned(
               left: 0,
@@ -556,10 +567,14 @@ class _WallpaperGrid extends StatelessWidget {
               bottom: 0,
               child: Container(
                 height: 30,
-                color:
-                    Colors.black.withValues(alpha: 0.42), // theme-exempt: scrim
-                child: const Icon(Icons.drag_indicator,
-                    size: 18, color: _Kit._ink),
+                color: Colors.black.withValues(
+                  alpha: 0.42,
+                ), // theme-exempt: scrim
+                child: const Icon(
+                  Icons.drag_indicator,
+                  size: 18,
+                  color: _Kit._ink,
+                ),
               ),
             ),
         ],
@@ -603,10 +618,10 @@ class _WallpaperGrid extends StatelessWidget {
 
     final badgeAction = editing
         ? (remove != null
-            ? () => remove(src)
-            : hide != null
-                ? () => hide(src, !isHidden)
-                : null)
+              ? () => remove(src)
+              : hide != null
+              ? () => hide(src, !isHidden)
+              : null)
         : null;
     final withBadge = badgeAction == null
         ? tile
@@ -629,12 +644,13 @@ class _WallpaperGrid extends StatelessWidget {
                         icon: remove != null
                             ? Icons.close
                             : (isHidden
-                                ? Icons.visibility_outlined
-                                : Icons.visibility_off_outlined),
+                                  ? Icons.visibility_outlined
+                                  : Icons.visibility_off_outlined),
                         label: remove != null
                             ? context.t('desklets.remove')
                             : context.t(
-                                isHidden ? 'wallpaper.show' : 'wallpaper.hide'),
+                                isHidden ? 'wallpaper.show' : 'wallpaper.hide',
+                              ),
                         onTap: badgeAction,
                       ),
                     ),
@@ -751,107 +767,117 @@ class _CollectionsGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = ChromeScope.of(context).colors;
-    return LayoutBuilder(builder: (context, box) {
-      const gap = 10.0;
-      final cols = box.maxWidth >= 600 ? 3 : 2;
-      final w = (box.maxWidth - gap * (cols - 1)) / cols;
-      final radius = kit.tileRadius + 4;
+    return LayoutBuilder(
+      builder: (context, box) {
+        const gap = 10.0;
+        final cols = box.maxWidth >= 600 ? 3 : 2;
+        final w = (box.maxWidth - gap * (cols - 1)) / cols;
+        final radius = kit.tileRadius + 4;
 
-      Widget card({
-        required Widget face,
-        required Widget caption,
-        required VoidCallback onTap,
-        String? semantics,
-      }) =>
-          SizedBox(
-            width: w,
-            child: Semantics(
-              button: true,
-              label: semantics,
-              child: Material(
-                color: c.text.withValues(alpha: 0.06),
-                shape: kit.shape(radius, BorderSide(color: c.line)),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: () {
-                    HapticFeedback.selectionClick();
-                    onTap();
-                  },
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      AspectRatio(aspectRatio: 1, child: face),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
-                        child: caption,
-                      ),
-                    ],
-                  ),
+        Widget card({
+          required Widget face,
+          required Widget caption,
+          required VoidCallback onTap,
+          String? semantics,
+        }) => SizedBox(
+          width: w,
+          child: Semantics(
+            button: true,
+            label: semantics,
+            child: Material(
+              color: c.text.withValues(alpha: 0.06),
+              shape: kit.shape(radius, BorderSide(color: c.line)),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  onTap();
+                },
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AspectRatio(aspectRatio: 1, child: face),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+                      child: caption,
+                    ),
+                  ],
                 ),
               ),
             ),
-          );
+          ),
+        );
 
-      return Wrap(
-        spacing: gap,
-        runSpacing: gap,
-        children: [
-          for (final col in collections)
-            card(
-              semantics: '${col.name}, ${col.paths.length}',
-              onTap: () => onOpen(col.id),
-              face: Stack(
-                fit: StackFit.expand,
-                children: [
-                  _Mosaic(
-                      paths: col.paths, empty: c.surfaceAlt, ink: c.textMuted),
-                  if (rotationSource == RotationSource.collections ||
-                      rotationSource == RotationSource.collection(col.id))
-                    Positioned(
-                      top: 8,
-                      right: 8,
-                      child: Container(
-                        width: 28,
-                        height: 28,
-                        decoration: BoxDecoration(
-                          color: kit.accent,
-                          shape: BoxShape.circle,
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: [
+            for (final col in collections)
+              card(
+                semantics: '${col.name}, ${col.paths.length}',
+                onTap: () => onOpen(col.id),
+                face: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    _Mosaic(
+                      paths: col.paths,
+                      empty: c.surfaceAlt,
+                      ink: c.textMuted,
+                    ),
+                    if (rotationSource == RotationSource.collections ||
+                        rotationSource == RotationSource.collection(col.id))
+                      Positioned(
+                        top: 8,
+                        right: 8,
+                        child: Container(
+                          width: 28,
+                          height: 28,
+                          decoration: BoxDecoration(
+                            color: kit.accent,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.shuffle,
+                            size: 16,
+                            color: kit.onAccent,
+                          ),
                         ),
-                        child:
-                            Icon(Icons.shuffle, size: 16, color: kit.onAccent),
+                      ),
+                  ],
+                ),
+                caption: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Text(col.name, style: kit.label(c.text, size: 14)),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      '${col.paths.length}',
+                      style: kit.label(
+                        c.textMuted,
+                        size: 13,
+                        weight: FontWeight.w500,
                       ),
                     ),
-                ],
+                  ],
+                ),
               ),
-              caption: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Text(col.name, style: kit.label(c.text, size: 14)),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    '${col.paths.length}',
-                    style: kit.label(c.textMuted,
-                        size: 13, weight: FontWeight.w500),
-                  ),
-                ],
+            card(
+              semantics: context.t('settings.newCollection'),
+              onTap: onNew,
+              face: Center(
+                child: Icon(Icons.add, size: 30, color: c.textMuted),
+              ),
+              caption: Text(
+                context.t('settings.newCollection'),
+                style: kit.label(c.textMuted, size: 14),
               ),
             ),
-          card(
-            semantics: context.t('settings.newCollection'),
-            onTap: onNew,
-            face: Center(
-              child: Icon(Icons.add, size: 30, color: c.textMuted),
-            ),
-            caption: Text(
-              context.t('settings.newCollection'),
-              style: kit.label(c.textMuted, size: 14),
-            ),
-          ),
-        ],
-      );
-    });
+          ],
+        );
+      },
+    );
   }
 }
 
@@ -864,12 +890,11 @@ class _Mosaic extends StatelessWidget {
   final Color ink;
 
   Widget _photo(String path) => Image.file(
-        File(path),
-        fit: BoxFit.cover,
-        cacheWidth: 360,
-        errorBuilder: (_, __, ___) =>
-            const _Missing(Icons.broken_image_outlined),
-      );
+    File(path),
+    fit: BoxFit.cover,
+    cacheWidth: 360,
+    errorBuilder: (_, __, ___) => const _Missing(Icons.broken_image_outlined),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -934,8 +959,9 @@ class _LiveGrid extends ConsumerWidget {
         excludeSemantics: true,
         child: DecoratedBox(
           position: DecorationPosition.foreground,
-          decoration:
-              ShapeDecoration(shape: kit.shape(kit.tileRadius, kit.ring)),
+          decoration: ShapeDecoration(
+            shape: kit.shape(kit.tileRadius, kit.ring),
+          ),
           child: Material(
             color: c.surfaceAlt,
             shape: kit.shape(kit.tileRadius),
@@ -994,52 +1020,63 @@ class _LiveGrid extends ConsumerWidget {
       );
     }
 
-    return LayoutBuilder(builder: (context, box) {
-      final cell = _phoneCells(box.maxWidth);
-      SizedBox sized(Widget child) =>
-          SizedBox(width: cell.w, height: cell.h, child: child);
+    return LayoutBuilder(
+      builder: (context, box) {
+        final cell = _phoneCells(box.maxWidth);
+        SizedBox sized(Widget child) =>
+            SizedBox(width: cell.w, height: cell.h, child: child);
 
-      return Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          // ─── HOME, THEN LOCK ────────────────────────────────────────────
-          //
-          // The home video is the live wallpaper itself. A second video for
-          // the lock screen is offered only once one is running, because the
-          // service that plays it is the same one: it switches to the lock
-          // video while the phone is locked.
-          if (active)
-            sized(liveCell(
-              icon: Icons.play_circle_outline,
-              label: context.t('settings.live'),
-              mark: Icons.home_outlined,
-            )),
-          if (active && lockSet)
-            sized(liveCell(
-              icon: Icons.play_circle_outline,
-              label: context.t('wallpaper.lock'),
-              mark: Icons.lock_outline,
-              onTap: () => pickLockMotion(context, ref),
-              onRemove: () => clearLockMotion(ref),
-            )),
-          sized(_AddCell(
-            kit: kit,
-            icon: active ? Icons.swap_horiz : Icons.video_call_outlined,
-            label:
-                context.t(active ? 'settings.replace' : 'settings.addAVideo'),
-            onTap: onPick,
-          )),
-          if (active && !lockSet)
-            sized(_AddCell(
-              kit: kit,
-              icon: Icons.lock_outline,
-              label: context.t('wallpaper.lockVideo'),
-              onTap: () => pickLockMotion(context, ref),
-            )),
-        ],
-      );
-    });
+        return Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            // ─── HOME, THEN LOCK ────────────────────────────────────────────
+            //
+            // The home video is the live wallpaper itself. A second video for
+            // the lock screen is offered only once one is running, because the
+            // service that plays it is the same one: it switches to the lock
+            // video while the phone is locked.
+            if (active)
+              sized(
+                liveCell(
+                  icon: Icons.play_circle_outline,
+                  label: context.t('settings.live'),
+                  mark: Icons.home_outlined,
+                ),
+              ),
+            if (active && lockSet)
+              sized(
+                liveCell(
+                  icon: Icons.play_circle_outline,
+                  label: context.t('wallpaper.lock'),
+                  mark: Icons.lock_outline,
+                  onTap: () => pickLockMotion(context, ref),
+                  onRemove: () => clearLockMotion(ref),
+                ),
+              ),
+            sized(
+              _AddCell(
+                kit: kit,
+                icon: active ? Icons.swap_horiz : Icons.video_call_outlined,
+                label: context.t(
+                  active ? 'settings.replace' : 'settings.addAVideo',
+                ),
+                onTap: onPick,
+              ),
+            ),
+            if (active && !lockSet)
+              sized(
+                _AddCell(
+                  kit: kit,
+                  icon: Icons.lock_outline,
+                  label: context.t('wallpaper.lockVideo'),
+                  onTap: () => pickLockMotion(context, ref),
+                ),
+              ),
+          ],
+        );
+      },
+    );
   }
 }
 
@@ -1063,8 +1100,9 @@ class _WallpaperPreviewPage extends ConsumerStatefulWidget {
 }
 
 class _WallpaperPreviewPageState extends ConsumerState<_WallpaperPreviewPage> {
-  late final PageController _pages =
-      PageController(initialPage: widget.initial);
+  late final PageController _pages = PageController(
+    initialPage: widget.initial,
+  );
   late int _index = widget.initial;
 
   /// 0 home, 1 lock, 2 both. Starts on both when the launcher already owns
@@ -1139,12 +1177,14 @@ class _WallpaperPreviewPageState extends ConsumerState<_WallpaperPreviewPage> {
                                   AnimatedContainer(
                                     duration: const Duration(milliseconds: 180),
                                     margin: const EdgeInsets.symmetric(
-                                        horizontal: 2.5),
+                                      horizontal: 2.5,
+                                    ),
                                     width: i == _index ? 16 : 6,
                                     height: 6,
                                     decoration: BoxDecoration(
                                       color: _Kit._ink.withValues(
-                                          alpha: i == _index ? 1 : 0.5),
+                                        alpha: i == _index ? 1 : 0.5,
+                                      ),
                                       borderRadius: BorderRadius.circular(3),
                                     ),
                                   ),
@@ -1166,11 +1206,13 @@ class _WallpaperPreviewPageState extends ConsumerState<_WallpaperPreviewPage> {
                 child: Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.black
-                        .withValues(alpha: 0.42), // theme-exempt: scrim
+                    color: Colors.black.withValues(
+                      alpha: 0.42,
+                    ), // theme-exempt: scrim
                     borderRadius: BorderRadius.circular(kit.sheetRadius - 4),
-                    border:
-                        Border.all(color: _Kit._ink.withValues(alpha: 0.14)),
+                    border: Border.all(
+                      color: _Kit._ink.withValues(alpha: 0.14),
+                    ),
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,

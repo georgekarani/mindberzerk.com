@@ -394,8 +394,18 @@ class DevicePreview extends StatelessWidget {
         ...top,
         Expanded(
           child: switch (dock) {
-            DockSide.left => Row(children: [strip, Expanded(child: canvas)]),
-            DockSide.right => Row(children: [Expanded(child: canvas), strip]),
+            DockSide.left => Row(
+              children: [
+                strip,
+                Expanded(child: canvas),
+              ],
+            ),
+            DockSide.right => Row(
+              children: [
+                Expanded(child: canvas),
+                strip,
+              ],
+            ),
             DockSide.bottom =>
               // A FLOATING or MAGNIFIED dock sits OVER the canvas with a gap
               // beneath it; a flat one sits under it and takes its own row.
@@ -403,7 +413,12 @@ class DevicePreview extends StatelessWidget {
               // the dock rather than between the dock and the edge, which is
               // the one detail that tells Plank and Latte apart.
               dockStyle == 'flat'
-                  ? Column(children: [Expanded(child: canvas), strip])
+                  ? Column(
+                      children: [
+                        Expanded(child: canvas),
+                        strip,
+                      ],
+                    )
                   : Stack(
                       fit: StackFit.expand,
                       children: [
@@ -470,8 +485,9 @@ class DevicePreview extends StatelessWidget {
         // true at this size, and neither can eat the desktop.
         final base = 10.0 * s;
         final authored = panel?.height;
-        final height =
-            authored == null ? base : base * (authored / 36.0).clamp(0.6, 1.8);
+        final height = authored == null
+            ? base
+            : base * (authored / 36.0).clamp(0.6, 1.8);
 
         final modules = panel?.modules ?? const <PanelModule>[];
         if (modules.isEmpty) {
@@ -492,9 +508,7 @@ class DevicePreview extends StatelessWidget {
           decoration: BoxDecoration(color: palette.bar),
           padding: EdgeInsets.symmetric(horizontal: pad * 1.5, vertical: pad),
           child: Row(
-            children: [
-              for (final m in modules) ..._module(m, unit, s),
-            ],
+            children: [for (final m in modules) ..._module(m, unit, s)],
           ),
         );
       },
@@ -507,16 +521,16 @@ class DevicePreview extends StatelessWidget {
   /// which is the one module whose whole meaning is that it has no size.
   List<Widget> _module(PanelModule m, double unit, double s) {
     Widget block(double w, {Color? c, double? radius}) => Padding(
-          padding: EdgeInsets.only(right: 2.0 * s),
-          child: Container(
-            width: w,
-            height: unit,
-            decoration: BoxDecoration(
-              color: c ?? palette.onDark.withValues(alpha: 0.45),
-              borderRadius: BorderRadius.circular(radius ?? unit * 0.22),
-            ),
-          ),
-        );
+      padding: EdgeInsets.only(right: 2.0 * s),
+      child: Container(
+        width: w,
+        height: unit,
+        decoration: BoxDecoration(
+          color: c ?? palette.onDark.withValues(alpha: 0.45),
+          borderRadius: BorderRadius.circular(radius ?? unit * 0.22),
+        ),
+      ),
+    );
 
     return switch (m) {
       // Pushes everything after it to the far end. See [PanelModule.spacer].
@@ -529,23 +543,17 @@ class DevicePreview extends StatelessWidget {
       PanelModule.activities => [block(unit, c: palette.accent)],
 
       // Running windows as labelled buttons. Wide, and there are several.
-      PanelModule.tasks => [
-          block(unit * 2.4),
-          block(unit * 2.0),
-        ],
+      PanelModule.tasks => [block(unit * 2.4), block(unit * 2.0)],
 
       // Workspace squares: small, equal, and in a run.
       PanelModule.pager => [
-          block(unit * 0.55, radius: 1 * s),
-          block(unit * 0.55, radius: 1 * s),
-          block(unit * 0.55, radius: 1 * s),
-        ],
+        block(unit * 0.55, radius: 1 * s),
+        block(unit * 0.55, radius: 1 * s),
+        block(unit * 0.55, radius: 1 * s),
+      ],
 
       // Status icons: round, and quieter than everything else.
-      PanelModule.tray => [
-          _dotModule(unit, s),
-          _dotModule(unit, s),
-        ],
+      PanelModule.tray => [_dotModule(unit, s), _dotModule(unit, s)],
       PanelModule.clock => [block(unit * 1.8)],
       PanelModule.title => [block(unit * 2.4)],
       PanelModule.workspacesButton => [block(unit * 2.2)],
@@ -573,17 +581,17 @@ class DevicePreview extends StatelessWidget {
   }
 
   Widget _dotModule(double unit, double s) => Padding(
-        padding: EdgeInsets.only(right: 2.0 * s),
-        child: Container(
-          width: unit * 0.6,
-          height: unit * 0.6,
-          margin: EdgeInsets.symmetric(vertical: unit * 0.2),
-          decoration: BoxDecoration(
-            color: palette.onDark.withValues(alpha: 0.55),
-            shape: BoxShape.circle,
-          ),
-        ),
-      );
+    padding: EdgeInsets.only(right: 2.0 * s),
+    child: Container(
+      width: unit * 0.6,
+      height: unit * 0.6,
+      margin: EdgeInsets.symmetric(vertical: unit * 0.2),
+      decoration: BoxDecoration(
+        color: palette.onDark.withValues(alpha: 0.55),
+        shape: BoxShape.circle,
+      ),
+    ),
+  );
 
   /// A tiling desktop: windows filling the canvas with hairline gutters.
   ///
@@ -599,23 +607,23 @@ class DevicePreview extends StatelessWidget {
         final inset = 4.0 * s;
 
         Widget pane(int i) => DecoratedBox(
-              decoration: BoxDecoration(
-                color: palette.onDark.withValues(alpha: 0.07 + i * 0.02),
-                border: Border.all(
-                  color: palette.onDark.withValues(alpha: 0.34),
-                  width: 0.8,
-                ),
-              ),
-              // The focused pane wears the accent on its border, which is the
-              // one piece of colour a tiling desktop has.
-              child: i == 0
-                  ? DecoratedBox(
-                      decoration: BoxDecoration(
-                        border: Border.all(color: palette.accent, width: 1.1),
-                      ),
-                    )
-                  : null,
-            );
+          decoration: BoxDecoration(
+            color: palette.onDark.withValues(alpha: 0.07 + i * 0.02),
+            border: Border.all(
+              color: palette.onDark.withValues(alpha: 0.34),
+              width: 0.8,
+            ),
+          ),
+          // The focused pane wears the accent on its border, which is the
+          // one piece of colour a tiling desktop has.
+          child: i == 0
+              ? DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: Border.all(color: palette.accent, width: 1.1),
+                  ),
+                )
+              : null,
+        );
 
         return Padding(
           padding: EdgeInsets.all(inset),
@@ -733,8 +741,12 @@ class DevicePreview extends StatelessWidget {
   ///
   /// An empty desktop is a real thing and looks like a wallpaper, a bar and a
   /// dock. That is what it draws now.
-  Widget _grid(int across,
-      {required double radius, int? maxDown, bool placeholders = true}) {
+  Widget _grid(
+    int across, {
+    required double radius,
+    int? maxDown,
+    bool placeholders = true,
+  }) {
     return LayoutBuilder(
       builder: (context, constraints) {
         // The width the fixed numbers below were authored against, so at 150dp
@@ -897,8 +909,10 @@ class DevicePreview extends StatelessWidget {
         // because a floor ABOVE what the width can afford is precisely how a
         // clamp turns an unreadable preview into an overflowing one: the old
         // `clamp(3.0, ...)` handed the Row a tile the Row had no room for.
-        final tile = (fromWidth < fromHeight ? fromWidth : fromHeight)
-            .clamp(0.5, double.infinity);
+        final tile = (fromWidth < fromHeight ? fromWidth : fromHeight).clamp(
+          0.5,
+          double.infinity,
+        );
 
         // Below this there is nothing honest left to draw. Rendering nothing is
         // better than rendering a smear, and far better than throwing on a
@@ -976,8 +990,9 @@ class DevicePreview extends StatelessWidget {
                                   height: tile,
                                   child: DecoratedBox(
                                     decoration: BoxDecoration(
-                                      color: palette.onDark
-                                          .withValues(alpha: 0.20),
+                                      color: palette.onDark.withValues(
+                                        alpha: 0.20,
+                                      ),
                                       // The shape setting, drawn, and now
                                       // against the tile's REAL size rather
                                       // than a hardcoded 14 that was only
@@ -1141,9 +1156,7 @@ class _DockStrip extends StatelessWidget {
         final children = <Widget>[];
         if (tiles.isNotEmpty) {
           for (var i = 0; i < tiles.length && i < count + 1; i++) {
-            children.add(
-              _slot(size, margin, i, tiles[i]),
-            );
+            children.add(_slot(size, margin, i, tiles[i]));
           }
         } else {
           final pins = [
@@ -1202,10 +1215,7 @@ class _DockStrip extends StatelessWidget {
 
         if (!floating) return strip;
 
-        return Padding(
-          padding: EdgeInsets.all(pad * 1.6),
-          child: strip,
-        );
+        return Padding(padding: EdgeInsets.all(pad * 1.6), child: strip);
       },
     );
   }

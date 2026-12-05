@@ -38,11 +38,7 @@ final dockRevealedProvider = StateProvider<bool>((ref) => false);
 /// without a vertical pager can use it), and quick settings remains reachable:
 /// bind it to swipeLeft, or via the shade.
 class GestureLayer extends ConsumerStatefulWidget {
-  const GestureLayer({
-    super.key,
-    required this.theme,
-    required this.child,
-  });
+  const GestureLayer({super.key, required this.theme, required this.child});
 
   final EffectiveTheme theme;
   final Widget child;
@@ -237,8 +233,9 @@ class _GestureLayerState extends ConsumerState<GestureLayer> {
             width: 20,
             child: GestureDetector(
               behavior: HitTestBehavior.translucent,
-              onDoubleTap:
-                  editing ? null : () => _fire(Gesture.doubleTapLeftEdge),
+              onDoubleTap: editing
+                  ? null
+                  : () => _fire(Gesture.doubleTapLeftEdge),
             ),
           ),
 

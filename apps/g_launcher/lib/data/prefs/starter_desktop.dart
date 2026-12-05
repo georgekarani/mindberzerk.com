@@ -113,13 +113,14 @@ class StarterDesktop {
     DeskletThemeBlock block, {
     required int cols,
     required int rows,
-  }) =>
-      _fnv([
-        '$cols x $rows',
-        for (final s in block.starter)
-          '${s.kind},${s.page},${s.col},${s.row},${s.spanX},${s.spanY},'
-              '${jsonEncode(s.config)}',
-      ].join(';'));
+  }) => _fnv(
+    [
+      '$cols x $rows',
+      for (final s in block.starter)
+        '${s.kind},${s.page},${s.col},${s.row},${s.spanX},${s.spanY},'
+            '${jsonEncode(s.config)}',
+    ].join(';'),
+  );
 
   /// Where the desklets on this phone are. Order-free, so a re-save that
   /// reorders the list is not mistaken for the user moving something.

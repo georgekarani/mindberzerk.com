@@ -123,12 +123,12 @@ class TermResult {
 
   /// Every text line across every chunk, for the pipe stages.
   List<TermLine> get textLines => <TermLine>[
-        for (final TermChunk c in chunks)
-          if (c is TermTextChunk)
-            ...c.lines
-          else if (c is TermLiveChunk)
-            ...c.lines,
-      ];
+    for (final TermChunk c in chunks)
+      if (c is TermTextChunk)
+        ...c.lines
+      else if (c is TermLiveChunk)
+        ...c.lines,
+  ];
 
   bool get isEmpty => chunks.isEmpty;
 }
@@ -144,8 +144,9 @@ String humanBytes(int bytes) {
     value /= 1024;
     unit++;
   }
-  final String text =
-      value >= 10 ? value.toStringAsFixed(0) : value.toStringAsFixed(1);
+  final String text = value >= 10
+      ? value.toStringAsFixed(0)
+      : value.toStringAsFixed(1);
   return '$text${units[unit]}';
 }
 

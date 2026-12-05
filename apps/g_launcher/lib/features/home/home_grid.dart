@@ -173,8 +173,10 @@ class _HomeGridState extends ConsumerState<HomeGrid>
         // ONE reading, used by the measurement below AND by the GridView's own
         // padding. Two reads of the same provider in one build would be a place
         // for them to disagree about how much room there is.
-        final dockPad =
-            desktopDockInsets(theme, live: ref.watch(dockExtentProvider));
+        final dockPad = desktopDockInsets(
+          theme,
+          live: ref.watch(dockExtentProvider),
+        );
 
         final cols = theme.cols;
         final cellW =
@@ -210,8 +212,10 @@ class _HomeGridState extends ConsumerState<HomeGrid>
         // block is text and shrinking it is a different setting.
         final rows = theme.rows;
         final vertical = pad * 2 + dockPad.vertical + (rows - 1) * _rowGap;
-        final roomPerRow =
-            ((constraints.maxHeight - vertical) / rows).clamp(0.0, 4000.0);
+        final roomPerRow = ((constraints.maxHeight - vertical) / rows).clamp(
+          0.0,
+          4000.0,
+        );
 
         // A phone home: see `IconSizing.phoneInCell`.
         var iconSize = theme.phoneHome
@@ -229,8 +233,10 @@ class _HomeGridState extends ConsumerState<HomeGrid>
           // that an icon stops being recognisable, and a row of 24dp smudges is
           // worse than a grid that admits it cannot fit what the pack asked
           // for.
-          iconSize = (iconSize - (natural - roomPerRow))
-              .clamp(IconSizing.hardMinDp, IconSizing.hardMaxDp);
+          iconSize = (iconSize - (natural - roomPerRow)).clamp(
+            IconSizing.hardMinDp,
+            IconSizing.hardMaxDp,
+          );
         }
 
         // ─── TILED IS A GEOMETRY OVER THE SAME SLOTS ──────────────────
@@ -284,7 +290,10 @@ class _HomeGridState extends ConsumerState<HomeGrid>
                     focused: i == focusAt,
                     title: theme.windowTitles
                         ? _titleOf(
-                            HomeLayout.itemAt(prefs, page, i), byKey, prefs)
+                            HomeLayout.itemAt(prefs, page, i),
+                            byKey,
+                            prefs,
+                          )
                         : null,
                     child: _Slot(
                       theme: theme,
@@ -626,15 +635,9 @@ Widget _framed({
   required bool focused,
   required Widget child,
   String? title,
-}) =>
-    filled
-        ? WindowChrome(
-            theme: theme,
-            focused: focused,
-            title: title,
-            child: child,
-          )
-        : child;
+}) => filled
+    ? WindowChrome(theme: theme, focused: focused, title: title, child: child)
+    : child;
 
 /// What an i3 title bar says over a tile: the app's name, or the folder's.
 String? _titleOf(
@@ -668,13 +671,21 @@ List<Rect> _tile(Rect box, int count) {
     if (left.width >= left.height) {
       final w = left.width / 2;
       out.add(Rect.fromLTWH(left.left, left.top, w, left.height));
-      left =
-          Rect.fromLTWH(left.left + w, left.top, left.width - w, left.height);
+      left = Rect.fromLTWH(
+        left.left + w,
+        left.top,
+        left.width - w,
+        left.height,
+      );
     } else {
       final h = left.height / 2;
       out.add(Rect.fromLTWH(left.left, left.top, left.width, h));
-      left =
-          Rect.fromLTWH(left.left, left.top + h, left.width, left.height - h);
+      left = Rect.fromLTWH(
+        left.left,
+        left.top + h,
+        left.width,
+        left.height - h,
+      );
     }
   }
 
@@ -729,9 +740,10 @@ class _Slot extends ConsumerWidget {
       //
       // Itself is still refused. A tile dropped on the slot it came from is a
       // cancel, not a move onto itself.
-      onWillAcceptWithDetails: (d) => !(d.data.from == DragOrigin.grid &&
-          d.data.page == page &&
-          d.data.index == index),
+      onWillAcceptWithDetails: (d) =>
+          !(d.data.from == DragOrigin.grid &&
+              d.data.page == page &&
+              d.data.index == index),
       onAcceptWithDetails: (d) {
         if (layoutLockRefuses(context)) return;
         _onDrop(ref, d.data);
@@ -780,12 +792,7 @@ class _Slot extends ConsumerWidget {
   /// together.
   Widget _wobble(Widget child) {
     // Always mounted, still when not editing: see [_Removable].
-    return Jiggle.wrap(
-      clock: jiggle,
-      seed: index,
-      on: editing,
-      child: child,
-    );
+    return Jiggle.wrap(clock: jiggle, seed: index, on: editing, child: child);
   }
 
   Widget _content(BuildContext context, WidgetRef ref) {
@@ -806,11 +813,13 @@ class _Slot extends ConsumerWidget {
           // in the launcher.
           onRemove: () => ref
               .read(prefsProvider(theme.spec.id).notifier)
-              .edit((p) => HomeLayout.dissolve(
-                    p,
-                    it.folderId!,
-                    capacity: theme.rows * theme.cols,
-                  )),
+              .edit(
+                (p) => HomeLayout.dissolve(
+                  p,
+                  it.folderId!,
+                  capacity: theme.rows * theme.cols,
+                ),
+              ),
           child: _Draggable(
             page: page,
             index: index,
@@ -838,8 +847,9 @@ class _Slot extends ConsumerWidget {
       // the moment it should.
       final key = it.componentKey;
       final pending = ref.watch(pendingAppsProvider);
-      final missing =
-          (key == null || !pending.hasValue) ? null : pending.requireValue[key];
+      final missing = (key == null || !pending.hasValue)
+          ? null
+          : pending.requireValue[key];
       if (missing == null) return const SizedBox.expand();
 
       return _wobble(
@@ -857,11 +867,7 @@ class _Slot extends ConsumerWidget {
                 .read(prefsProvider(theme.spec.id).notifier)
                 .edit((p) => HomeLayout.removeFromHome(p, page, index));
           },
-          child: _MissingCell(
-            theme: theme,
-            app: missing,
-            iconSize: iconSize,
-          ),
+          child: _MissingCell(theme: theme, app: missing, iconSize: iconSize),
         ),
       );
     }
@@ -928,8 +934,9 @@ class _Slot extends ConsumerWidget {
     if (drag.from != DragOrigin.grid) {
       // A DOCK folder coming home: the folder keeps its id, its name and its
       // members, and swaps its dock entry for a grid slot.
-      if (drag case FolderDrag(:final folderId)
-          when drag.from == DragOrigin.dock) {
+      if (drag case FolderDrag(
+        :final folderId,
+      ) when drag.from == DragOrigin.dock) {
         notifier.edit(
           (p) => HomeLayout.placeFolderAt(
             p,
@@ -1035,8 +1042,12 @@ class _Draggable extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return LongPressDraggable<DrawerDrag>(
-      data:
-          FolderDrag(folderId, from: DragOrigin.grid, page: page, index: index),
+      data: FolderDrag(
+        folderId,
+        from: DragOrigin.grid,
+        page: page,
+        index: index,
+      ),
       // The dragged icon must FOLLOW the finger, not sit under it. dragAnchor
       // defaults leave the icon offset from your thumb and it feels wrong.
       feedback: Transform.scale(
@@ -1277,8 +1288,10 @@ class _FolderCell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final members =
-        folder.members.map((k) => byKey[k]).whereType<AppEntry>().toList();
+    final members = folder.members
+        .map((k) => byKey[k])
+        .whereType<AppEntry>()
+        .toList();
 
     return GestureDetector(
       // ─── THE SAME OVERLAY THE DRAWER OPENS ──────────────────────────
@@ -1308,7 +1321,8 @@ class _FolderCell extends ConsumerWidget {
                 ? BoxDecoration(
                     gradient: LiquidGlass.fill(dark: theme.glassDark),
                     borderRadius: BorderRadius.circular(
-                        iconSize * theme.icons.cornerRadius),
+                      iconSize * theme.icons.cornerRadius,
+                    ),
                   )
                 : BoxDecoration(
                     color: theme.palette.onDark.withValues(alpha: 0.15),
@@ -1318,13 +1332,15 @@ class _FolderCell extends ConsumerWidget {
                     // desktop where the icon shape setting visibly did not
                     // apply.
                     borderRadius: BorderRadius.circular(
-                        iconSize * theme.icons.cornerRadius),
+                      iconSize * theme.icons.cornerRadius,
+                    ),
                   ),
             // Edge and rim over the content, so they take no layout.
             foregroundDecoration: theme.folderGlass
                 ? BoxDecoration(
                     borderRadius: BorderRadius.circular(
-                        iconSize * theme.icons.cornerRadius),
+                      iconSize * theme.icons.cornerRadius,
+                    ),
                     border: Border.all(color: LiquidGlass.edge),
                     gradient: LiquidGlass.rim(BorderRadius.zero).gradient,
                   )
@@ -1371,9 +1387,7 @@ class _FolderPreview extends StatelessWidget {
     return Wrap(
       spacing: _gap,
       runSpacing: _gap,
-      children: [
-        for (final m in shown) AppIcon(entry: m, size: mini),
-      ],
+      children: [for (final m in shown) AppIcon(entry: m, size: mini)],
     );
   }
 }
@@ -1439,7 +1453,10 @@ class _MissingCell extends ConsumerWidget {
           // The real label, faded. A placeholder that said "Missing" would make
           // every gap look identical and tell the user nothing about which app
           // they are being offered.
-          Opacity(opacity: 0.6, child: _Label(theme: theme, text: app.label)),
+          Opacity(
+            opacity: 0.6,
+            child: _Label(theme: theme, text: app.label),
+          ),
         ],
       ),
     );

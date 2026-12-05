@@ -20,10 +20,10 @@ class Bang {
       template.replaceAll('%s', Uri.encodeQueryComponent(terms));
 
   Map<String, dynamic> toJson() => {
-        'key': key,
-        'label': label,
-        'template': template,
-      };
+    'key': key,
+    'label': label,
+    'template': template,
+  };
 
   /// Null for an entry that fails [BangRules], so a hand-edited or corrupt
   /// backup cannot smuggle in a bang the editor would have refused.
@@ -130,8 +130,11 @@ abstract final class Bangs {
     Bang('play', 'Play Store', 'market://search?q=%s&c=apps'),
     Bang('maps', 'Maps', 'geo:0,0?q=%s'),
     Bang('x', 'X', 'https://x.com/search?q=%s'),
-    Bang('tr', 'Google Translate',
-        'https://translate.google.com/?sl=auto&text=%s'),
+    Bang(
+      'tr',
+      'Google Translate',
+      'https://translate.google.com/?sl=auto&text=%s',
+    ),
   ];
 
   /// `!key terms` or `terms !key`, the two orders DuckDuckGo accepts.

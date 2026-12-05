@@ -78,8 +78,8 @@ class ThemeSpec {
     // So the resolution moves to [source], one line down. Dropping `const`
     // from this constructor would also have worked and is the worse trade: it
     // is the single most-constructed object in the theme layer.
-  })  : _chromeFamily = chromeFamily,
-        _source = source;
+  }) : _chromeFamily = chromeFamily,
+       _source = source;
 
   final String id;
   final String name;
@@ -440,69 +440,69 @@ class ThemeSpec {
   /// Same theme, told where it came from. Used by the loader immediately after
   /// [fromJson], which cannot know.
   ThemeSpec withSource(ThemeSource source) => ThemeSpec(
-        id: id,
-        name: name,
-        version: version,
-        shell: shell,
-        tier: tier,
-        palette: palette,
-        paletteLight: paletteLight,
-        typography: typography,
-        layout: layout,
-        icons: icons,
-        // CARRIED, for the reason every field below is: a field missing here
-        // is dropped from every CDN pack and kept on every bundled one.
-        iconLooks: iconLooks,
-        wallpapers: wallpapers,
-        wallpapersLight: wallpapersLight,
-        screenshots: screenshots,
-        wallpaperMeta: wallpaperMeta,
-        fonts: fonts,
-        minAppVersion: minAppVersion,
-        // The PRIVATE override, not the resolved getter. Passing
-        // `chromeFamily` would bake the shell default into the field, so a
-        // theme that named no family would come out the other side asserting
-        // one — and a later change to `defaultForShell` would then be ignored
-        // for every theme that had been through here.
-        chromeFamily: _chromeFamily,
-        settingsLook: settingsLook,
-        logo: logo,
-        boot: boot,
-        splash: splash,
-        // ─── DROPPED FOR THE WHOLE LIFE OF THIS METHOD ──────────────────
-        //
-        // Exactly the omission the `categories` note below warns about, and it
-        // went unnoticed for exactly the reason that note gives: `withSource`
-        // only runs for INSTALLED packs, so every bundled distro kept its
-        // terminal block and every CDN one silently lost it. A downloaded Kali
-        // fell back to the generic sixteen ANSI colours and the default prompt
-        // while the bundled terminal looked right, which reads as the CDN
-        // pack having been authored without one.
-        terminal: terminal,
-        desklets: desklets,
-        home: home,
-        gestures: gestures,
-        // CARRIED. `withSource` reconstructs the whole spec, so a field added
-        // to the constructor and forgotten here is silently dropped the moment
-        // the loader stamps a pack's source onto it, which is every CDN distro
-        // and none of the bundled ones. That asymmetry is why the omission
-        // would survive testing on the emulator.
-        categories: categories,
-        categoryFallback: categoryFallback,
-        // CARRIED, for the reason the note above gives. An accent list dropped
-        // here would leave every CDN distro with no picker and every bundled
-        // one with a working one, which is the exact asymmetry that hid the
-        // `terminal` omission for the whole life of this method.
-        accents: accents,
-        // CARRIED, with the accents, for the same reason.
-        accentFromWallpaper: accentFromWallpaper,
-        wallpaperFollowsPages: wallpaperFollowsPages,
-        // CARRIED, for the reason every field in this call is.
-        accentGradient: accentGradient,
-        layouts: layouts,
-        surfaces: surfaces,
-        source: source,
-      );
+    id: id,
+    name: name,
+    version: version,
+    shell: shell,
+    tier: tier,
+    palette: palette,
+    paletteLight: paletteLight,
+    typography: typography,
+    layout: layout,
+    icons: icons,
+    // CARRIED, for the reason every field below is: a field missing here
+    // is dropped from every CDN pack and kept on every bundled one.
+    iconLooks: iconLooks,
+    wallpapers: wallpapers,
+    wallpapersLight: wallpapersLight,
+    screenshots: screenshots,
+    wallpaperMeta: wallpaperMeta,
+    fonts: fonts,
+    minAppVersion: minAppVersion,
+    // The PRIVATE override, not the resolved getter. Passing
+    // `chromeFamily` would bake the shell default into the field, so a
+    // theme that named no family would come out the other side asserting
+    // one — and a later change to `defaultForShell` would then be ignored
+    // for every theme that had been through here.
+    chromeFamily: _chromeFamily,
+    settingsLook: settingsLook,
+    logo: logo,
+    boot: boot,
+    splash: splash,
+    // ─── DROPPED FOR THE WHOLE LIFE OF THIS METHOD ──────────────────
+    //
+    // Exactly the omission the `categories` note below warns about, and it
+    // went unnoticed for exactly the reason that note gives: `withSource`
+    // only runs for INSTALLED packs, so every bundled distro kept its
+    // terminal block and every CDN one silently lost it. A downloaded Kali
+    // fell back to the generic sixteen ANSI colours and the default prompt
+    // while the bundled terminal looked right, which reads as the CDN
+    // pack having been authored without one.
+    terminal: terminal,
+    desklets: desklets,
+    home: home,
+    gestures: gestures,
+    // CARRIED. `withSource` reconstructs the whole spec, so a field added
+    // to the constructor and forgotten here is silently dropped the moment
+    // the loader stamps a pack's source onto it, which is every CDN distro
+    // and none of the bundled ones. That asymmetry is why the omission
+    // would survive testing on the emulator.
+    categories: categories,
+    categoryFallback: categoryFallback,
+    // CARRIED, for the reason the note above gives. An accent list dropped
+    // here would leave every CDN distro with no picker and every bundled
+    // one with a working one, which is the exact asymmetry that hid the
+    // `terminal` omission for the whole life of this method.
+    accents: accents,
+    // CARRIED, with the accents, for the same reason.
+    accentFromWallpaper: accentFromWallpaper,
+    wallpaperFollowsPages: wallpaperFollowsPages,
+    // CARRIED, for the reason every field in this call is.
+    accentGradient: accentGradient,
+    layouts: layouts,
+    surfaces: surfaces,
+    source: source,
+  );
 
   /// The layout to actually resolve against: the named preset, else this
   /// distro's own.
@@ -566,20 +566,21 @@ class ThemeSpec {
 
   /// An `icons` block as the native style it describes.
   static api.IconStyle _iconStyle(Map<String, dynamic> icons) => api.IconStyle(
-        treatment: _treatment(icons['treatment'] as String?),
-        cornerRadius: (icons['cornerRadius'] as num?)?.toDouble() ?? 0.22,
-        foregroundScale: (icons['foregroundScale'] as num?)?.toDouble() ?? 1.0,
-        backgroundColor:
-            parseColor(icons['backgroundColor'] as String?)?.toARGB32(),
-        monochromeTint:
-            parseColor(icons['monochromeTint'] as String?)?.toARGB32(),
-        heroPack: icons['heroPack'] as String?,
-        backgroundGradientEnd:
-            parseColor(icons['backgroundGradientEnd'] as String?)?.toARGB32(),
-        gradientAngle: (icons['gradientAngle'] as num?)?.toDouble(),
-        brandPack: icons['brandPack'] as String?,
-        brandTreatment: icons['brandTreatment'] as String?,
-      );
+    treatment: _treatment(icons['treatment'] as String?),
+    cornerRadius: (icons['cornerRadius'] as num?)?.toDouble() ?? 0.22,
+    foregroundScale: (icons['foregroundScale'] as num?)?.toDouble() ?? 1.0,
+    backgroundColor: parseColor(
+      icons['backgroundColor'] as String?,
+    )?.toARGB32(),
+    monochromeTint: parseColor(icons['monochromeTint'] as String?)?.toARGB32(),
+    heroPack: icons['heroPack'] as String?,
+    backgroundGradientEnd: parseColor(
+      icons['backgroundGradientEnd'] as String?,
+    )?.toARGB32(),
+    gradientAngle: (icons['gradientAngle'] as num?)?.toDouble(),
+    brandPack: icons['brandPack'] as String?,
+    brandTreatment: icons['brandTreatment'] as String?,
+  );
 
   /// The icon style for [lookId], or the base [icons] when the id names no
   /// look this theme has. See [iconLooks].
@@ -648,9 +649,7 @@ class ThemeSpec {
           .toList(),
       minAppVersion: (json['minAppVersion'] as num?)?.toInt() ?? 0,
       logo: ThemeLogo.fromJson(json['logo']),
-      boot: BootSpec.fromJson(
-        (json['boot'] as Map?)?.cast<String, dynamic>(),
-      ),
+      boot: BootSpec.fromJson((json['boot'] as Map?)?.cast<String, dynamic>()),
       splash: SplashSpec.fromJson(
         (json['splash'] as Map?)?.cast<String, dynamic>(),
       ),
@@ -660,9 +659,7 @@ class ThemeSpec {
       desklets: DeskletThemeBlock.fromJson(
         (json['desklets'] as Map?)?.cast<String, dynamic>(),
       ),
-      home: HomeBlock.fromJson(
-        (json['home'] as Map?)?.cast<String, dynamic>(),
-      ),
+      home: HomeBlock.fromJson((json['home'] as Map?)?.cast<String, dynamic>()),
       // String entries only; anything else is dropped rather than fatal. The
       // action ids are NOT validated here (see the field doc): bindingFor
       // screens them beside the enum, so this stays a dumb carrier.
@@ -707,10 +704,12 @@ class ThemeSpec {
       // life of the app so that one getter could re-parse it on every frame.
       layouts: ((json['layouts'] as List?) ?? const [])
           .whereType<Map>()
-          .map((e) => ThemeLayoutPreset.fromJson(
-                e.cast<String, dynamic>(),
-                _rawLayout(json),
-              ))
+          .map(
+            (e) => ThemeLayoutPreset.fromJson(
+              e.cast<String, dynamic>(),
+              _rawLayout(json),
+            ),
+          )
           .whereType<ThemeLayoutPreset>()
           .toList(),
     );
@@ -978,11 +977,7 @@ class ThemeAccent {
 }
 
 class ThemeCategory {
-  const ThemeCategory({
-    required this.name,
-    this.feeds = const [],
-    this.glyph,
-  });
+  const ThemeCategory({required this.name, this.feeds = const [], this.glyph});
 
   /// The label, and the folder id. Shown in the rail and on the folder tile.
   final String name;
@@ -1061,12 +1056,12 @@ enum ShellKind {
   aqua;
 
   static ShellKind parse(String? raw) => switch (raw) {
-        'plasma' => ShellKind.plasma,
-        'tiling' => ShellKind.tiling,
-        'tui' => ShellKind.tui,
-        'aqua' => ShellKind.aqua,
-        _ => ShellKind.gnome,
-      };
+    'plasma' => ShellKind.plasma,
+    'tiling' => ShellKind.tiling,
+    'tui' => ShellKind.tui,
+    'aqua' => ShellKind.aqua,
+    _ => ShellKind.gnome,
+  };
 }
 
 /// The design language the launcher's OWN surfaces are dressed in — the
@@ -1154,15 +1149,15 @@ enum ChromeFamily {
   /// theme this build doesn't recognise degrades to the shell default rather
   /// than throwing, same contract as [ShellKind.parse] and the icon treatment.
   static ChromeFamily? parse(String? raw) => switch (raw) {
-        'adwaita' => ChromeFamily.adwaita,
-        'breeze' => ChromeFamily.breeze,
-        'xfce' => ChromeFamily.xfce,
-        'wm' => ChromeFamily.wm,
-        'aqua' => ChromeFamily.aqua,
-        'pocket' => ChromeFamily.pocket,
-        'generic' => ChromeFamily.generic,
-        _ => null,
-      };
+    'adwaita' => ChromeFamily.adwaita,
+    'breeze' => ChromeFamily.breeze,
+    'xfce' => ChromeFamily.xfce,
+    'wm' => ChromeFamily.wm,
+    'aqua' => ChromeFamily.aqua,
+    'pocket' => ChromeFamily.pocket,
+    'generic' => ChromeFamily.generic,
+    _ => null,
+  };
 
   /// The family a shell defaults to when a theme names none. This IS the
   /// "default map for the bundled themes"; it collapses to a shell rule because
@@ -1180,12 +1175,12 @@ enum ChromeFamily {
   /// Exhaustive over [ShellKind] with no default arm, so adding a shell (Aqua)
   /// is a compile error here until its family is chosen deliberately.
   static ChromeFamily defaultForShell(ShellKind shell) => switch (shell) {
-        ShellKind.gnome => ChromeFamily.adwaita,
-        ShellKind.plasma => ChromeFamily.breeze,
-        ShellKind.tiling => ChromeFamily.generic,
-        ShellKind.tui => ChromeFamily.generic,
-        ShellKind.aqua => ChromeFamily.aqua,
-      };
+    ShellKind.gnome => ChromeFamily.adwaita,
+    ShellKind.plasma => ChromeFamily.breeze,
+    ShellKind.tiling => ChromeFamily.generic,
+    ShellKind.tui => ChromeFamily.generic,
+    ShellKind.aqua => ChromeFamily.aqua,
+  };
 }
 
 class ThemePalette {
@@ -1206,14 +1201,13 @@ class ThemePalette {
   final Color onDark;
 
   static ThemePalette fromJson(Map<String, dynamic> j) => ThemePalette(
-        bgTop: parseColor(j['bgTop'] as String?) ?? const Color(0xFF2C0A22),
-        bgBottom:
-            parseColor(j['bgBottom'] as String?) ?? const Color(0xFF220817),
-        bar: parseColor(j['bar'] as String?) ?? const Color(0xFF1A171B),
-        dock: parseColor(j['dock'] as String?) ?? const Color(0xBD201B21),
-        accent: parseColor(j['accent'] as String?) ?? const Color(0xFFE95420),
-        onDark: parseColor(j['onDark'] as String?) ?? const Color(0xFFFFFFFF),
-      );
+    bgTop: parseColor(j['bgTop'] as String?) ?? const Color(0xFF2C0A22),
+    bgBottom: parseColor(j['bgBottom'] as String?) ?? const Color(0xFF220817),
+    bar: parseColor(j['bar'] as String?) ?? const Color(0xFF1A171B),
+    dock: parseColor(j['dock'] as String?) ?? const Color(0xBD201B21),
+    accent: parseColor(j['accent'] as String?) ?? const Color(0xFFE95420),
+    onDark: parseColor(j['onDark'] as String?) ?? const Color(0xFFFFFFFF),
+  );
 
   /// This palette with a different accent.
   ///
@@ -1222,13 +1216,13 @@ class ThemePalette {
   /// parameters invite a caller to rewrite a distro's background from a widget,
   /// and the accent is the only one of the six a user is ever allowed to move.
   ThemePalette withAccent(Color accent) => ThemePalette(
-        bgTop: bgTop,
-        bgBottom: bgBottom,
-        bar: bar,
-        dock: dock,
-        accent: accent,
-        onDark: onDark,
-      );
+    bgTop: bgTop,
+    bgBottom: bgBottom,
+    bar: bar,
+    dock: dock,
+    accent: accent,
+    onDark: onDark,
+  );
 
   /// Value equality, added with the light variant.
   ///
@@ -1257,9 +1251,9 @@ class ThemeTypography {
   final String? mono;
 
   static ThemeTypography fromJson(Map<String, dynamic> j) => ThemeTypography(
-        display: j['display'] as String?,
-        mono: j['mono'] as String?,
-      );
+    display: j['display'] as String?,
+    mono: j['mono'] as String?,
+  );
 }
 
 /// One font family a theme ships.
@@ -1288,12 +1282,12 @@ class ThemeFont {
   bool get isUsable => family.isNotEmpty && files.isNotEmpty;
 
   static ThemeFont fromJson(Map<String, dynamic> j) => ThemeFont(
-        family: (j['family'] as String?) ?? '',
-        files: ((j['files'] as List?) ?? const [])
-            .map((e) => e.toString())
-            .where((e) => e.isNotEmpty)
-            .toList(),
-      );
+    family: (j['family'] as String?) ?? '',
+    files: ((j['files'] as List?) ?? const [])
+        .map((e) => e.toString())
+        .where((e) => e.isNotEmpty)
+        .toList(),
+  );
 
   @override
   bool operator ==(Object other) =>
@@ -1323,11 +1317,7 @@ class ThemeFont {
 /// apps, it magnifies on Aqua, it has its own capacity rules; folding it in
 /// here would mean one type doing two unrelated jobs.
 class PanelSpec {
-  const PanelSpec({
-    required this.side,
-    required this.items,
-    this.height,
-  });
+  const PanelSpec({required this.side, required this.items, this.height});
 
   final TopBarSide side;
 
@@ -1530,10 +1520,10 @@ enum AppsSurface {
   workspace;
 
   static AppsSurface? parse(String? raw) => switch (raw) {
-        'overlay' => AppsSurface.overlay,
-        'workspace' => AppsSurface.workspace,
-        _ => null,
-      };
+    'overlay' => AppsSurface.overlay,
+    'workspace' => AppsSurface.workspace,
+    _ => null,
+  };
 }
 
 enum WorkspaceAxis {
@@ -2177,9 +2167,8 @@ class ThemeLayout {
     return [
       PanelSpec(
         side: TopBarSide.parse(j['topBarSide'] as String?),
-        items: const [
-              PanelItem(PanelModule.activities),
-            ] +
+        items:
+            const [PanelItem(PanelModule.activities)] +
             (j['topBarStats'] as bool? ?? false
                 ? const [
                     PanelItem(PanelModule.spacer),
@@ -2554,31 +2543,31 @@ enum PanelModule {
   clock;
 
   static PanelModule? parse(String raw) => switch (raw) {
-        'activities' => PanelModule.activities,
-        'network' => PanelModule.network,
-        'memory' => PanelModule.memory,
-        'storage' => PanelModule.storage,
-        'spacer' => PanelModule.spacer,
-        'kickoff' => PanelModule.kickoff,
-        'tasks' => PanelModule.tasks,
-        'pager' => PanelModule.pager,
-        'tray' => PanelModule.tray,
-        'clock' => PanelModule.clock,
-        'battery' => PanelModule.battery,
-        'wifi' => PanelModule.wifi,
-        'volume' => PanelModule.volume,
-        'title' => PanelModule.title,
-        'workspacesButton' => PanelModule.workspacesButton,
-        'appsButton' => PanelModule.appsButton,
-        'tiling' => PanelModule.tiling,
-        // The one prefixed form. Anything after the colon is the package and
-        // is read by [PanelItem]; this only answers what KIND it is.
-        _ when raw.startsWith('app:') => PanelModule.app,
-        // An unknown module from a newer catalogue is DROPPED, not fatal. A
-        // panel missing one readout is a panel; a theme that fails to parse is
-        // a black screen.
-        _ => null,
-      };
+    'activities' => PanelModule.activities,
+    'network' => PanelModule.network,
+    'memory' => PanelModule.memory,
+    'storage' => PanelModule.storage,
+    'spacer' => PanelModule.spacer,
+    'kickoff' => PanelModule.kickoff,
+    'tasks' => PanelModule.tasks,
+    'pager' => PanelModule.pager,
+    'tray' => PanelModule.tray,
+    'clock' => PanelModule.clock,
+    'battery' => PanelModule.battery,
+    'wifi' => PanelModule.wifi,
+    'volume' => PanelModule.volume,
+    'title' => PanelModule.title,
+    'workspacesButton' => PanelModule.workspacesButton,
+    'appsButton' => PanelModule.appsButton,
+    'tiling' => PanelModule.tiling,
+    // The one prefixed form. Anything after the colon is the package and
+    // is read by [PanelItem]; this only answers what KIND it is.
+    _ when raw.startsWith('app:') => PanelModule.app,
+    // An unknown module from a newer catalogue is DROPPED, not fatal. A
+    // panel missing one readout is a panel; a theme that fails to parse is
+    // a black screen.
+    _ => null,
+  };
 }
 
 enum TopBarSide {
@@ -2595,11 +2584,11 @@ enum TopBarSide {
   bool get isVertical => this == TopBarSide.left || this == TopBarSide.right;
 
   static TopBarSide parse(String? raw) => switch (raw) {
-        'bottom' => TopBarSide.bottom,
-        'left' => TopBarSide.left,
-        'right' => TopBarSide.right,
-        _ => TopBarSide.top,
-      };
+    'bottom' => TopBarSide.bottom,
+    'left' => TopBarSide.left,
+    'right' => TopBarSide.right,
+    _ => TopBarSide.top,
+  };
 }
 
 /// Accepts "#RRGGBB" and "#AARRGGBB". Null-in, null-out — a null colour is

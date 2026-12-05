@@ -53,13 +53,13 @@ class RicePayload {
   String? get iconPack => look['iconPackId'] as String?;
 
   Map<String, dynamic> toJson() => {
-        'v': 1,
-        'distro': distroId,
-        'name': distroName,
-        'apps': includesApps,
-        'look': look,
-        'layout': layout,
-      };
+    'v': 1,
+    'distro': distroId,
+    'name': distroName,
+    'apps': includesApps,
+    'look': look,
+    'layout': layout,
+  };
 
   static RicePayload? fromJson(Map<String, dynamic> j) {
     if (j['v'] != 1) return null;
@@ -240,8 +240,9 @@ abstract final class RiceCode {
     try {
       var b64 = m.group(1)!;
       b64 = b64.padRight((b64.length + 3) ~/ 4 * 4, '=');
-      final json =
-          utf8.decode(GZipDecoder().decodeBytes(base64Url.decode(b64)));
+      final json = utf8.decode(
+        GZipDecoder().decodeBytes(base64Url.decode(b64)),
+      );
       final j = jsonDecode(json);
       return j is Map<String, dynamic> ? RicePayload.fromJson(j) : null;
     } catch (_) {

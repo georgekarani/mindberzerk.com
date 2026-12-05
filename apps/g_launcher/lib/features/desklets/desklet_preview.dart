@@ -114,7 +114,8 @@ class DeskletPreview extends StatelessWidget {
             // span, and never narrower than the swatch. FittedBox measures
             // unbounded, so a card needs this before its rows can lay out;
             // it then scales down into the swatch like every other kind.
-            final tile = MediaQuery.sizeOf(context).width /
+            final tile =
+                MediaQuery.sizeOf(context).width /
                 _fineColumns *
                 kind.defaultSpanX;
             final width = box.maxWidth.isFinite && box.maxWidth > tile

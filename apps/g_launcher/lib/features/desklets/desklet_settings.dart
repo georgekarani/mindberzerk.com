@@ -78,16 +78,13 @@ Color? deskletBackgroundColour(
   String? id, {
   required Color accent,
   Color? wallpaper,
-}) =>
-    switch (id) {
-      'accent' => accent,
-      'dark' =>
-        const Color(0xFF0E0E12), // theme-exempt: a colour the person chose
-      'light' =>
-        const Color(0xFFFFFFFF), // theme-exempt: a colour the person chose
-      'wallpaper' => wallpaper ?? accent,
-      _ => null,
-    };
+}) => switch (id) {
+  'accent' => accent,
+  'dark' => const Color(0xFF0E0E12), // theme-exempt: a colour the person chose
+  'light' => const Color(0xFFFFFFFF), // theme-exempt: a colour the person chose
+  'wallpaper' => wallpaper ?? accent,
+  _ => null,
+};
 
 /// `#RRGGBB` for [c], the form [parseColor] reads back.
 String _hexOf(Color c) =>
@@ -145,9 +142,9 @@ class _Body extends ConsumerWidget {
       HapticFeedback.selectionClick();
       // configure MERGES, so writing corners cannot drop the accent, and a key
       // written by a newer build survives being edited here.
-      ref.read(prefsProvider(theme.spec.id).notifier).edit(
-            (p) => DeskletLayout.configure(p, deskletId, patch),
-          );
+      ref
+          .read(prefsProvider(theme.spec.id).notifier)
+          .edit((p) => DeskletLayout.configure(p, deskletId, patch));
     }
 
     // A hosted third-party widget draws its own contents and colours. Its
@@ -156,7 +153,7 @@ class _Body extends ConsumerWidget {
     final hosted = desklet.kind == 'appwidget';
     final bare =
         theme.spec.desklets.skinFor(theme.shell, desklet.kind).surface ==
-            DeskletSurface.bare;
+        DeskletSurface.bare;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -174,21 +171,21 @@ class _Body extends ConsumerWidget {
             labels: [for (final c in _cornerChoices) context.t(c.labelKey)],
             // A hosted widget untouched keeps the app's own corners, which
             // is Square here; a drawn card's default is the distro's rounding.
-            selected:
-                _nearestCorner(config['radius'], fallback: hosted ? 0 : 10),
+            selected: _nearestCorner(
+              config['radius'],
+              fallback: hosted ? 0 : 10,
+            ),
             onPick: (i) => write({'radius': _cornerChoices[i].radius}),
           ),
           _Label(text: context.t('desklets.contentSize')),
           _Choices(
-            labels: [
-              for (final v in _scaleChoices) '${(v * 100).round()}%',
-            ],
+            labels: [for (final v in _scaleChoices) '${(v * 100).round()}%'],
             selected: _nearestScale(config['scale']),
             // 100% clears the key, so the widget follows any future default
             // rather than holding a value nobody chose.
-            onPick: (i) => write(
-              {'scale': _scaleChoices[i] == 1.0 ? null : _scaleChoices[i]},
-            ),
+            onPick: (i) => write({
+              'scale': _scaleChoices[i] == 1.0 ? null : _scaleChoices[i],
+            }),
           ),
           _Label(text: context.t('desklets.background')),
           _Choices(
@@ -290,7 +287,8 @@ DeskletSkin skinOverridesFor(
   final bgId = c['bgColor'] is String ? c['bgColor'] as String : null;
   final bg = deskletBackgroundColour(
     bgId,
-    accent: (c['accentHex'] is String
+    accent:
+        (c['accentHex'] is String
             ? parseColor(c['accentHex'] as String)
             : null) ??
         accent,
@@ -331,8 +329,9 @@ List<Widget> _clockRows(
       // Picking the distro's own default clears the key, so the clock keeps
       // following the distro if its default ever changes.
       onPick: (i) => write({
-        'face':
-            ClockFace.values[i].id == skinFace ? null : ClockFace.values[i].id,
+        'face': ClockFace.values[i].id == skinFace
+            ? null
+            : ClockFace.values[i].id,
       }),
     ),
   ];
@@ -439,8 +438,10 @@ class _WrapChoices extends StatelessWidget {
                 // and in a Wrap that is the whole row.
                 child: Container(
                   constraints: const BoxConstraints(minHeight: 44),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
                   decoration: BoxDecoration(
                     color: i == selected ? c.accent : Colors.transparent,
                     border: Border.all(
@@ -564,12 +565,12 @@ class _FillSwatches extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = ChromeScope.of(context).colors;
     String labelOf(String? id) => switch (id) {
-          'accent' => context.t('settings.accent'),
-          'dark' => context.t('settings.dark'),
-          'light' => context.t('settings.light'),
-          'wallpaper' => context.t('settings.wallpaperAccent'),
-          _ => context.t('settings.distro'),
-        };
+      'accent' => context.t('settings.accent'),
+      'dark' => context.t('settings.dark'),
+      'light' => context.t('settings.light'),
+      'wallpaper' => context.t('settings.wallpaperAccent'),
+      _ => context.t('settings.distro'),
+    };
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 18),
@@ -586,32 +587,38 @@ class _FillSwatches extends StatelessWidget {
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: () => onPick(id),
-                  child: Builder(builder: (context) {
-                    final colour = deskletBackgroundColour(
-                          id,
-                          accent: accent,
-                          wallpaper: wallpaper,
-                        ) ??
-                        distro;
-                    return Container(
-                      width: 30,
-                      height: 30,
-                      decoration: BoxDecoration(
-                        color: colour,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: id == selected ? c.text : c.line,
-                          width: id == selected ? 2.5 : 1,
+                  child: Builder(
+                    builder: (context) {
+                      final colour =
+                          deskletBackgroundColour(
+                            id,
+                            accent: accent,
+                            wallpaper: wallpaper,
+                          ) ??
+                          distro;
+                      return Container(
+                        width: 30,
+                        height: 30,
+                        decoration: BoxDecoration(
+                          color: colour,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: id == selected ? c.text : c.line,
+                            width: id == selected ? 2.5 : 1,
+                          ),
                         ),
-                      ),
-                      child: switch (id) {
-                        null =>
-                          Icon(Icons.auto_awesome, size: 14, color: c.onAccent),
-                        'wallpaper' => WallpaperAccentMark(colour: colour),
-                        _ => null,
-                      },
-                    );
-                  }),
+                        child: switch (id) {
+                          null => Icon(
+                            Icons.auto_awesome,
+                            size: 14,
+                            color: c.onAccent,
+                          ),
+                          'wallpaper' => WallpaperAccentMark(colour: colour),
+                          _ => null,
+                        },
+                      );
+                    },
+                  ),
                 ),
               ),
         ],

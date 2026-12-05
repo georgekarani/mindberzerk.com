@@ -124,15 +124,18 @@ class _HiddenFolderOverlayState extends ConsumerState<_HiddenFolderOverlay> {
   @override
   Widget build(BuildContext context) {
     final theme = widget.theme;
-    final hidden = ref.watch(globalPrefsProvider).asData?.value.hiddenApps ??
+    final hidden =
+        ref.watch(globalPrefsProvider).asData?.value.hiddenApps ??
         const <String>{};
-    final apps = [
-      for (final a
-          in ref.watch(appListProvider).asData?.value ?? const <AppEntry>[])
-        if (hidden.contains(a.componentKey)) a,
-    ]..sort(
-        (a, b) => SearchText.fold(a.label).compareTo(SearchText.fold(b.label)),
-      );
+    final apps =
+        [
+          for (final a
+              in ref.watch(appListProvider).asData?.value ?? const <AppEntry>[])
+            if (hidden.contains(a.componentKey)) a,
+        ]..sort(
+          (a, b) =>
+              SearchText.fold(a.label).compareTo(SearchText.fold(b.label)),
+        );
 
     // Everything unhidden from inside: nothing left to guard, so close.
     if (apps.isEmpty && ref.watch(appListProvider).hasValue) {
@@ -188,8 +191,9 @@ class _HiddenFolderOverlayState extends ConsumerState<_HiddenFolderOverlay> {
                           Text(
                             context.t('hidden.relocks'),
                             textAlign: TextAlign.center,
-                            style: chrome.text.caption
-                                .copyWith(color: c.textFaint),
+                            style: chrome.text.caption.copyWith(
+                              color: c.textFaint,
+                            ),
                           ),
                         ],
                       ),
@@ -267,8 +271,9 @@ class _HiddenFolderOverlayState extends ConsumerState<_HiddenFolderOverlay> {
                 FitLabel(
                   entry.label,
                   maxLines: 2,
-                  style:
-                      chrome.text.caption.copyWith(color: chrome.colors.text),
+                  style: chrome.text.caption.copyWith(
+                    color: chrome.colors.text,
+                  ),
                 ),
               ],
             ),

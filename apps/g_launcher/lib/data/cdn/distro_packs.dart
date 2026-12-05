@@ -143,15 +143,14 @@ class DistroPackState {
     String? label,
     int? done,
     int? total,
-  }) =>
-      DistroPackState(
-        themeId: themeId ?? this.themeId,
-        phase: phase ?? this.phase,
-        themeReady: themeReady ?? this.themeReady,
-        label: label ?? this.label,
-        done: done ?? this.done,
-        total: total ?? this.total,
-      );
+  }) => DistroPackState(
+    themeId: themeId ?? this.themeId,
+    phase: phase ?? this.phase,
+    themeReady: themeReady ?? this.themeReady,
+    label: label ?? this.label,
+    done: done ?? this.done,
+    total: total ?? this.total,
+  );
 }
 
 class DistroPacks extends Notifier<DistroPackState> {
@@ -195,7 +194,8 @@ class DistroPacks extends Notifier<DistroPackState> {
     }
 
     publish(
-        DistroPackState(themeId: themeId, phase: DistroPackPhase.refreshing));
+      DistroPackState(themeId: themeId, phase: DistroPackPhase.refreshing),
+    );
 
     final actions = ref.read(packActionsProvider);
 
@@ -268,11 +268,13 @@ class DistroPacks extends Notifier<DistroPackState> {
     try {
       packs = await ref.read(catalogueProvider.future);
     } catch (_) {
-      publish(DistroPackState(
-        themeId: themeId,
-        phase: DistroPackPhase.done,
-        themeReady: true,
-      ));
+      publish(
+        DistroPackState(
+          themeId: themeId,
+          phase: DistroPackPhase.done,
+          themeReady: true,
+        ),
+      );
       return;
     }
 
@@ -295,31 +297,37 @@ class DistroPacks extends Notifier<DistroPackState> {
     }
 
     if (todo.isEmpty) {
-      publish(DistroPackState(
-        themeId: themeId,
-        phase: DistroPackPhase.done,
-        themeReady: true,
-      ));
+      publish(
+        DistroPackState(
+          themeId: themeId,
+          phase: DistroPackPhase.done,
+          themeReady: true,
+        ),
+      );
       return;
     }
 
-    publish(DistroPackState(
-      themeId: themeId,
-      phase: DistroPackPhase.installing,
-      total: todo.length,
-      label: todo.first.title.isEmpty ? todo.first.packId : todo.first.title,
-    ));
+    publish(
+      DistroPackState(
+        themeId: themeId,
+        phase: DistroPackPhase.installing,
+        total: todo.length,
+        label: todo.first.title.isEmpty ? todo.first.packId : todo.first.title,
+      ),
+    );
 
     var done = 0;
     for (final p in todo) {
-      publish(DistroPackState(
-        themeId: themeId,
-        phase: DistroPackPhase.installing,
-        themeReady: done > 0 || p.packId != themeId,
-        label: p.title.isEmpty ? p.packId : p.title,
-        done: done,
-        total: todo.length,
-      ));
+      publish(
+        DistroPackState(
+          themeId: themeId,
+          phase: DistroPackPhase.installing,
+          themeReady: done > 0 || p.packId != themeId,
+          label: p.title.isEmpty ? p.packId : p.title,
+          done: done,
+          total: todo.length,
+        ),
+      );
 
       try {
         // SEQUENTIAL, deliberately. Each install verifies signatures and writes
@@ -334,23 +342,27 @@ class DistroPacks extends Notifier<DistroPackState> {
       done++;
       // The theme pack is always first in `wanted`, so anything after it having
       // started means the gate can open.
-      publish(DistroPackState(
-        themeId: themeId,
-        phase: DistroPackPhase.installing,
-        themeReady: p.packId == themeId || done > 0,
-        label: p.title.isEmpty ? p.packId : p.title,
-        done: done,
-        total: todo.length,
-      ));
+      publish(
+        DistroPackState(
+          themeId: themeId,
+          phase: DistroPackPhase.installing,
+          themeReady: p.packId == themeId || done > 0,
+          label: p.title.isEmpty ? p.packId : p.title,
+          done: done,
+          total: todo.length,
+        ),
+      );
     }
 
-    publish(DistroPackState(
-      themeId: themeId,
-      phase: DistroPackPhase.done,
-      themeReady: true,
-      done: done,
-      total: todo.length,
-    ));
+    publish(
+      DistroPackState(
+        themeId: themeId,
+        phase: DistroPackPhase.done,
+        themeReady: true,
+        done: done,
+        total: todo.length,
+      ),
+    );
   }
 
   /// The spec for [themeId], if it is the one currently resolved.
@@ -375,8 +387,9 @@ class DistroPacks extends Notifier<DistroPackState> {
   }
 }
 
-final distroPacksProvider =
-    NotifierProvider<DistroPacks, DistroPackState>(DistroPacks.new);
+final distroPacksProvider = NotifierProvider<DistroPacks, DistroPackState>(
+  DistroPacks.new,
+);
 
 /// Which of a distro's packs a sweep is allowed to fetch.
 ///

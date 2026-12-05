@@ -79,20 +79,14 @@ void openTerminal(
 }) {
   Navigator.of(context).push(
     MaterialPageRoute<void>(
-      builder: (_) => TerminalScreen(
-        theme: theme,
-        initialCommand: initialCommand,
-      ),
+      builder: (_) =>
+          TerminalScreen(theme: theme, initialCommand: initialCommand),
     ),
   );
 }
 
 class TerminalScreen extends ConsumerStatefulWidget {
-  const TerminalScreen({
-    super.key,
-    required this.theme,
-    this.initialCommand,
-  });
+  const TerminalScreen({super.key, required this.theme, this.initialCommand});
 
   final EffectiveTheme theme;
 
@@ -109,11 +103,13 @@ class TerminalScreen extends ConsumerStatefulWidget {
 }
 
 class _TerminalScreenState extends ConsumerState<TerminalScreen> {
-  late final TerminalSpec _spec = widget.theme.spec.terminal ??
+  late final TerminalSpec _spec =
+      widget.theme.spec.terminal ??
       TerminalSpec.defaultForShell(widget.theme.spec.shell);
 
-  late final TerminalBuffer _buffer =
-      TerminalBuffer(maxLines: _spec.scrollbackLines);
+  late final TerminalBuffer _buffer = TerminalBuffer(
+    maxLines: _spec.scrollbackLines,
+  );
 
   late final AnsiParser _parser = AnsiParser(onBell: _bell);
 
@@ -419,7 +415,7 @@ class _TerminalScreenState extends ConsumerState<TerminalScreen> {
     'su -',
     'su root',
     'bash',
-    'zsh'
+    'zsh',
   };
 
   /// The session commands that change or report who you are.
@@ -435,8 +431,10 @@ class _TerminalScreenState extends ConsumerState<TerminalScreen> {
         if (who.isEmpty || who == 'root') {
           _becomeRoot();
         } else {
-          _fail('su: user $who does not exist or the user entry does not '
-              'contain all the required fields');
+          _fail(
+            'su: user $who does not exist or the user entry does not '
+            'contain all the required fields',
+          );
         }
         return true;
       case 'exit' || 'logout':
@@ -583,8 +581,11 @@ class _TerminalScreenState extends ConsumerState<TerminalScreen> {
     return k is String ? k : null;
   }
 
-  void _perform(CommandAction action, String? spawnKind,
-      {required String name}) {
+  void _perform(
+    CommandAction action,
+    String? spawnKind, {
+    required String name,
+  }) {
     _exitCode = 0;
 
     // ─── THE GATE, AND WHERE IT IS ────────────────────────────────────────
@@ -616,9 +617,9 @@ class _TerminalScreenState extends ConsumerState<TerminalScreen> {
 
       case CommandAction.openThemes:
         HapticFeedback.selectionClick();
-        Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => const ThemesScreen()),
-        );
+        Navigator.of(
+          context,
+        ).push(MaterialPageRoute<void>(builder: (_) => const ThemesScreen()));
 
       case CommandAction.clearPane:
         // On the pane this removes desklets. Here it clears scrollback, which
@@ -630,16 +631,18 @@ class _TerminalScreenState extends ConsumerState<TerminalScreen> {
         // PRINTED, not shown as a message. The TUI shell uses a toast because
         // it has nowhere to put a wall of text; this has scrollback. Same
         // command, different surface, and the surface is the reason.
-        _writeLines(helpOutput([
-          for (final c in TerminalRegistry.all)
-            if (c.appearsOn(CommandSurface.terminal))
-              (
-                category: c.category.label,
-                name: c.name,
-                description: c.description,
-                locked: c.tier == CommandTier.pro,
-              ),
-        ]));
+        _writeLines(
+          helpOutput([
+            for (final c in TerminalRegistry.all)
+              if (c.appearsOn(CommandSurface.terminal))
+                (
+                  category: c.category.label,
+                  name: c.name,
+                  description: c.description,
+                  locked: c.tier == CommandTier.pro,
+                ),
+          ]),
+        );
         if (_spec.aliases.isNotEmpty) {
           _write('');
           _write('\x1b[90m${widget.theme.spec.name.toUpperCase()}\x1b[0m');
@@ -736,8 +739,9 @@ class _TerminalScreenState extends ConsumerState<TerminalScreen> {
       if (mounted) setState(() {});
       return;
     }
-    final m =
-        RegExp(r'''^([\w.-]+)=(?:'([^']*)'|"([^"]*)"|(.*))$''').firstMatch(a);
+    final m = RegExp(
+      r'''^([\w.-]+)=(?:'([^']*)'|"([^"]*)"|(.*))$''',
+    ).firstMatch(a);
     if (m == null) {
       final v = _userAliases[a];
       if (v == null) {
@@ -837,8 +841,9 @@ class _TerminalScreenState extends ConsumerState<TerminalScreen> {
           _fail('E: package went away');
           break;
         }
-        final status =
-            await ref.read(appListProvider.notifier).uninstall(entry);
+        final status = await ref
+            .read(appListProvider.notifier)
+            .uninstall(entry);
         if (!UninstallStatus.succeeded(status)) {
           _fail('E: Android refused to remove ${entry.label} ($status)');
         }
@@ -902,21 +907,26 @@ class _TerminalScreenState extends ConsumerState<TerminalScreen> {
           await current(),
           message: msg.isEmpty ? 'snapshot' : msg,
         );
-        _write(snap == null
-            ? 'nothing to commit, layout clean'
-            : '[\x1b[33m${snap.id}\x1b[0m] ${snap.message}  '
-                '\x1b[90m${LayoutSnapshots.summary(snap.data)}\x1b[0m');
+        _write(
+          snap == null
+              ? 'nothing to commit, layout clean'
+              : '[\x1b[33m${snap.id}\x1b[0m] ${snap.message}  '
+                    '\x1b[90m${LayoutSnapshots.summary(snap.data)}\x1b[0m',
+        );
 
       case 'log':
         final list = await LayoutSnapshots.load(store, themeId);
         if (list.isEmpty) {
           _write(
-              '\x1b[90mno snapshots yet. try: layout commit -m "clean dock"\x1b[0m');
+            '\x1b[90mno snapshots yet. try: layout commit -m "clean dock"\x1b[0m',
+          );
           break;
         }
         for (final s in list) {
-          _write('\x1b[33m${s.id}\x1b[0m  \x1b[90m${stamp(s.at)}\x1b[0m  '
-              '${s.auto ? '\x1b[90m(auto)\x1b[0m ' : ''}${s.message}');
+          _write(
+            '\x1b[33m${s.id}\x1b[0m  \x1b[90m${stamp(s.at)}\x1b[0m  '
+            '${s.auto ? '\x1b[90m(auto)\x1b[0m ' : ''}${s.message}',
+          );
         }
 
       case 'checkout' || 'restore' || 'reset':
@@ -930,8 +940,9 @@ class _TerminalScreenState extends ConsumerState<TerminalScreen> {
 
       case 'undo':
         final list = await LayoutSnapshots.load(store, themeId);
-        final now =
-            LayoutSnapshots.idFor(LayoutSnapshots.extract(await current()));
+        final now = LayoutSnapshots.idFor(
+          LayoutSnapshots.extract(await current()),
+        );
         final target = list.where((s) => s.id != now).firstOrNull;
         if (target == null) {
           _fail('layout: nothing to undo');
@@ -947,9 +958,12 @@ class _TerminalScreenState extends ConsumerState<TerminalScreen> {
           break;
         }
         _write(
-            '\x1b[90m${target.id}\x1b[0m  ${LayoutSnapshots.summary(target.data)}');
-        _write('\x1b[90mnow\x1b[0m      '
-            '${LayoutSnapshots.summary(LayoutSnapshots.extract(await current()))}');
+          '\x1b[90m${target.id}\x1b[0m  ${LayoutSnapshots.summary(target.data)}',
+        );
+        _write(
+          '\x1b[90mnow\x1b[0m      '
+          '${LayoutSnapshots.summary(LayoutSnapshots.extract(await current()))}',
+        );
 
       case 'rm' || 'drop':
         final list = await LayoutSnapshots.load(store, themeId);
@@ -963,14 +977,18 @@ class _TerminalScreenState extends ConsumerState<TerminalScreen> {
 
       case 'status':
         final list = await LayoutSnapshots.load(store, themeId);
-        final now =
-            LayoutSnapshots.idFor(LayoutSnapshots.extract(await current()));
+        final now = LayoutSnapshots.idFor(
+          LayoutSnapshots.extract(await current()),
+        );
         _write('On distro ${widget.theme.spec.name}');
-        _write(list.isNotEmpty && list.first.id == now
-            ? 'nothing to commit, layout clean'
-            : '\x1b[31mlayout changed since the last snapshot\x1b[0m');
         _write(
-            '\x1b[90m${LayoutSnapshots.summary(LayoutSnapshots.extract(await current()))}\x1b[0m');
+          list.isNotEmpty && list.first.id == now
+              ? 'nothing to commit, layout clean'
+              : '\x1b[31mlayout changed since the last snapshot\x1b[0m',
+        );
+        _write(
+          '\x1b[90m${LayoutSnapshots.summary(LayoutSnapshots.extract(await current()))}\x1b[0m',
+        );
 
       default:
         _writeLines(const [
@@ -995,16 +1013,16 @@ class _TerminalScreenState extends ConsumerState<TerminalScreen> {
   }
 
   TerminalFacts _facts() => TerminalFacts(
-        stats: ref.read(systemStatsProvider).asData?.value,
-        apps: ref.read(shellAppsProvider(widget.theme)),
-        // The unfiltered list, for `ls -a`. Empty while the app list is still
-        // loading, and `_ls` falls back to the visible one rather than
-        // reporting nothing.
-        allApps: ref.read(appListProvider).asData?.value ?? const [],
-        spec: widget.theme.spec,
-        now: ref.read(clockProvider).asData?.value ?? DateTime.now(),
-        deviceModel: ref.read(deviceInfoProvider).asData?.value.deviceModel,
-      );
+    stats: ref.read(systemStatsProvider).asData?.value,
+    apps: ref.read(shellAppsProvider(widget.theme)),
+    // The unfiltered list, for `ls -a`. Empty while the app list is still
+    // loading, and `_ls` falls back to the visible one rather than
+    // reporting nothing.
+    allApps: ref.read(appListProvider).asData?.value ?? const [],
+    spec: widget.theme.spec,
+    now: ref.read(clockProvider).asData?.value ?? DateTime.now(),
+    deviceModel: ref.read(deviceInfoProvider).asData?.value.deviceModel,
+  );
 
   // ── remote ─────────────────────────────────────────────────────────────────
 
@@ -1037,8 +1055,10 @@ class _TerminalScreenState extends ConsumerState<TerminalScreen> {
     final hosts = await _hosts();
     if (!mounted) return;
     if (hosts.isEmpty) {
-      _write('\x1b[90mNo saved hosts. Try: host add <alias> <user@host>'
-          '\x1b[0m');
+      _write(
+        '\x1b[90mNo saved hosts. Try: host add <alias> <user@host>'
+        '\x1b[0m',
+      );
       return;
     }
 
@@ -1055,8 +1075,10 @@ class _TerminalScreenState extends ConsumerState<TerminalScreen> {
   }
 
   Future<void> _runHostCommand(String args) async {
-    final parts =
-        args.split(RegExp(r'\s+')).where((s) => s.isNotEmpty).toList();
+    final parts = args
+        .split(RegExp(r'\s+'))
+        .where((s) => s.isNotEmpty)
+        .toList();
     if (parts.isEmpty) {
       _fail('host: usage: host <add|rm|forget> <alias> [user@host[:port]]');
       setState(() {});
@@ -1071,8 +1093,10 @@ class _TerminalScreenState extends ConsumerState<TerminalScreen> {
         if (parts.length < 3) {
           _fail('host add: usage: host add <alias> <user@host[:port]>');
         } else if (!SshHost.isValidAlias(alias)) {
-          _fail('host add: "$alias" is not a usable alias. Lowercase, '
-              'starting with a letter.');
+          _fail(
+            'host add: "$alias" is not a usable alias. Lowercase, '
+            'starting with a letter.',
+          );
         } else if (TerminalRegistry.command(alias) != null) {
           // An alias that shadows a command would resolve to the command and
           // silently never connect.
@@ -1086,8 +1110,10 @@ class _TerminalScreenState extends ConsumerState<TerminalScreen> {
           } else {
             await _hosts();
             await ref.read(sshHostsProvider.notifier).save(parsed);
-            _write('\x1b[32madded\x1b[0m ${parsed.alias} '
-                '${parsed.target}');
+            _write(
+              '\x1b[32madded\x1b[0m ${parsed.alias} '
+              '${parsed.target}',
+            );
           }
         }
 
@@ -1110,8 +1136,10 @@ class _TerminalScreenState extends ConsumerState<TerminalScreen> {
               .read(knownHostsProvider.notifier)
               .forget(host.host, host.port);
           forgot
-              ? _write('\x1b[33mforgot the saved key for\x1b[0m '
-                  '${host.host}:${host.port}')
+              ? _write(
+                  '\x1b[33mforgot the saved key for\x1b[0m '
+                  '${host.host}:${host.port}',
+                )
               : _write('\x1b[90mno saved key for ${host.host}\x1b[0m');
         }
 
@@ -1141,8 +1169,10 @@ class _TerminalScreenState extends ConsumerState<TerminalScreen> {
       // billing this market uses, and the entitlement arrives on its own
       // stream. Saying it is done here would be a lie that resolves itself
       // eventually, which is the worst kind.
-      _write('\x1b[90mPurchase started. The unlock arrives when Play '
-          'confirms it.\x1b[0m');
+      _write(
+        '\x1b[90mPurchase started. The unlock arrives when Play '
+        'confirms it.\x1b[0m',
+      );
     }
     _showKeyboard();
     setState(() {});
@@ -1151,8 +1181,10 @@ class _TerminalScreenState extends ConsumerState<TerminalScreen> {
   // ── keys ───────────────────────────────────────────────────────────────────
 
   Future<void> _runKeyCommand(String args) async {
-    final parts =
-        args.split(RegExp(r'\s+')).where((s) => s.isNotEmpty).toList();
+    final parts = args
+        .split(RegExp(r'\s+'))
+        .where((s) => s.isNotEmpty)
+        .toList();
     final sub = parts.isEmpty ? 'ls' : parts.first.toLowerCase();
     final name = parts.length > 1 ? parts[1] : '';
 
@@ -1223,8 +1255,10 @@ class _TerminalScreenState extends ConsumerState<TerminalScreen> {
           _fail('key rm: no key called "$name".');
         } else {
           _write('\x1b[33mdestroyed\x1b[0m $name');
-          _write('\x1b[90mRemove its line from authorized_keys on any server '
-              'that had it.\x1b[0m');
+          _write(
+            '\x1b[90mRemove its line from authorized_keys on any server '
+            'that had it.\x1b[0m',
+          );
         }
 
       default:
@@ -1250,10 +1284,12 @@ class _TerminalScreenState extends ConsumerState<TerminalScreen> {
     _write('');
     // The claim is stated only when it is true. A key that landed in software,
     // on an emulator or an odd ROM, must not be described as hardware-backed.
-    _write(info.hardwareBacked
-        ? '\x1b[32mheld in hardware\x1b[0m'
-            '${info.strongBoxBacked ? ' (StrongBox)' : ''}'
-        : '\x1b[33mheld in software on this device\x1b[0m');
+    _write(
+      info.hardwareBacked
+          ? '\x1b[32mheld in hardware\x1b[0m'
+                '${info.strongBoxBacked ? ' (StrongBox)' : ''}'
+          : '\x1b[33mheld in software on this device\x1b[0m',
+    );
   }
 
   Future<void> _runSsh(String args) async {
@@ -1293,8 +1329,10 @@ class _TerminalScreenState extends ConsumerState<TerminalScreen> {
     if (saved != null) {
       final access = ref.read(hostAccessProvider(saved.alias));
       if (access == HostAccess.needsPro) {
-        _fail('ssh: ${saved.alias} is beyond the free limit of '
-            '$kFreeHostLimit host. Terminal Pro connects to all of them.');
+        _fail(
+          'ssh: ${saved.alias} is beyond the free limit of '
+          '$kFreeHostLimit host. Terminal Pro connects to all of them.',
+        );
         setState(() {});
         return;
       }
@@ -1328,8 +1366,12 @@ class _TerminalScreenState extends ConsumerState<TerminalScreen> {
       onPhase: (phase) {
         if (mounted) setState(() {});
       },
-      onPassword: (h) => askSshPassword(context, h, _spec.palette,
-          fontFamily: widget.theme.typography.mono),
+      onPassword: (h) => askSshPassword(
+        context,
+        h,
+        _spec.palette,
+        fontFamily: widget.theme.typography.mono,
+      ),
       onHostKey: (h, type, fp, verdict) => confirmSshHostKey(
         context,
         h,
@@ -1646,10 +1688,12 @@ class _TerminalScreenState extends ConsumerState<TerminalScreen> {
                     textScaler: MediaQuery.textScalerOf(context),
                   )..layout();
 
-                  final charWidth =
-                      probe.width <= 0 ? 8.0 : probe.width / sample;
-                  final lineHeight =
-                      probe.height <= 0 ? 18.0 : probe.height * 1.45;
+                  final charWidth = probe.width <= 0
+                      ? 8.0
+                      : probe.width / sample;
+                  final lineHeight = probe.height <= 0
+                      ? 18.0
+                      : probe.height * 1.45;
 
                   final columns = ((constraints.maxWidth - 28) / charWidth)
                       .floor()
@@ -1831,8 +1875,8 @@ class _PromptRow extends StatelessWidget {
   }
 
   TextSpan _rich(AnsiLine line) => TextSpan(
-        children: [for (final s in line.spans) ansiTextSpan(s, palette)],
-      );
+    children: [for (final s in line.spans) ansiTextSpan(s, palette)],
+  );
 
   @override
   Widget build(BuildContext context) {

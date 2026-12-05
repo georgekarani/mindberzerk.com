@@ -36,8 +36,9 @@ class NewAppsNotifier extends AsyncNotifier<Map<String, int>> {
     Map<String, int>? stored;
     if (raw != null) {
       try {
-        stored = (jsonDecode(raw) as Map<String, dynamic>)
-            .map((k, v) => MapEntry(k, (v as num).toInt()));
+        stored = (jsonDecode(raw) as Map<String, dynamic>).map(
+          (k, v) => MapEntry(k, (v as num).toInt()),
+        );
       } catch (_) {
         stored = null;
       }
@@ -51,9 +52,7 @@ class NewAppsNotifier extends AsyncNotifier<Map<String, int>> {
     final seedAt = stored == null ? 0 : DateTime.now().millisecondsSinceEpoch;
     final base = stored ?? const <String, int>{};
 
-    final next = <String, int>{
-      for (final k in live) k: base[k] ?? seedAt,
-    };
+    final next = <String, int>{for (final k in live) k: base[k] ?? seedAt};
 
     // Written only when the set actually changed, so unrelated rebuilds stay
     // off storage.
@@ -68,8 +67,8 @@ class NewAppsNotifier extends AsyncNotifier<Map<String, int>> {
 
 final newAppsFirstSeenProvider =
     AsyncNotifierProvider<NewAppsNotifier, Map<String, int>>(
-  NewAppsNotifier.new,
-);
+      NewAppsNotifier.new,
+    );
 
 /// How long an app stays "new" if it is never opened.
 const kNewAppWindow = Duration(days: 3);

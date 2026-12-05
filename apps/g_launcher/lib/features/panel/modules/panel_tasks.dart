@@ -91,8 +91,11 @@ class PanelTaskStrip extends ConsumerWidget {
         HapticFeedback.mediumImpact();
         final key = (d.data as AppDrag).componentKey;
         ref.read(prefsProvider(theme.spec.id).notifier).edit((p) {
-          final pinned =
-              HomeLayout.pinToDock(p, key, capacity: PanelTaskStrip.capacity);
+          final pinned = HomeLayout.pinToDock(
+            p,
+            key,
+            capacity: PanelTaskStrip.capacity,
+          );
           final at = HomeLayout.slotOf(pinned, key);
           // One arrangement across both surfaces: an app that arrives here
           // leaves the desktop, or the drag reads as having failed.
@@ -132,32 +135,32 @@ class PanelTaskStrip extends ConsumerWidget {
     double icon,
   ) {
     Widget button(String k) => _TaskReorderTarget(
-          componentKey: k,
-          taskKeys: taskKeys,
-          theme: theme,
-          vertical: vertical,
-          child: _TaskButton(
-            vertical: vertical,
-            icon: icon,
-            entry: byKey[k]!,
-            onTap: () {
-              ref.read(appListProvider.notifier).launch(byKey[k]!);
-              ref.read(usageProvider.notifier).record(k);
-            },
-          ),
-        );
+      componentKey: k,
+      taskKeys: taskKeys,
+      theme: theme,
+      vertical: vertical,
+      child: _TaskButton(
+        vertical: vertical,
+        icon: icon,
+        entry: byKey[k]!,
+        onTap: () {
+          ref.read(appListProvider.notifier).launch(byKey[k]!);
+          ref.read(usageProvider.notifier).record(k);
+        },
+      ),
+    );
 
     ListView list(Widget Function(int i, String k) wrap) => ListView(
-          scrollDirection: vertical ? Axis.vertical : Axis.horizontal,
-          // Hugs its icons, so a bar can place it without a flex: inside an
-          // Expanded it still fills, inside a capped box it is exactly as wide
-          // as its apps. A handful of icons makes the cost of shrink-wrapping
-          // negligible.
-          shrinkWrap: true,
-          children: [
-            for (var i = 0; i < taskKeys.length; i++) wrap(i, taskKeys[i]),
-          ],
-        );
+      scrollDirection: vertical ? Axis.vertical : Axis.horizontal,
+      // Hugs its icons, so a bar can place it without a flex: inside an
+      // Expanded it still fills, inside a capped box it is exactly as wide
+      // as its apps. A handful of icons makes the cost of shrink-wrapping
+      // negligible.
+      shrinkWrap: true,
+      children: [
+        for (var i = 0; i < taskKeys.length; i++) wrap(i, taskKeys[i]),
+      ],
+    );
 
     // ─── THE SAME MOTION EVERY DOCK GETS ──────────────────────────────
     //
@@ -178,31 +181,29 @@ class PanelTaskStrip extends ConsumerWidget {
       // is well under a dock slot, and borrowing the dock's spread would make
       // the motion reach half the panel.
       spread: (icon + panelIconGap) * 2,
-      builder: (context, focus) => list(
-        (i, k) {
-          // The strip scrolls, so this is a position in the LIST's space and
-          // the tracker sits inside the viewport with it. A tracker outside
-          // would report viewport coordinates while the slots had moved.
-          final centre = (icon + panelIconGap) / 2 + i * (icon + panelIconGap);
+      builder: (context, focus) => list((i, k) {
+        // The strip scrolls, so this is a position in the LIST's space and
+        // the tracker sits inside the viewport with it. A tracker outside
+        // would report viewport coordinates while the slots had moved.
+        final centre = (icon + panelIconGap) / 2 + i * (icon + panelIconGap);
 
-          // Hover outside, press inside, the same nesting the docks use: press
-          // moves a slot relative to wherever hover has put it.
-          return DockSlotMotion(
-            mode: hover,
+        // Hover outside, press inside, the same nesting the docks use: press
+        // moves a slot relative to wherever hover has put it.
+        return DockSlotMotion(
+          mode: hover,
+          focus: focus,
+          centre: centre,
+          slotSize: icon,
+          vertical: vertical,
+          child: DockPressMotion(
+            mode: press,
             focus: focus,
             centre: centre,
-            slotSize: icon,
             vertical: vertical,
-            child: DockPressMotion(
-              mode: press,
-              focus: focus,
-              centre: centre,
-              vertical: vertical,
-              child: button(k),
-            ),
-          );
-        },
-      ),
+            child: button(k),
+          ),
+        );
+      }),
     );
   }
 }
@@ -233,7 +234,9 @@ class _TaskButton extends ConsumerWidget {
       padding: vertical
           ? const EdgeInsets.symmetric(vertical: panelIconGap / 2)
           : const EdgeInsets.symmetric(horizontal: panelIconGap / 2),
-      child: Center(child: AppIcon(entry: entry, size: icon)),
+      child: Center(
+        child: AppIcon(entry: entry, size: icon),
+      ),
     );
 
     // ─── NOTIFIERS TAKEN AT BUILD, NOT AT DRAG END ──────────────────────
@@ -325,7 +328,9 @@ class _TaskReorderTarget extends ConsumerWidget {
               : local.dx > box.size.width / 2;
         }
         HapticFeedback.selectionClick();
-        ref.read(prefsProvider(theme.spec.id).notifier).edit(
+        ref
+            .read(prefsProvider(theme.spec.id).notifier)
+            .edit(
               (p) => HomeLayout.reorderDockKeys(
                 HomeLayout.adoptDock(p, taskKeys),
                 moved,

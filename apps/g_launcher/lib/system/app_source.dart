@@ -27,8 +27,10 @@ abstract final class AppSource {
     if (known != null) return known;
     bool answer;
     try {
-      answer = await _channel.invokeMethod<bool>('fromPlay',
-              {'package': pkg}).timeout(const Duration(seconds: 3)) ??
+      answer =
+          await _channel
+              .invokeMethod<bool>('fromPlay', {'package': pkg})
+              .timeout(const Duration(seconds: 3)) ??
           false;
     } on PlatformException catch (e) {
       debugPrint('AppSource.fromPlay($pkg) failed: ${e.code} ${e.message}');

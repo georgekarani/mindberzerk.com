@@ -102,10 +102,7 @@ String derivedRootPrompt(String template) {
 ({String above, String inline}) splitPrompt(String rendered) {
   final at = rendered.lastIndexOf('\n');
   if (at < 0) return (above: '', inline: rendered);
-  return (
-    above: rendered.substring(0, at),
-    inline: rendered.substring(at + 1),
-  );
+  return (above: rendered.substring(0, at), inline: rendered.substring(at + 1));
 }
 
 /// SGR state carried across [splitPrompt]'s cut.

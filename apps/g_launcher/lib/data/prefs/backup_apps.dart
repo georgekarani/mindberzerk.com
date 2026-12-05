@@ -52,10 +52,10 @@ class BackupAppRef {
   final bool system;
 
   Map<String, dynamic> toJson() => {
-        'label': label,
-        'package': packageName,
-        'system': system,
-      };
+    'label': label,
+    'package': packageName,
+    'system': system,
+  };
 
   static BackupAppRef? fromJson(Map<String, dynamic> j) {
     final label = j['label'] as String?;
@@ -171,8 +171,8 @@ AppReconciliation reconcileApps(
   List<AppEntry> installed, {
   Set<String>? themeIds,
 }) {
-  final themes =
-      ((summary.data['themes'] as Map?) ?? const {}).cast<String, dynamic>();
+  final themes = ((summary.data['themes'] as Map?) ?? const {})
+      .cast<String, dynamic>();
 
   final keys = <String>{};
   for (final e in themes.entries) {
@@ -211,8 +211,8 @@ AppReconciliation reconcileApps(
       standing: here.contains(pkg)
           ? AppStanding.installed
           : (ref?.system ?? false)
-              ? AppStanding.unavailable
-              : AppStanding.installable,
+          ? AppStanding.unavailable
+          : AppStanding.installable,
     );
 
     switch (app.standing) {

@@ -286,9 +286,9 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
   /// `clear()` is guarded inside the notifier, so the overwhelmingly common
   /// case where nothing is aimed writes no state and rebuilds nothing.
   Widget _clearLocateOnTouch({required Widget child}) => Listener(
-        onPointerDown: (_) => ref.read(locateTargetProvider.notifier).clear(),
-        child: child,
-      );
+    onPointerDown: (_) => ref.read(locateTargetProvider.notifier).clear(),
+    child: child,
+  );
 
   int? _locatePage(List<DrawerItem> items, int columns) {
     final target = ref.watch(locateTargetProvider);
@@ -426,7 +426,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
           final columns = mode == 'custom'
               ? (theme.prefs.drawerSlotCols ?? 4)
               : theme.prefs.drawerCols ??
-                  GridMetrics.drawerColumns(constraints.maxWidth);
+                    GridMetrics.drawerColumns(constraints.maxWidth);
 
           // The RESOLVED value, off EffectiveTheme, per the rule everything else
           // follows. This line used to re-derive it as
@@ -454,7 +454,8 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
           // A-Z, because a block above the first letter header belongs to no
           // letter; and under library grouping, where the apps live in folders
           // and `Suggestions` is already the same idea drawn as a bubble.
-          final items = (filtering ||
+          final items =
+              (filtering ||
                   mode == 'custom' ||
                   (mode == 'az' && theme.drawerGrouping == 'az') ||
                   theme.libraryGrouped)
@@ -562,13 +563,13 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
           final expandable = asRows && theme.drawerRowExpand == 'on';
 
           Widget tileAt(int i) => _tileFor(
-                items[i],
-                theme: theme,
-                labelLines: labelLines,
-                shape: shape,
-                expandable: expandable,
-                onFolderCreated: onFolderCreated,
-              );
+            items[i],
+            theme: theme,
+            labelLines: labelLines,
+            shape: shape,
+            expandable: expandable,
+            onFolderCreated: onFolderCreated,
+          );
 
           // Grouping only applies to the alphabetical list; letter headers over
           // a usage ranking or a custom arrangement would label an order that
@@ -593,7 +594,8 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
           // body renders, and the grid provider is keyed on this number. Two
           // derivations would mean the button counted pages against one shape
           // while the screen drew another.
-          final rowsNow = _pagedRows ??
+          final rowsNow =
+              _pagedRows ??
               DrawerPager.rowsFor(
                 // The page-dots strip is subtracted for the same reason the
                 // search bar is: neither is part of the height the pages get.
@@ -601,7 +603,8 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                 // grid provider seeded and keyed itself on a shape the pager
                 // could not draw, and the first frame reflowed. Shared constant,
                 // not a copied number: two derivations of this drift.
-                maxHeight: constraints.maxHeight -
+                maxHeight:
+                    constraints.maxHeight -
                     (showSearch ? 66 : 0) -
                     // Same reason the search bar and the dots strip are
                     // subtracted: none of it is height the pages get. Leaving it
@@ -618,7 +621,8 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
           final gridKey = (theme: theme, cols: columns, rows: rowsNow);
 
           void enterCustom() {
-            final live = ref.read(prefsProvider(theme.spec.id)).asData?.value ??
+            final live =
+                ref.read(prefsProvider(theme.spec.id)).asData?.value ??
                 theme.prefs;
             final notifier = ref.read(prefsProvider(theme.spec.id).notifier);
 
@@ -687,11 +691,14 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
           }
 
           void cleanUpPages() {
-            final live = ref.read(prefsProvider(theme.spec.id)).asData?.value ??
+            final live =
+                ref.read(prefsProvider(theme.spec.id)).asData?.value ??
                 theme.prefs;
             final apps = ref.read(shellAppsProvider(theme));
             final foldedNow = DrawerLayout.foldedKeys(live);
-            ref.read(prefsProvider(theme.spec.id).notifier).edit(
+            ref
+                .read(prefsProvider(theme.spec.id).notifier)
+                .edit(
                   (p) => DrawerSlots.cleanUp(
                     p,
                     liveAppKeys: {
@@ -705,7 +712,8 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
           }
 
           void addPage() {
-            final live = ref.read(prefsProvider(theme.spec.id)).asData?.value ??
+            final live =
+                ref.read(prefsProvider(theme.spec.id)).asData?.value ??
                 theme.prefs;
             final grid = ref.read(drawerCustomGridProvider(gridKey));
             // Against the CURRENT page count rather than the stored one, so the
@@ -864,7 +872,9 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                 theme.prefs.drawerSlotRows != rowsNow) {
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 if (!mounted) return;
-                ref.read(prefsProvider(theme.spec.id).notifier).edit(
+                ref
+                    .read(prefsProvider(theme.spec.id).notifier)
+                    .edit(
                       (p) => DrawerSlots.reflow(
                         p,
                         cols: columns,
@@ -896,7 +906,9 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
             if (DrawerSlots.needsReservedMigration(theme.prefs)) {
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 if (!mounted) return;
-                ref.read(prefsProvider(theme.spec.id).notifier).edit(
+                ref
+                    .read(prefsProvider(theme.spec.id).notifier)
+                    .edit(
                       (p) => DrawerSlots.migrateReserved(
                         p,
                         liveAppKeys: {
@@ -1190,10 +1202,10 @@ class _DrawerSearchBar extends StatelessWidget {
             onTap: inline
                 ? () => focus.requestFocus()
                 : () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => SearchPage(theme: theme),
-                      ),
+                    MaterialPageRoute<void>(
+                      builder: (_) => SearchPage(theme: theme),
                     ),
+                  ),
             child: Container(
               height: 46,
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -1634,16 +1646,17 @@ class _AppTileState extends ConsumerState<_AppTile> {
         final z = dx < w * _edgeFraction
             ? _DropZone.before
             : dx > w * (1 - _edgeFraction)
-                ? _DropZone.after
-                : _DropZone.merge;
+            ? _DropZone.after
+            : _DropZone.merge;
         if (z != _zone) setState(() => _zone = z);
       },
       onLeave: (_) {
         if (_zone != null) setState(() => _zone = null);
       },
       onAcceptWithDetails: (d) {
-        final z =
-            widget.slot == null ? _DropZone.merge : _zone ?? _DropZone.merge;
+        final z = widget.slot == null
+            ? _DropZone.merge
+            : _zone ?? _DropZone.merge;
         _zone = null;
         switch (z) {
           case _DropZone.merge:
@@ -1864,11 +1877,7 @@ class _AppTileState extends ConsumerState<_AppTile> {
           SizedBox(
             height: _rowExtentFor(theme),
             child: Row(
-              children: [
-                iconHalf,
-                const SizedBox(width: 16),
-                nameHalf,
-              ],
+              children: [iconHalf, const SizedBox(width: 16), nameHalf],
             ),
           ),
           // ─── grid-template-rows, THE FLUTTER SPELLING ──────────────────
@@ -1889,15 +1898,16 @@ class _AppTileState extends ConsumerState<_AppTile> {
                 ? RowExpansion(
                     componentKey: entry.componentKey,
                     theme: theme,
-                    onLaunch: (id, rect) =>
-                        ref.read(launcherHostApiProvider).launchShortcut(
-                              entry.componentKey,
-                              id,
-                              rect.left,
-                              rect.top,
-                              rect.right,
-                              rect.bottom,
-                            ),
+                    onLaunch: (id, rect) => ref
+                        .read(launcherHostApiProvider)
+                        .launchShortcut(
+                          entry.componentKey,
+                          id,
+                          rect.left,
+                          rect.top,
+                          rect.right,
+                          rect.bottom,
+                        ),
                   )
                 : const SizedBox(width: double.infinity),
           ),
@@ -1924,7 +1934,9 @@ class _AppTileState extends ConsumerState<_AppTile> {
         // wrapper additionally frees this app's slot; the folder keeps its
         // own.
         HapticFeedback.mediumImpact();
-        ref.read(prefsProvider(widget.theme.spec.id).notifier).edit(
+        ref
+            .read(prefsProvider(widget.theme.spec.id).notifier)
+            .edit(
               (p) => widget.slot == null
                   ? DrawerLayout.absorbApp(
                       p,
@@ -1953,7 +1965,9 @@ class _AppTileState extends ConsumerState<_AppTile> {
       FolderDrag(:final folderId) => (null, folderId),
     };
 
-    ref.read(prefsProvider(widget.theme.spec.id).notifier).edit(
+    ref
+        .read(prefsProvider(widget.theme.spec.id).notifier)
+        .edit(
           (p) => DrawerSlots.insertNear(
             p,
             componentKey: key,
@@ -2129,11 +2143,7 @@ class _FolderTileState extends ConsumerState<_FolderTile> {
         // this folder keeps its own either way.
         notifier.edit(
           (p) => widget.slot == null
-              ? DrawerLayout.addToFolder(
-                  p,
-                  widget.item.folder.id,
-                  componentKey,
-                )
+              ? DrawerLayout.addToFolder(p, widget.item.folder.id, componentKey)
               : DrawerSlots.addToFolderAt(
                   p,
                   widget.item.folder.id,
@@ -2158,10 +2168,7 @@ class _FolderTileState extends ConsumerState<_FolderTile> {
         notifier.edit(merge);
         if (mounted) {
           context.showMessage(
-            context.t(
-              'drawer.mergedInto',
-              {'name': widget.item.folder.label},
-            ),
+            context.t('drawer.mergedInto', {'name': widget.item.folder.label}),
           );
         }
     }
@@ -2178,7 +2185,9 @@ class _FolderTileState extends ConsumerState<_FolderTile> {
       FolderDrag(:final folderId) => (null, folderId),
     };
 
-    ref.read(prefsProvider(widget.theme.spec.id).notifier).edit(
+    ref
+        .read(prefsProvider(widget.theme.spec.id).notifier)
+        .edit(
           (p) => DrawerSlots.insertNear(
             p,
             componentKey: key,
@@ -2200,8 +2209,9 @@ class _FolderTileState extends ConsumerState<_FolderTile> {
       onWillAcceptWithDetails: (d) => switch (d.data) {
         // Already in here: nothing to do, and highlighting would promise
         // something that will not happen.
-        AppDrag(:final componentKey) =>
-          !item.folder.members.contains(componentKey),
+        AppDrag(:final componentKey) => !item.folder.members.contains(
+          componentKey,
+        ),
         // Cannot merge a folder into itself.
         FolderDrag(:final folderId) => folderId != item.folder.id,
       },
@@ -2225,16 +2235,17 @@ class _FolderTileState extends ConsumerState<_FolderTile> {
         final z = dx < w * _edgeFraction
             ? _DropZone.before
             : dx > w * (1 - _edgeFraction)
-                ? _DropZone.after
-                : _DropZone.merge;
+            ? _DropZone.after
+            : _DropZone.merge;
         if (z != _zone) setState(() => _zone = z);
       },
       onLeave: (_) {
         if (_zone != null) setState(() => _zone = null);
       },
       onAcceptWithDetails: (d) {
-        final z =
-            widget.slot == null ? _DropZone.merge : _zone ?? _DropZone.merge;
+        final z = widget.slot == null
+            ? _DropZone.merge
+            : _zone ?? _DropZone.merge;
         _zone = null;
         switch (z) {
           case _DropZone.merge:
@@ -2260,8 +2271,9 @@ class _FolderTileState extends ConsumerState<_FolderTile> {
             height: size,
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
-              color: theme.palette.onDark
-                  .withValues(alpha: hovering ? 0.30 : 0.15),
+              color: theme.palette.onDark.withValues(
+                alpha: hovering ? 0.30 : 0.15,
+              ),
               borderRadius: BorderRadius.circular(
                 folderCornerRadius(theme, size),
               ),
@@ -2455,94 +2467,91 @@ Widget _tileFor(
   // handled, which is the safety we want.
   return switch (item) {
     AppDrawerItem(:final entry) => _AppTile(
-        onFolderCreated: onFolderCreated,
-        // Stable identity so a prefs change (a folder created, an
-        // app pinned) REUSES this element instead of building a new
-        // one. Without it the whole grid is rebuilt from scratch,
-        // every AppIcon is recreated, and each one re-requests its
-        // bitmap from native — which is the flash on merge.
-        key: ValueKey(entry.componentKey),
-        entry: entry,
-        theme: theme,
-        labelLines: labelLines,
-        shape: shape,
-        // Only the APP arm. A folder opens, an action fires, and neither
-        // publishes shortcuts, so handing them this flag would be a parameter
-        // that can only ever be false.
-        expandable: expandable,
-        slot: slot,
-      ),
+      onFolderCreated: onFolderCreated,
+      // Stable identity so a prefs change (a folder created, an
+      // app pinned) REUSES this element instead of building a new
+      // one. Without it the whole grid is rebuilt from scratch,
+      // every AppIcon is recreated, and each one re-requests its
+      // bitmap from native — which is the flash on merge.
+      key: ValueKey(entry.componentKey),
+      entry: entry,
+      theme: theme,
+      labelLines: labelLines,
+      shape: shape,
+      // Only the APP arm. A folder opens, an action fires, and neither
+      // publishes shortcuts, so handing them this flag would be a parameter
+      // that can only ever be false.
+      expandable: expandable,
+      slot: slot,
+    ),
     FolderDrawerItem() => _FolderTile(
-        key: ValueKey(item.folder.id),
-        item: item,
-        theme: theme,
-        labelLines: labelLines,
-        shape: shape,
-        slot: slot,
-      ),
+      key: ValueKey(item.folder.id),
+      item: item,
+      theme: theme,
+      labelLines: labelLines,
+      shape: shape,
+      slot: slot,
+    ),
     LauncherSettingsItem() => _ActionTile(
-        key: const ValueKey('launcher-settings'),
-        item: item,
-        theme: theme,
-        labelLines: labelLines,
-        shape: shape,
-        // The launcher's own settings wear the theme's brand mark
-        // (Ubuntu → the Ubuntu logo, others → the Mindhunter mark).
-        icon: LauncherBrandIcon(
-          theme: theme,
-          size: theme.iconSizeDp,
-        ),
-      ),
+      key: const ValueKey('launcher-settings'),
+      item: item,
+      theme: theme,
+      labelLines: labelLines,
+      shape: shape,
+      // The launcher's own settings wear the theme's brand mark
+      // (Ubuntu → the Ubuntu logo, others → the Mindhunter mark).
+      icon: LauncherBrandIcon(theme: theme, size: theme.iconSizeDp),
+    ),
     TerminalDrawerItem() => _ActionTile(
-        key: const ValueKey('terminal'),
-        item: item,
-        theme: theme,
-        labelLines: labelLines,
-        shape: shape,
-        // A tool, not a branded surface. The same reasoning that
-        // gives Device Settings a plain gear rather than a logo.
-        icon: SizedBox(
-          width: theme.iconSizeDp,
-          height: theme.iconSizeDp,
-          child: Center(
-            child: Icon(
-              Icons.terminal,
-              size: theme.iconSizeDp * 0.82,
-              color: theme.palette.onDark,
-            ),
+      key: const ValueKey('terminal'),
+      item: item,
+      theme: theme,
+      labelLines: labelLines,
+      shape: shape,
+      // A tool, not a branded surface. The same reasoning that
+      // gives Device Settings a plain gear rather than a logo.
+      icon: SizedBox(
+        width: theme.iconSizeDp,
+        height: theme.iconSizeDp,
+        child: Center(
+          child: Icon(
+            Icons.terminal,
+            size: theme.iconSizeDp * 0.82,
+            color: theme.palette.onDark,
           ),
         ),
       ),
+    ),
     // A folder-shaped tile with a lock and nothing else: no preview, no
     // count. See [HiddenFolderItem].
     HiddenFolderItem() => _ActionTile(
-        key: const ValueKey('hidden-folder'),
-        item: item,
-        theme: theme,
-        labelLines: labelLines,
-        shape: shape,
-        icon: _HiddenFolderGlyph(theme: theme),
-      ),
+      key: const ValueKey('hidden-folder'),
+      item: item,
+      theme: theme,
+      labelLines: labelLines,
+      shape: shape,
+      icon: _HiddenFolderGlyph(theme: theme),
+    ),
     DeviceSettingsItem() => _ActionTile(
-        key: const ValueKey('device-settings'),
-        item: item,
-        theme: theme,
-        labelLines: labelLines,
-        shape: shape,
-        // A system handoff, not a branded app: a plain themed gear
-        // reads as "this leaves the launcher" the way a logo wouldn't.
-        icon: SizedBox(
-          width: theme.iconSizeDp,
-          height: theme.iconSizeDp,
-          child: Center(
-            child: Icon(
-              Icons.settings,
-              size: theme.iconSizeDp * 0.82,
-              color: theme.palette.onDark,
-            ),
+      key: const ValueKey('device-settings'),
+      item: item,
+      theme: theme,
+      labelLines: labelLines,
+      shape: shape,
+      // A system handoff, not a branded app: a plain themed gear
+      // reads as "this leaves the launcher" the way a logo wouldn't.
+      icon: SizedBox(
+        width: theme.iconSizeDp,
+        height: theme.iconSizeDp,
+        child: Center(
+          child: Icon(
+            Icons.settings,
+            size: theme.iconSizeDp * 0.82,
+            color: theme.palette.onDark,
           ),
         ),
       ),
+    ),
   };
 }
 
@@ -2862,10 +2871,7 @@ class _AzListState extends State<_AzList> {
             // with no app filed under it. Without this the label draws faint,
             // `_resolve` sends the finger to A, and the top of the drawer stays
             // unreachable from the one control built to reach it.
-            present: {
-              ...sections.keys,
-              if (pinned.isNotEmpty) kIndexOther,
-            },
+            present: {...sections.keys, if (pinned.isNotEmpty) kIndexOther},
             // FOCUS, not scroll. See `_focus`.
             onJump: _setFocus,
             onRelease: () => _release(offsets),
@@ -2920,10 +2926,7 @@ class _SectionHeader extends StatelessWidget {
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: Container(
-                height: 1,
-                color: ink.withValues(alpha: 0.12),
-              ),
+              child: Container(height: 1, color: ink.withValues(alpha: 0.12)),
             ),
           ],
         ),
@@ -3024,20 +3027,22 @@ class _EmptySlot extends ConsumerWidget {
         // moveToFree refuses reserved and occupied slots against the LIVE
         // prefs, so a race with another surface degrades to a no-op, never a
         // double-filled cell.
-        ref.read(prefsProvider(theme.spec.id).notifier).edit(
+        ref
+            .read(prefsProvider(theme.spec.id).notifier)
+            .edit(
               (p) => switch (drag) {
                 AppDrag(:final componentKey) => DrawerSlots.moveToFree(
-                    p,
-                    componentKey: componentKey,
-                    toPage: page,
-                    toIndex: index,
-                  ),
+                  p,
+                  componentKey: componentKey,
+                  toPage: page,
+                  toIndex: index,
+                ),
                 FolderDrag(:final folderId) => DrawerSlots.moveToFree(
-                    p,
-                    folderId: folderId,
-                    toPage: page,
-                    toIndex: index,
-                  ),
+                  p,
+                  folderId: folderId,
+                  toPage: page,
+                  toIndex: index,
+                ),
               },
             );
       },
@@ -3048,8 +3053,9 @@ class _EmptySlot extends ConsumerWidget {
           duration: const Duration(milliseconds: 120),
           margin: const EdgeInsets.all(6),
           decoration: BoxDecoration(
-            color:
-                hovering ? onDark.withValues(alpha: 0.10) : Colors.transparent,
+            color: hovering
+                ? onDark.withValues(alpha: 0.10)
+                : Colors.transparent,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: hovering

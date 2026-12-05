@@ -41,8 +41,9 @@ List<Widget> desktopSection(
   ref.read(launcherHostApiProvider);
 
   // "Top bar" on the top edge, "Panel" on any other. See the Top bar group.
-  final panelWord =
-      theme.panelSide == TopBarSide.top ? 'settings.topBar' : 'settings.panel';
+  final panelWord = theme.panelSide == TopBarSide.top
+      ? 'settings.topBar'
+      : 'settings.panel';
 
   // A section page folds Motion and Modules into one row each; search and
   // the legacy page keep every row flat.
@@ -207,8 +208,10 @@ List<Widget> desktopSection(
               icon: Icons.animation,
               title: context.t('settings.motion'),
               subtitle: context.t(
-                dockAnimationFor(dockHoverModes, theme.dockHover)
-                    .labelKey('dockHover'),
+                dockAnimationFor(
+                  dockHoverModes,
+                  theme.dockHover,
+                ).labelKey('dockHover'),
               ),
               keepSubtitle: true,
               trailing: const Chevron(),
@@ -351,9 +354,11 @@ List<Widget> desktopSection(
               : SettingsToggleRow(
                   icon: Icons.signal_wifi_4_bar,
                   accent: true,
-                  title: context.t(theme.panels.isEmpty
-                      ? 'settings.dockStatusIcons'
-                      : 'settings.panelStatusIcons'),
+                  title: context.t(
+                    theme.panels.isEmpty
+                        ? 'settings.dockStatusIcons'
+                        : 'settings.panelStatusIcons',
+                  ),
                   subtitle: context.t('settings.panelStatusIconsSub'),
                   value: !theme.statusBar,
                   onChanged: (v) =>
@@ -518,10 +523,9 @@ List<Widget> desktopSection(
             // with no picture at the end of it.
             subtitle: theme.hasDesktopGrid.available
                 ? context.t('settings.rowsColumns')
-                : context.t(
-                    theme.hasDesktopGrid.why!,
-                    {'name': theme.spec.name},
-                  ),
+                : context.t(theme.hasDesktopGrid.why!, {
+                    'name': theme.spec.name,
+                  }),
             trailing: ChipValue(
               label: '${theme.rows} × ${theme.cols}',
               preview: DevicePreview(
@@ -549,14 +553,14 @@ List<Widget> desktopSection(
             onTap: !theme.hasWorkspaces.available
                 ? null
                 : () => showStepperSheet(
-                      context,
-                      title: context.t('settings.workspaces'),
-                      value: workspaces,
-                      min: WorkspaceCount.min,
-                      max: WorkspaceCount.max,
-                      onChanged: (v) =>
-                          ref.read(workspaceCountProvider.notifier).set(v),
-                    ),
+                    context,
+                    title: context.t('settings.workspaces'),
+                    value: workspaces,
+                    min: WorkspaceCount.min,
+                    max: WorkspaceCount.max,
+                    onChanged: (v) =>
+                        ref.read(workspaceCountProvider.notifier).set(v),
+                  ),
           ),
         ),
         // ─── ONE PAGE INDICATOR SWITCH, EVERY DISTRO (PHASE 9) ────────────
@@ -609,7 +613,10 @@ List<Widget> desktopSection(
 /// Public because it lives under Applications, Motion, beside the held app,
 /// and is built from this file's shared animation row.
 FilterRow launchAnimationRow(
-    BuildContext context, WidgetRef ref, EffectiveTheme theme) {
+  BuildContext context,
+  WidgetRef ref,
+  EffectiveTheme theme,
+) {
   final notifier = ref.read(prefsProvider(theme.spec.id).notifier);
   return _animationRow(
     context: context,
@@ -693,8 +700,9 @@ List<FilterRow> _moduleRows(
           SettingsToggleRow(
             icon: panelModuleIcon(m),
             title: panelModuleLabel(context, m),
-            subtitle:
-                theme.statusBar ? context.t('settings.alsoInStatusBar') : null,
+            subtitle: theme.statusBar
+                ? context.t('settings.alsoInStatusBar')
+                : null,
             value: currentPanelItems(theme).any((e) => e.kind == m),
             onChanged: (v) => setPanelModuleEnabled(ref, theme, m, enabled: v),
           ),

@@ -46,8 +46,9 @@ class PlasmaShell extends ConsumerStatefulWidget {
 }
 
 class _PlasmaShellState extends ConsumerState<PlasmaShell> {
-  late final PageController _pages =
-      PageController(initialPage: ref.read(activeWorkspaceProvider));
+  late final PageController _pages = PageController(
+    initialPage: ref.read(activeWorkspaceProvider),
+  );
 
   @override
   void dispose() {
@@ -254,7 +255,8 @@ class _PlasmaShellState extends ConsumerState<PlasmaShell> {
             // anyway because nothing stops a distro authoring both, and a
             // launcher that overlaps two of its own bars when asked to is worse
             // than one that stacks them.
-            bottom: insets.bottom +
+            bottom:
+                insets.bottom +
                 10 +
                 (side == TopBarSide.bottom
                     ? (theme.panelHeight ?? defaultPanelHeight)
@@ -375,29 +377,33 @@ class _Dock extends ConsumerWidget {
           if (drag is! AppDrag) return;
           final key = drag.componentKey;
           final before = gap < order.length ? order[gap] : null;
-          final after =
-              gap > 0 && gap - 1 < order.length ? order[gap - 1] : null;
+          final after = gap > 0 && gap - 1 < order.length
+              ? order[gap - 1]
+              : null;
           var refused = false;
-          ref.read(prefsProvider(theme.spec.id).notifier).edit((p) {
-            final next = HomeLayout.adoptDock(p, visible);
-            final pinned = HomeLayout.pinToDockAt(
-              next,
-              key,
-              beforeKey: before,
-              afterKey: after,
-              capacity: capacity,
-            );
-            if (identical(pinned, next)) {
-              refused = true;
-              return p;
-            }
-            final at = HomeLayout.slotOf(pinned, key);
-            return at == null
-                ? pinned
-                : HomeLayout.removeFromHome(pinned, at.page, at.index);
-          }).then((_) {
-            if (refused) full();
-          });
+          ref
+              .read(prefsProvider(theme.spec.id).notifier)
+              .edit((p) {
+                final next = HomeLayout.adoptDock(p, visible);
+                final pinned = HomeLayout.pinToDockAt(
+                  next,
+                  key,
+                  beforeKey: before,
+                  afterKey: after,
+                  capacity: capacity,
+                );
+                if (identical(pinned, next)) {
+                  refused = true;
+                  return p;
+                }
+                final at = HomeLayout.slotOf(pinned, key);
+                return at == null
+                    ? pinned
+                    : HomeLayout.removeFromHome(pinned, at.page, at.index);
+              })
+              .then((_) {
+                if (refused) full();
+              });
         },
         onFull: full,
         capacity: capacity,

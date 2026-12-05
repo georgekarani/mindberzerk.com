@@ -97,44 +97,44 @@ class _Record {
     int? askedCode,
     DateTime? askedAt,
     DateTime? paidSince,
-  }) =>
-      _Record(
-        code: code,
-        since: since,
-        opens: opens ?? this.opens,
-        askedCode: askedCode ?? this.askedCode,
-        askedAt: askedAt ?? this.askedAt,
-        paidSince: paidSince ?? this.paidSince,
-      );
+  }) => _Record(
+    code: code,
+    since: since,
+    opens: opens ?? this.opens,
+    askedCode: askedCode ?? this.askedCode,
+    askedAt: askedAt ?? this.askedAt,
+    paidSince: paidSince ?? this.paidSince,
+  );
 
   /// A new version starts its own count but keeps when we last asked.
   _Record forVersion(int newCode, DateTime now) => _Record(
-        code: newCode,
-        since: now,
-        askedCode: askedCode,
-        askedAt: askedAt,
-        paidSince: paidSince,
-      );
+    code: newCode,
+    since: now,
+    askedCode: askedCode,
+    askedAt: askedAt,
+    paidSince: paidSince,
+  );
 
   bool due(DateTime now) {
     if (askedCode == code) return false;
     if (askedAt != null && now.difference(askedAt!) < kReviewGap) return false;
     final lived =
         opens >= kReviewMinOpens && now.difference(since) >= kReviewAfter;
-    final bought = paidSince != null &&
+    final bought =
+        paidSince != null &&
         opens >= kReviewMinOpensPaid &&
         now.difference(paidSince!) >= kReviewAfterPaid;
     return lived || bought;
   }
 
   Map<String, Object?> toJson() => {
-        'code': code,
-        'since': since.toIso8601String(),
-        'opens': opens,
-        if (askedCode != null) 'askedCode': askedCode,
-        if (askedAt != null) 'askedAt': askedAt!.toIso8601String(),
-        if (paidSince != null) 'paidSince': paidSince!.toIso8601String(),
-      };
+    'code': code,
+    'since': since.toIso8601String(),
+    'opens': opens,
+    if (askedCode != null) 'askedCode': askedCode,
+    if (askedAt != null) 'askedAt': askedAt!.toIso8601String(),
+    if (paidSince != null) 'paidSince': paidSince!.toIso8601String(),
+  };
 
   static _Record? fromJson(String raw) {
     try {
@@ -243,9 +243,11 @@ class ReviewPrompt {
       if (record == null || !record.due(DateTime.now())) return;
       await store.write(
         kReviewRecordKey,
-        jsonEncode(record
-            .copyWith(askedCode: record.code, askedAt: DateTime.now())
-            .toJson()),
+        jsonEncode(
+          record
+              .copyWith(askedCode: record.code, askedAt: DateTime.now())
+              .toJson(),
+        ),
       );
 
       await review.requestReview();

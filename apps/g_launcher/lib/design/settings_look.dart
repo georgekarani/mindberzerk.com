@@ -64,29 +64,29 @@ enum SettingsLook {
 
   /// The vertical gap between two groups on a page.
   double get groupGap => switch (this) {
-        boxed => 22,
-        cinnamon => 20,
-        form => 18,
-        dialog => 18,
-        grouped => 26,
-        config => 10,
-      };
+    boxed => 22,
+    cinnamon => 20,
+    form => 18,
+    dialog => 18,
+    grouped => 26,
+    config => 10,
+  };
 
   /// The minimum height of one row, matching each toolkit's list rows.
   double get rowHeight => switch (this) {
-        boxed => 52,
-        cinnamon => 48,
-        form => 44,
-        dialog => 42,
-        grouped => 46,
-        config => 36,
-      };
+    boxed => 52,
+    cinnamon => 48,
+    form => 44,
+    dialog => 42,
+    grouped => 46,
+    config => 36,
+  };
 
   /// Whether the page title sits in the middle of the bar.
   bool get centeredTitle => switch (this) {
-        boxed || cinnamon || grouped => true,
-        form || dialog || config => false,
-      };
+    boxed || cinnamon || grouped => true,
+    form || dialog || config => false,
+  };
 
   /// Width of the label column in [form].
   static const double formLabelWidth = 116;
@@ -104,10 +104,10 @@ enum SettingsLook {
   static SettingsLook? resolve(BuildContext context) {
     final scoped = SettingsLookScope.of(context);
     if (scoped != null) return scoped;
-    final theme = ProviderScope.containerOf(context, listen: false)
-        .read(effectiveThemeProvider)
-        .asData
-        ?.value;
+    final theme = ProviderScope.containerOf(
+      context,
+      listen: false,
+    ).read(effectiveThemeProvider).asData?.value;
     return theme == null ? null : forTheme(theme);
   }
 
@@ -133,10 +133,10 @@ enum SettingsLook {
       ChromeFamily.wm => SettingsLook.config,
       ChromeFamily.aqua || ChromeFamily.pocket => SettingsLook.grouped,
       ChromeFamily.generic => switch (spec.shell) {
-          ShellKind.gnome || ShellKind.aqua => SettingsLook.boxed,
-          ShellKind.plasma => SettingsLook.form,
-          ShellKind.tiling || ShellKind.tui => SettingsLook.config,
-        },
+        ShellKind.gnome || ShellKind.aqua => SettingsLook.boxed,
+        ShellKind.plasma => SettingsLook.form,
+        ShellKind.tiling || ShellKind.tui => SettingsLook.config,
+      },
     };
   }
 }
@@ -193,96 +193,92 @@ class LookValueRow extends StatelessWidget {
 
     final Widget content = switch (look) {
       SettingsLook.form => Row(
-          children: [
-            SizedBox(
-              width: SettingsLook.formLabelWidth,
-              child: Text(
-                '$title:',
-                textAlign: TextAlign.right,
-                style: TextStyle(color: c.text, fontSize: 13.5),
-              ),
+        children: [
+          SizedBox(
+            width: SettingsLook.formLabelWidth,
+            child: Text(
+              '$title:',
+              textAlign: TextAlign.right,
+              style: TextStyle(color: c.text, fontSize: 13.5),
             ),
-            const SizedBox(width: 12),
-            Container(
-              constraints: const BoxConstraints(minHeight: 32),
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              decoration: BoxDecoration(
-                color: c.surface,
-                border: Border.all(color: c.line),
-                borderRadius: BorderRadius.circular(3),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (value != null) ...[
-                    Text(value!, style: TextStyle(color: c.text, fontSize: 13)),
-                    const SizedBox(width: 6),
-                  ],
-                  Icon(Icons.expand_more, size: 16, color: c.textMuted),
+          ),
+          const SizedBox(width: 12),
+          Container(
+            constraints: const BoxConstraints(minHeight: 32),
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            decoration: BoxDecoration(
+              color: c.surface,
+              border: Border.all(color: c.line),
+              borderRadius: BorderRadius.circular(3),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (value != null) ...[
+                  Text(value!, style: TextStyle(color: c.text, fontSize: 13)),
+                  const SizedBox(width: 6),
                 ],
-              ),
+                Icon(Icons.expand_more, size: 16, color: c.textMuted),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
+      ),
       SettingsLook.config => Row(
-          children: [
-            Text(
-              configKey(title),
-              style: d.text.value.copyWith(color: c.accent),
+        children: [
+          Text(configKey(title), style: d.text.value.copyWith(color: c.accent)),
+          Text(' = ', style: d.text.value.copyWith(color: c.textFaint)),
+          Flexible(
+            child: Text(
+              value ?? '',
+              style: d.text.value,
+              overflow: TextOverflow.fade,
+              softWrap: false,
             ),
-            Text(' = ', style: d.text.value.copyWith(color: c.textFaint)),
-            Flexible(
-              child: Text(
-                value ?? '',
-                style: d.text.value,
-                overflow: TextOverflow.fade,
-                softWrap: false,
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
+      ),
       SettingsLook.boxed ||
       SettingsLook.cinnamon ||
       SettingsLook.dialog ||
-      SettingsLook.grouped =>
-        Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: switch (look) {
-              SettingsLook.dialog => 0.0,
-              SettingsLook.grouped => 16.0,
-              _ => 14.0,
-            },
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: TextStyle(
-                    color: c.text,
-                    fontSize: switch (look) {
-                      SettingsLook.grouped => 16.0,
-                      SettingsLook.dialog => 13.5,
-                      SettingsLook.cinnamon => 14.0,
-                      _ => 14.5,
-                    },
-                  ),
+      SettingsLook.grouped => Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: switch (look) {
+            SettingsLook.dialog => 0.0,
+            SettingsLook.grouped => 16.0,
+            _ => 14.0,
+          },
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                title,
+                style: TextStyle(
+                  color: c.text,
+                  fontSize: switch (look) {
+                    SettingsLook.grouped => 16.0,
+                    SettingsLook.dialog => 13.5,
+                    SettingsLook.cinnamon => 14.0,
+                    _ => 14.5,
+                  },
                 ),
               ),
-              if (value != null) ...[
-                Text(
-                  value!,
-                  style: TextStyle(
-                    color: c.textMuted,
-                    fontSize: look == SettingsLook.grouped ? 16 : 14,
-                  ),
+            ),
+            if (value != null) ...[
+              Text(
+                value!,
+                style: TextStyle(
+                  color: c.textMuted,
+                  fontSize: look == SettingsLook.grouped ? 16 : 14,
                 ),
-                const SizedBox(width: 6),
-              ],
-              Icon(Icons.chevron_right, size: 18, color: c.textMuted),
+              ),
+              const SizedBox(width: 6),
             ],
-          ),
+            Icon(Icons.chevron_right, size: 18, color: c.textMuted),
+          ],
         ),
+      ),
     };
 
     return Opacity(
@@ -307,16 +303,15 @@ Future<void> showLookSheet(
   BuildContext context, {
   required String title,
   required WidgetBuilder builder,
-}) =>
-    ThemedSheet.show<void>(
-      context,
-      title: title,
-      isScrollControlled: true,
-      builder: (sheet) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-        child: SingleChildScrollView(child: Builder(builder: builder)),
-      ),
-    );
+}) => ThemedSheet.show<void>(
+  context,
+  title: title,
+  isScrollControlled: true,
+  builder: (sheet) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+    child: SingleChildScrollView(child: Builder(builder: builder)),
+  ),
+);
 
 /// A slider setting on a section page: a row with the value, the slider in a
 /// sheet. Every change is written as the thumb moves, so the desktop behind

@@ -138,8 +138,11 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
       // keep.
       final apps = ref.read(appListProvider);
       if (apps.hasValue) {
-        final r =
-            reconcileApps(summary, apps.requireValue, themeIds: _selected);
+        final r = reconcileApps(
+          summary,
+          apps.requireValue,
+          themeIds: _selected,
+        );
         if (r.installable.isNotEmpty) {
           await ref.read(pendingAppsProvider.notifier).record(r.installable);
         }
@@ -167,16 +170,24 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
     // are coming.
     if (widget.completesSetup) return context.t('setup.restore.andFinish');
     if (_selected.isEmpty) return context.t('settings.backup.restoreSettings');
-    return plural(context, _selected.length, 'settings.backup.restoreDistroOne',
-        'settings.backup.restoreDistroOther');
+    return plural(
+      context,
+      _selected.length,
+      'settings.backup.restoreDistroOne',
+      'settings.backup.restoreDistroOther',
+    );
   }
 
   /// Says what is about to be overwritten, and nothing else. The photo caveat
   /// appears only when it is true of THIS file, which is the whole gain of v2:
   /// a backup carrying images has nothing to apologise for.
   String _confirmMessage(BackupSummary summary) {
-    final distros = plural(context, _selected.length,
-        'settings.backup.distroOne', 'settings.backup.distroOther');
+    final distros = plural(
+      context,
+      _selected.length,
+      'settings.backup.distroOne',
+      'settings.backup.distroOther',
+    );
     if (_collections &&
         summary.collectionCount > 0 &&
         summary.photoCount == 0) {
@@ -194,8 +205,8 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
       body: _loading
           ? const Center(child: ThemedProgress.circular())
           : summary == null
-              ? _Unreadable(message: context.t('settings.couldNotReadThat'))
-              : _body(summary),
+          ? _Unreadable(message: context.t('settings.couldNotReadThat'))
+          : _body(summary),
     );
   }
 
@@ -210,74 +221,82 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
         _SourceCard(record: r, summary: summary),
         ThemedSectionHeader(
           plural(
-              context,
-              summary.themeIds.length,
-              'settings.backup.distroInFileOne',
-              'settings.backup.distroInFileOther'),
+            context,
+            summary.themeIds.length,
+            'settings.backup.distroInFileOne',
+            'settings.backup.distroInFileOther',
+          ),
         ),
-        ThemedListCard(children: [
-          for (final id in summary.themeIds)
-            ThemedListRow(
-              icon: Icons.grid_view,
-              title: summary.nameOf(id),
-              enabled: !_busy,
-              onTap: () => setState(() {
-                if (!_selected.remove(id)) _selected.add(id);
-              }),
-              trailing: ThemedToggle(
-                value: _selected.contains(id),
-                onChanged: _busy
-                    ? null
-                    : (v) => setState(() {
+        ThemedListCard(
+          children: [
+            for (final id in summary.themeIds)
+              ThemedListRow(
+                icon: Icons.grid_view,
+                title: summary.nameOf(id),
+                enabled: !_busy,
+                onTap: () => setState(() {
+                  if (!_selected.remove(id)) _selected.add(id);
+                }),
+                trailing: ThemedToggle(
+                  value: _selected.contains(id),
+                  onChanged: _busy
+                      ? null
+                      : (v) => setState(() {
                           if (v) {
                             _selected.add(id);
                           } else {
                             _selected.remove(id);
                           }
                         }),
+                ),
               ),
-            ),
-        ]),
+          ],
+        ),
         _Apps(summary: summary, themeIds: _selected),
         ThemedSectionHeader(context.t('settings.backup.alsoInFile')),
-        ThemedListCard(children: [
-          ThemedListRow(
-            icon: Icons.tune,
-            title: context.t('settings.backup.sharedSettings'),
-            subtitle: context.t('settings.backup.sharedSettingsSubtitle'),
-            enabled: !_busy,
-            trailing: ThemedToggle(
-              value: _global,
-              onChanged: _busy ? null : (v) => setState(() => _global = v),
-            ),
-          ),
-          // Absent rather than shown empty when the file has no collections at
-          // all, per the rule that an absent thing is an absent row.
-          if (summary.collectionCount > 0)
+        ThemedListCard(
+          children: [
             ThemedListRow(
-              icon: Icons.photo_outlined,
-              title: plural(
+              icon: Icons.tune,
+              title: context.t('settings.backup.sharedSettings'),
+              subtitle: context.t('settings.backup.sharedSettingsSubtitle'),
+              enabled: !_busy,
+              trailing: ThemedToggle(
+                value: _global,
+                onChanged: _busy ? null : (v) => setState(() => _global = v),
+              ),
+            ),
+            // Absent rather than shown empty when the file has no collections at
+            // all, per the rule that an absent thing is an absent row.
+            if (summary.collectionCount > 0)
+              ThemedListRow(
+                icon: Icons.photo_outlined,
+                title: plural(
                   context,
                   summary.collectionCount,
                   'settings.backup.collectionOne',
-                  'settings.backup.collectionOther'),
-              // The one place the photo distinction has to be stated, because
-              // it changes what the person gets.
-              subtitle: summary.photoCount > 0
-                  ? plural(
-                      context,
-                      summary.photoCount,
-                      'settings.backup.pictureIncludedOne',
-                      'settings.backup.pictureIncludedOther')
-                  : context.t('settings.backup.namesOnlyNoPictures'),
-              enabled: !_busy,
-              trailing: ThemedToggle(
-                value: _collections,
-                onChanged:
-                    _busy ? null : (v) => setState(() => _collections = v),
+                  'settings.backup.collectionOther',
+                ),
+                // The one place the photo distinction has to be stated, because
+                // it changes what the person gets.
+                subtitle: summary.photoCount > 0
+                    ? plural(
+                        context,
+                        summary.photoCount,
+                        'settings.backup.pictureIncludedOne',
+                        'settings.backup.pictureIncludedOther',
+                      )
+                    : context.t('settings.backup.namesOnlyNoPictures'),
+                enabled: !_busy,
+                trailing: ThemedToggle(
+                  value: _collections,
+                  onChanged: _busy
+                      ? null
+                      : (v) => setState(() => _collections = v),
+                ),
               ),
-            ),
-        ]),
+          ],
+        ),
         if (widget.completesSetup)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
@@ -326,11 +345,7 @@ class _Apps extends ConsumerWidget {
     final apps = ref.watch(appListProvider);
     if (!apps.hasValue) return const SizedBox.shrink();
 
-    final r = reconcileApps(
-      summary,
-      apps.requireValue,
-      themeIds: themeIds,
-    );
+    final r = reconcileApps(summary, apps.requireValue, themeIds: themeIds);
     // Nothing placed, or a selection with no distros in it. An empty section
     // heading over an empty card is worse than no section.
     if (r.isEmpty) return const SizedBox.shrink();
@@ -341,42 +356,52 @@ class _Apps extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ThemedSectionHeader(context.t('settings.backup.appsInLayouts')),
-        ThemedListCard(children: [
-          if (r.installed.isNotEmpty)
-            ThemedListRow(
-              icon: Icons.check_circle,
-              title: plural(context, r.installed.length,
-                  'settings.backup.appHereOne', 'settings.backup.appHereOther'),
-              subtitle: context.t('settings.backup.placedAsTheyWere'),
-            ),
-          if (missing > 0)
-            ThemedListRow(
-              icon: Icons.download,
-              title: plural(context, missing, 'settings.backup.appMissingOne',
-                  'settings.backup.appMissingOther'),
-              // The split is the useful part: eight you can go and get reads
-              // very differently from eleven you cannot.
-              subtitle: r.unavailable.isEmpty
-                  ? context.t('settings.backup.spotsKept')
-                  : context.t('settings.backup.installableAndNot', {
-                      'installable': '${r.installable.length}',
-                      'unavailable': '${r.unavailable.length}',
-                    }),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => MissingAppsScreen(
-                    installable: r.installable,
-                    unavailable: r.unavailable,
+        ThemedListCard(
+          children: [
+            if (r.installed.isNotEmpty)
+              ThemedListRow(
+                icon: Icons.check_circle,
+                title: plural(
+                  context,
+                  r.installed.length,
+                  'settings.backup.appHereOne',
+                  'settings.backup.appHereOther',
+                ),
+                subtitle: context.t('settings.backup.placedAsTheyWere'),
+              ),
+            if (missing > 0)
+              ThemedListRow(
+                icon: Icons.download,
+                title: plural(
+                  context,
+                  missing,
+                  'settings.backup.appMissingOne',
+                  'settings.backup.appMissingOther',
+                ),
+                // The split is the useful part: eight you can go and get reads
+                // very differently from eleven you cannot.
+                subtitle: r.unavailable.isEmpty
+                    ? context.t('settings.backup.spotsKept')
+                    : context.t('settings.backup.installableAndNot', {
+                        'installable': '${r.installable.length}',
+                        'unavailable': '${r.unavailable.length}',
+                      }),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => MissingAppsScreen(
+                      installable: r.installable,
+                      unavailable: r.unavailable,
+                    ),
                   ),
                 ),
+                trailing: Icon(
+                  Icons.chevron_right,
+                  size: 18,
+                  color: ChromeScope.of(context).colors.textFaint,
+                ),
               ),
-              trailing: Icon(
-                Icons.chevron_right,
-                size: 18,
-                color: ChromeScope.of(context).colors.textFaint,
-              ),
-            ),
-        ]),
+          ],
+        ),
       ],
     );
   }
@@ -422,18 +447,23 @@ class _SourceCard extends StatelessWidget {
               children: [
                 Text(
                   from == null
-                      ? context.t('settings.backup.takenOn',
-                          {'when': dayLabel(context, record.takenAt)})
+                      ? context.t('settings.backup.takenOn', {
+                          'when': dayLabel(context, record.takenAt),
+                        })
                       : context.t('settings.backup.fromDeviceOn', {
                           'device': from,
                           'when': dayLabel(context, record.takenAt),
                         }),
-                  style: d.text.body
-                      .copyWith(color: c.text, fontWeight: FontWeight.w500),
+                  style: d.text.body.copyWith(
+                    color: c.text,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
                 const SizedBox(height: 2),
-                Text(sizeLabel(context, record.sizeBytes),
-                    style: d.text.caption),
+                Text(
+                  sizeLabel(context, record.sizeBytes),
+                  style: d.text.caption,
+                ),
               ],
             ),
           ),

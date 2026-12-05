@@ -96,9 +96,7 @@ class _HelloPainter extends CustomPainter {
         ..blendMode = BlendMode.dstIn
         ..shader = LinearGradient(
           colors: [color, color.withValues(alpha: 0)],
-        ).createShader(
-          Rect.fromLTRB(edge - _feather, 0, edge + 1, 1),
-        ),
+        ).createShader(Rect.fromLTRB(edge - _feather, 0, edge + 1, 1)),
     );
     canvas.restore();
     canvas.restore();

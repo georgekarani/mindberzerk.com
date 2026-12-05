@@ -69,11 +69,7 @@ const _columns = 2;
 /// tile grows to meet it. That inversion is the thing the pager cannot express,
 /// and every proportion below follows from it.
 class LibraryView extends ConsumerStatefulWidget {
-  const LibraryView({
-    super.key,
-    required this.theme,
-    required this.items,
-  });
+  const LibraryView({super.key, required this.theme, required this.items});
 
   final EffectiveTheme theme;
 
@@ -116,8 +112,9 @@ class LibrarySearchRequest extends Notifier<bool> {
 /// the user straight out of the library instead of out of the search, which is
 /// the step they were trying to undo. Reading this first gives back the order
 /// iOS has: search, then the library, then home.
-final librarySearchingProvider =
-    NotifierProvider<LibrarySearching, bool>(LibrarySearching.new);
+final librarySearchingProvider = NotifierProvider<LibrarySearching, bool>(
+  LibrarySearching.new,
+);
 
 class LibrarySearching extends Notifier<bool> {
   @override
@@ -139,10 +136,10 @@ void openSearch(WidgetRef ref) {
 
 /// A glass surface's hairline and rim, drawn over its content.
 BoxDecoration _glassForeground(BorderRadius radius) => BoxDecoration(
-      borderRadius: radius,
-      border: Border.all(color: LiquidGlass.edge),
-      gradient: LiquidGlass.rim(radius).gradient,
-    );
+  borderRadius: radius,
+  border: Border.all(color: LiquidGlass.edge),
+  gradient: LiquidGlass.rim(radius).gradient,
+);
 
 class _LibraryViewState extends ConsumerState<LibraryView>
     with SingleTickerProviderStateMixin {
@@ -255,9 +252,7 @@ class _LibraryViewState extends ConsumerState<LibraryView>
         }
       }
     }
-    out.sort(
-      (x, y) => x.label.toLowerCase().compareTo(y.label.toLowerCase()),
-    );
+    out.sort((x, y) => x.label.toLowerCase().compareTo(y.label.toLowerCase()));
     return out;
   }
 
@@ -292,11 +287,7 @@ class _LibraryViewState extends ConsumerState<LibraryView>
         terminalLabelFor(widget.theme),
         Icons.terminal,
       ),
-      (
-        const DeviceSettingsItem(),
-        tr('drawer.deviceSettings'),
-        Icons.tune,
-      ),
+      (const DeviceSettingsItem(), tr('drawer.deviceSettings'), Icons.tune),
     ];
     return [
       for (final e in all)
@@ -423,32 +414,35 @@ class _LibraryViewState extends ConsumerState<LibraryView>
                   // few rows on a list that shortens with every keystroke is
                   // chrome that moves more than the content does.
                   Expanded(
-                      child: _AzList(
-                          theme: widget.theme,
-                          apps: _matches(_allApps()),
-                          entries: _matchingEntries(),
-                          // Spotlight's other answers after the apps: sums
-                          // and sites, shortcuts, settings. PHASE 5.
-                          trailing: _query.trim().isEmpty
-                              ? null
-                              : UnifiedExtraRows(
-                                  theme: widget.theme,
-                                  query: _query,
-                                  style: CommandRowStyle(
-                                    text: widget.theme.palette.onDark,
-                                    muted: widget.theme.palette.onDark
-                                        .withValues(alpha: 0.6),
-                                    accent: widget.theme.palette.accent,
-                                    fontFamily: widget.theme.typography.display,
-                                    monoFamily: widget.theme.typography.mono,
-                                    scale: widget.theme.textScale,
-                                  ),
-                                  fillQuery: (v) {
-                                    _controller.text = v;
-                                    setState(() => _query = v);
-                                  },
-                                  onClose: () => closeApps(ref),
-                                )))
+                    child: _AzList(
+                      theme: widget.theme,
+                      apps: _matches(_allApps()),
+                      entries: _matchingEntries(),
+                      // Spotlight's other answers after the apps: sums
+                      // and sites, shortcuts, settings. PHASE 5.
+                      trailing: _query.trim().isEmpty
+                          ? null
+                          : UnifiedExtraRows(
+                              theme: widget.theme,
+                              query: _query,
+                              style: CommandRowStyle(
+                                text: widget.theme.palette.onDark,
+                                muted: widget.theme.palette.onDark.withValues(
+                                  alpha: 0.6,
+                                ),
+                                accent: widget.theme.palette.accent,
+                                fontFamily: widget.theme.typography.display,
+                                monoFamily: widget.theme.typography.mono,
+                                scale: widget.theme.textScale,
+                              ),
+                              fillQuery: (v) {
+                                _controller.text = v;
+                                setState(() => _query = v);
+                              },
+                              onClose: () => closeApps(ref),
+                            ),
+                    ),
+                  )
                 else
                   Expanded(
                     child: GestureDetector(
@@ -486,7 +480,8 @@ class _LibraryViewState extends ConsumerState<LibraryView>
                           // is there either way.
                           SliverToBoxAdapter(
                             child: SizedBox(
-                              height: drawerDockInsets(theme).bottom +
+                              height:
+                                  drawerDockInsets(theme).bottom +
                                   MediaQuery.viewPaddingOf(context).bottom +
                                   16,
                             ),
@@ -527,11 +522,7 @@ class _LibraryViewState extends ConsumerState<LibraryView>
     );
   }
 
-  Widget _grid(
-    BuildContext context,
-    List<DrawerItem> section,
-    double cell,
-  ) {
+  Widget _grid(BuildContext context, List<DrawerItem> section, double cell) {
     // Cell plus the label beneath it. Given directly rather than as an aspect
     // ratio, because an aspect ratio has to be recomputed from the width every
     // time either changes and this is the number both ends actually mean.
@@ -589,35 +580,30 @@ class _Cell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final (child, label, onTap) = switch (item) {
       FolderDrawerItem() => (
-          _FolderTile(
-            theme: theme,
-            item: item as FolderDrawerItem,
-            size: size,
-            editing: editing,
-            onUninstall: onUninstall,
-            onLaunch: (e) => ref.read(appListProvider.notifier).launch(e),
-          ),
-          (item as FolderDrawerItem).folder.label,
-          () => showFolderOverlay(
-                context,
-                ref,
-                theme,
-                item as FolderDrawerItem,
-              ),
+        _FolderTile(
+          theme: theme,
+          item: item as FolderDrawerItem,
+          size: size,
+          editing: editing,
+          onUninstall: onUninstall,
+          onLaunch: (e) => ref.read(appListProvider.notifier).launch(e),
         ),
+        (item as FolderDrawerItem).folder.label,
+        () => showFolderOverlay(context, ref, theme, item as FolderDrawerItem),
+      ),
       AppDrawerItem() => (
-          _SoloTile(
-            theme: theme,
-            entry: (item as AppDrawerItem).entry,
-            size: size,
-            editing: editing,
-            onUninstall: onUninstall,
-          ),
-          (item as AppDrawerItem).entry.label,
-          () => ref
-              .read(appListProvider.notifier)
-              .launch((item as AppDrawerItem).entry),
+        _SoloTile(
+          theme: theme,
+          entry: (item as AppDrawerItem).entry,
+          size: size,
+          editing: editing,
+          onUninstall: onUninstall,
         ),
+        (item as AppDrawerItem).entry.label,
+        () => ref
+            .read(appListProvider.notifier)
+            .launch((item as AppDrawerItem).entry),
+      ),
       // ─── THE LAUNCHER'S OWN THREE ─────────────────────────────────────
       //
       // Settings, Terminal and Device Settings are DrawerItems like any other
@@ -628,27 +614,27 @@ class _Cell extends ConsumerWidget {
       // uses. These two only closed the library before, so on Pocket the
       // launcher's own settings had no way in from the App Library at all.
       LauncherSettingsItem() => (
-          _GlyphTile(theme: theme, icon: Icons.settings_outlined, size: size),
-          tr('drawer.gLauncherSettings'),
-          () => activateDrawerItem(context, ref, theme, item),
-        ),
+        _GlyphTile(theme: theme, icon: Icons.settings_outlined, size: size),
+        tr('drawer.gLauncherSettings'),
+        () => activateDrawerItem(context, ref, theme, item),
+      ),
       TerminalDrawerItem() => (
-          _GlyphTile(theme: theme, icon: Icons.terminal, size: size),
-          'Terminal',
-          () => activateDrawerItem(context, ref, theme, item),
-        ),
+        _GlyphTile(theme: theme, icon: Icons.terminal, size: size),
+        'Terminal',
+        () => activateDrawerItem(context, ref, theme, item),
+      ),
       DeviceSettingsItem() => (
-          _GlyphTile(theme: theme, icon: Icons.tune, size: size),
-          tr('drawer.deviceSettings'),
-          () => ref.read(launcherHostApiProvider).openAndroidSettings(
-                'android.settings.SETTINGS',
-              ),
-        ),
+        _GlyphTile(theme: theme, icon: Icons.tune, size: size),
+        tr('drawer.deviceSettings'),
+        () => ref
+            .read(launcherHostApiProvider)
+            .openAndroidSettings('android.settings.SETTINGS'),
+      ),
       HiddenFolderItem() => (
-          _GlyphTile(theme: theme, icon: Icons.lock_outline, size: size),
-          item.label,
-          () => activateDrawerItem(context, ref, theme, item),
-        ),
+        _GlyphTile(theme: theme, icon: Icons.lock_outline, size: size),
+        item.label,
+        () => activateDrawerItem(context, ref, theme, item),
+      ),
     };
 
     final content = GestureDetector(
@@ -749,8 +735,9 @@ class _SearchField extends StatelessWidget {
               color: palette.onDark.withValues(alpha: 0.13),
               borderRadius: BorderRadius.circular(19),
             ),
-      foregroundDecoration:
-          theme.glass ? _glassForeground(BorderRadius.circular(19)) : null,
+      foregroundDecoration: theme.glass
+          ? _glassForeground(BorderRadius.circular(19))
+          : null,
       child: Row(
         children: [
           Icon(
@@ -1053,46 +1040,46 @@ class _FolderTile extends StatelessWidget {
     // So the X sits on each visible member, which is also what iOS does. It is
     // the app that goes, and the folder shrinks by one.
     Widget slot(int i) => SizedBox(
-          width: big,
-          height: big,
-          child: i < large.length
-              ? _Removable(
-                  theme: theme,
-                  entry: large[i],
-                  size: big,
-                  editing: editing,
-                  onUninstall: onUninstall,
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    // Null while editing, so a jiggling grid does not launch
-                    // anything: the badge owns the tap in that mode, and the
-                    // cell above has already gone inert for the same reason.
-                    //
-                    // A non-null callback here beats the cell's own onTap,
-                    // because this detector is deeper in the tree and wins the
-                    // arena outright. That is the whole mechanism: no flag, no
-                    // hit-test maths, just depth.
-                    onTap: editing ? null : () => onLaunch(large[i]),
-                    child: AppIcon(entry: large[i], size: big),
-                  ),
-                )
-              : null,
-        );
+      width: big,
+      height: big,
+      child: i < large.length
+          ? _Removable(
+              theme: theme,
+              entry: large[i],
+              size: big,
+              editing: editing,
+              onUninstall: onUninstall,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                // Null while editing, so a jiggling grid does not launch
+                // anything: the badge owns the tap in that mode, and the
+                // cell above has already gone inert for the same reason.
+                //
+                // A non-null callback here beats the cell's own onTap,
+                // because this detector is deeper in the tree and wins the
+                // arena outright. That is the whole mechanism: no flag, no
+                // hit-test maths, just depth.
+                onTap: editing ? null : () => onLaunch(large[i]),
+                child: AppIcon(entry: large[i], size: big),
+              ),
+            )
+          : null,
+    );
 
     Widget mini(int i) => SizedBox(
-          width: small,
-          height: small,
-          child: i < cluster.length
-              ? _Removable(
-                  theme: theme,
-                  entry: cluster[i],
-                  size: small,
-                  editing: editing,
-                  onUninstall: onUninstall,
-                  child: AppIcon(entry: cluster[i], size: small),
-                )
-              : null,
-        );
+      width: small,
+      height: small,
+      child: i < cluster.length
+          ? _Removable(
+              theme: theme,
+              entry: cluster[i],
+              size: small,
+              editing: editing,
+              onUninstall: onUninstall,
+              child: AppIcon(entry: cluster[i], size: small),
+            )
+          : null,
+    );
 
     return Container(
       width: size,
@@ -1124,7 +1111,11 @@ class _FolderTile extends StatelessWidget {
         children: [
           Row(
             mainAxisSize: MainAxisSize.min,
-            children: [slot(0), SizedBox(width: gap), slot(1)],
+            children: [
+              slot(0),
+              SizedBox(width: gap),
+              slot(1),
+            ],
           ),
           SizedBox(height: gap),
           Row(
@@ -1140,7 +1131,11 @@ class _FolderTile extends StatelessWidget {
                   children: [
                     Row(
                       mainAxisSize: MainAxisSize.min,
-                      children: [mini(0), SizedBox(width: gap), mini(1)],
+                      children: [
+                        mini(0),
+                        SizedBox(width: gap),
+                        mini(1),
+                      ],
                     ),
                     SizedBox(height: gap),
                     Row(
@@ -1313,11 +1308,7 @@ class _GlyphTile extends StatelessWidget {
             color: theme.palette.onDark.withValues(alpha: 0.10),
             borderRadius: BorderRadius.circular(inner * 0.24),
           ),
-          child: Icon(
-            icon,
-            size: inner * 0.55,
-            color: theme.palette.onDark,
-          ),
+          child: Icon(icon, size: inner * 0.55, color: theme.palette.onDark),
         ),
       ),
     );

@@ -72,16 +72,16 @@ abstract final class Units {
   }
 
   static double _toKelvin(double v, String sym) => switch (sym) {
-        '°C' => v + 273.15,
-        '°F' => (v - 32) * 5 / 9 + 273.15,
-        _ => v,
-      };
+    '°C' => v + 273.15,
+    '°F' => (v - 32) * 5 / 9 + 273.15,
+    _ => v,
+  };
 
   static double _fromKelvin(double k, String sym) => switch (sym) {
-        '°C' => k - 273.15,
-        '°F' => (k - 273.15) * 9 / 5 + 32,
-        _ => k,
-      };
+    '°C' => k - 273.15,
+    '°F' => (k - 273.15) * 9 / 5 + 32,
+    _ => k,
+  };
 
   static final Map<String, _Unit> _byAlias = _build();
 
@@ -98,8 +98,12 @@ abstract final class Units {
     add(_Dim.length, 'mm', 0.001, ['millimeter', 'millimetre', 'millimeters']);
     add(_Dim.length, 'cm', 0.01, ['centimeter', 'centimetre', 'centimeters']);
     add(_Dim.length, 'm', 1, ['meter', 'metre', 'meters', 'metres']);
-    add(_Dim.length, 'km', 1000,
-        ['kilometer', 'kilometre', 'kilometers', 'kms']);
+    add(_Dim.length, 'km', 1000, [
+      'kilometer',
+      'kilometre',
+      'kilometers',
+      'kms',
+    ]);
     add(_Dim.length, 'in', 0.0254, ['inch', 'inches', '"']);
     add(_Dim.length, 'ft', 0.3048, ['foot', 'feet']);
     add(_Dim.length, 'yd', 0.9144, ['yard', 'yards']);

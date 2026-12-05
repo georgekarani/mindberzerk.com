@@ -93,8 +93,9 @@ List<Widget> iconAppearanceRows(
               icon: Icons.rounded_corner_outlined,
               accent: true,
               title: context.t('settings.cornerRoundness'),
-              trailing:
-                  ValueLabel('${(theme.icons.cornerRadius * 200).round()}%'),
+              trailing: ValueLabel(
+                '${(theme.icons.cornerRadius * 200).round()}%',
+              ),
               onTap: () => showSliderSheet(
                 context,
                 title: context.t('settings.cornerRoundness'),
@@ -144,30 +145,30 @@ List<Widget> iconAppearanceRows(
 }
 
 String _shapeLong(String? raw) => switch (raw) {
-      null => tr('icons.followingTheDistro'),
-      'roundedSquare' => tr('settings.roundedSquare'),
-      'circle' => tr('settings.circle'),
-      'squircle' => tr('settings.squircle'),
-      'square' => tr('settings.square'),
-      'teardrop' => tr('settings.teardrop'),
-      'original' => tr('settings.originalUnthemed_2'),
-      _ => raw,
-    };
+  null => tr('icons.followingTheDistro'),
+  'roundedSquare' => tr('settings.roundedSquare'),
+  'circle' => tr('settings.circle'),
+  'squircle' => tr('settings.squircle'),
+  'square' => tr('settings.square'),
+  'teardrop' => tr('settings.teardrop'),
+  'original' => tr('settings.originalUnthemed_2'),
+  _ => raw,
+};
 
 String _shapeShort(String? raw) => switch (raw) {
-      null => tr('settings.distro'),
-      'roundedSquare' => tr('settings.rounded'),
-      'circle' => tr('settings.circle'),
-      'squircle' => tr('settings.squircle'),
-      'square' => tr('settings.square'),
-      'teardrop' => tr('settings.teardrop'),
-      'original' => tr('icons.original'),
-      _ => raw,
-    };
+  null => tr('settings.distro'),
+  'roundedSquare' => tr('settings.rounded'),
+  'circle' => tr('settings.circle'),
+  'squircle' => tr('settings.squircle'),
+  'square' => tr('settings.square'),
+  'teardrop' => tr('settings.teardrop'),
+  'original' => tr('icons.original'),
+  _ => raw,
+};
 
 String _iconSizeLabel(double dp) => switch (dp) {
-      < 44 => tr('settings.small'),
-      < 54 => tr('settings.medium'),
-      < 64 => tr('settings.large'),
-      _ => tr('settings.huge'),
-    };
+  < 44 => tr('settings.small'),
+  < 54 => tr('settings.medium'),
+  < 64 => tr('settings.large'),
+  _ => tr('settings.huge'),
+};

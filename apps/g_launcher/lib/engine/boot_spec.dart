@@ -111,10 +111,10 @@ class BootLine {
   }
 
   static BootLine fromJson(Map<String, dynamic> j) => BootLine(
-        BootLineKind.parse(j['kind'] as String?),
-        j['text'] as String? ?? '',
-        delayMs: (j['delayMs'] as num?)?.toInt(),
-      );
+    BootLineKind.parse(j['kind'] as String?),
+    j['text'] as String? ?? '',
+    delayMs: (j['delayMs'] as num?)?.toInt(),
+  );
 
   @override
   bool operator ==(Object other) =>
@@ -129,10 +129,7 @@ class BootLine {
 
 /// The full boot log for one theme.
 class BootSpec {
-  const BootSpec({
-    required this.lines,
-    this.tailMs = 600,
-  });
+  const BootSpec({required this.lines, this.tailMs = 600});
 
   final List<BootLine> lines;
 
@@ -174,60 +171,74 @@ class BootSpec {
   static BootSpec defaultForShell(ShellKind shell) {
     switch (shell) {
       case ShellKind.gnome:
-        return const BootSpec(lines: [
-          BootLine(BootLineKind.grub, 'GNU GRUB  version 2.12'),
-          BootLine(BootLineKind.grubSelected, '*GNU/Linux'),
-          BootLine(BootLineKind.blank, ''),
-          BootLine(BootLineKind.plain, 'Loading Linux 6.8.0-generic ...'),
-          BootLine(BootLineKind.plain, 'Loading initial ramdisk ...'),
-          BootLine(BootLineKind.blank, ''),
-          BootLine(BootLineKind.ok, 'Started Load Kernel Modules'),
-          BootLine(BootLineKind.ok, 'Mounted /boot/efi'),
-          BootLine(BootLineKind.ok, 'Reached target Local File Systems'),
-          BootLine(BootLineKind.ok, 'Started udev Kernel Device Manager'),
-          BootLine(BootLineKind.ok, 'Started D-Bus System Message Bus'),
-          BootLine(BootLineKind.ok, 'Started Network Manager'),
-          BootLine(BootLineKind.warn, 'Starting Snap Daemon ...'),
-          BootLine(BootLineKind.ok, 'Started Snap Daemon'),
-          BootLine(BootLineKind.ok, 'Started GNOME Display Manager'),
-          BootLine(BootLineKind.ok, 'Reached target Graphical Interface'),
-        ]);
+        return const BootSpec(
+          lines: [
+            BootLine(BootLineKind.grub, 'GNU GRUB  version 2.12'),
+            BootLine(BootLineKind.grubSelected, '*GNU/Linux'),
+            BootLine(BootLineKind.blank, ''),
+            BootLine(BootLineKind.plain, 'Loading Linux 6.8.0-generic ...'),
+            BootLine(BootLineKind.plain, 'Loading initial ramdisk ...'),
+            BootLine(BootLineKind.blank, ''),
+            BootLine(BootLineKind.ok, 'Started Load Kernel Modules'),
+            BootLine(BootLineKind.ok, 'Mounted /boot/efi'),
+            BootLine(BootLineKind.ok, 'Reached target Local File Systems'),
+            BootLine(BootLineKind.ok, 'Started udev Kernel Device Manager'),
+            BootLine(BootLineKind.ok, 'Started D-Bus System Message Bus'),
+            BootLine(BootLineKind.ok, 'Started Network Manager'),
+            BootLine(BootLineKind.warn, 'Starting Snap Daemon ...'),
+            BootLine(BootLineKind.ok, 'Started Snap Daemon'),
+            BootLine(BootLineKind.ok, 'Started GNOME Display Manager'),
+            BootLine(BootLineKind.ok, 'Reached target Graphical Interface'),
+          ],
+        );
 
       case ShellKind.plasma:
-        return const BootSpec(lines: [
-          BootLine(BootLineKind.plain, 'Loading Linux ...'),
-          BootLine(BootLineKind.plain, 'Loading initial ramdisk ...'),
-          BootLine(BootLineKind.blank, ''),
-          BootLine(BootLineKind.ok, 'Started Load Kernel Modules'),
-          BootLine(BootLineKind.ok, 'Reached target Local File Systems'),
-          BootLine(BootLineKind.ok, 'Started udev Kernel Device Manager'),
-          BootLine(BootLineKind.ok, 'Started D-Bus System Message Bus'),
-          BootLine(BootLineKind.ok, 'Started NetworkManager'),
-          BootLine(
-              BootLineKind.warn, 'Starting Simple Desktop Display Manager ...'),
-          BootLine(BootLineKind.ok, 'Started Simple Desktop Display Manager'),
-          BootLine(BootLineKind.ok, 'Reached target Graphical Interface'),
-        ]);
+        return const BootSpec(
+          lines: [
+            BootLine(BootLineKind.plain, 'Loading Linux ...'),
+            BootLine(BootLineKind.plain, 'Loading initial ramdisk ...'),
+            BootLine(BootLineKind.blank, ''),
+            BootLine(BootLineKind.ok, 'Started Load Kernel Modules'),
+            BootLine(BootLineKind.ok, 'Reached target Local File Systems'),
+            BootLine(BootLineKind.ok, 'Started udev Kernel Device Manager'),
+            BootLine(BootLineKind.ok, 'Started D-Bus System Message Bus'),
+            BootLine(BootLineKind.ok, 'Started NetworkManager'),
+            BootLine(
+              BootLineKind.warn,
+              'Starting Simple Desktop Display Manager ...',
+            ),
+            BootLine(BootLineKind.ok, 'Started Simple Desktop Display Manager'),
+            BootLine(BootLineKind.ok, 'Reached target Graphical Interface'),
+          ],
+        );
 
       case ShellKind.tiling:
-        return const BootSpec(lines: [
-          BootLine(BootLineKind.plain, ':: running early hook [udev]'),
-          BootLine(BootLineKind.plain, ':: running hook [keymap]'),
-          BootLine(
-              BootLineKind.plain, ':: mounting \'/dev/sda2\' on real root'),
-          BootLine(BootLineKind.blank, ''),
-          BootLine(
-              BootLineKind.dim, '[    0.000000] Linux version 6.9.7-arch1-1'),
-          BootLine(BootLineKind.dim,
-              '[    0.412001] systemd[1]: systemd 256 running'),
-          BootLine(BootLineKind.ok, 'Reached target Local Encrypted Volumes'),
-          BootLine(BootLineKind.ok, 'Started Journal Service'),
-          BootLine(BootLineKind.ok, 'Reached target System Initialization'),
-          BootLine(BootLineKind.ok, 'Started D-Bus System Message Bus'),
-          BootLine(BootLineKind.ok, 'Started NetworkManager'),
-          BootLine(BootLineKind.ok, 'Started Hyprland session'),
-          BootLine(BootLineKind.ok, 'Reached target Graphical Interface'),
-        ]);
+        return const BootSpec(
+          lines: [
+            BootLine(BootLineKind.plain, ':: running early hook [udev]'),
+            BootLine(BootLineKind.plain, ':: running hook [keymap]'),
+            BootLine(
+              BootLineKind.plain,
+              ':: mounting \'/dev/sda2\' on real root',
+            ),
+            BootLine(BootLineKind.blank, ''),
+            BootLine(
+              BootLineKind.dim,
+              '[    0.000000] Linux version 6.9.7-arch1-1',
+            ),
+            BootLine(
+              BootLineKind.dim,
+              '[    0.412001] systemd[1]: systemd 256 running',
+            ),
+            BootLine(BootLineKind.ok, 'Reached target Local Encrypted Volumes'),
+            BootLine(BootLineKind.ok, 'Started Journal Service'),
+            BootLine(BootLineKind.ok, 'Reached target System Initialization'),
+            BootLine(BootLineKind.ok, 'Started D-Bus System Message Bus'),
+            BootLine(BootLineKind.ok, 'Started NetworkManager'),
+            BootLine(BootLineKind.ok, 'Started Hyprland session'),
+            BootLine(BootLineKind.ok, 'Reached target Graphical Interface'),
+          ],
+        );
 
       // Cmd-V at the chime. A real thing you can do, which is exactly the kind
       // of detail this feature exists for — and the payoff line is DSMOS
@@ -237,21 +248,33 @@ class BootSpec {
         return const BootSpec(
           tailMs: 650,
           lines: [
-            BootLine(BootLineKind.dim,
-                'efiboot loaded from device: Acpi(APP0002,0)'),
-            BootLine(BootLineKind.dim,
-                'boot file path: \\System\\Library\\CoreServices\\boot.efi'),
+            BootLine(
+              BootLineKind.dim,
+              'efiboot loaded from device: Acpi(APP0002,0)',
+            ),
+            BootLine(
+              BootLineKind.dim,
+              'boot file path: \\System\\Library\\CoreServices\\boot.efi',
+            ),
             BootLine(BootLineKind.blank, ''),
             BootLine(BootLineKind.plain, 'Darwin Kernel Version 24.5.0'),
-            BootLine(BootLineKind.dim,
-                'AppleACPICPU: ProcessorId=1 LocalApicId=0 Enabled'),
-            BootLine(BootLineKind.ok,
-                'AppleIntelCPUPowerManagement: initialization complete'),
+            BootLine(
+              BootLineKind.dim,
+              'AppleACPICPU: ProcessorId=1 LocalApicId=0 Enabled',
+            ),
+            BootLine(
+              BootLineKind.ok,
+              'AppleIntelCPUPowerManagement: initialization complete',
+            ),
             BootLine(BootLineKind.ok, 'Loaded AppleAHCIDiskDriver'),
             BootLine(
-                BootLineKind.plain, 'BSD root: disk3s1s1, major 1, minor 13'),
-            BootLine(BootLineKind.ok,
-                'apfs: mounted Macintosh HD on device root_device'),
+              BootLineKind.plain,
+              'BSD root: disk3s1s1, major 1, minor 13',
+            ),
+            BootLine(
+              BootLineKind.ok,
+              'apfs: mounted Macintosh HD on device root_device',
+            ),
             BootLine(BootLineKind.warn, 'Waiting for DSMOS ...', delayMs: 620),
             BootLine(BootLineKind.ok, 'DSMOS has arrived'),
             BootLine(BootLineKind.ok, 'Started WindowServer'),
@@ -264,7 +287,9 @@ class BootSpec {
           tailMs: 500,
           lines: [
             BootLine(
-                BootLineKind.dim, '[    0.000000] booting g_launcher tty ...'),
+              BootLineKind.dim,
+              '[    0.000000] booting g_launcher tty ...',
+            ),
             BootLine(BootLineKind.ok, 'mounted /proc /sys /dev'),
             BootLine(BootLineKind.ok, 'started device stats collector'),
             BootLine(BootLineKind.ok, 'started battery monitor'),

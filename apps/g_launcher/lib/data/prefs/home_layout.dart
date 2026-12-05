@@ -74,12 +74,7 @@ class HomeLayout {
   /// a fresh desktop would sit in the bottom-RIGHT corner with three empty
   /// cells beside it, and the second would appear to its left. Apps would
   /// accumulate backwards, which no launcher does.
-  static int? lastFreeSlot(
-    LauncherPrefs p,
-    int page,
-    int capacity,
-    int cols,
-  ) {
+  static int? lastFreeSlot(LauncherPrefs p, int page, int capacity, int cols) {
     if (cols <= 0) return firstFreeSlot(p, page, capacity);
 
     final taken = {
@@ -114,13 +109,7 @@ class HomeLayout {
     int page = 0,
     required int capacity,
     required int cols,
-  }) =>
-      _place(
-        p,
-        componentKey,
-        page,
-        lastFreeSlot(p, page, capacity, cols),
-      );
+  }) => _place(p, componentKey, page, lastFreeSlot(p, page, capacity, cols));
 
   /// Lay a starting desktop out, top-left first.
   ///
@@ -148,13 +137,7 @@ class HomeLayout {
     String componentKey, {
     int page = 0,
     required int capacity,
-  }) =>
-      _place(
-        p,
-        componentKey,
-        page,
-        firstFreeSlot(p, page, capacity),
-      );
+  }) => _place(p, componentKey, page, firstFreeSlot(p, page, capacity));
 
   /// The shared half: refuse a duplicate, refuse a full page, otherwise write.
   ///
@@ -305,8 +288,9 @@ class HomeLayout {
     // The dragged app leaves home entirely — it lives in the folder now. Filter
     // it out first: a collection-for has no `continue`, and trying to skip an
     // element inline is what broke the build.
-    final remaining =
-        p.homeItems.where((i) => !(i.page == fromPage && i.index == fromIndex));
+    final remaining = p.homeItems.where(
+      (i) => !(i.page == fromPage && i.index == fromIndex),
+    );
 
     return p.copyWith(
       folders: [
@@ -434,8 +418,8 @@ class HomeLayout {
   /// candidate. Adding it frees that slot, which is what dragging it onto the
   /// folder would have done.
   static Set<String> foldedKeys(LauncherPrefs p) => {
-        for (final f in p.folders) ...f.members,
-      };
+    for (final f in p.folders) ...f.members,
+  };
 
   /// The home folder holding [componentKey], or null when it is not in one.
   static AppFolder? folderOf(LauncherPrefs p, String componentKey) {
@@ -475,8 +459,9 @@ class HomeLayout {
             x,
       ],
       // The app leaves the grid; it lives in the folder now.
-      homeItems:
-          p.homeItems.where((i) => i.componentKey != componentKey).toList(),
+      homeItems: p.homeItems
+          .where((i) => i.componentKey != componentKey)
+          .toList(),
     );
   }
 
@@ -616,8 +601,9 @@ class HomeLayout {
       homeItems: [...kept, ...placed],
       // Ungrouping a DOCK folder sends its members to the grid: a dock of four
       // cannot take a folder of nine back as loose apps.
-      favourites:
-          p.favourites.where((k) => k != dockFolderKey(folderId)).toList(),
+      favourites: p.favourites
+          .where((k) => k != dockFolderKey(folderId))
+          .toList(),
     );
   }
 
@@ -758,13 +744,13 @@ class HomeLayout {
   /// un-removed it would be the haunted behaviour `dockKeys` warns about.
   static LauncherPrefs restoreToDock(LauncherPrefs p, [String? componentKey]) =>
       componentKey == null
-          ? p.copyWith(dockExcluded: const {})
-          : p.copyWith(
-              dockExcluded: {
-                for (final k in p.dockExcluded)
-                  if (k != componentKey) k,
-              },
-            );
+      ? p.copyWith(dockExcluded: const {})
+      : p.copyWith(
+          dockExcluded: {
+            for (final k in p.dockExcluded)
+              if (k != componentKey) k,
+          },
+        );
 
   /// Drag-reorder within the dock. [to] is the index in the list AFTER the item
   /// has been removed — the ReorderableListView convention. Getting that wrong
@@ -854,8 +840,8 @@ class HomeLayout {
   /// The folder id behind a `favourites` entry, or null for an app.
   static String? dockFolderIdOf(String dockKey) =>
       dockKey.startsWith(dockFolderPrefix)
-          ? dockKey.substring(dockFolderPrefix.length)
-          : null;
+      ? dockKey.substring(dockFolderPrefix.length)
+      : null;
 
   static String? _soleMember(List<AppFolder> folders, String id) {
     for (final f in folders) {
@@ -896,8 +882,8 @@ class HomeLayout {
   /// pins first. Returns [p] unchanged when the dock is already pinned.
   static LauncherPrefs adoptDock(LauncherPrefs p, List<String> visible) =>
       p.favourites.isNotEmpty || visible.isEmpty
-          ? p
-          : p.copyWith(favourites: [...visible]);
+      ? p
+      : p.copyWith(favourites: [...visible]);
 
   /// Put [dockKey] in the dock just before [beforeKey], or just after
   /// [afterKey], or at the end when both are null.
@@ -1019,8 +1005,9 @@ class HomeLayout {
         ...p.homeItems,
         HomeItem(page: page, index: slot, folderId: folderId),
       ],
-      favourites:
-          p.favourites.where((k) => k != dockFolderKey(folderId)).toList(),
+      favourites: p.favourites
+          .where((k) => k != dockFolderKey(folderId))
+          .toList(),
     );
   }
 

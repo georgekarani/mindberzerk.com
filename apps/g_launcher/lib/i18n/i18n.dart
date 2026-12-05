@@ -127,8 +127,8 @@ extension I18nRefX on WidgetRef {
 /// so the string still updates. Prefer ref.t inside ConsumerWidgets.
 extension I18nContextX on BuildContext {
   String t(String key, [Map<String, String>? vars]) =>
-      ProviderScope.containerOf(this, listen: false)
-          .read(i18nProvider)
-          .translations
-          .t(key, vars);
+      ProviderScope.containerOf(
+        this,
+        listen: false,
+      ).read(i18nProvider).translations.t(key, vars);
 }

@@ -63,10 +63,7 @@ class QueryLearning {
       // Re-inserted last, so map order doubles as recency for the cap.
       for (final e in byQuery.entries)
         if (e.key != q) e.key: e.value,
-      q: {
-        ...?byQuery[q],
-        componentKey: (byQuery[q]?[componentKey] ?? 0) + 1,
-      },
+      q: {...?byQuery[q], componentKey: (byQuery[q]?[componentKey] ?? 0) + 1},
     };
     while (next.length > _maxQueries) {
       next.remove(next.keys.first);
@@ -79,12 +76,12 @@ class QueryLearning {
   Map<String, dynamic> toJson() => byQuery;
 
   static QueryLearning fromJson(Map<String, dynamic> j) => QueryLearning({
-        for (final e in j.entries)
-          if (e.value is Map)
-            e.key: (e.value as Map).map(
-              (k, v) => MapEntry(k as String, (v as num).toInt()),
-            ),
-      });
+    for (final e in j.entries)
+      if (e.value is Map)
+        e.key: (e.value as Map).map(
+          (k, v) => MapEntry(k as String, (v as num).toInt()),
+        ),
+  });
 }
 
 class QueryLearningNotifier extends AsyncNotifier<QueryLearning> {
@@ -118,5 +115,5 @@ class QueryLearningNotifier extends AsyncNotifier<QueryLearning> {
 
 final queryLearningProvider =
     AsyncNotifierProvider<QueryLearningNotifier, QueryLearning>(
-  QueryLearningNotifier.new,
-);
+      QueryLearningNotifier.new,
+    );

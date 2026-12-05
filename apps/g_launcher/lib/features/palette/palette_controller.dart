@@ -27,8 +27,10 @@ final paletteQueryProvider = StateProvider.autoDispose<String>((ref) => '');
 /// Deliberately separate from the drawer's `_filter` (substring, browsing
 /// surface). Do not merge them — fuzzy results jumping around a browsing grid
 /// are actively worse.
-final paletteResultsProvider =
-    Provider.family<List<Ranked<AppEntry>>, EffectiveTheme>((ref, theme) {
+final paletteResultsProvider = Provider.family<List<Ranked<AppEntry>>, EffectiveTheme>((
+  ref,
+  theme,
+) {
   final query = ref.watch(paletteQueryProvider);
   final apps = ref.watch(shellAppsProvider(theme));
   final frequent = ref.watch(frequentAppsProvider);
@@ -69,7 +71,8 @@ final paletteResultsProvider =
   // Usage-first, alphabetical tail. O(n) with a rank map, not a sort-by-indexOf
   // (which is O(n²) and runs on every keystroke).
   final order = {for (var i = 0; i < frequent.length; i++) frequent[i]: i};
-  final sorted = [...candidates]..sort((a, b) {
+  final sorted = [...candidates]
+    ..sort((a, b) {
       final ia = order[a.componentKey] ?? 1 << 30;
       final ib = order[b.componentKey] ?? 1 << 30;
       if (ia != ib) return ia.compareTo(ib);
@@ -91,7 +94,10 @@ final paletteResultsProvider =
   final ranked = [
     ...fuzzy,
     for (final t in typos)
-      Ranked(item: t.$1, match: const FuzzyMatch(score: 0, indices: [])),
+      Ranked(
+        item: t.$1,
+        match: const FuzzyMatch(score: 0, indices: []),
+      ),
   ];
   final learning = ref.watch(queryLearningProvider).asData?.value;
   return learning == null

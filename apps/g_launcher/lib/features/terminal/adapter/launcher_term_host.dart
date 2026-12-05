@@ -45,8 +45,10 @@ typedef TermAppEditor = Future<void> Function(AppEntry entry);
 
 /// Returns [LauncherTermHost], not [TermHost], so the view can install the
 /// opener on it. Everything else reads it through the interface.
-final launcherTermHostProvider =
-    Provider.family<LauncherTermHost, EffectiveTheme>((ref, theme) {
+final launcherTermHostProvider = Provider.family<LauncherTermHost, EffectiveTheme>((
+  ref,
+  theme,
+) {
   final LauncherTermHost host = LauncherTermHost(ref, theme);
 
   // LISTEN, do not watch. `systemStatsProvider` is a stream and watching it here
@@ -55,15 +57,11 @@ final launcherTermHostProvider =
   // times a minute. The listener also keeps the stream subscribed for as long
   // as the terminal is on screen, which is what makes the first `df` instant
   // rather than a three-second wait.
-  ref.listen(
-    systemStatsProvider,
-    (previous, next) {
-      // hasValue, not asData: a stream in flight still carries its previous
-      // value and asData is null right through it.
-      if (next.hasValue) host.cacheStats(next.requireValue);
-    },
-    fireImmediately: true,
-  );
+  ref.listen(systemStatsProvider, (previous, next) {
+    // hasValue, not asData: a stream in flight still carries its previous
+    // value and asData is null right through it.
+    if (next.hasValue) host.cacheStats(next.requireValue);
+  }, fireImmediately: true);
 
   ref.onDispose(host.dispose);
   return host;
@@ -107,15 +105,17 @@ class LauncherTermHost extends TermHost {
 
     for (var i = 0; i < source.length; i++) {
       final AppEntry entry = source[i];
-      apps.add(TermApp(
-        slug: slugs[i],
-        label: entry.label,
-        packageName: packageOfComponentKey(entry.componentKey),
-        // NO SIZE AND NO TARGET SDK. Neither is on the app list today, and an
-        // estimate would be the first invented number in the shell. `du /apps`
-        // therefore reports that it measured nothing, which is true. See the
-        // handoff: one appended field on AppEntry turns this on.
-      ));
+      apps.add(
+        TermApp(
+          slug: slugs[i],
+          label: entry.label,
+          packageName: packageOfComponentKey(entry.componentKey),
+          // NO SIZE AND NO TARGET SDK. Neither is on the app list today, and an
+          // estimate would be the first invented number in the shell. `du /apps`
+          // therefore reports that it measured nothing, which is true. See the
+          // handoff: one appended field on AppEntry turns this on.
+        ),
+      );
       bySlug[slugs[i]] = entry;
     }
 
@@ -143,8 +143,9 @@ class LauncherTermHost extends TermHost {
   Future<String?> requestUninstall(TermApp app) async {
     final AppEntry? entry = _entryFor(app);
     if (entry == null) return 'no longer installed';
-    final String status =
-        await _ref.read(appListProvider.notifier).uninstall(entry);
+    final String status = await _ref
+        .read(appListProvider.notifier)
+        .uninstall(entry);
     if (UninstallStatus.succeeded(status)) return null;
     return _uninstallReason(status);
   }
@@ -156,15 +157,15 @@ class LauncherTermHost extends TermHost {
   /// one a sentence, because "refused" on its own tells the user nothing about
   /// which of five different things happened.
   String _uninstallReason(String status) => switch (status) {
-        UninstallStatus.unknownApp => 'the system no longer has this app',
-        UninstallStatus.systemApp => 'a preinstalled app cannot be uninstalled',
-        UninstallStatus.workProfile =>
-          'work profile apps are managed by your organisation',
-        UninstallStatus.noInstaller =>
-          'this device has no package installer to open',
-        UninstallStatus.refused => 'the system refused to open the prompt',
-        _ => 'the system did not open the prompt',
-      };
+    UninstallStatus.unknownApp => 'the system no longer has this app',
+    UninstallStatus.systemApp => 'a preinstalled app cannot be uninstalled',
+    UninstallStatus.workProfile =>
+      'work profile apps are managed by your organisation',
+    UninstallStatus.noInstaller =>
+      'this device has no package installer to open',
+    UninstallStatus.refused => 'the system refused to open the prompt',
+    _ => 'the system did not open the prompt',
+  };
 
   @override
   Future<void> openAppSettings(TermApp app) async {
@@ -183,7 +184,8 @@ class LauncherTermHost extends TermHost {
     final TermAppEditor? edit = appEditor;
     if (edit == null) {
       return const TermOutcome.failed(
-          'this terminal has no navigator attached');
+        'this terminal has no navigator attached',
+      );
     }
     // Not awaited: the sheet stays open while the prompt returns, and the
     // shell has nothing to print about a choice the user has not made yet.
@@ -342,14 +344,14 @@ class LauncherTermHost extends TermHost {
   /// half of this and the file to change at the same time as this line.
   @override
   Set<String> get unwired => const <String>{
-        'torch',
-        'vol',
-        'wifi',
-        'bt',
-        'dnd',
-        'wall',
-        'icons',
-      };
+    'torch',
+    'vol',
+    'wifi',
+    'bt',
+    'dnd',
+    'wall',
+    'icons',
+  };
 
   @override
   Future<TermOutcome> setTorch({required bool on}) async =>
@@ -362,7 +364,8 @@ class LauncherTermHost extends TermHost {
   @override
   Future<TermOutcome> openSystemPanel(TermSystemPanel panel) async =>
       const TermOutcome.failed(
-          'settings panels are not available in this build');
+        'settings panels are not available in this build',
+      );
 
   /// Installed by the view. See [TermPageOpener].
   TermPageOpener? pageOpener;
@@ -374,7 +377,8 @@ class LauncherTermHost extends TermHost {
       // Unreachable through GshShell, which requires one. Reachable if someone
       // constructs the host directly, and then it must NOT look like it worked.
       return const TermOutcome.failed(
-          'this terminal has no navigator attached');
+        'this terminal has no navigator attached',
+      );
     }
     return open(page);
   }

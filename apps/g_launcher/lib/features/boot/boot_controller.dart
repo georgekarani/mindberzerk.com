@@ -20,12 +20,7 @@ import '../../engine/splash_spec.dart';
 /// splash and then a boot log would be two loading screens back to back, which
 /// is what the verboseBoot pref exists to let you choose between.
 class BootState {
-  const BootState({
-    this.playing = false,
-    this.spec,
-    this.splash,
-    this.queued,
-  });
+  const BootState({this.playing = false, this.spec, this.splash, this.queued});
 
   final bool playing;
 
@@ -118,5 +113,6 @@ class BootController extends Notifier<BootState> {
   }
 }
 
-final bootControllerProvider =
-    NotifierProvider<BootController, BootState>(BootController.new);
+final bootControllerProvider = NotifierProvider<BootController, BootState>(
+  BootController.new,
+);

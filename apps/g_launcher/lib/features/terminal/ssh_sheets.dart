@@ -102,8 +102,10 @@ Future<String?> askSshPassword(
             children: [
               TextButton(
                 onPressed: () => Navigator.of(sheetContext).pop(),
-                child: Text(context.t('common.cancel'),
-                    style: TextStyle(color: palette.dim)),
+                child: Text(
+                  context.t('common.cancel'),
+                  style: TextStyle(color: palette.dim),
+                ),
               ),
               const SizedBox(width: 8),
               FilledButton(
@@ -183,11 +185,11 @@ Future<bool> confirmSshHostKey(
           Text(
             isNewAlgorithm
                 ? 'This server is offering a key of a type you have not '
-                    'accepted before. That is normal, and it is also what an '
-                    'impersonation would look like.'
+                      'accepted before. That is normal, and it is also what an '
+                      'impersonation would look like.'
                 : 'This server has not been seen before. Check the '
-                    'fingerprint matches, or anything between you and it '
-                    'could read what you type.',
+                      'fingerprint matches, or anything between you and it '
+                      'could read what you type.',
             style: TextStyle(
               fontFamily: fontFamily,
               fontSize: 12.5,
@@ -243,8 +245,10 @@ Future<bool> confirmSshHostKey(
             children: [
               TextButton(
                 onPressed: () => Navigator.of(sheetContext).pop(false),
-                child: Text(context.t('common.cancel'),
-                    style: TextStyle(color: palette.dim)),
+                child: Text(
+                  context.t('common.cancel'),
+                  style: TextStyle(color: palette.dim),
+                ),
               ),
               const SizedBox(width: 8),
               FilledButton(
@@ -272,10 +276,10 @@ Future<bool> confirmSshHostKey(
 /// The filename OpenSSH gives a host key of this type, so the command printed
 /// above is one someone can paste rather than adapt.
 String _keyFile(String keyType) => switch (keyType) {
-      'ssh-ed25519' => 'ed25519',
-      'ssh-rsa' || 'rsa-sha2-256' || 'rsa-sha2-512' => 'rsa',
-      _ when keyType.startsWith('ecdsa-') => 'ecdsa',
-      // Unknown type: name the placeholder rather than printing a wrong path
-      // that would fail with "no such file" and look like the server is broken.
-      _ => '<type>',
-    };
+  'ssh-ed25519' => 'ed25519',
+  'ssh-rsa' || 'rsa-sha2-256' || 'rsa-sha2-512' => 'rsa',
+  _ when keyType.startsWith('ecdsa-') => 'ecdsa',
+  // Unknown type: name the placeholder rather than printing a wrong path
+  // that would fail with "no such file" and look like the server is broken.
+  _ => '<type>',
+};

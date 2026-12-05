@@ -48,10 +48,12 @@ class MissingAppsScreen extends ConsumerWidget {
         ? {for (final a in apps.requireValue) a.packageName}
         : const <String>{};
 
-    final waiting =
-        installable.where((a) => !here.contains(a.packageName)).toList();
-    final done =
-        installable.where((a) => here.contains(a.packageName)).toList();
+    final waiting = installable
+        .where((a) => !here.contains(a.packageName))
+        .toList();
+    final done = installable
+        .where((a) => here.contains(a.packageName))
+        .toList();
 
     return ThemedScaffold(
       settingsLook: true,
@@ -61,72 +63,83 @@ class MissingAppsScreen extends ConsumerWidget {
         children: [
           if (waiting.isNotEmpty) ...[
             ThemedSectionHeader(
-              plural(context, waiting.length, 'settings.backup.appToGetOne',
-                  'settings.backup.appToGetOther'),
+              plural(
+                context,
+                waiting.length,
+                'settings.backup.appToGetOne',
+                'settings.backup.appToGetOther',
+              ),
             ),
-            ThemedListCard(children: [
-              for (final app in waiting)
-                ThemedListRow(
-                  icon: Icons.download,
-                  title: app.label,
-                  subtitle: app.packageName,
-                  onTap: () => _open(context, ref, app),
-                  trailing: Icon(
-                    Icons.open_in_new,
-                    size: 18,
-                    color: ChromeScope.of(context).colors.textFaint,
+            ThemedListCard(
+              children: [
+                for (final app in waiting)
+                  ThemedListRow(
+                    icon: Icons.download,
+                    title: app.label,
+                    subtitle: app.packageName,
+                    onTap: () => _open(context, ref, app),
+                    trailing: Icon(
+                      Icons.open_in_new,
+                      size: 18,
+                      color: ChromeScope.of(context).colors.textFaint,
+                    ),
                   ),
-                ),
-            ]),
+              ],
+            ),
           ],
 
           // Absent until something is actually done, rather than an empty
           // heading sitting there from the moment the screen opens.
           if (done.isNotEmpty) ...[
             ThemedSectionHeader(
-              plural(context, done.length, 'settings.backup.appInstalledOne',
-                  'settings.backup.appInstalledOther'),
+              plural(
+                context,
+                done.length,
+                'settings.backup.appInstalledOne',
+                'settings.backup.appInstalledOther',
+              ),
             ),
-            ThemedListCard(children: [
-              for (final app in done)
-                ThemedListRow(
-                  icon: Icons.check_circle,
-                  title: app.label,
-                  enabled: false,
-                ),
-            ]),
+            ThemedListCard(
+              children: [
+                for (final app in done)
+                  ThemedListRow(
+                    icon: Icons.check_circle,
+                    title: app.label,
+                    enabled: false,
+                  ),
+              ],
+            ),
           ],
 
           if (unavailable.isNotEmpty) ...[
             ThemedSectionHeader(
               plural(
-                  context,
-                  unavailable.length,
-                  'settings.backup.appUnavailableOne',
-                  'settings.backup.appUnavailableOther'),
+                context,
+                unavailable.length,
+                'settings.backup.appUnavailableOne',
+                'settings.backup.appUnavailableOther',
+              ),
             ),
-            ThemedListCard(children: [
-              for (final app in unavailable)
-                ThemedListRow(
-                  icon: Icons.block,
-                  title: app.label,
-                  // The reason, in three words, because this is the one bucket
-                  // where the person will otherwise go looking and not find it.
-                  subtitle: context.t('settings.backup.builtIntoOtherPhone'),
-                  enabled: false,
-                ),
-            ]),
+            ThemedListCard(
+              children: [
+                for (final app in unavailable)
+                  ThemedListRow(
+                    icon: Icons.block,
+                    title: app.label,
+                    // The reason, in three words, because this is the one bucket
+                    // where the person will otherwise go looking and not find it.
+                    subtitle: context.t('settings.backup.builtIntoOtherPhone'),
+                    enabled: false,
+                  ),
+              ],
+            ),
           ],
         ],
       ),
     );
   }
 
-  Future<void> _open(
-    BuildContext context,
-    WidgetRef ref,
-    BackupApp app,
-  ) async {
+  Future<void> _open(BuildContext context, WidgetRef ref, BackupApp app) async {
     final ok = await ref.read(openPlayListingProvider)(app.packageName);
     if (!context.mounted) return;
     // False means neither the Play app nor a browser took it, which is a real

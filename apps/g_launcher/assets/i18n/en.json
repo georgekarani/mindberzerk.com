@@ -1752,5 +1752,15 @@
   "held.pulse": "Pulse",
   "held.wiggle": "Wiggle",
   "held.lift": "Lift",
-  "held.none": "None"
+  "held.none": "None",
+  "icons.buttonIcons": "Button icons",
+  "icons.button.appGrid": "App grid",
+  "icons.button.menu": "Menu",
+  "icons.button.default": "Default",
+  "icons.button.custom": "Custom",
+  "icons.button.glyph": "Glyph",
+  "icons.button.plate": "Plate",
+  "icons.button.photo": "Photo",
+  "icons.button.choosePhoto": "Choose photo",
+  "icons.button.resetAll": "Reset all"
 }

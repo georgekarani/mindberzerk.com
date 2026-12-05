@@ -57,8 +57,9 @@ import 'aqua_dock_metrics.dart' show AquaDockMetrics;
 /// read by a TRACKER several widgets above it, on three different surfaces.
 /// Threading it would mean every dock knowing which of its children might start
 /// a drag.
-final dockDragActiveProvider =
-    NotifierProvider<DockDragActive, bool>(DockDragActive.new);
+final dockDragActiveProvider = NotifierProvider<DockDragActive, bool>(
+  DockDragActive.new,
+);
 
 class DockDragActive extends Notifier<bool> {
   @override
@@ -164,8 +165,9 @@ class DockSlotMotion extends StatelessWidget {
     // and `tilt` which way to move; the magnitude drives everything else.
     // With no finger the slot is pinned at the far edge, where every curve
     // below evaluates to rest.
-    final signed =
-        f == null ? 1.0 : ((centre - f.position) / f.spread).clamp(-1.0, 1.0);
+    final signed = f == null
+        ? 1.0
+        : ((centre - f.position) / f.spread).clamp(-1.0, 1.0);
 
     // The same raised cosine the Aqua dock magnifies on, for the reason its own
     // doc gives: flat at both ends, so there is no corner at the peak and it
@@ -355,11 +357,7 @@ class _DockFocusTrackerState extends ConsumerState<DockFocusTracker> {
         context,
         _at == null
             ? null
-            : DockFocus(
-                position: _at!,
-                spread: widget.spread,
-                pressed: _down,
-              ),
+            : DockFocus(position: _at!, spread: widget.spread, pressed: _down),
       ),
     );
   }
@@ -471,8 +469,10 @@ class _DockPressMotionState extends State<DockPressMotion>
     if (pressed && !_wasPressed) {
       // Captured ONCE, on the edge. Reading it every frame would let a finger
       // that slides during the press rewrite which icon the wave came from.
-      _distance =
-          ((widget.centre - f.position).abs() / f.spread).clamp(0.0, 1.0);
+      _distance = ((widget.centre - f.position).abs() / f.spread).clamp(
+        0.0,
+        1.0,
+      );
     }
 
     // The release IS the trigger. `pressed` going false with a finger that was
@@ -534,8 +534,8 @@ class _DockPressMotionState extends State<DockPressMotion>
         // into the expressions below rather than choosing a subtree.
         final mine =
             (mode == 'wave' ? _distance < 1.0 : _holding || _c.isAnimating)
-                ? 1.0
-                : 0.0;
+            ? 1.0
+            : 0.0;
 
         final t = _c.value * mine;
 

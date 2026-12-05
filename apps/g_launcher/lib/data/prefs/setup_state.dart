@@ -57,8 +57,9 @@ class SetupNotifier extends AsyncNotifier<bool> {
   }
 }
 
-final setupCompletedProvider =
-    AsyncNotifierProvider<SetupNotifier, bool>(SetupNotifier.new);
+final setupCompletedProvider = AsyncNotifierProvider<SetupNotifier, bool>(
+  SetupNotifier.new,
+);
 
 /// One-shot: "setup just finished, play the full first-run boot".
 ///

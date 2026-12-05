@@ -112,12 +112,14 @@ class _LanguageSheetState extends ConsumerState<_LanguageSheet> {
                   isDense: true,
                   filled: true,
                   fillColor: const Color(0x14FFFFFF),
-                  prefixIcon: Icon(Icons.search_rounded,
-                      size: 18, color: ink.textMuted),
-                  hintText: ref.t(
-                    'setup.language.search',
-                    {'n': '${all.length}'},
+                  prefixIcon: Icon(
+                    Icons.search_rounded,
+                    size: 18,
+                    color: ink.textMuted,
                   ),
+                  hintText: ref.t('setup.language.search', {
+                    'n': '${all.length}',
+                  }),
                   hintStyle: TextStyle(color: ink.textMuted, fontSize: 15),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),

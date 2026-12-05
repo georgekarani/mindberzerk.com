@@ -156,10 +156,9 @@ class _WidgetPickerScreenState extends ConsumerState<_WidgetPickerScreen> {
   /// dock whenever the dock's box was read late. Placed clear of it, there
   /// is nothing to correct.
   Set<int> _reservedCells() => {
-        if (theme.desktopIcons)
-          ...?ref.read(deskletIconCellsProvider)[widget.page],
-        ...ref.read(deskletDockCellsProvider),
-      };
+    if (theme.desktopIcons) ...?ref.read(deskletIconCellsProvider)[widget.page],
+    ...ref.read(deskletDockCellsProvider),
+  };
 
   /// May the widget go exactly where the user tapped? Only when a cell was
   /// tapped and the rectangle from it misses every reserved cell; otherwise
@@ -194,25 +193,25 @@ class _WidgetPickerScreenState extends ConsumerState<_WidgetPickerScreen> {
     final reserved = _reservedCells();
     final after =
         _clearOfReserved(reserved, kind.defaultSpanX, kind.defaultSpanY)
-            ? DeskletLayout.placeAt(
-                before,
-                kindId: kind.id,
-                page: widget.page,
-                col: widget.col!,
-                row: widget.row!,
-                cols: theme.deskletCols,
-                rows: theme.deskletRows,
-                newId: newId,
-              )
-            : DeskletLayout.place(
-                before,
-                kindId: kind.id,
-                page: widget.page,
-                cols: theme.deskletCols,
-                rows: theme.deskletRows,
-                newId: newId,
-                blocked: reserved,
-              );
+        ? DeskletLayout.placeAt(
+            before,
+            kindId: kind.id,
+            page: widget.page,
+            col: widget.col!,
+            row: widget.row!,
+            cols: theme.deskletCols,
+            rows: theme.deskletRows,
+            newId: newId,
+          )
+        : DeskletLayout.place(
+            before,
+            kindId: kind.id,
+            page: widget.page,
+            cols: theme.deskletCols,
+            rows: theme.deskletRows,
+            newId: newId,
+            blocked: reserved,
+          );
 
     if (identical(after, before)) {
       context.showMessage(context.t('desklets.noRoomOnThis'));
@@ -243,8 +242,9 @@ class _WidgetPickerScreenState extends ConsumerState<_WidgetPickerScreen> {
     final id = after.desklets.last.id;
     final stack = widget.intoStack;
 
-    final out =
-        stack == null ? after : DeskletLayout.addToStack(after, stack, id);
+    final out = stack == null
+        ? after
+        : DeskletLayout.addToStack(after, stack, id);
 
     ref.read(prefsProvider(theme.spec.id).notifier).edit((_) => out);
 
@@ -263,8 +263,9 @@ class _WidgetPickerScreenState extends ConsumerState<_WidgetPickerScreen> {
   /// the opposite order from a Dart-only desklet, and the reason the refusal
   /// path here calls removeWidget.
   Future<void> _pickWidget(api.WidgetProviderInfo provider) async {
-    final widgetId =
-        await api.LauncherHostApi().addWidget(provider.providerKey);
+    final widgetId = await api.LauncherHostApi().addWidget(
+      provider.providerKey,
+    );
     if (!mounted) return;
     // Null = the user cancelled the bind dialog or the config screen. Leave the
     // picker open, say nothing: a cancel is a choice, not an error.
@@ -291,7 +292,8 @@ class _WidgetPickerScreenState extends ConsumerState<_WidgetPickerScreen> {
     // only before any desktop has laid out, which the picker is not reachable
     // without; the fallback exists so a first-run edge case seeds something
     // sane rather than throwing.
-    final cell = ref.read(deskletCellProvider) ??
+    final cell =
+        ref.read(deskletCellProvider) ??
         (
           w: 48.0,
           h: 48.0,
@@ -383,8 +385,8 @@ class _WidgetPickerScreenState extends ConsumerState<_WidgetPickerScreen> {
         // a Spanish user searching "reloj" finds nothing while "clock" works,
         // which is a search box that only answers in English.
         : widget.kinds
-            .where((k) => SearchText.contains(context.t(k.labelKey), q))
-            .toList();
+              .where((k) => SearchText.contains(context.t(k.labelKey), q))
+              .toList();
 
     // Two cards per row on a phone. Computed from the real width so the grid
     // stays even on a fold or a tablet without a breakpoint table.
@@ -410,11 +412,15 @@ class _WidgetPickerScreenState extends ConsumerState<_WidgetPickerScreen> {
                 padding: const EdgeInsets.fromLTRB(pad, 8, pad, 24),
                 children: [
                   _SectionHeader(
-                      theme: theme, label: context.t('drawer.gLauncher')),
+                    theme: theme,
+                    label: context.t('drawer.gLauncher'),
+                  ),
                   const SizedBox(height: 12),
                   if (ours.isEmpty)
                     _EmptyLine(
-                        theme: theme, text: tr('desklets.noWidgetsMatch'))
+                      theme: theme,
+                      text: tr('desklets.noWidgetsMatch'),
+                    )
                   else
                     Wrap(
                       spacing: gap,
@@ -433,7 +439,9 @@ class _WidgetPickerScreenState extends ConsumerState<_WidgetPickerScreen> {
                     ),
                   const SizedBox(height: 28),
                   _SectionHeader(
-                      theme: theme, label: context.t('desklets.appWidgets')),
+                    theme: theme,
+                    label: context.t('desklets.appWidgets'),
+                  ),
                   const SizedBox(height: 12),
                   _AppWidgetSection(
                     theme: theme,
@@ -503,8 +511,11 @@ class _SearchField extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(Icons.search,
-                size: 18, color: p.onDark.withValues(alpha: 0.6)),
+            Icon(
+              Icons.search,
+              size: 18,
+              color: p.onDark.withValues(alpha: 0.6),
+            ),
             const SizedBox(width: 8),
             Expanded(
               child: TextField(
@@ -663,10 +674,8 @@ class _AppWidgetSection extends ConsumerWidget {
         // (`package/class#user`), so it holds even before the app list loads.
         final hiddenKeys =
             ref.watch(globalPrefsProvider).asData?.value.hiddenApps ??
-                theme.prefs.hiddenApps;
-        final hiddenPkgs = {
-          for (final k in hiddenKeys) k.split('/').first,
-        };
+            theme.prefs.hiddenApps;
+        final hiddenPkgs = {for (final k in hiddenKeys) k.split('/').first};
         final groups = hiddenPkgs.isEmpty
             ? all
             : all.where((g) => !hiddenPkgs.contains(g.packageName)).toList();
@@ -678,8 +687,9 @@ class _AppWidgetSection extends ConsumerWidget {
             ? groups
             : groups.where((g) {
                 if (SearchText.contains(g.appLabel, query)) return true;
-                return g.providers
-                    .any((p) => SearchText.contains(p.label, query));
+                return g.providers.any(
+                  (p) => SearchText.contains(p.label, query),
+                );
               }).toList();
 
         if (shown.isEmpty) {
@@ -766,8 +776,10 @@ class _AppGroupTileState extends State<_AppGroupTile> {
                   height: 40,
                   child: widget.icon != null
                       ? AppIcon(entry: widget.icon!, size: 40)
-                      : Icon(Icons.widgets_outlined,
-                          color: p.onDark.withValues(alpha: 0.5)),
+                      : Icon(
+                          Icons.widgets_outlined,
+                          color: p.onDark.withValues(alpha: 0.5),
+                        ),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -849,8 +861,11 @@ class _Note extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(Icons.widgets_outlined,
-              size: 20, color: p.onDark.withValues(alpha: 0.55)),
+          Icon(
+            Icons.widgets_outlined,
+            size: 20,
+            color: p.onDark.withValues(alpha: 0.55),
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Text(

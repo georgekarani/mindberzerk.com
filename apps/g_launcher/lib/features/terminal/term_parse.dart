@@ -59,8 +59,10 @@ class TermParser {
   /// [aliases] expands only the HEAD word of a stage, once, and never
   /// recursively. An alias that names itself is therefore a no-op instead of a
   /// hang, which matters because the alias table is user data.
-  TermParsed parse(String line,
-      {Map<String, String> aliases = const <String, String>{}}) {
+  TermParsed parse(
+    String line, {
+    Map<String, String> aliases = const <String, String>{},
+  }) {
     final List<List<TermStage>> chunks = <List<TermStage>>[];
     for (final String chunk in _split(line, '&&')) {
       final List<TermStage> stages = <TermStage>[];

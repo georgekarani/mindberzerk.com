@@ -111,8 +111,11 @@ class TermStorage {
 }
 
 class TermMemory {
-  const TermMemory(
-      {required this.totalMb, required this.usedMb, this.cachedMb});
+  const TermMemory({
+    required this.totalMb,
+    required this.usedMb,
+    this.cachedMb,
+  });
 
   final int totalMb;
   final int usedMb;

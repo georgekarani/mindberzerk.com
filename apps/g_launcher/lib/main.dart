@@ -136,8 +136,9 @@ Future<void> _initFirebase() async {
 /// Lazy: the callback only runs if someone opens the licence page.
 void _registerFontLicences() {
   LicenseRegistry.addLicense(() async* {
-    final ubuntu =
-        await rootBundle.loadString('assets/fonts/UBUNTU-FONT-LICENCE-1.0.txt');
+    final ubuntu = await rootBundle.loadString(
+      'assets/fonts/UBUNTU-FONT-LICENCE-1.0.txt',
+    );
     yield LicenseEntryWithLineBreaks(const ['Ubuntu', 'UbuntuMono'], ubuntu);
 
     // Read from the catalogue rather than hardcoded, so adding a family to
@@ -151,8 +152,9 @@ void _registerFontLicences() {
       if (families.isEmpty) continue;
 
       try {
-        final text =
-            await rootBundle.loadString('assets/fonts/licences/$licence.txt');
+        final text = await rootBundle.loadString(
+          'assets/fonts/licences/$licence.txt',
+        );
         yield LicenseEntryWithLineBreaks(families, text);
       } catch (e) {
         // A missing licence file must not take the licence PAGE down, which is
@@ -184,8 +186,9 @@ void _registerIconLicences() {
     );
 
     try {
-      final apache =
-          await rootBundle.loadString('assets/fonts/licences/apache.txt');
+      final apache = await rootBundle.loadString(
+        'assets/fonts/licences/apache.txt',
+      );
       yield LicenseEntryWithLineBreaks(
         const ['Bold icons'],
         'Bold icons are based on Lawnicons by the Lawnchair team and '
@@ -228,15 +231,16 @@ void debugAssertFontsLoaded() {
   assert(() {
     for (final family in const ['Ubuntu', 'UbuntuMono']) {
       final styled = (TextPainter(
-        text: TextSpan(text: 'MWil1', style: TextStyle(fontFamily: family)),
+        text: TextSpan(
+          text: 'MWil1',
+          style: TextStyle(fontFamily: family),
+        ),
         textDirection: TextDirection.ltr,
-      )..layout())
-          .width;
+      )..layout()).width;
       final roboto = (TextPainter(
         text: const TextSpan(text: 'MWil1'),
         textDirection: TextDirection.ltr,
-      )..layout())
-          .width;
+      )..layout()).width;
       if (styled == roboto) {
         debugPrint(
           '⚠️  Font "$family" measured identically to the default — it is very '

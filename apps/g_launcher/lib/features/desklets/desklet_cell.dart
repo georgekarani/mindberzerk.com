@@ -67,8 +67,8 @@ class DeskletDockCellsNotifier extends Notifier<Set<int>> {
 
 final deskletDockCellsProvider =
     NotifierProvider<DeskletDockCellsNotifier, Set<int>>(
-  DeskletDockCellsNotifier.new,
-);
+      DeskletDockCellsNotifier.new,
+    );
 
 /// The widget grid cells under an app icon or folder, by workspace page.
 ///
@@ -96,8 +96,8 @@ class DeskletIconCellsNotifier extends Notifier<Map<int, Set<int>>> {
 
 final deskletIconCellsProvider =
     NotifierProvider<DeskletIconCellsNotifier, Map<int, Set<int>>>(
-  DeskletIconCellsNotifier.new,
-);
+      DeskletIconCellsNotifier.new,
+    );
 
 /// Config key set once a drawn desklet's footprint has been fitted to its
 /// content. From then on the content scales up as well as down with the tile.
@@ -167,5 +167,5 @@ class DeskletContentNotifier extends Notifier<Map<String, DeskletContentBox>> {
 
 final deskletContentProvider =
     NotifierProvider<DeskletContentNotifier, Map<String, DeskletContentBox>>(
-  DeskletContentNotifier.new,
-);
+      DeskletContentNotifier.new,
+    );

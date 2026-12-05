@@ -9,9 +9,9 @@ import '../term_path.dart';
 import '../term_vfs.dart';
 
 List<TermLine> _errorLines(TermVfsError error) => <TermLine>[
-      TermLine.of(error.message, TermInk.bad),
-      if (error.hint != null) TermLine.of(error.hint!, TermInk.dim),
-    ];
+  TermLine.of(error.message, TermInk.bad),
+  if (error.hint != null) TermLine.of(error.hint!, TermInk.dim),
+];
 
 String _stamp(DateTime? when) {
   if (when == null) return '';
@@ -58,8 +58,9 @@ class LsCommand extends TermCommand {
 
     List<TermEntry> entries = listing.entries;
     if (!inv.has('a')) {
-      entries =
-          entries.where((TermEntry e) => !e.name.startsWith('.')).toList();
+      entries = entries
+          .where((TermEntry e) => !e.name.startsWith('.'))
+          .toList();
     }
     if (inv.has('r')) entries = entries.reversed.toList();
     if (entries.isEmpty) {
@@ -75,11 +76,11 @@ class LsCommand extends TermCommand {
   }
 
   TermLine _short(TermEntry e) => TermLine(<TermSpan>[
-        TermSpan(
-          e.isDirectory ? '${e.name}/' : e.name,
-          e.standsOut ? TermInk.key : TermInk.text,
-        ),
-      ]);
+    TermSpan(
+      e.isDirectory ? '${e.name}/' : e.name,
+      e.standsOut ? TermInk.key : TermInk.text,
+    ),
+  ]);
 
   TermLine _long(TermEntry e) {
     final String size = e.sizeBytes == null ? '' : humanBytes(e.sizeBytes!);
@@ -159,7 +160,7 @@ class TreeCommand extends TermCommand {
   Future<TermResult> run(TermInvocation inv) async {
     final TermPath root = inv.path();
     final List<TermLine> out = <TermLine>[
-      TermLine.of(root.display, TermInk.key)
+      TermLine.of(root.display, TermInk.key),
     ];
     final bool truncated = await _walk(inv, root, '', out);
     if (truncated) {
@@ -187,10 +188,12 @@ class TreeCommand extends TermCommand {
       if (out.length >= _maxLines) return true;
       final TermEntry e = entries[i];
       final bool last = i == entries.length - 1;
-      out.add(TermLine(<TermSpan>[
-        TermSpan('$prefix${last ? '└── ' : '├── '}', TermInk.dim),
-        TermSpan(e.name, e.standsOut ? TermInk.key : TermInk.text),
-      ]));
+      out.add(
+        TermLine(<TermSpan>[
+          TermSpan('$prefix${last ? '└── ' : '├── '}', TermInk.dim),
+          TermSpan(e.name, e.standsOut ? TermInk.key : TermInk.text),
+        ]),
+      );
       // Apps are leaves, so a tree of /apps is one flat level and stays honest.
       if (e.kind == TermEntryKind.directory) {
         final bool stopped = await _walk(
@@ -221,10 +224,10 @@ class CatCommand extends TermCommand {
 
   @override
   String get help => switch (commandName) {
-        'head' => 'the first lines of a file',
-        'tail' => 'the last lines of a file',
-        _ => 'read a text file, or an app entry',
-      };
+    'head' => 'the first lines of a file',
+    'tail' => 'the last lines of a file',
+    _ => 'read a text file, or an app entry',
+  };
 
   @override
   String? get usage => '$commandName <path>';
@@ -252,12 +255,15 @@ class CatCommand extends TermCommand {
 
     final List<String>? lines = await inv.context.host.readLines(path);
     if (lines == null) {
-      final String size =
-          entry.sizeBytes == null ? '' : ', ${humanBytes(entry.sizeBytes!)}';
+      final String size = entry.sizeBytes == null
+          ? ''
+          : ', ${humanBytes(entry.sizeBytes!)}';
       return TermResult.lines(<TermLine>[
         TermLine.of('binary file$size', TermInk.dim),
-        TermLine.of('open ${path.display} hands it to the app that owns it',
-            TermInk.dim),
+        TermLine.of(
+          'open ${path.display} hands it to the app that owns it',
+          TermInk.dim,
+        ),
       ]);
     }
 
@@ -271,17 +277,18 @@ class CatCommand extends TermCommand {
   }
 
   List<TermLine> _app(TermApp app) => <TermLine>[
-        TermLine.pair('label', app.label),
-        TermLine.pair('package', app.packageName),
-        if (app.sizeBytes != null)
-          TermLine.pair('size', humanBytes(app.sizeBytes!)),
-        if (app.targetSdk != null)
-          TermLine.pair('target', 'SDK ${app.targetSdk}'),
-        if (app.system) TermLine.pair('system', 'preinstalled'),
-        TermLine.of('open ${app.slug} launches it', TermInk.dim),
-        TermLine.of(
-            'pm uninstall ${app.slug} opens the system prompt', TermInk.dim),
-      ];
+    TermLine.pair('label', app.label),
+    TermLine.pair('package', app.packageName),
+    if (app.sizeBytes != null)
+      TermLine.pair('size', humanBytes(app.sizeBytes!)),
+    if (app.targetSdk != null) TermLine.pair('target', 'SDK ${app.targetSdk}'),
+    if (app.system) TermLine.pair('system', 'preinstalled'),
+    TermLine.of('open ${app.slug} launches it', TermInk.dim),
+    TermLine.of(
+      'pm uninstall ${app.slug} opens the system prompt',
+      TermInk.dim,
+    ),
+  ];
 }
 
 class StatCommand extends TermCommand {
@@ -310,13 +317,11 @@ class StatCommand extends TermCommand {
     final int? size = await inv.context.vfs.sizeOf(path);
     return TermResult.lines(<TermLine>[
       TermLine.pair('path', path.display),
-      TermLine.pair(
-          'kind',
-          switch (entry.kind) {
-            TermEntryKind.app => 'app',
-            TermEntryKind.directory => 'directory',
-            TermEntryKind.file => 'file',
-          }),
+      TermLine.pair('kind', switch (entry.kind) {
+        TermEntryKind.app => 'app',
+        TermEntryKind.directory => 'directory',
+        TermEntryKind.file => 'file',
+      }),
       // Absent, not zero, when nothing measured it.
       if (size != null) TermLine.pair('size', humanBytes(size)),
       if (entry.childCount != null)
@@ -472,8 +477,10 @@ class MakeCommand extends TermCommand {
   Future<TermResult> run(TermInvocation inv) async {
     if (inv.target == null) return missing('a name');
     final TermPath path = inv.path();
-    final TermVfsError? guard =
-        await inv.context.vfs.guardWrite(path, commandName);
+    final TermVfsError? guard = await inv.context.vfs.guardWrite(
+      path,
+      commandName,
+    );
     if (guard != null) return TermResult.lines(_errorLines(guard));
 
     final TermOutcome outcome = commandName == 'mkdir'
@@ -519,10 +526,13 @@ class RemoveCommand extends TermCommand {
     // Measured BEFORE the delete, because afterwards there is nothing to
     // measure and a reclaimed figure would have to be invented.
     final int? freed = await inv.context.vfs.sizeOf(path);
-    final TermOutcome outcome =
-        await inv.context.host.delete(path, recursive: inv.has('r'));
-    final String reclaimed =
-        freed == null ? '' : ', ${humanBytes(freed)} reclaimed';
+    final TermOutcome outcome = await inv.context.host.delete(
+      path,
+      recursive: inv.has('r'),
+    );
+    final String reclaimed = freed == null
+        ? ''
+        : ', ${humanBytes(freed)} reclaimed';
     return _report(outcome, 'removed ${path.display}$reclaimed');
   }
 }
@@ -558,13 +568,17 @@ class TransferCommand extends TermCommand {
     // Both ends are guarded. A source in /apps is the case this exists for:
     // `cp /apps/firefox ~/Download` is a reasonable thing to type and a
     // meaningless thing to do.
-    final TermVfsError? guardTo =
-        await inv.context.vfs.guardWrite(to, commandName);
+    final TermVfsError? guardTo = await inv.context.vfs.guardWrite(
+      to,
+      commandName,
+    );
     if (guardTo != null) return TermResult.lines(_errorLines(guardTo));
     if (from.root == TermRoot.apps) {
       return TermResult.lines(<TermLine>[
         TermLine.of(
-            '$commandName: an app is not a file you can move', TermInk.bad),
+          '$commandName: an app is not a file you can move',
+          TermInk.bad,
+        ),
         TermLine.of('open ${from.name} launches it', TermInk.dim),
       ]);
     }

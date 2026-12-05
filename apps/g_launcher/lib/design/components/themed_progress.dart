@@ -33,17 +33,19 @@ import 'chrome_theme.dart';
 /// the picture directly above it, and a colour this layer invents would be
 /// wrong in a way that looks deliberate.
 class ThemedProgress extends StatelessWidget {
-  const ThemedProgress.circular(
-      {super.key, this.size = 24, this.strokeWidth = 2.5})
-      : _linear = false,
-        value = null,
-        accent = null;
+  const ThemedProgress.circular({
+    super.key,
+    this.size = 24,
+    this.strokeWidth = 2.5,
+  }) : _linear = false,
+       value = null,
+       accent = null;
 
   /// [value] null = indeterminate; 0..1 = determinate (download progress).
   const ThemedProgress.linear({super.key, this.value, this.accent})
-      : _linear = true,
-        size = 0,
-        strokeWidth = 0;
+    : _linear = true,
+      size = 0,
+      strokeWidth = 0;
 
   final bool _linear;
   final double size;
@@ -110,8 +112,10 @@ class _LinearBar extends StatefulWidget {
 
 class _LinearBarState extends State<_LinearBar>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _sweep =
-      AnimationController(vsync: this, duration: _sweepPeriod);
+  late final AnimationController _sweep = AnimationController(
+    vsync: this,
+    duration: _sweepPeriod,
+  );
 
   @override
   void initState() {

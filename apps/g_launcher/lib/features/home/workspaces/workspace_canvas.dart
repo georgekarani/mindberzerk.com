@@ -144,7 +144,9 @@ class WorkspaceCanvas extends ConsumerWidget {
                 // reaches here at all, since it inlines its own pager, which is
                 // correct today and is the thing to revisit when Mint arrives.
                 if (theme.desktopIcons)
-                  Positioned.fill(child: HomeGrid(theme: theme, page: page)),
+                  Positioned.fill(
+                    child: HomeGrid(theme: theme, page: page),
+                  ),
                 Positioned.fill(
                   child: DeskletSurfaceView(theme: theme, page: page),
                 ),
@@ -216,8 +218,8 @@ class _Parallax extends StatelessWidget {
           // than a crash over a background gradient.
           final page =
               controller.positions.length == 1 && controller.page != null
-                  ? controller.page!
-                  : controller.initialPage.toDouble();
+              ? controller.page!
+              : controller.initialPage.toDouble();
           final t = page / (pageCount - 1);
 
           return DecoratedBox(

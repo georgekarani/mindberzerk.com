@@ -208,12 +208,14 @@ class _AppWidgetDeskletState extends ConsumerState<AppWidgetDesklet> {
     final c = widget.desklet.config;
     final scale = c['scale'] is num ? (c['scale'] as num).toDouble() : 1.0;
     final radius = c['radius'] is num ? (c['radius'] as num).toDouble() : 0.0;
-    final opacity =
-        c['opacity'] is num ? (c['opacity'] as num).toDouble() : 0.0;
+    final opacity = c['opacity'] is num
+        ? (c['opacity'] as num).toDouble()
+        : 0.0;
     // The person's background colour, resolved the way a drawn card resolves
     // it, so a hosted widget and a clock beside it can share one backing.
     final bgId = c['bgColor'] is String ? c['bgColor'] as String : null;
-    final fill = deskletBackgroundColour(
+    final fill =
+        deskletBackgroundColour(
           bgId,
           accent: widget.theme.palette.accent,
           wallpaper: bgId == 'wallpaper'

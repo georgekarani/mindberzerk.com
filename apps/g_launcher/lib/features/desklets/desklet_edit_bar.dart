@@ -115,24 +115,24 @@ class _DeskletEditBarState extends ConsumerState<DeskletEditBar> {
   }
 
   void _align(Set<String> picked, DeskletAlign how) => _apply(
-        (p) => DeskletLayout.align(
-          p,
-          picked,
-          how,
-          cols: _theme.deskletCols,
-          rows: _theme.deskletRows,
-        ),
-      );
+    (p) => DeskletLayout.align(
+      p,
+      picked,
+      how,
+      cols: _theme.deskletCols,
+      rows: _theme.deskletRows,
+    ),
+  );
 
   void _space(Set<String> picked, {required bool horizontal}) => _apply(
-        (p) => DeskletLayout.distribute(
-          p,
-          picked,
-          horizontal: horizontal,
-          cols: _theme.deskletCols,
-          rows: _theme.deskletRows,
-        ),
-      );
+    (p) => DeskletLayout.distribute(
+      p,
+      picked,
+      horizontal: horizontal,
+      cols: _theme.deskletCols,
+      rows: _theme.deskletRows,
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -233,15 +233,15 @@ class _DeskletEditBarState extends ConsumerState<DeskletEditBar> {
   }
 
   Widget _done(VoidCallback onTap) => _Action(
-        theme: _theme,
-        icon: Icons.check,
-        label: context.t('common.done'),
-        color: _theme.palette.accent,
-        onTap: () {
-          HapticFeedback.selectionClick();
-          onTap();
-        },
-      );
+    theme: _theme,
+    icon: Icons.check,
+    label: context.t('common.done'),
+    color: _theme.palette.accent,
+    onTap: () {
+      HapticFeedback.selectionClick();
+      onTap();
+    },
+  );
 
   List<Widget> _selectingRow(Set<String> picked) {
     final group = _pickedGroup(picked);
@@ -281,37 +281,67 @@ class _DeskletEditBarState extends ConsumerState<DeskletEditBar> {
 
   List<Widget> _toolRow(Set<String> picked) {
     final three = picked.length >= 3;
-    Widget tool(IconData icon, String key, VoidCallback onTap,
-            {bool enabled = true}) =>
-        _Glyph(
-          theme: _theme,
-          icon: icon,
-          label: context.t(key),
-          onTap: enabled ? onTap : null,
-        );
+    Widget tool(
+      IconData icon,
+      String key,
+      VoidCallback onTap, {
+      bool enabled = true,
+    }) => _Glyph(
+      theme: _theme,
+      icon: icon,
+      label: context.t(key),
+      onTap: enabled ? onTap : null,
+    );
 
     return [
-      tool(Icons.chevron_left, 'common.back',
-          () => setState(() => _tools = false)),
-      tool(Icons.align_horizontal_left, 'desklets.alignLeft',
-          () => _align(picked, DeskletAlign.left)),
-      tool(Icons.align_horizontal_center, 'desklets.alignCenterX',
-          () => _align(picked, DeskletAlign.centerX)),
-      tool(Icons.align_horizontal_right, 'desklets.alignRight',
-          () => _align(picked, DeskletAlign.right)),
-      tool(Icons.align_vertical_top, 'desklets.alignTop',
-          () => _align(picked, DeskletAlign.top)),
-      tool(Icons.align_vertical_center, 'desklets.alignMiddle',
-          () => _align(picked, DeskletAlign.middle)),
-      tool(Icons.align_vertical_bottom, 'desklets.alignBottom',
-          () => _align(picked, DeskletAlign.bottom)),
+      tool(
+        Icons.chevron_left,
+        'common.back',
+        () => setState(() => _tools = false),
+      ),
+      tool(
+        Icons.align_horizontal_left,
+        'desklets.alignLeft',
+        () => _align(picked, DeskletAlign.left),
+      ),
+      tool(
+        Icons.align_horizontal_center,
+        'desklets.alignCenterX',
+        () => _align(picked, DeskletAlign.centerX),
+      ),
+      tool(
+        Icons.align_horizontal_right,
+        'desklets.alignRight',
+        () => _align(picked, DeskletAlign.right),
+      ),
+      tool(
+        Icons.align_vertical_top,
+        'desklets.alignTop',
+        () => _align(picked, DeskletAlign.top),
+      ),
+      tool(
+        Icons.align_vertical_center,
+        'desklets.alignMiddle',
+        () => _align(picked, DeskletAlign.middle),
+      ),
+      tool(
+        Icons.align_vertical_bottom,
+        'desklets.alignBottom',
+        () => _align(picked, DeskletAlign.bottom),
+      ),
       // Spacing needs a tile between two others; dimmed until there is one.
-      tool(Icons.horizontal_distribute, 'desklets.spaceAcross',
-          () => _space(picked, horizontal: true),
-          enabled: three),
-      tool(Icons.vertical_distribute, 'desklets.spaceDown',
-          () => _space(picked, horizontal: false),
-          enabled: three),
+      tool(
+        Icons.horizontal_distribute,
+        'desklets.spaceAcross',
+        () => _space(picked, horizontal: true),
+        enabled: three,
+      ),
+      tool(
+        Icons.vertical_distribute,
+        'desklets.spaceDown',
+        () => _space(picked, horizontal: false),
+        enabled: three,
+      ),
     ];
   }
 }

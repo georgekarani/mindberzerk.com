@@ -54,7 +54,8 @@ String dayLabel(BuildContext c, DateTime t) {
   final today = DateTime(now.year, now.month, now.day);
   final diff = today.difference(day).inDays;
 
-  final clock = '${t.hour.toString().padLeft(2, '0')}:'
+  final clock =
+      '${t.hour.toString().padLeft(2, '0')}:'
       '${t.minute.toString().padLeft(2, '0')}';
 
   if (diff == 0) return c.t('settings.backup.dayToday', {'clock': clock});
@@ -84,17 +85,29 @@ String agoLabel(BuildContext c, DateTime t) {
   final d = DateTime.now().difference(t);
   if (d.inMinutes < 1) return c.t('settings.backup.agoJustNow');
   if (d.inMinutes < 60) {
-    return plural(c, d.inMinutes, 'settings.backup.agoMinuteOne',
-        'settings.backup.agoMinuteOther');
+    return plural(
+      c,
+      d.inMinutes,
+      'settings.backup.agoMinuteOne',
+      'settings.backup.agoMinuteOther',
+    );
   }
   if (d.inHours < 24) {
-    return plural(c, d.inHours, 'settings.backup.agoHourOne',
-        'settings.backup.agoHourOther');
+    return plural(
+      c,
+      d.inHours,
+      'settings.backup.agoHourOne',
+      'settings.backup.agoHourOther',
+    );
   }
   if (d.inDays == 1) return c.t('settings.backup.agoYesterday');
   if (d.inDays < 30) {
-    return plural(c, d.inDays, 'settings.backup.agoDayOne',
-        'settings.backup.agoDayOther');
+    return plural(
+      c,
+      d.inDays,
+      'settings.backup.agoDayOne',
+      'settings.backup.agoDayOther',
+    );
   }
   return c.t('settings.backup.agoOn', {'day': dayLabel(c, t)});
 }

@@ -60,20 +60,16 @@ import '../home/jiggle.dart';
 /// than a live path, but the floor matters: a CDN pack can ship a kind this
 /// build has never heard of, and the correct answer is an empty cell, not a
 /// crashed home screen.
-Widget? buildDesklet(
-  EffectiveTheme theme,
-  Desklet desklet,
-  DeskletSkin skin,
-) {
+Widget? buildDesklet(EffectiveTheme theme, Desklet desklet, DeskletSkin skin) {
   return switch (desklet.kind) {
     // The builder is handed back to the stack so it can draw its members
     // without importing this file, which would be a cycle.
     'stack' => StackDesklet(
-        theme: theme,
-        desklet: desklet,
-        skin: skin,
-        build: buildDesklet,
-      ),
+      theme: theme,
+      desklet: desklet,
+      skin: skin,
+      build: buildDesklet,
+    ),
     'glance' => GlanceDesklet(theme: theme, desklet: desklet, skin: skin),
     'welcome' => WelcomeDesklet(theme: theme, desklet: desklet, skin: skin),
     'appwidget' => AppWidgetDesklet(theme: theme, desklet: desklet, skin: skin),
@@ -86,8 +82,11 @@ Widget? buildDesklet(
     'battery' => BatteryDesklet(theme: theme, desklet: desklet, skin: skin),
     'notes' => NotesDesklet(theme: theme, desklet: desklet, skin: skin),
     'vpn' => VpnDesklet(theme: theme, desklet: desklet, skin: skin),
-    'nowplaying' =>
-      NowPlayingDesklet(theme: theme, desklet: desklet, skin: skin),
+    'nowplaying' => NowPlayingDesklet(
+      theme: theme,
+      desklet: desklet,
+      skin: skin,
+    ),
     'search' => SearchDesklet(theme: theme, desklet: desklet, skin: skin),
     'folder' => FolderDesklet(theme: theme, desklet: desklet, skin: skin),
     // Pane-only kinds. DeskletLayout.renderable already keeps these off a
@@ -169,8 +168,10 @@ class _RenderHugWidth extends RenderProxyBox {
 
   @override
   double computeMaxIntrinsicWidth(double height) =>
-      (child?.getMaxIntrinsicWidth(height) ?? 0)
-          .clamp(_widest, double.infinity);
+      (child?.getMaxIntrinsicWidth(height) ?? 0).clamp(
+        _widest,
+        double.infinity,
+      );
 
   @override
   void performLayout() {
@@ -180,9 +181,7 @@ class _RenderHugWidth extends RenderProxyBox {
       return;
     }
     final natural = box.getMaxIntrinsicWidth(double.infinity);
-    final w = constraints.constrainWidth(
-      natural > _widest ? natural : _widest,
-    );
+    final w = constraints.constrainWidth(natural > _widest ? natural : _widest);
     if (w.isFinite && w > _widest) _widest = w;
     box.layout(constraints.tighten(width: w), parentUsesSize: true);
     size = constraints.constrain(box.size);
@@ -300,8 +299,8 @@ class DeskletSurfaceView extends ConsumerWidget {
         final reserve = theme.dockReveal == 'apps'
             ? 0.0
             : (theme.shell == ShellKind.aqua
-                ? AquaDockMetrics.reserve
-                : DockMetrics.reserve);
+                  ? AquaDockMetrics.reserve
+                  : DockMetrics.reserve);
         final dockSide = reserve == 0 ? DockSide.off : theme.dock;
 
         // ─── THE DOCK IS A BOX, NOT A STRIP ───────────────────────────────
@@ -365,9 +364,9 @@ class DeskletSurfaceView extends ConsumerWidget {
           // changed since (a tap in the widget's settings sheet) was in the
           // state but not in the snapshot, and writing the snapshot back undid
           // it.
-          ref.read(prefsProvider(theme.spec.id).notifier).edit(
-                (p) => DeskletLayout.reflowWidgets(p, cell: cell),
-              );
+          ref
+              .read(prefsProvider(theme.spec.id).notifier)
+              .edit((p) => DeskletLayout.reflowWidgets(p, cell: cell));
         });
 
         // Until the dock has measured itself, the old strip stands in for it,
@@ -393,8 +392,12 @@ class DeskletSurfaceView extends ConsumerWidget {
               );
               // Shown, never saved: a desklet under the dock appears at the
               // nearest free spot and returns by itself when the dock shrinks.
-              final shown = placeAroundDock(items,
-                  cols: cols, rows: rows, blocked: blocked);
+              final shown = placeAroundDock(
+                items,
+                cols: cols,
+                rows: rows,
+                blocked: blocked,
+              );
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 if (!context.mounted) return;
                 ref.read(deskletDockCellsProvider.notifier).set(blocked);
@@ -406,8 +409,8 @@ class DeskletSurfaceView extends ConsumerWidget {
                 final at = shown[d.id];
                 final placed =
                     at == null || (at.col == d.col && at.row == d.row)
-                        ? d
-                        : d.copyWith(col: at.col, row: at.row);
+                    ? d
+                    : d.copyWith(col: at.col, row: at.row);
                 // ─── NEVER PAST THE GRID'S EDGE ──────────────────────────
                 //
                 // A distro whose grid narrowed in an update (EndeavourOS went
@@ -532,17 +535,20 @@ class _Tile extends ConsumerWidget {
     // as it did before per-widget settings existed.
     var skin = theme.spec.desklets
         .skinFor(theme.shell, desklet.kind)
-        .mergedWith(skinOverridesFor(
-          desklet,
-          accent: theme.palette.accent,
-          // Only watched by a tile that follows the wallpaper.
-          wallpaper: desklet.config['bgColor'] == 'wallpaper'
-              ? wallpaperAccentFor(
-                  ref.watch(wallpaperColorsProvider).asData?.value ?? const [],
-                  theme.palette.bar,
-                )
-              : null,
-        ));
+        .mergedWith(
+          skinOverridesFor(
+            desklet,
+            accent: theme.palette.accent,
+            // Only watched by a tile that follows the wallpaper.
+            wallpaper: desklet.config['bgColor'] == 'wallpaper'
+                ? wallpaperAccentFor(
+                    ref.watch(wallpaperColorsProvider).asData?.value ??
+                        const [],
+                    theme.palette.bar,
+                  )
+                : null,
+          ),
+        );
 
     // ─── A BACKGROUND ON A BARE DESKTOP ─────────────────────────────────
     //
@@ -763,11 +769,11 @@ class _Tile extends ConsumerWidget {
   /// ones centre in their cell, because a card with dead space on one side
   /// reads as a layout mistake rather than a choice.
   static Alignment _alignFor(DeskletSkin skin) => switch (skin.surface) {
-        DeskletSurface.bare => Alignment.topLeft,
-        DeskletSurface.terminal => Alignment.topLeft,
-        DeskletSurface.card => Alignment.center,
-        DeskletSurface.panel => Alignment.center,
-      };
+    DeskletSurface.bare => Alignment.topLeft,
+    DeskletSurface.terminal => Alignment.topLeft,
+    DeskletSurface.card => Alignment.center,
+    DeskletSurface.panel => Alignment.center,
+  };
 }
 
 /// The PANE surface: the terminal shell's desklets, as scrollback.
@@ -799,7 +805,8 @@ class DeskletPane extends ConsumerWidget {
         for (final d in items)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: buildDesklet(
+            child:
+                buildDesklet(
                   theme,
                   d,
                   theme.spec.desklets.skinFor(theme.shell, d.kind),
@@ -943,16 +950,23 @@ class _GridPainter extends CustomPainter {
         ..strokeWidth = 3;
       for (final i in blocked) {
         final rect = Rect.fromLTWH(
-            (i % cols) * cellW, (i ~/ cols) * cellH, cellW, cellH);
+          (i % cols) * cellW,
+          (i ~/ cols) * cellH,
+          cellW,
+          cellH,
+        );
         canvas.save();
         canvas.clipRect(rect);
         canvas.drawRect(
-            rect,
-            Paint()
-              ..color = hatchColour.withValues(alpha: hatchColour.a * 0.35));
+          rect,
+          Paint()..color = hatchColour.withValues(alpha: hatchColour.a * 0.35),
+        );
         for (var x = rect.left - rect.height; x < rect.right; x += 9) {
-          canvas.drawLine(Offset(x, rect.bottom),
-              Offset(x + rect.height, rect.top), stripe);
+          canvas.drawLine(
+            Offset(x, rect.bottom),
+            Offset(x + rect.height, rect.top),
+            stripe,
+          );
         }
         canvas.restore();
       }
@@ -1010,7 +1024,9 @@ class _DockMaskState extends ConsumerState<_DockMask> {
     final dock = widget.enabled ? ref.watch(dockRectProvider) : null;
     final origin = _origin;
     return widget.builder(
-        context, dock == null || origin == null ? null : dock.shift(-origin));
+      context,
+      dock == null || origin == null ? null : dock.shift(-origin),
+    );
   }
 }
 
@@ -1110,9 +1126,7 @@ class _DeskletJiggleState extends ConsumerState<_DeskletJiggle>
 
   @override
   Widget build(BuildContext context) {
-    final editing = ref.watch(
-      deskletEditProvider.select((s) => s.editingApps),
-    );
+    final editing = ref.watch(deskletEditProvider.select((s) => s.editingApps));
     Jiggle.sync(_clock, editing: editing);
     final d = widget.desklet;
     return Jiggle.wrap(

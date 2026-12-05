@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:g_launcher/i18n/i18n.dart';
 
 import '../../../design/ubuntu_tokens.dart';
+import '../../../data/prefs/chrome_icons.dart';
+import '../../icons/chrome_icon.dart';
 import '../../../engine/effective_theme.dart';
 import '../../../engine/theme_spec.dart'
     show
@@ -137,10 +139,12 @@ class GnomeTopBar extends ConsumerWidget {
     required bool narrow,
   }) {
     final stats = panel.modules
-        .where((m) =>
-            m == PanelModule.network ||
-            m == PanelModule.memory ||
-            m == PanelModule.storage)
+        .where(
+          (m) =>
+              m == PanelModule.network ||
+              m == PanelModule.memory ||
+              m == PanelModule.storage,
+        )
         .toList();
 
     // The status modules only while the panel owns the status row. See
@@ -243,26 +247,25 @@ class GnomeTopBar extends ConsumerWidget {
     required bool stacked,
   }) {
     return switch (m) {
-      PanelModule.activities => (theme?.activitiesPill ?? false) && !stacked
-          ? _WorkspacePill(onTap: onActivities, color: palette.onDark)
-          : _Activities(
-              onTap: onActivities,
-              color: palette.onDark,
-              fontFamily: displayFontFamily,
-              // Glyph only on a vertical panel: the word does not fit in 40dp
-              // and setting it sideways would be the one thing on screen a
-              // person has to tilt their head for.
-              compact: stacked,
-            ),
+      PanelModule.activities =>
+        (theme?.activitiesPill ?? false) && !stacked
+            ? _WorkspacePill(onTap: onActivities, color: palette.onDark)
+            : _Activities(
+                onTap: onActivities,
+                color: palette.onDark,
+                fontFamily: displayFontFamily,
+                // Glyph only on a vertical panel: the word does not fit in 40dp
+                // and setting it sideways would be the one thing on screen a
+                // person has to tilt their head for.
+                compact: stacked,
+              ),
       PanelModule.spacer => const Spacer(),
 
       // The three readouts share one widget and one stats subscription, so
       // it is drawn at the FIRST of them in the theme's order and skipped
       // at the others. `stats.first` cannot throw here: reaching this arm
       // means `m` is one of the three, so `stats` contains at least `m`.
-      PanelModule.network ||
-      PanelModule.memory ||
-      PanelModule.storage =>
+      PanelModule.network || PanelModule.memory || PanelModule.storage =>
         m == stats.first
             ? PanelReadouts(
                 palette: palette,
@@ -330,10 +333,10 @@ class GnomeTopBar extends ConsumerWidget {
       // were two trays in the app and the other one was decoration; this
       // is the one that works, so it is the one both bars now draw.
       PanelModule.tray => PanelTrayButton(
-          palette: palette,
-          stacked: stacked,
-          compact: systemStatusBar,
-        ),
+        palette: palette,
+        stacked: stacked,
+        compact: systemStatusBar,
+      ),
       // ─── FOR THE REASON THE CLOCK IS ARGUED ABOUT BELOW ──────────
       //
       // A GNOME top bar sits directly under Android's status bar, which
@@ -368,16 +371,15 @@ class GnomeTopBar extends ConsumerWidget {
       PanelModule.workspacesButton ||
       PanelModule.appsButton ||
       PanelModule.tiling ||
-      PanelModule.app =>
-        const SizedBox.shrink(),
+      PanelModule.app => const SizedBox.shrink(),
       PanelModule.clock => _OpensQuickSettings(
-          labelKey: 'gestures.quickSettings',
-          child: _Clock(
-            palette: palette,
-            fontFamily: displayFontFamily,
-            stacked: stacked,
-          ),
+        labelKey: 'gestures.quickSettings',
+        child: _Clock(
+          palette: palette,
+          fontFamily: displayFontFamily,
+          stacked: stacked,
         ),
+      ),
     };
   }
 
@@ -400,7 +402,8 @@ class GnomeTopBar extends ConsumerWidget {
       final lead = panel.side == TopBarSide.left ? insets.left : insets.right;
 
       return SizedBox(
-        width: _verticalWidth +
+        width:
+            _verticalWidth +
             lead, // theme-exempt: shell geometry, not a palette value
         child: Padding(
           padding: EdgeInsets.only(
@@ -410,9 +413,7 @@ class GnomeTopBar extends ConsumerWidget {
             bottom: insets.bottom + 10,
           ),
           child: Column(
-            children: [
-              ..._modules(ref, stacked: true, narrow: false),
-            ],
+            children: [..._modules(ref, stacked: true, narrow: false)],
           ),
         ),
       );
@@ -447,8 +448,9 @@ class GnomeTopBar extends ConsumerWidget {
     // floating on the wallpaper.
     if (!_taskbar) return bar;
     return ColoredBox(
-      color:
-          palette.bar.withValues(alpha: panelBaseOpacity * theme!.barOpacity),
+      color: palette.bar.withValues(
+        alpha: panelBaseOpacity * theme!.barOpacity,
+      ),
       child: bar,
     );
   }
@@ -467,7 +469,7 @@ class GnomeTopBar extends ConsumerWidget {
   }
 }
 
-class _Activities extends StatelessWidget {
+class _Activities extends ConsumerWidget {
   const _Activities({
     required this.onTap,
     required this.color,
@@ -487,14 +489,34 @@ class _Activities extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // A chosen button icon replaces the word as well as the glyph: the person
+    // picked a mark for this button, and "Activities" beside it would be the
+    // distro's label sitting on their choice.
+    final chosen = ChromeIcons.parse(
+      ref.watch(
+        effectiveThemeProvider.select(
+          (t) => t.value?.prefs.chromeIcons[ChromeIcons.activities],
+        ),
+      ),
+    );
     return Semantics(
       button: true,
       label: context.t('home.activities'),
       child: GestureDetector(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
-        child: compact
+        child: chosen != null
+            ? ChromeIconView(
+                choice: chosen,
+                size: 17,
+                color: color,
+                accent: ref.watch(
+                  effectiveThemeProvider.select((t) => t.value?.palette.accent),
+                ),
+                fallback: Icon(Icons.grid_view_rounded, size: 17, color: color),
+              )
+            : compact
             ? Icon(Icons.grid_view_rounded, size: 17, color: color)
             : Row(
                 mainAxisSize: MainAxisSize.min,
@@ -645,11 +667,7 @@ class _OpensQuickSettings extends ConsumerWidget {
 /// So the rule is the same one the modules follow: on top it declines, on any
 /// other edge it draws.
 class _Clock extends StatefulWidget {
-  const _Clock({
-    required this.palette,
-    required this.stacked,
-    this.fontFamily,
-  });
+  const _Clock({required this.palette, required this.stacked, this.fontFamily});
 
   final ThemePalette palette;
   final bool stacked;
@@ -674,8 +692,13 @@ class _ClockState extends State<_Clock> {
 
   void _schedule() {
     final now = DateTime.now();
-    final next = DateTime(now.year, now.month, now.day, now.hour, now.minute)
-        .add(const Duration(minutes: 1));
+    final next = DateTime(
+      now.year,
+      now.month,
+      now.day,
+      now.hour,
+      now.minute,
+    ).add(const Duration(minutes: 1));
     _tick = Timer(next.difference(now), () {
       if (!mounted) return;
       setState(() => _now = DateTime.now());
@@ -697,7 +720,7 @@ class _ClockState extends State<_Clock> {
     final t = TimeOfDay.fromDateTime(_now);
     final label = MediaQuery.alwaysUse24HourFormatOf(context)
         ? '${t.hour.toString().padLeft(2, '0')}:'
-            '${t.minute.toString().padLeft(2, '0')}'
+              '${t.minute.toString().padLeft(2, '0')}'
         : t.format(context);
 
     return Padding(

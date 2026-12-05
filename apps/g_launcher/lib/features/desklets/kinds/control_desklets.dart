@@ -93,19 +93,22 @@ class NotesDesklet extends ConsumerWidget {
   /// are the two chrome primitives with call sites I could verify. A themed
   /// dialog would be the nicer surface; wire it once its signature is to hand.
   Future<void> _edit(
-      BuildContext context, WidgetRef ref, String current) async {
+    BuildContext context,
+    WidgetRef ref,
+    String current,
+  ) async {
     final controller = TextEditingController(text: current);
 
     void save(BuildContext sheet) {
       Navigator.pop(sheet);
       // configure() MERGES, so a note written by a newer build carrying a key
       // this one does not know keeps it.
-      ref.read(prefsProvider(theme.spec.id).notifier).edit(
-            (p) => DeskletLayout.configure(
-              p,
-              desklet.id,
-              {'text': controller.text},
-            ),
+      ref
+          .read(prefsProvider(theme.spec.id).notifier)
+          .edit(
+            (p) => DeskletLayout.configure(p, desklet.id, {
+              'text': controller.text,
+            }),
           );
     }
 
@@ -177,8 +180,11 @@ class SearchDesklet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final p = theme.palette;
-    final hint =
-        DeskletKinds.search.read<String>(desklet.config, 'hint', 'Search apps');
+    final hint = DeskletKinds.search.read<String>(
+      desklet.config,
+      'hint',
+      'Search apps',
+    );
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,

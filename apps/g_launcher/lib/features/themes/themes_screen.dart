@@ -78,10 +78,10 @@ enum ThemeTab {
   toBuy;
 
   String get labelKey => switch (this) {
-        ThemeTab.all => 'themes.tab.all',
-        ThemeTab.yours => 'themes.tab.yours',
-        ThemeTab.toBuy => 'themes.tab.toBuy',
-      };
+    ThemeTab.all => 'themes.tab.all',
+    ThemeTab.yours => 'themes.tab.yours',
+    ThemeTab.toBuy => 'themes.tab.toBuy',
+  };
 
   /// Still costs money. A paid distro that needs a newer app is not yours
   /// yet either (its status says "update the app", not "owned"), so it waits
@@ -91,10 +91,10 @@ enum ThemeTab {
       (c.status == CardStatus.requiresAppUpdate && c.sku != null);
 
   bool matches(ThemeCard c) => switch (this) {
-        ThemeTab.all => true,
-        ThemeTab.yours => !_forSale(c),
-        ThemeTab.toBuy => _forSale(c),
-      };
+    ThemeTab.all => true,
+    ThemeTab.yours => !_forSale(c),
+    ThemeTab.toBuy => _forSale(c),
+  };
 }
 
 /// AUTO-DISPOSES, so closing the storefront resets it to All.
@@ -171,7 +171,8 @@ class ThemesScreen extends ConsumerWidget {
     /// A consequence worth knowing while testing: on a device where every
     /// distro is already installed, nothing routes to the detail page at all.
     void onCardTap(ThemeCard c) {
-      final opensDetail = !isActive(c) &&
+      final opensDetail =
+          !isActive(c) &&
           (c.status == CardStatus.locked || c.status == CardStatus.available);
 
       if (!opensDetail) {
@@ -526,10 +527,7 @@ class _ThemeCard extends StatelessWidget {
                             card.subtitle,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: c.textMuted,
-                            ),
+                            style: TextStyle(fontSize: 12, color: c.textMuted),
                           ),
                         ],
                       ],
@@ -585,11 +583,13 @@ class _CardPreview extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Real screenshots first; the drawn distro only when the pack has none or
     // they cannot be resolved yet.
-    final shots = ref
+    final shots =
+        ref
             .watch(
-              storeShotsProvider(
-                (packId: card.packIdOrSpec, version: card.remoteVersion),
-              ),
+              storeShotsProvider((
+                packId: card.packIdOrSpec,
+                version: card.remoteVersion,
+              )),
             )
             .value ??
         const <ImageProvider>[];
@@ -597,10 +597,7 @@ class _CardPreview extends ConsumerWidget {
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(14),
-      child: StorePreview(
-        card: card,
-        fallback: ThemePreview(card.preview),
-      ),
+      child: StorePreview(card: card, fallback: ThemePreview(card.preview)),
     );
   }
 }
@@ -678,10 +675,7 @@ class _Trailing extends ConsumerWidget {
       return Container(
         width: 18,
         height: 18,
-        decoration: BoxDecoration(
-          color: c.accent,
-          shape: BoxShape.circle,
-        ),
+        decoration: BoxDecoration(color: c.accent, shape: BoxShape.circle),
         alignment: Alignment.center,
         child: Icon(Icons.check, size: 11, color: c.onAccent),
       );
@@ -811,13 +805,13 @@ class ThemePreview extends StatelessWidget {
 
   /// Where this layout puts its bar. See the Stack above.
   _Bar get _bar => switch (spec.layout) {
-        PreviewLayout.barBottom => _Bar.bottom,
-        // A phone has Android's status bar, not the launcher's, and a terminal
-        // has none either. Drawing one would be the only untrue thing on those
-        // two cards.
-        PreviewLayout.terminal => _Bar.none,
-        _ => _Bar.top,
-      };
+    PreviewLayout.barBottom => _Bar.bottom,
+    // A phone has Android's status bar, not the launcher's, and a terminal
+    // has none either. Drawing one would be the only untrue thing on those
+    // two cards.
+    PreviewLayout.terminal => _Bar.none,
+    _ => _Bar.top,
+  };
 
   List<Widget> _layout() {
     switch (spec.layout) {
@@ -931,10 +925,11 @@ class ThemePreview extends StatelessWidget {
                 for (var i = 0; i < 4; i++)
                   DecoratedBox(
                     decoration: BoxDecoration(
-                      color: (spec.icons.isNotEmpty
-                              ? spec.icons[i % spec.icons.length]
-                              : _white55)
-                          .withValues(alpha: 0.5),
+                      color:
+                          (spec.icons.isNotEmpty
+                                  ? spec.icons[i % spec.icons.length]
+                                  : _white55)
+                              .withValues(alpha: 0.5),
                       border: Border.all(color: _white55, width: 0.7),
                     ),
                   ),
@@ -1085,7 +1080,10 @@ class ThemePreview extends StatelessWidget {
                       ),
                     ),
                     Container(
-                        width: 6, height: 10, color: const Color(0xFF52F088)),
+                      width: 6,
+                      height: 10,
+                      color: const Color(0xFF52F088),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 2),
@@ -1105,13 +1103,10 @@ class ThemePreview extends StatelessWidget {
   }
 
   Widget _dot(Color c) => Container(
-        width: 7,
-        height: 7,
-        decoration: BoxDecoration(
-          color: c,
-          borderRadius: BorderRadius.circular(2),
-        ),
-      );
+    width: 7,
+    height: 7,
+    decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(2)),
+  );
 
   /// The magnifying dock's preview tiles: the middle one large, its neighbours
   /// tapering. Sized by hand rather than by AquaDockMetrics — this is a 120px
@@ -1248,11 +1243,11 @@ class _BundleBanner extends ConsumerWidget {
     final line = distros == 0
         ? context.t('themes.bundle.everything')
         : icons == 0
-            ? context.t('themes.bundle.distros', {'n': '$distros'})
-            : context.t(
-                'themes.bundle.distrosIcons',
-                {'n': '$distros', 'icons': '$icons'},
-              );
+        ? context.t('themes.bundle.distros', {'n': '$distros'})
+        : context.t('themes.bundle.distrosIcons', {
+            'n': '$distros',
+            'icons': '$icons',
+          });
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 22),

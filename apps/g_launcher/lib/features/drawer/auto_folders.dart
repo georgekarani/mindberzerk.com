@@ -72,8 +72,12 @@ class _AutoFoldersState extends ConsumerState<AutoFolders> {
         continue;
       }
       for (var page = 0; page < 20; page++) {
-        final next =
-            HomeLayout.seedToHome(out, key, page: page, capacity: capacity);
+        final next = HomeLayout.seedToHome(
+          out,
+          key,
+          page: page,
+          capacity: capacity,
+        );
         if (!identical(next, out)) {
           out = next;
           break;

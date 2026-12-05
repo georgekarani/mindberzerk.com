@@ -134,8 +134,10 @@ class CardDrawer extends ConsumerWidget {
     final showCategories =
         ref.watch(_viewProvider) ?? (theme.drawerGrouping == 'library');
 
-    final width = (MediaQuery.sizeOf(context).width * _widthFraction)
-        .clamp(0.0, _maxWidth);
+    final width = (MediaQuery.sizeOf(context).width * _widthFraction).clamp(
+      0.0,
+      _maxWidth,
+    );
     final top = MediaQuery.viewPaddingOf(context).top + 26;
 
     return Stack(
@@ -200,8 +202,9 @@ class _Card extends ConsumerWidget {
         children: [
           Container(
             decoration: BoxDecoration(
-              color: palette.bgBottom
-                  .withValues(alpha: 0.96 * theme.drawerOpacity),
+              color: palette.bgBottom.withValues(
+                alpha: 0.96 * theme.drawerOpacity,
+              ),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: palette.onDark.withValues(alpha: 0.12)),
               boxShadow: [
@@ -241,13 +244,16 @@ class _Card extends ConsumerWidget {
                 width: 10,
                 height: 10,
                 decoration: BoxDecoration(
-                  color: palette.bgBottom
-                      .withValues(alpha: 0.96 * theme.drawerOpacity),
+                  color: palette.bgBottom.withValues(
+                    alpha: 0.96 * theme.drawerOpacity,
+                  ),
                   border: Border(
                     left: BorderSide(
-                        color: palette.onDark.withValues(alpha: 0.12)),
+                      color: palette.onDark.withValues(alpha: 0.12),
+                    ),
                     top: BorderSide(
-                        color: palette.onDark.withValues(alpha: 0.12)),
+                      color: palette.onDark.withValues(alpha: 0.12),
+                    ),
                   ),
                 ),
               ),
@@ -295,8 +301,9 @@ class _PagesState extends ConsumerState<_Pages> {
   Widget build(BuildContext context) {
     final theme = widget.theme;
     const perPage = _cols * _rows;
-    final pages =
-        widget.apps.isEmpty ? 1 : (widget.apps.length / perPage).ceil();
+    final pages = widget.apps.isEmpty
+        ? 1
+        : (widget.apps.length / perPage).ceil();
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -342,8 +349,9 @@ class _PagesState extends ConsumerState<_Pages> {
                     margin: const EdgeInsets.symmetric(horizontal: 3),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: theme.palette.onDark
-                          .withValues(alpha: i == _page ? 0.85 : 0.25),
+                      color: theme.palette.onDark.withValues(
+                        alpha: i == _page ? 0.85 : 0.25,
+                      ),
                     ),
                   ),
               ],
@@ -398,8 +406,11 @@ class _Categories extends ConsumerWidget {
                       vertical: 12,
                       horizontal: 4,
                     ),
-                    child: Icon(Icons.chevron_left,
-                        size: 22, color: theme.palette.accent),
+                    child: Icon(
+                      Icons.chevron_left,
+                      size: 22,
+                      color: theme.palette.accent,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 4),
@@ -509,29 +520,29 @@ class _Views extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     Widget tab(String label, bool on, VoidCallback onTap) => Expanded(
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: onTap,
-            child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 10),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          color: on
+              ? theme.palette.accent.withValues(alpha: 0.22)
+              : Colors.transparent,
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: theme.typography.display,
+              fontSize: 13 * theme.textScale,
+              fontWeight: on ? FontWeight.w600 : FontWeight.w400,
               color: on
-                  ? theme.palette.accent.withValues(alpha: 0.22)
-                  : Colors.transparent,
-              child: Text(
-                label,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontFamily: theme.typography.display,
-                  fontSize: 13 * theme.textScale,
-                  fontWeight: on ? FontWeight.w600 : FontWeight.w400,
-                  color: on
-                      ? theme.palette.onDark
-                      : theme.palette.onDark.withValues(alpha: 0.55),
-                ),
-              ),
+                  ? theme.palette.onDark
+                  : theme.palette.onDark.withValues(alpha: 0.55),
             ),
           ),
-        );
+        ),
+      ),
+    );
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -548,8 +559,11 @@ class _Views extends ConsumerWidget {
             ref.read(_categoryProvider.notifier).state = null;
             onView(false);
           }),
-          tab(context.t('drawer.viewCategories'), showCategories,
-              () => onView(true)),
+          tab(
+            context.t('drawer.viewCategories'),
+            showCategories,
+            () => onView(true),
+          ),
         ],
       ),
     );
@@ -633,8 +647,11 @@ class _Search extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Icon(Icons.search,
-                  size: 20, color: theme.palette.onDark.withValues(alpha: 0.5)),
+              Icon(
+                Icons.search,
+                size: 20,
+                color: theme.palette.onDark.withValues(alpha: 0.5),
+              ),
               const SizedBox(width: 9),
               Text(
                 context.t('drawer.searchApps'),

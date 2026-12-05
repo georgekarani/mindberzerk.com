@@ -110,8 +110,9 @@ void _watchTheme(Ref ref) {
 /// update and suspend.
 void _watchAppCount(Ref ref) {
   final count = ref.watch(
-    appListProvider
-        .select((async) => async.hasValue ? async.requireValue.length : null),
+    appListProvider.select(
+      (async) => async.hasValue ? async.requireValue.length : null,
+    ),
   );
   if (count == null) return;
   Crash.setContext(appCount: count);

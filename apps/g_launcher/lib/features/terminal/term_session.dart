@@ -78,16 +78,15 @@ class TermSessionState {
     int? runCount,
     bool? busy,
     Set<String>? unwired,
-  }) =>
-      TermSessionState(
-        cwd: cwd ?? this.cwd,
-        blocks: blocks ?? this.blocks,
-        history: history ?? this.history,
-        aliases: aliases ?? this.aliases,
-        runCount: runCount ?? this.runCount,
-        busy: busy ?? this.busy,
-        unwired: unwired ?? this.unwired,
-      );
+  }) => TermSessionState(
+    cwd: cwd ?? this.cwd,
+    blocks: blocks ?? this.blocks,
+    history: history ?? this.history,
+    aliases: aliases ?? this.aliases,
+    runCount: runCount ?? this.runCount,
+    busy: busy ?? this.busy,
+    unwired: unwired ?? this.unwired,
+  );
 }
 
 const int kTeachingRuns = 8;
@@ -177,11 +176,9 @@ class TermSession extends Notifier<TermSessionState> {
         : <TermEntryBlock>[...state.blocks];
 
     if (result.chunks.isNotEmpty || !result.clearScrollback) {
-      blocks.add(TermEntryBlock(
-        line: trimmed,
-        cwd: ranIn,
-        chunks: result.chunks,
-      ));
+      blocks.add(
+        TermEntryBlock(line: trimmed, cwd: ranIn, chunks: result.chunks),
+      );
     }
     if (blocks.length > kScrollbackLimit) {
       blocks.removeRange(0, blocks.length - kScrollbackLimit);

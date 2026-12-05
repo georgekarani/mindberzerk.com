@@ -40,8 +40,7 @@ class ContentScale extends SingleChildRenderObjectWidget {
   void updateRenderObject(
     BuildContext context,
     RenderContentScale renderObject,
-  ) =>
-      renderObject.scale = scale;
+  ) => renderObject.scale = scale;
 }
 
 class RenderContentScale extends RenderProxyBox {
@@ -59,12 +58,11 @@ class RenderContentScale extends RenderProxyBox {
 
   /// [c] divided by the scale; an unbounded edge stays unbounded.
   BoxConstraints _inner(BoxConstraints c) => BoxConstraints(
-        minWidth: c.minWidth / _scale,
-        maxWidth: c.maxWidth.isFinite ? c.maxWidth / _scale : double.infinity,
-        minHeight: c.minHeight / _scale,
-        maxHeight:
-            c.maxHeight.isFinite ? c.maxHeight / _scale : double.infinity,
-      );
+    minWidth: c.minWidth / _scale,
+    maxWidth: c.maxWidth.isFinite ? c.maxWidth / _scale : double.infinity,
+    minHeight: c.minHeight / _scale,
+    maxHeight: c.maxHeight.isFinite ? c.maxHeight / _scale : double.infinity,
+  );
 
   @override
   void performLayout() {

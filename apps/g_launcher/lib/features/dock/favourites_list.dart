@@ -175,9 +175,7 @@ class _FavouriteRowState extends State<_FavouriteRow> {
               // the one place it cannot be read.
               final box = context.findRenderObject() as RenderBox?;
               if (box == null) return;
-              e.onLongPress!(
-                box.localToGlobal(Offset.zero) & box.size,
-              );
+              e.onLongPress!(box.localToGlobal(Offset.zero) & box.size);
             },
       child: SizedBox(
         height: _kRowHeight,

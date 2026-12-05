@@ -53,16 +53,16 @@ class GrubPrefs {
       );
 
   Map<String, dynamic> toJson() => {
-        'enabled': enabled,
-        'timeout': timeoutSec,
-        if (shownForBootAtMs != null) 'shownForBootAt': shownForBootAtMs,
-      };
+    'enabled': enabled,
+    'timeout': timeoutSec,
+    if (shownForBootAtMs != null) 'shownForBootAt': shownForBootAtMs,
+  };
 
   static GrubPrefs fromJson(Map<String, dynamic> j) => GrubPrefs(
-        enabled: j['enabled'] == true,
-        timeoutSec: (j['timeout'] as num?)?.toInt() ?? 5,
-        shownForBootAtMs: (j['shownForBootAt'] as num?)?.toInt(),
-      );
+    enabled: j['enabled'] == true,
+    timeoutSec: (j['timeout'] as num?)?.toInt() ?? 5,
+    shownForBootAtMs: (j['shownForBootAt'] as num?)?.toInt(),
+  );
 }
 
 class GrubPrefsNotifier extends AsyncNotifier<GrubPrefs> {
@@ -87,5 +87,6 @@ class GrubPrefsNotifier extends AsyncNotifier<GrubPrefs> {
   }
 }
 
-final grubPrefsProvider =
-    AsyncNotifierProvider<GrubPrefsNotifier, GrubPrefs>(GrubPrefsNotifier.new);
+final grubPrefsProvider = AsyncNotifierProvider<GrubPrefsNotifier, GrubPrefs>(
+  GrubPrefsNotifier.new,
+);

@@ -94,10 +94,7 @@ const bundledThemes = <String, BundledTheme>{
     'kde-plasma-6',
     'assets/themes/kde-plasma-6/theme.json',
   ),
-  'terminal': BundledTheme(
-    'terminal',
-    'assets/themes/terminal/theme.json',
-  ),
+  'terminal': BundledTheme('terminal', 'assets/themes/terminal/theme.json'),
 };
 
 /// Resolve an id to its bundled theme.json asset path, falling back to Ubuntu

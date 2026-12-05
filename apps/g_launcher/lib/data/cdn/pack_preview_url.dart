@@ -16,8 +16,10 @@ final _api = PackHostApi();
 /// signed files. Watches the catalogue so the URL flips to the installed copy
 /// the moment an install lands. A channel failure is "no preview", never an
 /// error: a store card must render something whatever the bridge is doing.
-final packPreviewUrlProvider =
-    FutureProvider.family<String?, String>((ref, packId) async {
+final packPreviewUrlProvider = FutureProvider.family<String?, String>((
+  ref,
+  packId,
+) async {
   ref.watch(catalogueProvider);
   try {
     return await _api.packPreviewUrl(packId);
@@ -32,8 +34,10 @@ final packPreviewUrlProvider =
 /// versioned path, so the store can show other display-only files (the store
 /// screenshots) without another platform method. Null when the answer is a
 /// local file, because then the caller should read the installed copy.
-final packCdnFolderProvider =
-    FutureProvider.family<String?, String>((ref, packId) async {
+final packCdnFolderProvider = FutureProvider.family<String?, String>((
+  ref,
+  packId,
+) async {
   final url = await ref.watch(packPreviewUrlProvider(packId).future);
   if (url == null || url.startsWith('file://')) return null;
   final slash = url.lastIndexOf('/');

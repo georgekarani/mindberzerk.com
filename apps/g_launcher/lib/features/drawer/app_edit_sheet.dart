@@ -209,8 +209,10 @@ class _EditBodyState extends ConsumerState<_EditBody> {
     final base = await getApplicationSupportDirectory();
     final dir = Directory('${base.path}/app_icons');
     if (!dir.existsSync()) dir.createSync(recursive: true);
-    final safe =
-        widget.entry.componentKey.replaceAll(RegExp('[^A-Za-z0-9]'), '_');
+    final safe = widget.entry.componentKey.replaceAll(
+      RegExp('[^A-Za-z0-9]'),
+      '_',
+    );
     final path = '${dir.path}/${safe}_${DateTime.now().millisecondsSinceEpoch}';
     await picked.saveTo(path);
     if (mounted) setState(() => _icon = '${AppIdentity.iconImagePrefix}$path');
@@ -243,7 +245,7 @@ class _EditBodyState extends ConsumerState<_EditBody> {
     // read as controls; the other distros keep their own flat rows.
     final grouped =
         (SheetLookScope.of(context) ?? SettingsLook.resolve(context)) ==
-            SettingsLook.grouped;
+        SettingsLook.grouped;
     Widget section(List<Widget> rows) {
       if (grouped) return ThemedListCard(children: rows);
       return Column(
@@ -334,13 +336,22 @@ class _EditBodyState extends ConsumerState<_EditBody> {
                     Divider(height: 0.5, thickness: 0.5, color: c.line),
                   // ── THE ICON: THE DISTRO'S, THE APP'S OWN, A PACK'S, A PHOTO
                   section([
-                    choice(Icons.palette_outlined,
-                        context.t('appEdit.iconDistro'), null),
-                    choice(Icons.android, context.t('appEdit.iconApp'),
-                        AppIdentity.iconApp),
+                    choice(
+                      Icons.palette_outlined,
+                      context.t('appEdit.iconDistro'),
+                      null,
+                    ),
+                    choice(
+                      Icons.android,
+                      context.t('appEdit.iconApp'),
+                      AppIdentity.iconApp,
+                    ),
                     for (final pack in packs.entries)
-                      choice(Icons.style_outlined, pack.value,
-                          '${AppIdentity.iconPackPrefix}${pack.key}'),
+                      choice(
+                        Icons.style_outlined,
+                        pack.value,
+                        '${AppIdentity.iconPackPrefix}${pack.key}',
+                      ),
                     ThemedListRow(
                       icon: Icons.photo_outlined,
                       title: context.t('appEdit.iconPhoto'),

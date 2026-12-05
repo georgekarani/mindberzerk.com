@@ -89,8 +89,9 @@ abstract final class PackageCommands {
     List<PackageApp> installed, {
     required bool sudo,
   }) {
-    final words =
-        args.trim().isEmpty ? <String>[] : args.trim().split(RegExp(r'\s+'));
+    final words = args.trim().isEmpty
+        ? <String>[]
+        : args.trim().split(RegExp(r'\s+'));
     final (verb, terms) = _parse(manager, words);
     final term = terms.join(' ');
 
@@ -99,7 +100,8 @@ abstract final class PackageCommands {
         return PackagePlan(_usage(manager));
 
       case _Verb.list:
-        final sorted = [...installed]..sort(
+        final sorted = [...installed]
+          ..sort(
             (a, b) =>
                 SearchText.fold(a.label).compareTo(SearchText.fold(b.label)),
           );
@@ -204,16 +206,14 @@ abstract final class PackageCommands {
       'purge' ||
       'uninstall' ||
       'erase' ||
-      'autoremove' =>
-        _Verb.remove,
+      'autoremove' => _Verb.remove,
       'update' ||
       'upgrade' ||
       'up' ||
       'refresh' ||
       'dist-upgrade' ||
       'full-upgrade' ||
-      'dup' =>
-        _Verb.upgrade,
+      'dup' => _Verb.upgrade,
       'list' || 'ls' => _Verb.list,
       _ => _Verb.help,
     };
@@ -231,42 +231,42 @@ abstract final class PackageCommands {
   }
 
   static List<PackageApp> _matches(List<PackageApp> apps, String term) => [
-        for (final a in apps)
-          if (SearchText.contains(a.label, term) ||
-              a.packageName.toLowerCase().contains(term.toLowerCase()))
-            a,
-      ];
+    for (final a in apps)
+      if (SearchText.contains(a.label, term) ||
+          a.packageName.toLowerCase().contains(term.toLowerCase()))
+        a,
+  ];
 
   static List<String> _readingVoice(String m) => switch (m) {
-        'apt' || 'apt-get' => const [
-            'Reading package lists... Done',
-            'Building dependency tree... Done',
-          ],
-        'pacman' || 'yay' || 'paru' => const ['resolving dependencies...'],
-        'dnf' => const ['Last metadata expiration check: just now.'],
-        'zypper' => const [
-            'Loading repository data...',
-            'Reading installed packages...'
-          ],
-        _ => const [],
-      };
+    'apt' || 'apt-get' => const [
+      'Reading package lists... Done',
+      'Building dependency tree... Done',
+    ],
+    'pacman' || 'yay' || 'paru' => const ['resolving dependencies...'],
+    'dnf' => const ['Last metadata expiration check: just now.'],
+    'zypper' => const [
+      'Loading repository data...',
+      'Reading installed packages...',
+    ],
+    _ => const [],
+  };
 
   static List<String> _upgradeVoice(String m) => switch (m) {
-        'pacman' || 'yay' || 'paru' => const [
-            ':: Synchronizing package databases...',
-            ' core is up to date',
-            ' extra is up to date',
-            ':: Starting full system upgrade...',
-          ],
-        'apt' || 'apt-get' => const [
-            'Hit:1 https://play.google.com stable InRelease',
-            'Reading package lists... Done',
-          ],
-        'dnf' => const ['Dependencies resolved.'],
-        'flatpak' => const ['Looking for updates...'],
-        'snap' => const ['All snaps up to date? Asking Play.'],
-        _ => const ['Checking for updates...'],
-      };
+    'pacman' || 'yay' || 'paru' => const [
+      ':: Synchronizing package databases...',
+      ' core is up to date',
+      ' extra is up to date',
+      ':: Starting full system upgrade...',
+    ],
+    'apt' || 'apt-get' => const [
+      'Hit:1 https://play.google.com stable InRelease',
+      'Reading package lists... Done',
+    ],
+    'dnf' => const ['Dependencies resolved.'],
+    'flatpak' => const ['Looking for updates...'],
+    'snap' => const ['All snaps up to date? Asking Play.'],
+    _ => const ['Checking for updates...'],
+  };
 
   static List<String> _usage(String m) {
     final pac = m == 'pacman' || m == 'yay' || m == 'paru';

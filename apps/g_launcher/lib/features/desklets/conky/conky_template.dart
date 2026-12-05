@@ -153,8 +153,9 @@ net${alignr}↓ ${downspeed}  ↑ ${upspeed}
 temp${alignr}${acpitemp}°C''';
 
   /// `${name arg}` or the bare `$name` form.
-  static final _token =
-      RegExp(r'\$\{([a-z_][a-z0-9_]*)(?:\s+([^}]*))?\}|\$([a-z_][a-z0-9_]*)');
+  static final _token = RegExp(
+    r'\$\{([a-z_][a-z0-9_]*)(?:\s+([^}]*))?\}|\$([a-z_][a-z0-9_]*)',
+  );
 
   /// Whether rendering [src] needs a tick every second (a `%S` in a time).
   static bool needsSeconds(String src) =>

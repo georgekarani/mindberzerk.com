@@ -156,105 +156,110 @@ class _TuiShellState extends ConsumerState<TuiShell> {
         child: Stack(
           children: [
             Positioned.fill(
-                child: Shortcuts(
-              shortcuts: const {
-                SingleActivator(LogicalKeyboardKey.escape): _ClearIntent(),
-              },
-              child: Actions(
-                actions: {
-                  _ClearIntent: CallbackAction<_ClearIntent>(
-                    onInvoke: (_) {
-                      _clear();
-                      return null;
-                    },
-                  ),
+              child: Shortcuts(
+                shortcuts: const {
+                  SingleActivator(LogicalKeyboardKey.escape): _ClearIntent(),
                 },
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const _StatusLine(),
-                    Expanded(
-                      child: ListView(
-                        reverse: false,
-                        padding: const EdgeInsets.fromLTRB(18, 4, 18, 22),
-                        children: [
-                          _FastfetchHeader(theme: widget.theme),
-                          const SizedBox(height: 18),
+                child: Actions(
+                  actions: {
+                    _ClearIntent: CallbackAction<_ClearIntent>(
+                      onInvoke: (_) {
+                        _clear();
+                        return null;
+                      },
+                    ),
+                  },
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const _StatusLine(),
+                      Expanded(
+                        child: ListView(
+                          reverse: false,
+                          padding: const EdgeInsets.fromLTRB(18, 4, 18, 22),
+                          children: [
+                            _FastfetchHeader(theme: widget.theme),
+                            const SizedBox(height: 18),
 
-                          // PHASE D6 — persistent command output.
-                          //
-                          // ABOVE the prompt and below the fetch header, which is
-                          // where a shell puts what you already ran. New blocks
-                          // append, so the newest sits nearest the prompt.
-                          //
-                          // `page: 0` is correct and not a placeholder: the
-                          // terminal has no workspace pager, so it renders
-                          // workspace 1's pane and nothing else.
-                          DeskletPane(theme: widget.theme, page: 0),
+                            // PHASE D6 — persistent command output.
+                            //
+                            // ABOVE the prompt and below the fetch header, which is
+                            // where a shell puts what you already ran. New blocks
+                            // append, so the newest sits nearest the prompt.
+                            //
+                            // `page: 0` is correct and not a placeholder: the
+                            // terminal has no workspace pager, so it renders
+                            // workspace 1's pane and nothing else.
+                            DeskletPane(theme: widget.theme, page: 0),
 
-                          _Prompt(
-                            controller: _controller,
-                            focus: _focus,
-                            onSubmit: _submit,
-                          ),
-                          const SizedBox(height: 12),
-
-                          // Builtins first, the way a shell resolves them.
-                          TerminalMatches(
-                            theme: widget.theme,
-                            query: query,
-                            onRun: (name) {
-                              _clear();
-                              TerminalCommands.run(
-                                  context, ref, widget.theme, name);
-                            },
-                          ),
-                          // `=`, `:` and `!` answers, in the terminal's green.
-                          // Not when a builtin owns the line: `ls` is a command,
-                          // not a web search for "ls".
-                          if (!commandWins)
-                            PaletteCommandBlock(
-                              query: query,
-                              hasApps: results.isNotEmpty,
-                              style: const CommandRowStyle(
-                                text: Term.green,
-                                muted: Term.muted,
-                                accent: Term.amber,
-                                fontFamily: Term.mono,
-                                monoFamily: Term.mono,
-                              ),
-                              onClose: () {},
-                              fillQuery: _fill,
+                            _Prompt(
+                              controller: _controller,
+                              focus: _focus,
+                              onSubmit: _submit,
                             ),
-                          _Matches(results: results, demoted: commandWins),
-                          // Shortcuts and settings pages, after the apps and in
-                          // the same green. Not when a builtin owns the line, for
-                          // the reason the command block above is held back.
-                          // PHASE 5.
-                          if (!commandWins)
-                            UnifiedExtraRows(
+                            const SizedBox(height: 12),
+
+                            // Builtins first, the way a shell resolves them.
+                            TerminalMatches(
                               theme: widget.theme,
                               query: query,
-                              commands: false,
-                              style: const CommandRowStyle(
-                                text: Term.green,
-                                muted: Term.muted,
-                                accent: Term.amber,
-                                fontFamily: Term.mono,
-                                monoFamily: Term.mono,
-                              ),
-                              onClose: _clear,
+                              onRun: (name) {
+                                _clear();
+                                TerminalCommands.run(
+                                  context,
+                                  ref,
+                                  widget.theme,
+                                  name,
+                                );
+                              },
                             ),
+                            // `=`, `:` and `!` answers, in the terminal's green.
+                            // Not when a builtin owns the line: `ls` is a command,
+                            // not a web search for "ls".
+                            if (!commandWins)
+                              PaletteCommandBlock(
+                                query: query,
+                                hasApps: results.isNotEmpty,
+                                style: const CommandRowStyle(
+                                  text: Term.green,
+                                  muted: Term.muted,
+                                  accent: Term.amber,
+                                  fontFamily: Term.mono,
+                                  monoFamily: Term.mono,
+                                ),
+                                onClose: () {},
+                                fillQuery: _fill,
+                              ),
+                            _Matches(results: results, demoted: commandWins),
+                            // Shortcuts and settings pages, after the apps and in
+                            // the same green. Not when a builtin owns the line, for
+                            // the reason the command block above is held back.
+                            // PHASE 5.
+                            if (!commandWins)
+                              UnifiedExtraRows(
+                                theme: widget.theme,
+                                query: query,
+                                commands: false,
+                                style: const CommandRowStyle(
+                                  text: Term.green,
+                                  muted: Term.muted,
+                                  accent: Term.amber,
+                                  fontFamily: Term.mono,
+                                  monoFamily: Term.mono,
+                                ),
+                                onClose: _clear,
+                              ),
 
-                          const SizedBox(height: 16),
-                          const _Hint(),
-                        ],
+                            const SizedBox(height: 16),
+                            const _Hint(),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            )),
+            ),
             // The edge handle, drawn as a box-drawing scrollbar. The terminal
             // has no Activities and no dock, so those bindings do nothing
             // here; "search apps" puts the cursor in the prompt, which is
@@ -314,8 +319,9 @@ class _StatusLine extends ConsumerWidget {
     final device = ref.watch(deviceInfoProvider).asData?.value;
     final battery = device?.batteryPercent;
 
-    final right =
-        battery == null ? formatTime(now) : '${formatTime(now)} · $battery%';
+    final right = battery == null
+        ? formatTime(now)
+        : '${formatTime(now)} · $battery%';
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(18, 15, 18, 12),
@@ -327,10 +333,7 @@ class _StatusLine extends ConsumerWidget {
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(device?.prompt ?? 'user'),
-            Text(right),
-          ],
+          children: [Text(device?.prompt ?? 'user'), Text(right)],
         ),
       ),
     );
@@ -424,7 +427,10 @@ class _FetchRow extends StatelessWidget {
               fontWeight: FontWeight.w700,
             ),
           ),
-          const TextSpan(text: ' ~ ', style: TextStyle(color: Term.dim)),
+          const TextSpan(
+            text: ' ~ ',
+            style: TextStyle(color: Term.dim),
+          ),
           TextSpan(text: v),
         ],
       ),

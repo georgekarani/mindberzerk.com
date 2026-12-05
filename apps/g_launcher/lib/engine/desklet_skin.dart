@@ -41,14 +41,14 @@ enum DeskletSurface {
   terminal;
 
   static DeskletSurface parse(String? raw) => switch (raw) {
-        'bare' => DeskletSurface.bare,
-        'card' => DeskletSurface.card,
-        'panel' => DeskletSurface.panel,
-        'terminal' => DeskletSurface.terminal,
-        // Unknown surface from a newer CDN theme degrades to the safest thing
-        // that renders on any background. Same contract as SplashStyle.parse.
-        _ => DeskletSurface.card,
-      };
+    'bare' => DeskletSurface.bare,
+    'card' => DeskletSurface.card,
+    'panel' => DeskletSurface.panel,
+    'terminal' => DeskletSurface.terminal,
+    // Unknown surface from a newer CDN theme degrades to the safest thing
+    // that renders on any background. Same contract as SplashStyle.parse.
+    _ => DeskletSurface.card,
+  };
 }
 
 /// Which of the theme's two families a desklet writes in. An enum rather than a
@@ -91,9 +91,9 @@ class DeskletSkin {
     DeskletFont? font,
     bool? accent,
     this.props = const {},
-  })  : _surface = surface,
-        _font = font,
-        _accent = accent;
+  }) : _surface = surface,
+       _font = font,
+       _accent = accent;
 
   final DeskletSurface? _surface;
   final DeskletFont? _font;
@@ -221,99 +221,95 @@ class DeskletSkin {
     return switch (shell) {
       // GNOME's desktop clock: enormous, hairline weight, no box, date beneath.
       ShellKind.gnome => const DeskletSkin(
-          surface: DeskletSurface.bare,
-          font: DeskletFont.display,
-          accent: false,
-          props: {
-            'timeSize': 56.0,
-            'timeWeight': 200.0,
-            'dateSize': 13.0,
-            'showDate': true,
-            'letterSpacing': -2.0,
-          },
-        ),
+        surface: DeskletSurface.bare,
+        font: DeskletFont.display,
+        accent: false,
+        props: {
+          'timeSize': 56.0,
+          'timeWeight': 200.0,
+          'dateSize': 13.0,
+          'showDate': true,
+          'letterSpacing': -2.0,
+        },
+      ),
       // Breeze: a translucent card, medium weight, date on the same footing.
       ShellKind.plasma => const DeskletSkin(
-          surface: DeskletSurface.card,
-          font: DeskletFont.display,
-          accent: false,
-          props: {
-            'timeSize': 34.0,
-            'timeWeight': 500.0,
-            'dateSize': 12.0,
-            'showDate': true,
-          },
-        ),
+        surface: DeskletSurface.card,
+        font: DeskletFont.display,
+        accent: false,
+        props: {
+          'timeSize': 34.0,
+          'timeWeight': 500.0,
+          'dateSize': 12.0,
+          'showDate': true,
+        },
+      ),
       // A waybar module that happens to sit on the desktop: mono, small, tight,
       // accent edge, and the date collapsed into the same line.
       ShellKind.tiling => const DeskletSkin(
-          surface: DeskletSurface.panel,
-          font: DeskletFont.mono,
-          accent: true,
-          props: {
-            'timeSize': 18.0,
-            'timeWeight': 700.0,
-            'dateSize': 11.0,
-            'showDate': true,
-            'inline': true,
-          },
-        ),
+        surface: DeskletSurface.panel,
+        font: DeskletFont.mono,
+        accent: true,
+        props: {
+          'timeSize': 18.0,
+          'timeWeight': 700.0,
+          'dateSize': 11.0,
+          'showDate': true,
+          'inline': true,
+        },
+      ),
       // Aqua: thin, quiet, no box, date above the time in small caps, the
       // Dashboard face rather than a widget with a border.
       ShellKind.aqua => const DeskletSkin(
-          surface: DeskletSurface.bare,
-          font: DeskletFont.display,
-          accent: false,
-          props: {
-            'timeSize': 44.0,
-            'timeWeight': 100.0,
-            'dateSize': 11.0,
-            'showDate': true,
-            'dateAbove': true,
-            'letterSpacing': -1.0,
-          },
-        ),
+        surface: DeskletSurface.bare,
+        font: DeskletFont.display,
+        accent: false,
+        props: {
+          'timeSize': 44.0,
+          'timeWeight': 100.0,
+          'dateSize': 11.0,
+          'showDate': true,
+          'dateAbove': true,
+          'letterSpacing': -1.0,
+        },
+      ),
       // `date` and its output. Not a clock widget at all.
       ShellKind.tui => const DeskletSkin(
-          surface: DeskletSurface.terminal,
-          font: DeskletFont.mono,
-          accent: false,
-          props: {
-            'timeSize': 13.0,
-            'command': 'date',
-            'showDate': true,
-          },
-        ),
+        surface: DeskletSurface.terminal,
+        font: DeskletFont.mono,
+        accent: false,
+        props: {'timeSize': 13.0, 'command': 'date', 'showDate': true},
+      ),
     };
   }
 
   static DeskletSkin _genericFor(ShellKind shell) => switch (shell) {
-        ShellKind.gnome => const DeskletSkin(
-            surface: DeskletSurface.bare,
-            font: DeskletFont.display,
-            accent: false,
-          ),
-        ShellKind.plasma => const DeskletSkin(
-            surface: DeskletSurface.card,
-            font: DeskletFont.display,
-            accent: false,
-          ),
-        ShellKind.tiling => const DeskletSkin(
-            surface: DeskletSurface.panel,
-            font: DeskletFont.mono,
-            accent: false,
-          ),
-        ShellKind.aqua => const DeskletSkin(
-            surface: DeskletSurface.bare,
-            font: DeskletFont.display,
-            accent: false,
-          ),
-        ShellKind.tui => const DeskletSkin(
-            surface: DeskletSurface.terminal,
-            font: DeskletFont.mono,
-            accent: false,
-          ),
-      };
+    ShellKind.gnome => const DeskletSkin(
+      surface: DeskletSurface.bare,
+      font: DeskletFont.display,
+      accent: false,
+    ),
+    ShellKind.plasma => const DeskletSkin(
+      surface: DeskletSurface.card,
+      font: DeskletFont.display,
+      accent: false,
+    ),
+    ShellKind.tiling => const DeskletSkin(
+      surface: DeskletSurface.panel,
+      font: DeskletFont.mono,
+      accent: false,
+    ),
+    ShellKind.aqua => const DeskletSkin(
+      surface: DeskletSurface.bare,
+      font: DeskletFont.display,
+      accent: false,
+    ),
+    ShellKind.tui => const DeskletSkin(
+      surface: DeskletSurface.terminal,
+      font: DeskletFont.mono,
+      accent: false,
+    ),
+  };
 }
 
 /// A theme's whole `desklets` block.
@@ -355,8 +351,9 @@ class DeskletThemeBlock {
           .map((e) => e.toString())
           .toList(),
       starter: ((j['starter'] as List?) ?? const [])
-          .map((e) =>
-              StarterDesklet.fromJson((e as Map).cast<String, dynamic>()))
+          .map(
+            (e) => StarterDesklet.fromJson((e as Map).cast<String, dynamic>()),
+          )
           .toList(),
       skins: {
         for (final e in ((j['skins'] as Map?) ?? const {}).entries)
@@ -398,15 +395,16 @@ class StarterDesklet {
   final Map<String, Object?> config;
 
   static StarterDesklet fromJson(Map<String, dynamic> j) => StarterDesklet(
-        kind: j['kind'] as String,
-        page: (j['page'] as num?)?.toInt() ?? 0,
-        col: (j['col'] as num?)?.toInt(),
-        row: (j['row'] as num?)?.toInt(),
-        spanX: (j['spanX'] as num?)?.toInt(),
-        spanY: (j['spanY'] as num?)?.toInt(),
-        config: ((j['config'] as Map?) ?? const {})
-            .map((k, v) => MapEntry(k.toString(), v as Object?)),
-      );
+    kind: j['kind'] as String,
+    page: (j['page'] as num?)?.toInt() ?? 0,
+    col: (j['col'] as num?)?.toInt(),
+    row: (j['row'] as num?)?.toInt(),
+    spanX: (j['spanX'] as num?)?.toInt(),
+    spanY: (j['spanY'] as num?)?.toInt(),
+    config: ((j['config'] as Map?) ?? const {}).map(
+      (k, v) => MapEntry(k.toString(), v as Object?),
+    ),
+  );
 }
 
 /// The fill a desklet's card is painted with.

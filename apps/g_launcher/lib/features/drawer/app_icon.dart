@@ -34,8 +34,10 @@ import '../../design/held_app.dart';
 /// instance of it: written, right, unwired. `IconPackPage`, `ThemeSource` and
 /// this. When something here looks finished, check that something imports it.
 
-final iconProvider =
-    FutureProvider.family<Uint8List?, IconRequest>((ref, request) async {
+final iconProvider = FutureProvider.family<Uint8List?, IconRequest>((
+  ref,
+  request,
+) async {
   final api = ref.read(launcherHostApiProvider);
   return api.getIcon(request.componentKey, request.sizePx);
 });
@@ -113,8 +115,10 @@ class IconRequest {
 /// its artwork to the edge of its box. Clamped: never shrinks, and never more
 /// than 1.6x, so an icon that is genuinely small artwork on a large canvas does
 /// not turn into a blur.
-final iconFillProvider =
-    FutureProvider.family<double, IconRequest>((ref, request) async {
+final iconFillProvider = FutureProvider.family<double, IconRequest>((
+  ref,
+  request,
+) async {
   final bytes = await ref.watch(iconProvider(request).future);
   if (bytes == null) return 1.0;
   final codec = await ui.instantiateImageCodec(bytes);
@@ -166,11 +170,12 @@ double fillScaleFor(Uint8List rgba, {required int width, required int height}) {
   return (1 / reach).clamp(1.0, 1.6);
 }
 
-final setIconThemeProvider =
-    Provider<Future<void> Function(String, IconStyle)>((ref) {
-  return (themeId, style) =>
-      ref.read(launcherHostApiProvider).setIconTheme(themeId, style);
-});
+final setIconThemeProvider = Provider<Future<void> Function(String, IconStyle)>(
+  (ref) {
+    return (themeId, style) =>
+        ref.read(launcherHostApiProvider).setIconTheme(themeId, style);
+  },
+);
 
 /// One themed app icon.
 ///
@@ -206,11 +211,11 @@ class AppIcon extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => HeldGlyph(
-        // Moves while this app's menu is open, dims while another's is.
-        // See held_app.dart.
-        componentKey: entry.componentKey,
-        child: _icon(context, ref),
-      );
+    // Moves while this app's menu is open, dims while another's is.
+    // See held_app.dart.
+    componentKey: entry.componentKey,
+    child: _icon(context, ref),
+  );
 
   Widget _icon(BuildContext context, WidgetRef ref) {
     final dpr = MediaQuery.devicePixelRatioOf(context);
@@ -219,8 +224,9 @@ class AppIcon extends ConsumerWidget {
     // [iconFillProvider]), so it asks for a bitmap big enough to enlarge
     // without blurring.
     final fill = ref.watch(
-      effectiveThemeProvider
-          .select((t) => t.hasValue && t.requireValue.phoneHome),
+      effectiveThemeProvider.select(
+        (t) => t.hasValue && t.requireValue.phoneHome,
+      ),
     );
     final sizePx = (size * dpr * (fill ? 1.5 : 1.0)).round();
 
@@ -256,8 +262,9 @@ class AppIcon extends ConsumerWidget {
     // does not change, and nothing re-requests. `requireValue` cannot throw
     // here: it is guarded by the same `hasValue`.
     final styleId = ref.watch(
-      effectiveThemeProvider
-          .select((t) => t.hasValue ? t.requireValue.iconCacheId : ''),
+      effectiveThemeProvider.select(
+        (t) => t.hasValue ? t.requireValue.iconCacheId : '',
+      ),
     );
 
     // A pack landing does not change the style id: a hero or brand pack keeps
@@ -307,8 +314,9 @@ class AppIcon extends ConsumerWidget {
       '$styleId|$systemPack|$packGeneration|${entry.updateToken}|$override',
     );
     final icon = ref.watch(iconProvider(request));
-    final scale =
-        fill ? (ref.watch(iconFillProvider(request)).value ?? 1.0) : 1.0;
+    final scale = fill
+        ? (ref.watch(iconFillProvider(request)).value ?? 1.0)
+        : 1.0;
 
     final drawn = SizedBox(
       width: size,
@@ -345,12 +353,14 @@ class AppIcon extends ConsumerWidget {
     // THIS app, so an install rebuilds the one icon it concerns. Top LEFT, the
     // opposite corner to the notification badge, so both can show at once
     // without one reading as the other.
-    final isNew = NewAppDotScope.enabledOf(context) &&
+    final isNew =
+        NewAppDotScope.enabledOf(context) &&
         ref.watch(
           newAppsProvider.select((keys) => keys.contains(entry.componentKey)),
         );
-    final art =
-        isNew && size >= _badgeFloor ? _NewDot(art: drawn, size: size) : drawn;
+    final art = isNew && size >= _badgeFloor
+        ? _NewDot(art: drawn, size: size)
+        : drawn;
 
     // ── THE BADGE ────────────────────────────────────────────────────────
     //
@@ -437,7 +447,8 @@ class _NewDot extends ConsumerWidget {
                 // legible on an accent-coloured icon.
                 border: Border.all(
                   color: const Color(
-                      0x66000000), // theme-exempt: neutral separation ring on any accent
+                    0x66000000,
+                  ), // theme-exempt: neutral separation ring on any accent
                   width: 1,
                 ),
               ),
@@ -488,9 +499,11 @@ class _Badged extends ConsumerWidget {
     // flips to dark. If that rule ever changes, it changes in both places.
     final onAccent = p.accent.computeLuminance() > 0.5
         ? const Color(
-            0xFF12080D) // theme-exempt: mirrors ChromeColors.onAccent, which is the one place this pair is authored
+            0xFF12080D,
+          ) // theme-exempt: mirrors ChromeColors.onAccent, which is the one place this pair is authored
         : const Color(
-            0xFFFFFFFF); // theme-exempt: mirrors ChromeColors.onAccent
+            0xFFFFFFFF,
+          ); // theme-exempt: mirrors ChromeColors.onAccent
 
     // Proportional to the icon, not a fixed dp. The same badge has to sit on a
     // 32dp dock icon and a 64dp drawer icon, and a fixed size is conspicuous on
@@ -589,11 +602,7 @@ String launcherBrandAsset(String themeSpecId) {
 ///    theme, reading as chrome the same as the Device Settings gear, until that
 ///    distro ships its own logo.
 class LauncherBrandIcon extends StatelessWidget {
-  const LauncherBrandIcon({
-    super.key,
-    required this.theme,
-    required this.size,
-  });
+  const LauncherBrandIcon({super.key, required this.theme, required this.size});
 
   final EffectiveTheme theme;
   final double size;

@@ -76,8 +76,9 @@ import 'workspaces/workspace_controller.dart';
 import '../desklets/layout_lock.dart';
 
 /// Is the Quick Settings panel open?
-final quickSettingsProvider =
-    NotifierProvider<QuickSettingsOpen, bool>(QuickSettingsOpen.new);
+final quickSettingsProvider = NotifierProvider<QuickSettingsOpen, bool>(
+  QuickSettingsOpen.new,
+);
 
 class QuickSettingsOpen extends Notifier<bool> {
   /// Where on screen the control that opened the sheet sits, if it said.
@@ -144,9 +145,9 @@ class QuickSettingsPanel extends ConsumerWidget {
     final bottom = fromTop
         ? pad.bottom + _gap
         : (anchor != null
-                ? screen.height - anchor.top
-                : pad.bottom + fallbackBar) +
-            _gap;
+                  ? screen.height - anchor.top
+                  : pad.bottom + fallbackBar) +
+              _gap;
 
     final width = (screen.width - 16).clamp(0.0, _maxWidth);
     final centre = anchor?.center.dx ?? screen.width / 2;
@@ -208,10 +209,7 @@ class QuickSettingsPanel extends ConsumerWidget {
                 ),
                 child: _Entrance(
                   offset: Offset(0, fromTop ? -0.04 : 0.04),
-                  child: SingleChildScrollView(
-                    reverse: !fromTop,
-                    child: sheet,
-                  ),
+                  child: SingleChildScrollView(reverse: !fromTop, child: sheet),
                 ),
               ),
             ),
@@ -230,18 +228,15 @@ class _Entrance extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-        tween: Tween(begin: 0, end: 1),
-        duration: const Duration(milliseconds: 220),
-        curve: Curves.easeOutCubic,
-        builder: (context, t, child) => Opacity(
-          opacity: t,
-          child: FractionalTranslation(
-            translation: offset * (1 - t),
-            child: child,
-          ),
-        ),
-        child: child,
-      );
+    tween: Tween(begin: 0, end: 1),
+    duration: const Duration(milliseconds: 220),
+    curve: Curves.easeOutCubic,
+    builder: (context, t, child) => Opacity(
+      opacity: t,
+      child: FractionalTranslation(translation: offset * (1 - t), child: child),
+    ),
+    child: child,
+  );
 }
 
 // ─── LOOK ───────────────────────────────────────────────────────────────────
@@ -277,13 +272,15 @@ class _Look {
       family: family,
       surface: p.bar,
       text: family == _Family.tui ? p.accent : p.onDark,
-      muted:
-          (family == _Family.tui ? p.accent : p.onDark).withValues(alpha: 0.66),
+      muted: (family == _Family.tui ? p.accent : p.onDark).withValues(
+        alpha: 0.66,
+      ),
       accent: p.accent,
       onAccent:
           ThemeData.estimateBrightnessForColor(p.accent) == Brightness.dark
-              ? Colors.white // theme-exempt: legible ink on the accent
-              : const Color(0xFF111111), // theme-exempt: legible ink
+          ? Colors
+                .white // theme-exempt: legible ink on the accent
+          : const Color(0xFF111111), // theme-exempt: legible ink
       fill: p.onDark.withValues(alpha: family == _Family.aqua ? 0.16 : 0.09),
       line: p.onDark.withValues(alpha: 0.16),
       font: mono ? t.typography.mono : t.typography.display,
@@ -310,31 +307,31 @@ class _Look {
 
   /// Corner radius of the sheet and of the cards inside it.
   double get sheetRadius => switch (family) {
-        _Family.gnome => 30,
-        _Family.plasma => 18,
-        _Family.aqua => 26,
-        _Family.tiling => 10,
-        _Family.tui => 0,
-      };
+    _Family.gnome => 30,
+    _Family.plasma => 18,
+    _Family.aqua => 26,
+    _Family.tiling => 10,
+    _Family.tui => 0,
+  };
 
   double get cardRadius => switch (family) {
-        _Family.gnome => 24,
-        _Family.plasma => 14,
-        _Family.aqua => 26,
-        _Family.tiling => 6,
-        _Family.tui => 0,
-      };
+    _Family.gnome => 24,
+    _Family.plasma => 14,
+    _Family.aqua => 26,
+    _Family.tiling => 6,
+    _Family.tui => 0,
+  };
 
   /// Tiling and terminal desktops speak in lowercase.
   String say(String s) => mono ? s.toLowerCase() : s;
 
   TextStyle style(double size, {FontWeight? weight, Color? color}) => TextStyle(
-        fontFamily: font,
-        fontSize: size * scale,
-        fontWeight: weight,
-        height: 1.25,
-        color: color ?? text,
-      );
+    fontFamily: font,
+    fontSize: size * scale,
+    fontWeight: weight,
+    height: 1.25,
+    color: color ?? text,
+  );
 }
 
 // ─── MODEL ──────────────────────────────────────────────────────────────────
@@ -394,10 +391,12 @@ List<_Toggle> _toggles(BuildContext context, WidgetRef ref, EffectiveTheme t) {
         );
 
   final vpn = ref.watch(gvpnStatusProvider).asData?.value;
-  final vpnShown = vpn != null &&
+  final vpnShown =
+      vpn != null &&
       vpn.state != GVpnState.notInstalled &&
       vpn.state != GVpnState.unavailable;
-  final vpnBusy = vpn != null &&
+  final vpnBusy =
+      vpn != null &&
       (vpn.state == GVpnState.connecting ||
           vpn.state == GVpnState.reconnecting);
 
@@ -408,13 +407,14 @@ List<_Toggle> _toggles(BuildContext context, WidgetRef ref, EffectiveTheme t) {
       state: !hasPanel
           ? context.t(statusOn ? 'qs.on' : 'qs.off')
           : !statusOn
-              ? context.t('qs.androidBar')
-              : context.t(t.panels.isEmpty ? 'qs.onDock' : 'qs.onPanel'),
+          ? context.t('qs.androidBar')
+          : context.t(t.panels.isEmpty ? 'qs.onDock' : 'qs.onPanel'),
       active: statusOn,
       onTap: () {
         tap();
         prefs.edit(
-            (p) => p.copyWith(statusBar: hasPanel ? statusOn : !statusOn));
+          (p) => p.copyWith(statusBar: hasPanel ? statusOn : !statusOn),
+        );
       },
     ),
     if (vpn != null && vpnShown)
@@ -424,8 +424,7 @@ List<_Toggle> _toggles(BuildContext context, WidgetRef ref, EffectiveTheme t) {
         state: switch (vpn.state) {
           GVpnState.on => vpn.label ?? context.t('panel.vpnOn'),
           GVpnState.connecting ||
-          GVpnState.reconnecting =>
-            context.t('panel.vpnConnecting'),
+          GVpnState.reconnecting => context.t('panel.vpnConnecting'),
           GVpnState.paused => context.t('panel.vpnPaused'),
           _ => context.t('qs.off'),
         },
@@ -482,9 +481,9 @@ List<_Toggle> _toggles(BuildContext context, WidgetRef ref, EffectiveTheme t) {
 /// sheet, because closing the sheet unmounts the context that asked.
 class _Actions {
   _Actions(BuildContext context, WidgetRef ref, this.theme)
-      : _navigator = Navigator.of(context),
-        _close = ref.read(quickSettingsProvider.notifier).close,
-        _edit = ref.read(deskletEditProvider.notifier);
+    : _navigator = Navigator.of(context),
+      _close = ref.read(quickSettingsProvider.notifier).close,
+      _edit = ref.read(deskletEditProvider.notifier);
 
   final EffectiveTheme theme;
   final NavigatorState _navigator;
@@ -566,7 +565,8 @@ class _Sheet extends ConsumerWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: radius,
-        boxShadow: shadow ??
+        boxShadow:
+            shadow ??
             const [
               BoxShadow(
                 color: Color(0x73000000), // theme-exempt: shadow
@@ -584,8 +584,10 @@ class _Sheet extends ConsumerWidget {
             decoration: BoxDecoration(
               color: look.surface.withValues(alpha: 0.88),
               borderRadius: radius,
-              border:
-                  Border.all(color: border ?? look.line, width: borderWidth),
+              border: Border.all(
+                color: border ?? look.line,
+                width: borderWidth,
+              ),
             ),
             child: child,
           ),
@@ -601,8 +603,13 @@ class _Sheet extends ConsumerWidget {
       GapColumn(gap: gap, children: children);
 
   // ── GNOME: battery pill, pill toggles, then the rest. ──
-  Widget _gnome(BuildContext context, WidgetRef ref, List<_Toggle> toggles,
-      _Actions actions, List<Widget> extras) {
+  Widget _gnome(
+    BuildContext context,
+    WidgetRef ref,
+    List<_Toggle> toggles,
+    _Actions actions,
+    List<Widget> extras,
+  ) {
     return _glass(
       padding: const EdgeInsets.fromLTRB(14, 16, 14, 14),
       child: _stack([
@@ -638,8 +645,13 @@ class _Sheet extends ConsumerWidget {
   }
 
   // ── Plasma: a big thin clock header, then Breeze tiles. ──
-  Widget _plasma(BuildContext context, WidgetRef ref, List<_Toggle> toggles,
-      _Actions actions, List<Widget> extras) {
+  Widget _plasma(
+    BuildContext context,
+    WidgetRef ref,
+    List<_Toggle> toggles,
+    _Actions actions,
+    List<Widget> extras,
+  ) {
     return _glass(
       padding: EdgeInsets.zero,
       child: Column(
@@ -700,21 +712,27 @@ class _Sheet extends ConsumerWidget {
   }
 
   // ── Aqua: a large clock on the desktop itself, then glass modules. ──
-  Widget _aqua(BuildContext context, WidgetRef ref, List<_Toggle> toggles,
-      _Actions actions, List<Widget> extras) {
+  Widget _aqua(
+    BuildContext context,
+    WidgetRef ref,
+    List<_Toggle> toggles,
+    _Actions actions,
+    List<Widget> extras,
+  ) {
     // Absent on a distro with no light palette; see the toggle list.
-    final appearance =
-        toggles.where((t) => t.label == context.t('qs.appearance')).firstOrNull;
+    final appearance = toggles
+        .where((t) => t.label == context.t('qs.appearance'))
+        .firstOrNull;
     final rest = [
       for (final t in toggles)
-        if (t != appearance) t
+        if (t != appearance) t,
     ];
 
     Widget module(Widget child, {EdgeInsets? padding}) => _Module(
-          look: look,
-          padding: padding ?? const EdgeInsets.all(14),
-          child: child,
-        );
+      look: look,
+      padding: padding ?? const EdgeInsets.all(14),
+      child: child,
+    );
 
     return _stack([
       Padding(
@@ -789,8 +807,13 @@ class _Sheet extends ConsumerWidget {
   }
 
   // ── Tiling: a labelled frame, a big mono clock, an outlined grid. ──
-  Widget _tiling(BuildContext context, WidgetRef ref, List<_Toggle> toggles,
-      _Actions actions, List<Widget> extras) {
+  Widget _tiling(
+    BuildContext context,
+    WidgetRef ref,
+    List<_Toggle> toggles,
+    _Actions actions,
+    List<Widget> extras,
+  ) {
     return _glass(
       padding: const EdgeInsets.all(14),
       border: look.accent,
@@ -809,8 +832,11 @@ class _Sheet extends ConsumerWidget {
             Flexible(
               child: Text(
                 look.say(context.t('qs.title')),
-                style:
-                    look.style(13, weight: FontWeight.w700, color: look.accent),
+                style: look.style(
+                  13,
+                  weight: FontWeight.w700,
+                  color: look.accent,
+                ),
               ),
             ),
             const SizedBox(width: 8),
@@ -847,8 +873,13 @@ class _Sheet extends ConsumerWidget {
   }
 
   // ── Terminal: a box-drawn menu. ──
-  Widget _tui(BuildContext context, WidgetRef ref, List<_Toggle> toggles,
-      _Actions actions, List<Widget> extras) {
+  Widget _tui(
+    BuildContext context,
+    WidgetRef ref,
+    List<_Toggle> toggles,
+    _Actions actions,
+    List<Widget> extras,
+  ) {
     final title = look.say(context.t('qs.title'));
     return Container(
       margin: const EdgeInsets.only(top: 10),
@@ -1021,8 +1052,9 @@ class _Labels extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textAlign =
-        align == CrossAxisAlignment.center ? TextAlign.center : TextAlign.start;
+    final textAlign = align == CrossAxisAlignment.center
+        ? TextAlign.center
+        : TextAlign.start;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: align,
@@ -1044,13 +1076,13 @@ class _Labels extends StatelessWidget {
 }
 
 Widget _semantic(_Toggle t, Widget child) => Semantics(
-      button: true,
-      toggled: t.active,
-      enabled: t.onTap != null,
-      label: '${t.label}, ${t.state}',
-      excludeSemantics: true,
-      child: Opacity(opacity: t.onTap == null ? 0.45 : 1, child: child),
-    );
+  button: true,
+  toggled: t.active,
+  enabled: t.onTap != null,
+  label: '${t.label}, ${t.state}',
+  excludeSemantics: true,
+  child: Opacity(opacity: t.onTap == null ? 0.45 : 1, child: child),
+);
 
 /// GNOME 46's pill, with a split arrow when the toggle has more behind it.
 class _PillTile extends StatelessWidget {
@@ -1084,8 +1116,11 @@ class _PillTile extends StatelessWidget {
                         Icon(toggle.icon, size: 20, color: ink),
                         const SizedBox(width: 10),
                         Expanded(
-                          child:
-                              _Labels(look: look, toggle: toggle, color: ink),
+                          child: _Labels(
+                            look: look,
+                            toggle: toggle,
+                            color: ink,
+                          ),
                         ),
                       ],
                     ),
@@ -1197,7 +1232,11 @@ class _CircleToggle extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: _Labels(
-                  look: look, toggle: toggle, color: look.text, size: 13),
+                look: look,
+                toggle: toggle,
+                color: look.text,
+                size: 13,
+              ),
             ),
           ],
         ),
@@ -1313,8 +1352,11 @@ class _CellTile extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Icon(toggle.icon,
-                  size: 20, color: on ? look.onAccent : look.accent),
+              Icon(
+                toggle.icon,
+                size: 20,
+                color: on ? look.onAccent : look.accent,
+              ),
               const SizedBox(height: 10),
               _Labels(
                 look: look,
@@ -1333,8 +1375,8 @@ class _CellTile extends StatelessWidget {
 /// A terminal menu row: `[x] label   state`, inverse when on.
 class _TuiRow extends StatelessWidget {
   const _TuiRow({required this.look, required _Toggle this.toggle})
-      : label = null,
-        onTap = null;
+    : label = null,
+      onTap = null;
 
   const _TuiRow.action({
     required this.look,
@@ -1364,8 +1406,10 @@ class _TuiRow extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(t == null ? '> ' : (on ? '[x] ' : '[ ] '),
-                    style: look.style(15, color: ink)),
+                Text(
+                  t == null ? '> ' : (on ? '[x] ' : '[ ] '),
+                  style: look.style(15, color: ink),
+                ),
                 Expanded(
                   child: Text(
                     look.say(t?.label ?? label!),
@@ -1378,8 +1422,10 @@ class _TuiRow extends StatelessWidget {
                     child: Text(
                       look.say(t.state),
                       textAlign: TextAlign.end,
-                      style: look.style(15,
-                          color: on ? ink : look.text.withValues(alpha: 0.6)),
+                      style: look.style(
+                        15,
+                        color: on ? ink : look.text.withValues(alpha: 0.6),
+                      ),
                     ),
                   ),
                 ],
@@ -1429,8 +1475,8 @@ class _RoundButton extends StatelessWidget {
             color: look.family == _Family.tiling
                 ? Colors.transparent
                 : glass
-                    ? look.surface.withValues(alpha: 0.5)
-                    : look.fill,
+                ? look.surface.withValues(alpha: 0.5)
+                : look.fill,
             radius: radius,
             border: look.family == _Family.tiling
                 ? BorderSide(color: look.line)
@@ -1470,16 +1516,16 @@ class _ClockHeader extends ConsumerWidget {
     final time = Text(
       formatClock(context, now),
       style: look
-          .style(
-            size,
-            weight: look.mono ? FontWeight.w700 : FontWeight.w300,
-          )
+          .style(size, weight: look.mono ? FontWeight.w700 : FontWeight.w300)
           .copyWith(height: 1, letterSpacing: light ? -1 : 0),
     );
     final date = Text(
       look.say(formatDateLong(now)),
-      style: look.style(13,
-          color: look.muted, weight: light ? FontWeight.w500 : null),
+      style: look.style(
+        13,
+        color: look.muted,
+        weight: light ? FontWeight.w500 : null,
+      ),
     );
 
     final clock = inline
@@ -1553,59 +1599,61 @@ class _Workspaces extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (theme.panels.isEmpty) return const SizedBox.shrink();
-    final authored =
-        currentPanelItems(theme).any((i) => i.kind == PanelModule.pager);
+    final authored = currentPanelItems(
+      theme,
+    ).any((i) => i.kind == PanelModule.pager);
     final count = ref.watch(workspaceCountProvider);
     if (!authored || count < 2) return const SizedBox.shrink();
     final active = ref.watch(activeWorkspaceProvider);
     final radius = look.family == _Family.gnome ? 14.0 : look.cardRadius * 0.6;
 
     return _framed(
-        look,
-        Row(
-          children: [
-            for (var i = 0; i < count; i++) ...[
-              if (i > 0) const SizedBox(width: 8),
-              Expanded(
-                child: Semantics(
-                  button: true,
-                  selected: i == active,
-                  label: context.t('home.workspaceN', {'n': '${i + 1}'}),
-                  excludeSemantics: true,
-                  child: SizedBox(
-                    height: 44,
-                    child: _Surface(
-                      color: i == active
-                          ? look.accent
-                          : look.family == _Family.tiling
-                              ? Colors.transparent
-                              : look.fill,
-                      radius: radius,
-                      border: look.family == _Family.tiling && i != active
-                          ? BorderSide(color: look.line)
-                          : null,
-                      onTap: () {
-                        HapticFeedback.selectionClick();
-                        ref.read(activeWorkspaceProvider.notifier).goTo(i);
-                        ref.read(quickSettingsProvider.notifier).close();
-                      },
-                      child: Center(
-                        child: Text(
-                          '${i + 1}',
-                          style: look.style(
-                            14,
-                            weight: FontWeight.w700,
-                            color: i == active ? look.onAccent : look.text,
-                          ),
+      look,
+      Row(
+        children: [
+          for (var i = 0; i < count; i++) ...[
+            if (i > 0) const SizedBox(width: 8),
+            Expanded(
+              child: Semantics(
+                button: true,
+                selected: i == active,
+                label: context.t('home.workspaceN', {'n': '${i + 1}'}),
+                excludeSemantics: true,
+                child: SizedBox(
+                  height: 44,
+                  child: _Surface(
+                    color: i == active
+                        ? look.accent
+                        : look.family == _Family.tiling
+                        ? Colors.transparent
+                        : look.fill,
+                    radius: radius,
+                    border: look.family == _Family.tiling && i != active
+                        ? BorderSide(color: look.line)
+                        : null,
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      ref.read(activeWorkspaceProvider.notifier).goTo(i);
+                      ref.read(quickSettingsProvider.notifier).close();
+                    },
+                    child: Center(
+                      child: Text(
+                        '${i + 1}',
+                        style: look.style(
+                          14,
+                          weight: FontWeight.w700,
+                          color: i == active ? look.onAccent : look.text,
                         ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ],
+            ),
           ],
-        ));
+        ],
+      ),
+    );
   }
 }
 
@@ -1626,21 +1674,22 @@ class _Readouts extends StatelessWidget {
     if (show.isEmpty) return const SizedBox.shrink();
 
     return _framed(
-        look,
-        Container(
-          constraints: const BoxConstraints(minHeight: 44),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: look.fill,
-            borderRadius: BorderRadius.circular(look.cardRadius * 0.6),
-          ),
-          child: PanelReadouts(
-            palette: theme.palette,
-            fontFamily: look.font,
-            stacked: false,
-            show: show,
-          ),
-        ));
+      look,
+      Container(
+        constraints: const BoxConstraints(minHeight: 44),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: look.fill,
+          borderRadius: BorderRadius.circular(look.cardRadius * 0.6),
+        ),
+        child: PanelReadouts(
+          palette: theme.palette,
+          fontFamily: look.font,
+          stacked: false,
+          show: show,
+        ),
+      ),
+    );
   }
 }
 
@@ -1675,13 +1724,14 @@ class _Swatches extends ConsumerWidget {
     // As many fit per row as the sheet allows, the gap stretched so every row
     // lines up on the same columns. Mint ships ten; they wrap, never squeeze.
     return _framed(
-        look,
-        Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: look.family == _Family.tui ? 12 : 6,
-            vertical: 6,
-          ),
-          child: LayoutBuilder(builder: (context, box) {
+      look,
+      Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: look.family == _Family.tui ? 12 : 6,
+          vertical: 6,
+        ),
+        child: LayoutBuilder(
+          builder: (context, box) {
             const minGap = 10.0;
             final perRow = ((box.maxWidth + minGap) / (swatch + minGap))
                 .floor()
@@ -1690,10 +1740,13 @@ class _Swatches extends ConsumerWidget {
             // Mint's ten at nine a row left one swatch alone on a second row;
             // two rows of five read as a palette.
             final rowCount = (accents.length / perRow).ceil().clamp(1, 99);
-            final cols =
-                (accents.length / rowCount).ceil().clamp(1, accents.length);
-            final gap =
-                cols > 1 ? (box.maxWidth - cols * swatch) / (cols - 1) : 0.0;
+            final cols = (accents.length / rowCount).ceil().clamp(
+              1,
+              accents.length,
+            );
+            final gap = cols > 1
+                ? (box.maxWidth - cols * swatch) / (cols - 1)
+                : 0.0;
             return Wrap(
               spacing: (gap - 0.5).clamp(minGap, 999.0),
               runSpacing: minGap,
@@ -1742,8 +1795,10 @@ class _Swatches extends ConsumerWidget {
                   ),
               ],
             );
-          }),
-        ));
+          },
+        ),
+      ),
+    );
   }
 }
 
@@ -1770,7 +1825,8 @@ class _Media extends ConsumerWidget {
     if (look.family == _Family.tui) {
       return _TuiRow.action(
         look: look,
-        label: '${s.playing ? '||' : '>'} ${s.title}'
+        label:
+            '${s.playing ? '||' : '>'} ${s.title}'
             '${s.artist.isEmpty ? '' : '  ${s.artist}'}',
         onTap: () => _send(ref, s, s.playing ? 'pause' : 'play'),
       );
@@ -1781,8 +1837,9 @@ class _Media extends ConsumerWidget {
       width: big ? 60 : 52,
       height: big ? 60 : 52,
       decoration: BoxDecoration(
-        borderRadius:
-            BorderRadius.circular(look.family == _Family.tiling ? 4 : 14),
+        borderRadius: BorderRadius.circular(
+          look.family == _Family.tiling ? 4 : 14,
+        ),
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -1792,8 +1849,12 @@ class _Media extends ConsumerWidget {
       child: Icon(Icons.music_note, color: look.onAccent, size: 24),
     );
 
-    Widget button(IconData icon, String tip, VoidCallback? onTap,
-        {bool primary = false}) {
+    Widget button(
+      IconData icon,
+      String tip,
+      VoidCallback? onTap, {
+      bool primary = false,
+    }) {
       final fill = primary
           ? (look.family == _Family.plasma ? look.accent : look.text)
           : Colors.transparent;
@@ -1876,11 +1937,13 @@ class _Media extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(children: [
-            art,
-            const SizedBox(width: 12),
-            Expanded(child: titles)
-          ]),
+          Row(
+            children: [
+              art,
+              const SizedBox(width: 12),
+              Expanded(child: titles),
+            ],
+          ),
           const SizedBox(height: 8),
           Align(alignment: Alignment.centerRight, child: transport),
         ],
@@ -1891,22 +1954,22 @@ class _Media extends ConsumerWidget {
       // Aqua's module already draws the glass around it.
       _Family.aqua => _framed(look, content),
       _Family.tiling => DecoratedBox(
-          decoration: BoxDecoration(
-            border: Border.all(color: look.line),
-            borderRadius: BorderRadius.circular(look.cardRadius),
-          ),
-          child: content,
+        decoration: BoxDecoration(
+          border: Border.all(color: look.line),
+          borderRadius: BorderRadius.circular(look.cardRadius),
         ),
+        child: content,
+      ),
       _ => DecoratedBox(
-          decoration: BoxDecoration(
-            color: look.fill,
-            borderRadius: BorderRadius.circular(look.cardRadius),
-            border: look.family == _Family.plasma
-                ? Border.all(color: look.line)
-                : null,
-          ),
-          child: content,
+        decoration: BoxDecoration(
+          color: look.fill,
+          borderRadius: BorderRadius.circular(look.cardRadius),
+          border: look.family == _Family.plasma
+              ? Border.all(color: look.line)
+              : null,
         ),
+        child: content,
+      ),
     };
   }
 }
@@ -1931,8 +1994,8 @@ class _Notes extends ConsumerWidget {
     final label = !access
         ? context.t('panel.countsOff')
         : total == 0
-            ? context.t('panel.noNotifications')
-            : context.t('panel.notifications');
+        ? context.t('panel.noNotifications')
+        : context.t('panel.notifications');
 
     void open() {
       HapticFeedback.selectionClick();
@@ -1949,9 +2012,7 @@ class _Notes extends ConsumerWidget {
         look: look,
         label: total == 0
             ? look.say(label)
-            : '${look.say(label)}  ${context.t('qs.newCount', {
-                    'n': '$total'
-                  })}',
+            : '${look.say(label)}  ${context.t('qs.newCount', {'n': '$total'})}',
         onTap: open,
       );
     }
@@ -1968,8 +2029,10 @@ class _Notes extends ConsumerWidget {
                 top: -6,
                 right: -7,
                 child: Container(
-                  constraints:
-                      const BoxConstraints(minWidth: 18, minHeight: 18),
+                  constraints: const BoxConstraints(
+                    minWidth: 18,
+                    minHeight: 18,
+                  ),
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
@@ -1978,8 +2041,11 @@ class _Notes extends ConsumerWidget {
                   ),
                   child: Text(
                     n > 99 ? '99+' : '$n',
-                    style: look.style(10,
-                        weight: FontWeight.w700, color: look.onAccent),
+                    style: look.style(
+                      10,
+                      weight: FontWeight.w700,
+                      color: look.onAccent,
+                    ),
                   ),
                 ),
               ),
@@ -1991,52 +2057,52 @@ class _Notes extends ConsumerWidget {
     final tile = look.family == _Family.aqua
         ? Colors.transparent
         : look.family == _Family.tiling
-            ? Colors.transparent
-            : look.fill;
+        ? Colors.transparent
+        : look.fill;
 
     return _framed(
-        look,
-        Semantics(
-          button: true,
-          label: total == 0
-              ? label
-              : '$label, ${context.t('qs.newCount', {'n': '$total'})}',
-          excludeSemantics: true,
-          child: _Surface(
-            color: tile,
-            radius: look.cardRadius,
-            border:
-                look.family == _Family.tiling || look.family == _Family.plasma
-                    ? BorderSide(color: look.line)
-                    : null,
-            onTap: open,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 32),
-              child: Row(
-                children: [
-                  Icon(
-                    access
-                        ? Icons.notifications_outlined
-                        : Icons.notifications_off_outlined,
-                    size: 20,
-                    color: look.text,
+      look,
+      Semantics(
+        button: true,
+        label: total == 0
+            ? label
+            : '$label, ${context.t('qs.newCount', {'n': '$total'})}',
+        excludeSemantics: true,
+        child: _Surface(
+          color: tile,
+          radius: look.cardRadius,
+          border: look.family == _Family.tiling || look.family == _Family.plasma
+              ? BorderSide(color: look.line)
+              : null,
+          onTap: open,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 32),
+            child: Row(
+              children: [
+                Icon(
+                  access
+                      ? Icons.notifications_outlined
+                      : Icons.notifications_off_outlined,
+                  size: 20,
+                  color: look.text,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    look.say(label),
+                    style: look.style(14, weight: FontWeight.w600),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      look.say(label),
-                      style: look.style(14, weight: FontWeight.w600),
-                    ),
-                  ),
-                  ...badges,
-                  const SizedBox(width: 6),
-                  Icon(Icons.chevron_right, size: 18, color: look.muted),
-                ],
-              ),
+                ),
+                ...badges,
+                const SizedBox(width: 6),
+                Icon(Icons.chevron_right, size: 18, color: look.muted),
+              ],
             ),
           ),
-        ));
+        ),
+      ),
+    );
   }
 }
 
@@ -2063,11 +2129,15 @@ class _UpdateChip extends ConsumerWidget {
     final notifier = ref.read(appUpdateProvider.notifier);
     final ready = update.status == UpdateStatus.readyToInstall;
     final busy = update.status == UpdateStatus.downloading;
-    final label = look.say(context.t(ready
-        ? 'settings.update.restart'
-        : busy
+    final label = look.say(
+      context.t(
+        ready
+            ? 'settings.update.restart'
+            : busy
             ? 'qs.updating'
-            : 'qs.update'));
+            : 'qs.update',
+      ),
+    );
 
     void restart() {
       // The sheet closes first, so the restart sheet is asked from the
@@ -2100,10 +2170,10 @@ class _UpdateChip extends ConsumerWidget {
     final fill = ready
         ? look.accent
         : busy
-            ? look.fill
-            : (glass
-                ? look.surface.withValues(alpha: 0.5)
-                : look.accent.withValues(alpha: 0.16));
+        ? look.fill
+        : (glass
+              ? look.surface.withValues(alpha: 0.5)
+              : look.accent.withValues(alpha: 0.16));
     final border = ready
         ? BorderSide.none
         : BorderSide(color: busy ? look.line : look.accent);

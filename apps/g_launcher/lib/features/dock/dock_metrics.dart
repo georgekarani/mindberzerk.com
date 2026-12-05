@@ -25,11 +25,11 @@ enum DockSide {
   right;
 
   static DockSide parse(String? raw) => switch (raw) {
-        'bottom' => DockSide.bottom,
-        'off' => DockSide.off,
-        'right' => DockSide.right,
-        _ => DockSide.left, // Ubuntu default
-      };
+    'bottom' => DockSide.bottom,
+    'off' => DockSide.off,
+    'right' => DockSide.right,
+    _ => DockSide.left, // Ubuntu default
+  };
 
   /// Both edges that run down the screen.
   ///
@@ -53,10 +53,10 @@ enum GridButtonPosition {
   off;
 
   static GridButtonPosition parse(String? raw) => switch (raw) {
-        'start' => GridButtonPosition.start,
-        'off' => GridButtonPosition.off,
-        _ => GridButtonPosition.end, // Ubuntu default
-      };
+    'start' => GridButtonPosition.start,
+    'off' => GridButtonPosition.off,
+    _ => GridButtonPosition.end, // Ubuntu default
+  };
 }
 
 /// Dock sizing + capacity.
@@ -186,10 +186,10 @@ abstract final class DockMetrics {
     final fit = slots <= 0
         ? maxSlot
         : (available -
-                padding * 2 -
-                (hasGridButton ? separator : 0.0) -
-                (slots - 1) * gap) /
-            slots;
+                  padding * 2 -
+                  (hasGridButton ? separator : 0.0) -
+                  (slots - 1) * gap) /
+              slots;
 
     final taper =
         maxSlot - (count - defaultCount).clamp(0, 1000) * _shrinkPerApp;

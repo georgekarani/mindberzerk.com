@@ -22,21 +22,21 @@ import 'panel_applet_menu.dart';
 /// what the phone is connected to, and two copies of this drift the first time
 /// a transport is added.
 IconData transportGlyph(String? transport) => switch (transport) {
-      'wifi' => Icons.wifi,
-      'cellular' => Icons.signal_cellular_alt,
-      'ethernet' => Icons.settings_ethernet,
-      // Null is NOT SAMPLED YET and 'none' is offline. Drawn the same, because
-      // a panel that flickers between two icons on every poll is worse than one
-      // that is briefly wrong about a phone with no connection.
-      _ => Icons.wifi_off,
-    };
+  'wifi' => Icons.wifi,
+  'cellular' => Icons.signal_cellular_alt,
+  'ethernet' => Icons.settings_ethernet,
+  // Null is NOT SAMPLED YET and 'none' is offline. Drawn the same, because
+  // a panel that flickers between two icons on every poll is worse than one
+  // that is briefly wrong about a phone with no connection.
+  _ => Icons.wifi_off,
+};
 
 String transportKey(String? transport) => switch (transport) {
-      'wifi' => 'shell.onWifi',
-      'cellular' => 'shell.onMobileData',
-      'ethernet' => 'shell.onEthernet',
-      _ => 'shell.noConnection',
-    };
+  'wifi' => 'shell.onWifi',
+  'cellular' => 'shell.onMobileData',
+  'ethernet' => 'shell.onEthernet',
+  _ => 'shell.noConnection',
+};
 
 void showNetworkMenu(BuildContext context, WidgetRef ref) {
   final transport = ref.read(systemStatsProvider).value?.transport;

@@ -73,14 +73,12 @@ class RenderGapColumn extends RenderBox
   }
 
   @override
-  double computeMinIntrinsicHeight(double width) => _intrinsic(
-        (c) => c.getMinIntrinsicHeight(width),
-      );
+  double computeMinIntrinsicHeight(double width) =>
+      _intrinsic((c) => c.getMinIntrinsicHeight(width));
 
   @override
-  double computeMaxIntrinsicHeight(double width) => _intrinsic(
-        (c) => c.getMaxIntrinsicHeight(width),
-      );
+  double computeMaxIntrinsicHeight(double width) =>
+      _intrinsic((c) => c.getMaxIntrinsicHeight(width));
 
   @override
   double computeMinIntrinsicWidth(double height) =>

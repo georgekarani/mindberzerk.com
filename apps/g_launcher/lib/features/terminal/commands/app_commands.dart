@@ -100,12 +100,16 @@ class PmCommand extends TermCommand {
             return TermResult.error('pm: ${app.label}: ${outcome.message}');
           }
           return TermResult.line(
-              'editing ${app.label}: name, icon, count', TermInk.dim);
+            'editing ${app.label}: name, icon, count',
+            TermInk.dim,
+          );
         }
       case 'settings':
         await inv.context.host.openAppSettings(app);
         return TermResult.line(
-            'opening app info for ${app.label}', TermInk.dim);
+          'opening app info for ${app.label}',
+          TermInk.dim,
+        );
       default:
         return TermResult.lines(<TermLine>[
           TermLine.of('pm: unknown subcommand $sub', TermInk.bad),
@@ -135,14 +139,16 @@ class LaunchCommand extends TermCommand {
   @override
   Future<TermResult> run(TermInvocation inv) async {
     // `am start firefox` is the same verb with the shape Android users know.
-    final List<String> words =
-        inv.positionals.where((String w) => w != 'start').toList();
+    final List<String> words = inv.positionals
+        .where((String w) => w != 'start')
+        .toList();
     if (words.isEmpty) return missing('an app name');
 
     final TermApp? app = await inv.context.vfs.appNamed(words.join(' '));
     if (app == null) {
       return TermResult.error(
-          '$commandName: no app matches ${words.join(' ')}');
+        '$commandName: no app matches ${words.join(' ')}',
+      );
     }
     await inv.context.host.launchApp(app);
     return TermResult.lines(<TermLine>[

@@ -32,13 +32,9 @@ enum KickoffTab { favorites, frequent, all }
 /// known at compile time. Which buckets exist depends on what is installed, so
 /// a `KickoffTab.social` arm would be a promise the device cannot always keep.
 class _Slot {
-  const _Slot.tab(KickoffTab this.tab)
-      : category = null,
-        isAdd = false;
+  const _Slot.tab(KickoffTab this.tab) : category = null, isAdd = false;
 
-  const _Slot.category(String this.category)
-      : tab = null,
-        isAdd = false;
+  const _Slot.category(String this.category) : tab = null, isAdd = false;
 
   /// The `+` at the end of the rail.
   ///
@@ -46,10 +42,7 @@ class _Slot {
   /// with the categories and cannot end up off-screen on a distro with twelve
   /// of them. It is never selectable: tapping it opens a prompt and the rail
   /// stays where it was.
-  const _Slot.add()
-      : tab = null,
-        category = null,
-        isAdd = true;
+  const _Slot.add() : tab = null, category = null, isAdd = true;
 
   final KickoffTab? tab;
   final String? category;
@@ -60,35 +53,35 @@ class _Slot {
   String get id => isAdd
       ? 'add'
       : tab != null
-          ? 'tab:${tab!.name}'
-          : 'cat:$category';
+      ? 'tab:${tab!.name}'
+      : 'cat:$category';
 
   String get label => switch (tab) {
-        KickoffTab.favorites => tr('drawer.kickoff.favorites'),
-        KickoffTab.frequent => tr('drawer.kickoff.frequent'),
-        KickoffTab.all => tr('drawer.kickoff.all'),
-        null =>
-          isAdd ? tr('drawer.kickoff.newCategory') : _categoryLabel(category!),
-      };
+    KickoffTab.favorites => tr('drawer.kickoff.favorites'),
+    KickoffTab.frequent => tr('drawer.kickoff.frequent'),
+    KickoffTab.all => tr('drawer.kickoff.all'),
+    null =>
+      isAdd ? tr('drawer.kickoff.newCategory') : _categoryLabel(category!),
+  };
 
   IconData get icon => switch (tab) {
-        KickoffTab.favorites => Icons.star_outline,
-        KickoffTab.frequent => Icons.history,
-        KickoffTab.all => Icons.apps_outlined,
-        null when isAdd => Icons.add,
-        null => switch (category!) {
-            'Social' => Icons.people_outline,
-            'Media' => Icons.play_circle_outline,
-            'Productivity' => Icons.work_outline,
-            'Games' => Icons.sports_esports_outlined,
-            'News' => Icons.article_outlined,
-            'Travel' => Icons.flight_outlined,
-            'Utilities' => Icons.build_outlined,
-            // 'Other', and anything a newer build adds to kCategoryOrder that
-            // this switch has not been taught yet. A glyph, never a crash.
-            _ => Icons.more_horiz,
-          },
-      };
+    KickoffTab.favorites => Icons.star_outline,
+    KickoffTab.frequent => Icons.history,
+    KickoffTab.all => Icons.apps_outlined,
+    null when isAdd => Icons.add,
+    null => switch (category!) {
+      'Social' => Icons.people_outline,
+      'Media' => Icons.play_circle_outline,
+      'Productivity' => Icons.work_outline,
+      'Games' => Icons.sports_esports_outlined,
+      'News' => Icons.article_outlined,
+      'Travel' => Icons.flight_outlined,
+      'Utilities' => Icons.build_outlined,
+      // 'Other', and anything a newer build adds to kCategoryOrder that
+      // this switch has not been taught yet. A glyph, never a crash.
+      _ => Icons.more_horiz,
+    },
+  };
 }
 
 /// Session state, not a preference: Kickoff opens on Favorites every time,
@@ -128,7 +121,8 @@ final _draggingProvider = StateProvider.autoDispose<bool>((ref) => false);
 final _kickoffQueryProvider = StateProvider.autoDispose<String>((ref) => '');
 
 final _slotProvider = StateProvider.autoDispose<String>(
-    (ref) => 'tab:${KickoffTab.favorites.name}');
+  (ref) => 'tab:${KickoffTab.favorites.name}',
+);
 
 /// KDE Plasma's Kickoff menu.
 ///
@@ -350,8 +344,9 @@ class KickoffDrawer extends ConsumerWidget {
                           child: shown.isEmpty && query.isEmpty
                               ? _Empty(theme: theme, slot: active)
                               : ListView.builder(
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 10),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 10,
+                                  ),
                                   // While searching, one more row after the
                                   // apps: KRunner's other runners (shortcuts,
                                   // settings), below the apps they must not
@@ -393,13 +388,13 @@ class KickoffDrawer extends ConsumerWidget {
 
   /// A stable identity per row, for widget keys.
   static String _idOf(DrawerItem item) => switch (item) {
-        AppDrawerItem(:final entry) => entry.componentKey,
-        FolderDrawerItem(:final folder) => folder.id,
-        LauncherSettingsItem() => 'launcher-settings',
-        DeviceSettingsItem() => 'device-settings',
-        TerminalDrawerItem() => 'terminal',
-        HiddenFolderItem() => 'hidden-folder',
-      };
+    AppDrawerItem(:final entry) => entry.componentKey,
+    FolderDrawerItem(:final folder) => folder.id,
+    LauncherSettingsItem() => 'launcher-settings',
+    DeviceSettingsItem() => 'device-settings',
+    TerminalDrawerItem() => 'terminal',
+    HiddenFolderItem() => 'hidden-folder',
+  };
 
   /// Category buckets, built the SAME way the library drawer builds them.
   ///
@@ -509,11 +504,7 @@ class KickoffDrawer extends ConsumerWidget {
 /// screen with a large text scale is exactly the device this launcher targets,
 /// and a rail that clips its last category is a category the user cannot reach.
 class _Rail extends ConsumerWidget {
-  const _Rail({
-    required this.theme,
-    required this.slots,
-    required this.active,
-  });
+  const _Rail({required this.theme, required this.slots, required this.active});
 
   final EffectiveTheme theme;
   final List<_Slot> slots;
@@ -560,9 +551,8 @@ class _Rail extends ConsumerWidget {
                 // which reads as a tap that did nothing. It says what it wants
                 // instead.
                 onTap: s.isAdd
-                    ? () => context.showMessage(
-                          context.t('drawer.dragAppsHere'),
-                        )
+                    ? () =>
+                          context.showMessage(context.t('drawer.dragAppsHere'))
                     : () {
                         ref.read(_slotProvider.notifier).state = s.id;
                         // Choosing a category is the decision to stop
@@ -594,54 +584,49 @@ class _Rail extends ConsumerWidget {
                 // usage and All is everything, so a drop on either has nowhere
                 // to write, and a null callback is what stops them lighting up.
                 onDropApp: s.isAdd
-                    ? (key) => _newCategory(
-                          ref,
-                          theme,
-                          key,
-                          {
-                            for (final x in slots)
-                              if (x.category != null) x.category!,
-                          },
-                        )
+                    ? (key) => _newCategory(ref, theme, key, {
+                        for (final x in slots)
+                          if (x.category != null) x.category!,
+                      })
                     : s.category != null
-                        ? (key) => _file(ref, theme, s.category!, key)
-                        : s.tab == KickoffTab.favorites
-                            ? (key) {
-                                // ── AGAINST THE CEILING, AND SAY SO WHEN FULL ──
-                                //
-                                // `capacity` is `DockMetrics.maxCapacity`, not what
-                                // the current dock side holds: `drawer_actions` makes
-                                // the same call and explains why. Pinning the
-                                // eleventh on a bottom dock is not lost, it appears
-                                // when the dock moves to the left edge.
-                                //
-                                // And the refusal is SPOKEN. `pinToDock` returns the
-                                // prefs unchanged when it is full, and a drag that
-                                // ends with the app back where it started and no
-                                // explanation reads as a broken gesture rather than a
-                                // full list.
-                                final before = theme.prefs;
-                                final after = HomeLayout.pinToDock(
-                                  before,
-                                  key,
-                                  capacity: DockMetrics.maxCapacity,
-                                );
-                                if (identical(before, after)) {
-                                  context.showMessage(
-                                    context.t('drawer.dockIsFull'),
-                                  );
-                                  return;
-                                }
-                                HapticFeedback.mediumImpact();
-                                ref
-                                    .read(prefsProvider(theme.spec.id).notifier)
-                                    .edit((p) => HomeLayout.pinToDock(
-                                          p,
-                                          key,
-                                          capacity: DockMetrics.maxCapacity,
-                                        ));
-                              }
-                            : null,
+                    ? (key) => _file(ref, theme, s.category!, key)
+                    : s.tab == KickoffTab.favorites
+                    ? (key) {
+                        // ── AGAINST THE CEILING, AND SAY SO WHEN FULL ──
+                        //
+                        // `capacity` is `DockMetrics.maxCapacity`, not what
+                        // the current dock side holds: `drawer_actions` makes
+                        // the same call and explains why. Pinning the
+                        // eleventh on a bottom dock is not lost, it appears
+                        // when the dock moves to the left edge.
+                        //
+                        // And the refusal is SPOKEN. `pinToDock` returns the
+                        // prefs unchanged when it is full, and a drag that
+                        // ends with the app back where it started and no
+                        // explanation reads as a broken gesture rather than a
+                        // full list.
+                        final before = theme.prefs;
+                        final after = HomeLayout.pinToDock(
+                          before,
+                          key,
+                          capacity: DockMetrics.maxCapacity,
+                        );
+                        if (identical(before, after)) {
+                          context.showMessage(context.t('drawer.dockIsFull'));
+                          return;
+                        }
+                        HapticFeedback.mediumImpact();
+                        ref
+                            .read(prefsProvider(theme.spec.id).notifier)
+                            .edit(
+                              (p) => HomeLayout.pinToDock(
+                                p,
+                                key,
+                                capacity: DockMetrics.maxCapacity,
+                              ),
+                            );
+                      }
+                    : null,
               ),
             const SizedBox(height: 6),
           ],
@@ -669,16 +654,18 @@ void _file(WidgetRef ref, EffectiveTheme theme, String category, String key) {
   HapticFeedback.mediumImpact();
   ref
       .read(prefsProvider(theme.spec.id).notifier)
-      .edit((p) => DrawerLayout.fileInto(
-            p,
-            category,
-            key,
-            // A FACTORY, not an id. `fileInto` generates it inside the edit so
-            // two drops landing in the same frame cannot both decide the folder
-            // does not exist and write it twice; its own doc says so. Passing a
-            // value computed out here would put the race back.
-            newFolderId: newDrawerFolderId,
-          ));
+      .edit(
+        (p) => DrawerLayout.fileInto(
+          p,
+          category,
+          key,
+          // A FACTORY, not an id. `fileInto` generates it inside the edit so
+          // two drops landing in the same frame cannot both decide the folder
+          // does not exist and write it twice; its own doc says so. Passing a
+          // value computed out here would put the race back.
+          newFolderId: newDrawerFolderId,
+        ),
+      );
 }
 
 /// Make a category from the app dropped on the `+`.
@@ -796,11 +783,7 @@ class _RailItem extends StatelessWidget {
     );
   }
 
-  Widget _tile(
-    Color accent,
-    Color ink, {
-    required bool hovering,
-  }) {
+  Widget _tile(Color accent, Color ink, {required bool hovering}) {
     return Container(
       // Tighter when icon-only: the label is what needed the vertical room,
       // and eleven slots at the labelled spacing would not clear a phone.
@@ -812,8 +795,8 @@ class _RailItem extends StatelessWidget {
         color: hovering
             ? accent.withValues(alpha: 0.30)
             : selected
-                ? accent.withValues(alpha: 0.14)
-                : null,
+            ? accent.withValues(alpha: 0.14)
+            : null,
         border: Border(
           left: BorderSide(
             color: (selected || hovering) ? accent : Colors.transparent,
@@ -894,11 +877,19 @@ class _RowState extends ConsumerState<_Row> {
       onTap: () => activateDrawerItem(context, ref, theme, item),
       onLongPress: switch (item) {
         AppDrawerItem(:final entry) => () => showDrawerAppMenu(
-            context, ref, theme, entry,
-            anchor: AnchoredMenu.anchorOf(context)),
+          context,
+          ref,
+          theme,
+          entry,
+          anchor: AnchoredMenu.anchorOf(context),
+        ),
         final FolderDrawerItem f => () => drawerFolderSettings(
-            context, ref, theme, f,
-            anchor: AnchoredMenu.anchorOf(context)),
+          context,
+          ref,
+          theme,
+          f,
+          anchor: AnchoredMenu.anchorOf(context),
+        ),
         // Neither pin nor uninstall nor rename applies to a launcher entry, and
         // an empty sheet is worse than none. The terminal will eventually earn
         // a menu of its own (new session, snippets, hosts); until those exist,
@@ -906,8 +897,7 @@ class _RowState extends ConsumerState<_Row> {
         LauncherSettingsItem() ||
         DeviceSettingsItem() ||
         TerminalDrawerItem() ||
-        HiddenFolderItem() =>
-          null,
+        HiddenFolderItem() => null,
       },
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
@@ -917,29 +907,33 @@ class _RowState extends ConsumerState<_Row> {
               width: size,
               height: size,
               child: switch (item) {
-                AppDrawerItem(:final entry) =>
-                  AppIcon(entry: entry, size: size),
+                AppDrawerItem(:final entry) => AppIcon(
+                  entry: entry,
+                  size: size,
+                ),
                 final FolderDrawerItem f => _FolderGlyph(theme: theme, item: f),
-                LauncherSettingsItem() =>
-                  LauncherBrandIcon(theme: theme, size: size),
+                LauncherSettingsItem() => LauncherBrandIcon(
+                  theme: theme,
+                  size: size,
+                ),
                 DeviceSettingsItem() => Icon(
-                    Icons.settings,
-                    size: size * 0.82,
-                    color: onDark,
-                  ),
+                  Icons.settings,
+                  size: size * 0.82,
+                  color: onDark,
+                ),
                 // A plain glyph rather than the brand mark. The brand mark says
                 // "this launcher's own settings"; the terminal is a tool, and
                 // it reads as one next to the app icons it sits among.
                 TerminalDrawerItem() => Icon(
-                    Icons.terminal,
-                    size: size * 0.82,
-                    color: onDark,
-                  ),
+                  Icons.terminal,
+                  size: size * 0.82,
+                  color: onDark,
+                ),
                 HiddenFolderItem() => Icon(
-                    Icons.lock_outline,
-                    size: size * 0.82,
-                    color: onDark,
-                  ),
+                  Icons.lock_outline,
+                  size: size * 0.82,
+                  color: onDark,
+                ),
               },
             ),
             const SizedBox(width: 12),
@@ -1015,10 +1009,7 @@ class _RowState extends ConsumerState<_Row> {
         ),
       ),
       childWhenDragging: Opacity(opacity: 0.3, child: row),
-      child: Listener(
-        onPointerDown: (e) => _downAt = e.position,
-        child: row,
-      ),
+      child: Listener(onPointerDown: (e) => _downAt = e.position, child: row),
     );
   }
 }
@@ -1140,8 +1131,9 @@ class _KickoffSearchState extends ConsumerState<_KickoffSearch> {
                   context,
                   ref,
                   query: v,
-                  hasApps:
-                      ref.read(paletteResultsProvider(widget.theme)).isNotEmpty,
+                  hasApps: ref
+                      .read(paletteResultsProvider(widget.theme))
+                      .isNotEmpty,
                   fillQuery: _fill,
                   onClose: () => closeApps(ref),
                   launchTopApp: () => launchTopMatch(ref, widget.theme),
@@ -1230,7 +1222,10 @@ class _Footer extends ConsumerWidget {
               ),
             ),
             Container(
-                width: 1, height: 26, color: onDark.withValues(alpha: 0.10)),
+              width: 1,
+              height: 26,
+              color: onDark.withValues(alpha: 0.10),
+            ),
             Expanded(
               child: _FooterButton(
                 theme: theme,

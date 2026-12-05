@@ -9,14 +9,15 @@ sealed class Result<T> {
   R fold<R>({
     required R Function(T value) ok,
     required R Function(Failure failure) err,
-  }) =>
-      switch (this) {
-        Ok<T>(:final value) => ok(value),
-        Err<T>(:final failure) => err(failure),
-      };
+  }) => switch (this) {
+    Ok<T>(:final value) => ok(value),
+    Err<T>(:final failure) => err(failure),
+  };
 
-  T? get valueOrNull =>
-      switch (this) { Ok<T>(:final value) => value, _ => null };
+  T? get valueOrNull => switch (this) {
+    Ok<T>(:final value) => value,
+    _ => null,
+  };
 
   bool get isOk => this is Ok<T>;
 }

@@ -58,9 +58,9 @@ class TerminalView extends StatelessWidget {
     this.lineHeight = 1.45,
     this.controller,
     this.padding = const EdgeInsets.fromLTRB(14, 12, 14, 12),
-  })  : buffer = null,
-        current = null,
-        showCursor = false;
+  }) : buffer = null,
+       current = null,
+       showCursor = false;
 
   final TerminalBuffer? buffer;
   final TerminalEmulator? emulator;
@@ -276,8 +276,11 @@ class _CursorState extends State<_Cursor> {
   // draws exactly the two frames that differ. Gated, so it stops with the app.
   static const _half = Duration(milliseconds: 530);
 
-  late final GatedTicker _blink =
-      GatedTicker(_half, _flip, fireOnResume: false);
+  late final GatedTicker _blink = GatedTicker(
+    _half,
+    _flip,
+    fireOnResume: false,
+  );
   bool _on = true;
 
   @override
@@ -333,10 +336,7 @@ class _TruncationNotice extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 6),
       child: Text(
         '[ $dropped earlier ${dropped == 1 ? 'line' : 'lines'} dropped ]',
-        style: base.copyWith(
-          color: palette.dim,
-          fontStyle: FontStyle.italic,
-        ),
+        style: base.copyWith(color: palette.dim, fontStyle: FontStyle.italic),
       ),
     );
   }

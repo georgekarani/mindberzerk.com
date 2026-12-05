@@ -172,8 +172,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         // asData, every toggle on this page dropped back to the push-time
         // snapshot for a frame and then forward again. See home_screen.dart.
         ref.watch(effectiveThemeProvider).hasValue
-            ? ref.watch(effectiveThemeProvider).requireValue
-            : widget.theme;
+        ? ref.watch(effectiveThemeProvider).requireValue
+        : widget.theme;
     ref.read(prefsProvider(theme.spec.id).notifier);
     ref.read(launcherHostApiProvider);
     final workspaces = ref.watch(workspaceCountProvider);
@@ -264,7 +264,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       title: context.t('debug.title'),
                       trailing: const Chevron(),
                       onTap: () => _openSection(
-                          context, tr('debug.title'), debugSection),
+                        context,
+                        tr('debug.title'),
+                        debugSection,
+                      ),
                     ),
                   ),
                 ],
@@ -320,9 +323,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         accent: true,
                         title: d.label,
                         trailing: ValueChevron(text: d.valueFor(stats)),
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(builder: (_) => d.page),
-                        ),
+                        onTap: () => Navigator.of(
+                          context,
+                        ).push(MaterialPageRoute<void>(builder: (_) => d.page)),
                       ),
                     ),
                 ],
@@ -346,7 +349,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         PrefsSection.icons,
                         PrefsSection.type,
                         PrefsSection.wallpaper,
-                        PrefsSection.surfaces
+                        PrefsSection.surfaces,
                       ],
                     ),
                   ),
@@ -408,11 +411,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     icon: Icons.info_outline,
                     accent: true,
                     title: context.t('settings.system'),
-                    subtitle:
-                        context.t('settings.androidSettingsMaintenanceReset'),
+                    subtitle: context.t(
+                      'settings.androidSettingsMaintenanceReset',
+                    ),
                     trailing: const Chevron(),
                     onTap: () => _openSection(
-                        context, tr('settings.system'), systemSection),
+                      context,
+                      tr('settings.system'),
+                      systemSection,
+                    ),
                   ),
                 ),
               ],
@@ -441,7 +448,11 @@ class _SearchField extends StatelessWidget {
     final s = SettingsSkin.of(context);
     return Padding(
       padding: EdgeInsets.fromLTRB(
-          s.framing.cardInset + 2, 0, s.framing.cardInset + 2, 18),
+        s.framing.cardInset + 2,
+        0,
+        s.framing.cardInset + 2,
+        18,
+      ),
       child: Material(
         color: s.card,
         borderRadius: BorderRadius.circular(s.framing.cardRadius),
@@ -509,7 +520,11 @@ class _DefaultLauncherBanner extends ConsumerWidget {
 
         return Container(
           margin: EdgeInsets.fromLTRB(
-              s.framing.cardInset, 0, s.framing.cardInset, 16),
+            s.framing.cardInset,
+            0,
+            s.framing.cardInset,
+            16,
+          ),
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: s.acc.withValues(alpha: 0.10),
@@ -581,7 +596,8 @@ class _UpdateBanner extends ConsumerWidget {
     final notifier = ref.read(appUpdateProvider.notifier);
     final status = update.status;
     final ink = ThemeData.estimateBrightnessForColor(s.acc) == Brightness.dark
-        ? Colors.white // theme-exempt: ink on the accent
+        ? Colors
+              .white // theme-exempt: ink on the accent
         : const Color(0xFF111111); // theme-exempt: ink
 
     // ─── ONE LINE, THE ICON CARRIES THE STATE ─────────────────────────
@@ -591,34 +607,34 @@ class _UpdateBanner extends ConsumerWidget {
     // and the one line says it in words, so nothing needs explaining.
     final Widget lead = switch (status) {
       UpdateStatus.downloading => SizedBox(
-          width: 36,
-          height: 36,
-          child: Padding(
-            padding: const EdgeInsets.all(5),
-            // Indeterminate: the plugin reports no byte counts, so a
-            // percentage here would be invented.
-            child: CircularProgressIndicator(
-              strokeWidth: 3,
-              color: s.acc,
-              backgroundColor: s.card2,
-            ),
+        width: 36,
+        height: 36,
+        child: Padding(
+          padding: const EdgeInsets.all(5),
+          // Indeterminate: the plugin reports no byte counts, so a
+          // percentage here would be invented.
+          child: CircularProgressIndicator(
+            strokeWidth: 3,
+            color: s.acc,
+            backgroundColor: s.card2,
           ),
         ),
+      ),
       UpdateStatus.readyToInstall => Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(color: s.acc, shape: BoxShape.circle),
-          child: Icon(Icons.check, size: 20, color: ink),
-        ),
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(color: s.acc, shape: BoxShape.circle),
+        child: Icon(Icons.check, size: 20, color: ink),
+      ),
       _ => Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            color: s.acc.withValues(alpha: 0.18),
-            shape: BoxShape.circle,
-          ),
-          child: Icon(Icons.arrow_downward, size: 20, color: s.acc),
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(
+          color: s.acc.withValues(alpha: 0.18),
+          shape: BoxShape.circle,
         ),
+        child: Icon(Icons.arrow_downward, size: 20, color: s.acc),
+      ),
     };
 
     final title = context.t(switch (status) {
@@ -628,8 +644,12 @@ class _UpdateBanner extends ConsumerWidget {
     });
 
     return Container(
-      margin:
-          EdgeInsets.fromLTRB(s.framing.cardInset, 0, s.framing.cardInset, 16),
+      margin: EdgeInsets.fromLTRB(
+        s.framing.cardInset,
+        0,
+        s.framing.cardInset,
+        16,
+      ),
       padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
       decoration: BoxDecoration(
         color: s.acc.withValues(alpha: 0.08),
@@ -671,13 +691,8 @@ class _UpdateBanner extends ConsumerWidget {
 /// the system dialog is scary, and a vague explanation makes people refuse, or
 /// worse, accept without understanding, which is not consent.
 
-typedef _SectionBuilder = List<Widget> Function(
-  BuildContext,
-  WidgetRef,
-  EffectiveTheme,
-  int,
-  String,
-);
+typedef _SectionBuilder =
+    List<Widget> Function(BuildContext, WidgetRef, EffectiveTheme, int, String);
 
 /// Push one section as its own page.
 void _openSection(
@@ -739,10 +754,9 @@ class _SectionPage extends ConsumerWidget {
       actions: [
         if (resets.isNotEmpty)
           IconButton(
-            tooltip: context.t(
-              'settings.resetToDistro',
-              {'name': theme.spec.name},
-            ),
+            tooltip: context.t('settings.resetToDistro', {
+              'name': theme.spec.name,
+            }),
             icon: const Icon(Icons.settings_backup_restore),
             onPressed: () => _resetPage(context, ref, theme),
           ),
@@ -766,10 +780,9 @@ class _SectionPage extends ConsumerWidget {
     WidgetRef ref,
     EffectiveTheme theme,
   ) async {
-    final title = context.t(
-      'settings.resetToDistro',
-      {'name': theme.spec.name},
-    );
+    final title = context.t('settings.resetToDistro', {
+      'name': theme.spec.name,
+    });
     final ok = await ThemedDialog.confirm(
       context,
       title: title,

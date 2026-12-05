@@ -63,13 +63,10 @@ enum IndexRail {
   /// the key, which is worse on screen than English is, and the i18n sweep has
   /// not reached these rows.
   (String, String) get copy => switch (this) {
-        IndexRail.off => (tr('settings.backup.off'), tr('drawer.noIndexOnThe')),
-        IndexRail.plain => (
-            tr('drawer.plain'),
-            tr('drawer.theLettersHoldStill')
-          ),
-        IndexRail.arc => (tr('drawer.arc'), tr('drawer.theLettersBowAway')),
-      };
+    IndexRail.off => (tr('settings.backup.off'), tr('drawer.noIndexOnThe')),
+    IndexRail.plain => (tr('drawer.plain'), tr('drawer.theLettersHoldStill')),
+    IndexRail.arc => (tr('drawer.arc'), tr('drawer.theLettersBowAway')),
+  };
 
   /// Every style a picker offers, in the order it should read.
   static const List<IndexRail> catalogue = [
@@ -85,10 +82,10 @@ enum IndexRail {
   /// this one, and answering "no index" would read as the feature having been
   /// removed. A slightly wrong animation is a non-event.
   static IndexRail parse(String? raw) => switch (raw) {
-        'off' => IndexRail.off,
-        'plain' => IndexRail.plain,
-        _ => IndexRail.arc,
-      };
+    'off' => IndexRail.off,
+    'plain' => IndexRail.plain,
+    _ => IndexRail.arc,
+  };
 }
 
 /// The label every non-alphabetic app files under.
@@ -143,8 +140,8 @@ const double _kEndPad = 24;
 /// the drawer's whole `Stack` to move some glyphs.
 class _RailMotion extends ChangeNotifier {
   _RailMotion(int count)
-      : x = List<double>.filled(count, 0),
-        v = List<double>.filled(count, 0);
+    : x = List<double>.filled(count, 0),
+      v = List<double>.filled(count, 0);
 
   final List<double> x;
   final List<double> v;
@@ -331,7 +328,8 @@ class _AzRailState extends State<AzRail> {
     final onAccent = widget.theme.palette.accent.computeLuminance() > 0.5
         ? const Color(0xFF12080D) // theme-exempt: mirrors ChromeColors.onAccent
         : const Color(
-            0xFFFFFFFF); // theme-exempt: mirrors ChromeColors.onAccent
+            0xFFFFFFFF,
+          ); // theme-exempt: mirrors ChromeColors.onAccent
 
     _puckLabels = {
       for (final l in kIndexLabels) l: make(l, 29, onAccent, FontWeight.w700),
@@ -351,8 +349,9 @@ class _AzRailState extends State<AzRail> {
       final goal = touch == null
           ? 0.0
           : -_kPush *
-              math.exp(
-                  -math.pow((centres[i] - touch) / _kFalloff, 2).toDouble());
+                math.exp(
+                  -math.pow((centres[i] - touch) / _kFalloff, 2).toDouble(),
+                );
       _motion.v[i] +=
           (_kStiffness * (goal - _motion.x[i]) - _kDamping * _motion.v[i]) * dt;
       _motion.x[i] += _motion.v[i] * dt;
@@ -445,7 +444,8 @@ class _AzRailState extends State<AzRail> {
     // Rather than skipping the rail or animating anyway. The index is a
     // navigation control first and the bow is decoration on top of it, so the
     // control survives the setting and only the decoration goes.
-    final bowing = widget.style == IndexRail.arc &&
+    final bowing =
+        widget.style == IndexRail.arc &&
         !MediaQuery.disableAnimationsOf(context);
 
     return ExcludeSemantics(

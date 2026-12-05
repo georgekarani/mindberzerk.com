@@ -174,7 +174,8 @@ GestureBinding resolveGestureBinding(
   if (user != null) return GestureBinding.decode(user);
 
   final themed = themeGestures[gesture.id];
-  final themedKnown = themed != null &&
+  final themedKnown =
+      themed != null &&
       (themed.startsWith('app:') || GestureAction.parse(themed) != null);
   if (themedKnown) return GestureBinding.decode(themed);
 
@@ -195,8 +196,9 @@ Future<bool> runGesture(
 
   if (binding.isApp) {
     final apps = ref.read(appListProvider).asData?.value ?? const [];
-    final entry =
-        apps.where((a) => a.componentKey == binding.componentKey).firstOrNull;
+    final entry = apps
+        .where((a) => a.componentKey == binding.componentKey)
+        .firstOrNull;
     // A gesture bound to an app that was later uninstalled must do nothing,
     // not throw.
     if (entry == null) return false;

@@ -141,8 +141,9 @@ class ToolDrawer extends ConsumerWidget {
     // remainder rather than to index zero keeps the menu on the bucket that
     // actually holds apps instead of on Favourites.
     final wanted = ref.watch(_slotProvider);
-    final active =
-        (wanted != null && slots.contains(wanted)) ? wanted : cats.fallback;
+    final active = (wanted != null && slots.contains(wanted))
+        ? wanted
+        : cats.fallback;
 
     final shown = _forSlot(ref, active, listable, buckets, folders);
 
@@ -155,8 +156,9 @@ class ToolDrawer extends ConsumerWidget {
       // The drawer's own wash, exactly as AppDrawer paints it: the desktop
       // stays legible behind the menu, which is what stops a full-screen menu
       // reading as a separate app.
-      color:
-          theme.palette.bgBottom.withValues(alpha: 0.94 * theme.drawerOpacity),
+      color: theme.palette.bgBottom.withValues(
+        alpha: 0.94 * theme.drawerOpacity,
+      ),
       child: SafeArea(
         child: Column(
           children: [
@@ -284,12 +286,14 @@ class ToolDrawer extends ConsumerWidget {
     HapticFeedback.mediumImpact();
     ref
         .read(prefsProvider(theme.spec.id).notifier)
-        .edit((p) => DrawerLayout.fileInto(
-              p,
-              slot,
-              componentKey,
-              newFolderId: newDrawerFolderId,
-            ));
+        .edit(
+          (p) => DrawerLayout.fileInto(
+            p,
+            slot,
+            componentKey,
+            newFolderId: newDrawerFolderId,
+          ),
+        );
   }
 }
 
@@ -381,8 +385,8 @@ class _Rail extends StatelessWidget {
                       color: hovering
                           ? palette.accent.withValues(alpha: 0.28)
                           : on
-                              ? palette.accent.withValues(alpha: 0.16)
-                              : Colors.transparent,
+                          ? palette.accent.withValues(alpha: 0.16)
+                          : Colors.transparent,
                       border: Border(
                         left: BorderSide(
                           // The active marker is a bar down the leading edge,
@@ -487,21 +491,14 @@ class _List extends ConsumerWidget {
     return ListView.builder(
       padding: const EdgeInsets.symmetric(vertical: 4),
       itemCount: items.length,
-      itemBuilder: (context, i) => _Row(
-        theme: theme,
-        item: items[i].item,
-        folderId: items[i].folderId,
-      ),
+      itemBuilder: (context, i) =>
+          _Row(theme: theme, item: items[i].item, folderId: items[i].folderId),
     );
   }
 }
 
 class _Row extends ConsumerStatefulWidget {
-  const _Row({
-    required this.theme,
-    required this.item,
-    required this.folderId,
-  });
+  const _Row({required this.theme, required this.item, required this.folderId});
 
   final EffectiveTheme theme;
   final DrawerItem item;
@@ -530,7 +527,8 @@ class _RowState extends ConsumerState<_Row> {
     // rather than an app. The row is 52dp now and has the height for it.
     final size = theme.iconSizeDp * 0.72;
 
-    final located = item is AppDrawerItem &&
+    final located =
+        item is AppDrawerItem &&
         ref.watch(locateTargetProvider) == item.entry.componentKey;
 
     // A Container rather than a Padding: the row needs a floor as well as an
@@ -548,8 +546,10 @@ class _RowState extends ConsumerState<_Row> {
               width: size,
               height: size,
               child: switch (item) {
-                AppDrawerItem(:final entry) =>
-                  AppIcon(entry: entry, size: size),
+                AppDrawerItem(:final entry) => AppIcon(
+                  entry: entry,
+                  size: size,
+                ),
                 // Unreachable: `listable` keeps only real apps, and the
                 // terminal moved to the footer with the other two
                 // launcher-owned entries. The switch stays exhaustive with no
@@ -559,8 +559,7 @@ class _RowState extends ConsumerState<_Row> {
                 FolderDrawerItem() ||
                 LauncherSettingsItem() ||
                 DeviceSettingsItem() ||
-                HiddenFolderItem() =>
-                  const SizedBox.shrink(),
+                HiddenFolderItem() => const SizedBox.shrink(),
               },
             ),
           ),
@@ -661,17 +660,19 @@ class _RowState extends ConsumerState<_Row> {
       // the slot name; see [ToolDrawer._forSlot].
       onRemoveFromHome: folderId == null
           ? null
-          : () => ref.read(prefsProvider(theme.spec.id).notifier).edit(
-                (p) => DrawerLayout.removeFromFolder(
-                  p,
-                  folderId,
-                  entry.componentKey,
-                  // ONE, not the default two. See DrawerLayout.fileInto: a
-                  // shelf holding one app is worth keeping, so pulling the
-                  // second-to-last app out must not dissolve it.
-                  dissolveBelow: 1,
+          : () => ref
+                .read(prefsProvider(theme.spec.id).notifier)
+                .edit(
+                  (p) => DrawerLayout.removeFromFolder(
+                    p,
+                    folderId,
+                    entry.componentKey,
+                    // ONE, not the default two. See DrawerLayout.fileInto: a
+                    // shelf holding one app is worth keeping, so pulling the
+                    // second-to-last app out must not dissolve it.
+                    dissolveBelow: 1,
+                  ),
                 ),
-              ),
     );
   }
 }
@@ -691,9 +692,7 @@ class _Search extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => SearchPage(theme: theme),
-          ),
+          MaterialPageRoute<void>(builder: (_) => SearchPage(theme: theme)),
         ),
         child: Container(
           height: 38,
@@ -751,39 +750,39 @@ class _Footer extends ConsumerWidget {
         .firstOrNull;
 
     Widget button(IconData icon, String label, VoidCallback onTap) => Expanded(
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () {
-              HapticFeedback.lightImpact();
-              onTap();
-            },
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(icon, size: 22, color: ink),
-                  const SizedBox(height: 5),
-                  Text(
-                    label,
-                    textAlign: TextAlign.center,
-                    // TWO lines, so the longest of the three wraps instead of
-                    // truncating. The ellipsis stays as the runtime backstop
-                    // for a translation longer than any of these.
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontFamily: theme.typography.display,
-                      fontSize: 12 * theme.textScale,
-                      height: 1.2,
-                      color: ink,
-                    ),
-                  ),
-                ],
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          HapticFeedback.lightImpact();
+          onTap();
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 22, color: ink),
+              const SizedBox(height: 5),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                // TWO lines, so the longest of the three wraps instead of
+                // truncating. The ellipsis stays as the runtime backstop
+                // for a translation longer than any of these.
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontFamily: theme.typography.display,
+                  fontSize: 12 * theme.textScale,
+                  height: 1.2,
+                  color: ink,
+                ),
               ),
-            ),
+            ],
           ),
-        );
+        ),
+      ),
+    );
 
     return DecoratedBox(
       decoration: BoxDecoration(

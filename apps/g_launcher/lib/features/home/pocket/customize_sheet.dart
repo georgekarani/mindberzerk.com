@@ -18,10 +18,7 @@ import '../../../data/prefs/prefs_repository.dart';
 import '../../../design/liquid_glass.dart';
 import '../../../engine/effective_theme.dart';
 
-Future<void> showCustomizeSheet(
-  BuildContext context,
-  EffectiveTheme theme,
-) {
+Future<void> showCustomizeSheet(BuildContext context, EffectiveTheme theme) {
   return showGeneralDialog<void>(
     context: context,
     barrierColor: Colors.black.withValues(alpha: 0.25),
@@ -36,8 +33,10 @@ Future<void> showCustomizeSheet(
       ),
     ),
     transitionBuilder: (_, animation, __, child) {
-      final curved =
-          CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+      );
       return FadeTransition(
         opacity: curved,
         child: SlideTransition(

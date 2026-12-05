@@ -66,11 +66,7 @@ class WidgetProviderCard extends ConsumerWidget {
                 builder: (context, constraints) {
                   final w = constraints.maxWidth;
                   if (!w.isFinite || w <= 0) return const SizedBox.shrink();
-                  return _Preview(
-                    theme: theme,
-                    provider: provider,
-                    width: w,
-                  );
+                  return _Preview(theme: theme, provider: provider, width: w);
                 },
               ),
               const SizedBox(height: 12),
@@ -220,20 +216,23 @@ class _Preview extends ConsumerWidget {
             // contain, never cover: the native side already returned a bitmap
             // at the right shape, so this only absorbs rounding. cover would
             // crop a preview that is correct.
-            : Image.memory(bytes,
-                fit: BoxFit.contain, filterQuality: FilterQuality.medium),
+            : Image.memory(
+                bytes,
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.medium,
+              ),
         orElse: () => _fallback(p.onDark),
       ),
     );
   }
 
   Widget _fallback(Color onDark) => Center(
-        child: Icon(
-          Icons.widgets_outlined,
-          size: 24,
-          color: onDark.withValues(alpha: 0.30),
-        ),
-      );
+    child: Icon(
+      Icons.widgets_outlined,
+      size: 24,
+      color: onDark.withValues(alpha: 0.30),
+    ),
+  );
 }
 
 /// Columns the provider asks for: its grid target, else its minimum width.
@@ -261,8 +260,9 @@ double _aspect(api.WidgetProviderInfo p) {
 /// every widget one cell short.
 String spanLabel(api.WidgetProviderInfo p) {
   final cols = _declaredCols(p);
-  final rows =
-      p.targetCellHeight > 0 ? p.targetCellHeight : _cells(p.minHeightDp);
+  final rows = p.targetCellHeight > 0
+      ? p.targetCellHeight
+      : _cells(p.minHeightDp);
   return '$cols \u00d7 $rows';
 }
 

@@ -23,28 +23,16 @@ abstract final class SingleFlightPicker {
   static Future<Object?>? _inFlight;
 
   /// One photo, or null when cancelled or when a picker is already open.
-  static Future<XFile?> pickImage({
-    ImageSource source = ImageSource.gallery,
-  }) =>
-      _single<XFile?>(
-        () => _picker.pickImage(source: source),
-        none: null,
-      );
+  static Future<XFile?> pickImage({ImageSource source = ImageSource.gallery}) =>
+      _single<XFile?>(() => _picker.pickImage(source: source), none: null);
 
   /// One video, or null when cancelled or when a picker is already open.
-  static Future<XFile?> pickVideo({
-    ImageSource source = ImageSource.gallery,
-  }) =>
-      _single<XFile?>(
-        () => _picker.pickVideo(source: source),
-        none: null,
-      );
+  static Future<XFile?> pickVideo({ImageSource source = ImageSource.gallery}) =>
+      _single<XFile?>(() => _picker.pickVideo(source: source), none: null);
 
   /// Several photos, or an empty list when cancelled or already open.
-  static Future<List<XFile>> pickMultiImage() => _single<List<XFile>>(
-        _picker.pickMultiImage,
-        none: const <XFile>[],
-      );
+  static Future<List<XFile>> pickMultiImage() =>
+      _single<List<XFile>>(_picker.pickMultiImage, none: const <XFile>[]);
 
   static Future<T> _single<T>(
     Future<T> Function() launch, {

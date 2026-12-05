@@ -99,14 +99,16 @@ class GlanceDesklet extends ConsumerWidget {
     final rows = <Widget>[];
 
     void addRow(String label, String value, {bool accent = false}) {
-      rows.add(_StatLine(
-        label: label,
-        value: value,
-        mono: mono,
-        onDark: p.onDark,
-        accent: accent ? p.accent : null,
-        shadows: shadows,
-      ));
+      rows.add(
+        _StatLine(
+          label: label,
+          value: value,
+          mono: mono,
+          onDark: p.onDark,
+          accent: accent ? p.accent : null,
+          shadows: shadows,
+        ),
+      );
     }
 
     // ── tier 2: cpu, ram ──────────────────────────────────────────────────
@@ -165,10 +167,7 @@ class GlanceDesklet extends ConsumerWidget {
             shadows: shadows,
           ),
         ),
-        if (rows.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          ...rows,
-        ],
+        if (rows.isNotEmpty) ...[const SizedBox(height: 8), ...rows],
       ],
     );
 

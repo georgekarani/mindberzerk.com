@@ -93,12 +93,13 @@ List<Widget> appearanceSection(
   // ring on something: an unselected chooser reads as broken, and there is
   // always a true answer here because `layoutFor` falls back to `layout` and
   // the default preset paints the same thing.
-  final preset = theme.prefs.layoutPreset ??
+  final preset =
+      theme.prefs.layoutPreset ??
       (layouts.isEmpty
           ? ''
           : layouts
-              .firstWhere((l) => l.isDefault, orElse: () => layouts.first)
-              .id);
+                .firstWhere((l) => l.isDefault, orElse: () => layouts.first)
+                .id);
   // THROUGH THE CAPABILITY, not a second `paletteLight != null`. Identical
   // today, and the point of `capabilities.dart` is that one file answers this
   // for every row rather than each computing its own.
@@ -161,7 +162,7 @@ List<Widget> appearanceSection(
             'icon theme',
             'adaptive',
             'yaru',
-            'nova'
+            'nova',
           ],
           SettingsRow(
             icon: Icons.grid_view_outlined,
@@ -319,7 +320,7 @@ List<Widget> appearanceSection(
               'preset',
               'windows',
               'macos',
-              'touch'
+              'touch',
             ],
             PreviewChoice<String>(
               title: context.t('settings.layout'),
@@ -345,10 +346,13 @@ List<Widget> appearanceSection(
             ),
           ),
         if (accents.isNotEmpty)
-          FilterRow(
-            const ['accent', 'colour', 'color', 'highlight', 'tint'],
-            _AccentRow(theme: theme, accents: accents),
-          ),
+          FilterRow(const [
+            'accent',
+            'colour',
+            'color',
+            'highlight',
+            'tint',
+          ], _AccentRow(theme: theme, accents: accents)),
         FilterRow(
           const ['light', 'dark', 'theme mode', 'appearance', 'night'],
           PreviewChoice<String>(
@@ -411,8 +415,9 @@ List<Widget> appearanceSection(
             const ['light', 'dark'],
             SettingsRow(
               icon: Icons.info_outline,
-              title: context
-                  .t('settings.distroDarkOnly', {'name': theme.spec.name}),
+              title: context.t('settings.distroDarkOnly', {
+                'name': theme.spec.name,
+              }),
               subtitle: context.t('settings.appliesToBoth'),
               trailing: const SizedBox.shrink(),
             ),
@@ -610,10 +615,14 @@ List<Widget> appearanceSection(
       label: context.t('settings.panels'),
       query: q,
       rows: [
-        FilterRow(
-          const ['panel', 'sheet', 'dialog', 'menu', 'preview', 'glass'],
-          PanelPreview(theme: theme),
-        ),
+        FilterRow(const [
+          'panel',
+          'sheet',
+          'dialog',
+          'menu',
+          'preview',
+          'glass',
+        ], PanelPreview(theme: theme)),
         FilterRow(
           const ['panel', 'sheet', 'opacity', 'transparency', 'glass'],
           OpacityRow(
@@ -692,7 +701,7 @@ List<Widget> appearanceSection(
             'import',
             'setup',
             'unixporn',
-            'code'
+            'code',
           ],
           SettingsRow(
             icon: Icons.ios_share,
@@ -719,43 +728,42 @@ List<Widget> appearanceSection(
     required IconData icon,
     required List<String> terms,
     required Set<String> keys,
-  }) =>
-      SettingsGroup(
-        key: ValueKey('app.drill.${keys.first}'),
-        label: '',
-        rows: [
-          FilterRow(
-            terms,
-            SettingsRow(
-              icon: icon,
-              title: title,
-              subtitle: value,
-              keepSubtitle: true,
-              trailing: const Chevron(),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => SettingsSubPage(
-                    title: title,
-                    look: look,
-                    builder: (context, ref, theme) => [
-                      for (final w in appearanceSection(
-                        context,
-                        ref,
-                        theme,
-                        workspaces,
-                        '',
-                      ))
-                        if (w.key is ValueKey<String> &&
-                            keys.contains((w.key! as ValueKey<String>).value))
-                          w,
-                    ],
-                  ),
-                ),
+  }) => SettingsGroup(
+    key: ValueKey('app.drill.${keys.first}'),
+    label: '',
+    rows: [
+      FilterRow(
+        terms,
+        SettingsRow(
+          icon: icon,
+          title: title,
+          subtitle: value,
+          keepSubtitle: true,
+          trailing: const Chevron(),
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => SettingsSubPage(
+                title: title,
+                look: look,
+                builder: (context, ref, theme) => [
+                  for (final w in appearanceSection(
+                    context,
+                    ref,
+                    theme,
+                    workspaces,
+                    '',
+                  ))
+                    if (w.key is ValueKey<String> &&
+                        keys.contains((w.key! as ValueKey<String>).value))
+                      w,
+                ],
               ),
             ),
           ),
-        ],
-      );
+        ),
+      ),
+    ],
+  );
 
   String? keyOf(Widget w) =>
       w.key is ValueKey<String> ? (w.key! as ValueKey<String>).value : null;
@@ -783,20 +791,21 @@ List<Widget> appearanceSection(
     for (final w in ordered)
       switch (keyOf(w)) {
         'app.labels' => drill(
-            title: context.t('settings.text'),
-            value: '${_fontShort(theme.prefs.displayFont)}, '
-                '${(theme.textScale * 100).round()}%',
-            icon: Icons.text_fields,
-            terms: const ['text', 'font', 'labels', 'size'],
-            keys: const {'app.labels'},
-          ),
+          title: context.t('settings.text'),
+          value:
+              '${_fontShort(theme.prefs.displayFont)}, '
+              '${(theme.textScale * 100).round()}%',
+          icon: Icons.text_fields,
+          terms: const ['text', 'font', 'labels', 'size'],
+          keys: const {'app.labels'},
+        ),
         'app.surfaces' => drill(
-            title: context.t('settings.surfaces'),
-            value: '${(theme.surfaceOpacity * 100).round()}%',
-            icon: Icons.opacity,
-            terms: const ['surfaces', 'panels', 'opacity', 'blur'],
-            keys: const {'app.surfaces', 'app.panels'},
-          ),
+          title: context.t('settings.surfaces'),
+          value: '${(theme.surfaceOpacity * 100).round()}%',
+          icon: Icons.opacity,
+          terms: const ['surfaces', 'panels', 'opacity', 'blur'],
+          keys: const {'app.surfaces', 'app.panels'},
+        ),
         'app.panels' => const SizedBox.shrink(),
         _ => w,
       },

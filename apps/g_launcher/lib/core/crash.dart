@@ -141,8 +141,7 @@ abstract final class Crash {
     StackTrace? stack, {
     String? reason,
     bool fatal = false,
-  }) =>
-      _capture(error, stack, reason, fatal);
+  }) => _capture(error, stack, reason, fatal);
 
   /// A breadcrumb. Shows up in the log attached to the NEXT report, which is
   /// what makes a stack from deep inside the framework locatable.

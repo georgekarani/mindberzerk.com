@@ -104,7 +104,8 @@ List<Widget> systemSection(
             accent: true,
             title: context.t('settings.language.title'),
             keepSubtitle: true,
-            subtitle: ref.watch(i18nProvider).selectedLocale?.nativeName ??
+            subtitle:
+                ref.watch(i18nProvider).selectedLocale?.nativeName ??
                 context.t('settings.language.system'),
             trailing: const Chevron(),
             onTap: () => Navigator.of(context).push(
@@ -133,7 +134,7 @@ List<Widget> systemSection(
             'restore',
             'drive',
             'transfer',
-            'new phone'
+            'new phone',
           ],
           SettingsRow(
             icon: Icons.backup_outlined,
@@ -173,9 +174,7 @@ List<Widget> systemSection(
             title: context.t('settings.restoreDefaults'),
             trailing: const Chevron(),
             onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const RestoreScreen(),
-              ),
+              MaterialPageRoute<void>(builder: (_) => const RestoreScreen()),
             ),
           ),
         ),
@@ -193,8 +192,9 @@ List<Widget> systemSection(
           ['restore', 'desktop', 'widgets', 'desklets', 'starter'],
           SettingsRow(
             icon: Icons.dashboard_outlined,
-            title:
-                context.t('settings.restoreDesktop', {'name': theme.spec.name}),
+            title: context.t('settings.restoreDesktop', {
+              'name': theme.spec.name,
+            }),
             subtitle: context.t('settings.restoreDesktopSub'),
             trailing: const Chevron(),
             onTap: () => confirmRestoreDesktop(context, notifier, theme),
@@ -229,10 +229,13 @@ List<Widget> systemSection(
               trailing: _MutedValue(version),
             ),
           ),
-        const FilterRow(
-          ['update', 'updates', 'play', 'upgrade', 'new version'],
-          _UpdateRow(),
-        ),
+        const FilterRow([
+          'update',
+          'updates',
+          'play',
+          'upgrade',
+          'new version',
+        ], _UpdateRow()),
       ],
     ),
   ];
@@ -318,48 +321,52 @@ class _UpdateRow extends ConsumerWidget {
 
     final check = context.t('settings.update.check');
 
-    final (String title, String? subtitle, String? value, VoidCallback? tap) =
-        switch (update.status) {
+    final (
+      String title,
+      String? subtitle,
+      String? value,
+      VoidCallback? tap,
+    ) = switch (update.status) {
       UpdateStatus.checking => (
-          check,
-          context.t('settings.update.checking'),
-          null,
-          null,
-        ),
+        check,
+        context.t('settings.update.checking'),
+        null,
+        null,
+      ),
       UpdateStatus.available => (
-          check,
-          context.t('settings.update.available'),
-          context.t('settings.download'),
-          notifier.startDownload,
-        ),
+        check,
+        context.t('settings.update.available'),
+        context.t('settings.download'),
+        notifier.startDownload,
+      ),
       UpdateStatus.downloading => (
-          context.t('settings.update.downloading'),
-          context.t('settings.update.keepUsing'),
-          null,
-          null,
-        ),
+        context.t('settings.update.downloading'),
+        context.t('settings.update.keepUsing'),
+        null,
+        null,
+      ),
       UpdateStatus.readyToInstall => (
-          context.t('settings.update.readyRow'),
-          context.t('settings.update.willReload'),
-          context.t('settings.update.restart'),
-          () => confirmUpdateRestart(context, notifier),
-        ),
+        context.t('settings.update.readyRow'),
+        context.t('settings.update.willReload'),
+        context.t('settings.update.restart'),
+        () => confirmUpdateRestart(context, notifier),
+      ),
       // NOT AN ERROR, AND NOT TAPPABLE. Play will not talk to a sideloaded or
       // debug build, which is the permanent condition of every test device and
       // of a de-Googled ROM. A retry button here would fail identically every
       // time it was pressed.
       UpdateStatus.unavailable => (
-          check,
-          context.t('settings.update.unavailable'),
-          null,
-          null,
-        ),
+        check,
+        context.t('settings.update.unavailable'),
+        null,
+        null,
+      ),
       UpdateStatus.upToDate => (
-          check,
-          _checkedAgo(context, update.lastCheckedAt),
-          context.t('settings.update.upToDate'),
-          notifier.check,
-        ),
+        check,
+        _checkedAgo(context, update.lastCheckedAt),
+        context.t('settings.update.upToDate'),
+        notifier.check,
+      ),
       UpdateStatus.unknown => (check, null, null, notifier.check),
     };
 

@@ -79,40 +79,42 @@ class _SetupReadyState extends ConsumerState<SetupReady> {
   /// it. A custom sort is cleared on entering the list, matching the old setup
   /// step: a hand-arranged order has no meaning without pages to arrange on.
   void _setLayout(_DrawerLayout v) => _edit((p) {
-        final toList = switch (v) {
-          _DrawerLayout.pages => null,
-          _DrawerLayout.list => 'none',
-          _DrawerLayout.az => 'az',
-        };
-        if (toList == null) {
-          return p
-              .copyWith(drawerScrollStyle: 'pages')
-              .clearing(drawerGrouping: true);
-        }
-        final listed =
-            p.copyWith(drawerScrollStyle: 'vertical', drawerGrouping: toList);
-        return (p.drawerSortMode ?? 'custom') == 'custom'
-            ? listed.clearing(drawerSortMode: true)
-            : listed;
-      });
+    final toList = switch (v) {
+      _DrawerLayout.pages => null,
+      _DrawerLayout.list => 'none',
+      _DrawerLayout.az => 'az',
+    };
+    if (toList == null) {
+      return p
+          .copyWith(drawerScrollStyle: 'pages')
+          .clearing(drawerGrouping: true);
+    }
+    final listed = p.copyWith(
+      drawerScrollStyle: 'vertical',
+      drawerGrouping: toList,
+    );
+    return (p.drawerSortMode ?? 'custom') == 'custom'
+        ? listed.clearing(drawerSortMode: true)
+        : listed;
+  });
 
   List<FolderSuggestion> _suggestions() => FolderSuggestions.propose(
-        ref.watch(shellAppsProvider(_theme)),
-        _theme.prefs,
-      );
+    ref.watch(shellAppsProvider(_theme)),
+    _theme.prefs,
+  );
 
   String _layoutLabel(_DrawerLayout v) => switch (v) {
-        _DrawerLayout.pages => ref.t('setup.ready.drawerPages'),
-        _DrawerLayout.list => ref.t('setup.ready.drawerList'),
-        _DrawerLayout.az => ref.t('setup.ready.drawerAz'),
-      };
+    _DrawerLayout.pages => ref.t('setup.ready.drawerPages'),
+    _DrawerLayout.list => ref.t('setup.ready.drawerList'),
+    _DrawerLayout.az => ref.t('setup.ready.drawerAz'),
+  };
 
   String _dockLabel(String side) => switch (side) {
-        'bottom' => ref.t('setup.ready.dockBottom'),
-        'off' => ref.t('setup.ready.dockOff'),
-        'right' => ref.t('setup.ready.dockRight'),
-        _ => ref.t('setup.ready.dockLeft'),
-      };
+    'bottom' => ref.t('setup.ready.dockBottom'),
+    'off' => ref.t('setup.ready.dockOff'),
+    'right' => ref.t('setup.ready.dockRight'),
+    _ => ref.t('setup.ready.dockLeft'),
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -195,15 +197,16 @@ class _SetupReadyState extends ConsumerState<SetupReady> {
   }
 
   Widget _done(SetupInk ink) => SetupPrimaryButton(
-        ink: ink,
-        label: ref.t('common.done'),
-        onPressed: () => setState(() => _open = _Open.none),
-      );
+    ink: ink,
+    label: ref.t('common.done'),
+    onPressed: () => setState(() => _open = _Open.none),
+  );
 
   Widget _rows(SetupInk ink) {
     final folders = _suggestions();
-    final chosen =
-        folders.where((f) => !widget.skippedFolders.contains(f.name)).length;
+    final chosen = folders
+        .where((f) => !widget.skippedFolders.contains(f.name))
+        .length;
     return _frame(
       ink,
       title: ref.t('setup.ready.kicker'),
@@ -262,36 +265,36 @@ class _SetupReadyState extends ConsumerState<SetupReady> {
   }
 
   Widget _iconsSheet(SetupInk ink) => _frame(
-        ink,
-        title: ref.t('setup.ready.icons'),
-        children: [
-          SetupChoiceRow(
-            ink: ink,
-            title: ref.t('setup.ready.iconsDistro', {'name': _theme.spec.name}),
-            subtitle: ref.t('setup.ready.iconsDistroSub'),
-            selected: widget.distroIcons,
-            onTap: () => widget.onDistroIcons(true),
-          ),
-          SetupChoiceRow(
-            ink: ink,
-            title: ref.t('setup.ready.iconsPhone'),
-            subtitle: ref.t('setup.ready.iconsPhoneSub'),
-            selected: !widget.distroIcons,
-            onTap: () => widget.onDistroIcons(false),
-          ),
-        ],
-        actions: [_done(ink)],
-      );
+    ink,
+    title: ref.t('setup.ready.icons'),
+    children: [
+      SetupChoiceRow(
+        ink: ink,
+        title: ref.t('setup.ready.iconsDistro', {'name': _theme.spec.name}),
+        subtitle: ref.t('setup.ready.iconsDistroSub'),
+        selected: widget.distroIcons,
+        onTap: () => widget.onDistroIcons(true),
+      ),
+      SetupChoiceRow(
+        ink: ink,
+        title: ref.t('setup.ready.iconsPhone'),
+        subtitle: ref.t('setup.ready.iconsPhoneSub'),
+        selected: !widget.distroIcons,
+        onTap: () => widget.onDistroIcons(false),
+      ),
+    ],
+    actions: [_done(ink)],
+  );
 
   Widget _dockSheet(SetupInk ink) {
     final side = _theme.dock.name;
     Widget row(String value, String sub) => SetupChoiceRow(
-          ink: ink,
-          title: _dockLabel(value),
-          subtitle: sub,
-          selected: side == value,
-          onTap: () => _edit((p) => p.copyWith(dockSide: value)),
-        );
+      ink: ink,
+      title: _dockLabel(value),
+      subtitle: sub,
+      selected: side == value,
+      onTap: () => _edit((p) => p.copyWith(dockSide: value)),
+    );
     return _frame(
       ink,
       title: ref.t('setup.ready.dock'),
@@ -307,12 +310,12 @@ class _SetupReadyState extends ConsumerState<SetupReady> {
   Widget _drawerSheet(SetupInk ink) {
     final layout = _layout;
     Widget row(_DrawerLayout v, String sub) => SetupChoiceRow(
-          ink: ink,
-          title: _layoutLabel(v),
-          subtitle: sub,
-          selected: layout == v,
-          onTap: () => _setLayout(v),
-        );
+      ink: ink,
+      title: _layoutLabel(v),
+      subtitle: sub,
+      selected: layout == v,
+      onTap: () => _setLayout(v),
+    );
     return _frame(
       ink,
       title: ref.t('setup.ready.drawer'),
@@ -371,11 +374,7 @@ class _SetupReadyState extends ConsumerState<SetupReady> {
                 subtitle: _memberLine(members),
                 value: !widget.skippedFolders.contains(sg.name),
                 onChanged: (_) => widget.onToggleFolder(sg.name),
-                leading: FolderGlyph(
-                  theme: _theme,
-                  size: 40,
-                  members: members,
-                ),
+                leading: FolderGlyph(theme: _theme, size: 40, members: members),
               );
             },
           ),

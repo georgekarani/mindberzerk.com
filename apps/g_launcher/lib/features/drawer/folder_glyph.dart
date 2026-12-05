@@ -205,12 +205,7 @@ class FolderTile extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        FolderGlyph(
-          theme: theme,
-          size: size,
-          members: members,
-          glyph: glyph,
-        ),
+        FolderGlyph(theme: theme, size: size, members: members, glyph: glyph),
         const SizedBox(height: 4),
         Text(
           name,

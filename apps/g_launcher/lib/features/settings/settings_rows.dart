@@ -41,30 +41,51 @@ class SettingsFraming {
   final bool headerUpper;
 
   static SettingsFraming forFamily(ChromeFamily f) => switch (f) {
-        ChromeFamily.adwaita => const SettingsFraming(
-            cardRadius: 16, cardInset: 16, headerUpper: false),
-        ChromeFamily.breeze => const SettingsFraming(
-            cardRadius: 6, cardInset: 12, headerUpper: true),
-        // Xfce: the squarest of the five and the tightest. Its own frame
-        // rather than generic's, so the fallback can change without moving
-        // Kali. The GRID landing is a separate axis and lands with the
-        // settings shape work; this is the framing only.
-        ChromeFamily.xfce => const SettingsFraming(
-            cardRadius: 3, cardInset: 10, headerUpper: true),
-        // A WM: nothing rounds, nothing is inset, and headings are quiet.
-        // The squarest of the six by a clear margin, which is the point.
-        ChromeFamily.wm => const SettingsFraming(
-            cardRadius: 0, cardInset: 8, headerUpper: false),
-        // The roundest of the seven. A phone's settings are large soft cards
-        // with generous air between them, which is the opposite end of the
-        // range from `wm`'s radius 0.
-        ChromeFamily.pocket => const SettingsFraming(
-            cardRadius: 16, cardInset: 16, headerUpper: false),
-        ChromeFamily.aqua => const SettingsFraming(
-            cardRadius: 12, cardInset: 16, headerUpper: false),
-        ChromeFamily.generic => const SettingsFraming(
-            cardRadius: 12, cardInset: 16, headerUpper: false),
-      };
+    ChromeFamily.adwaita => const SettingsFraming(
+      cardRadius: 16,
+      cardInset: 16,
+      headerUpper: false,
+    ),
+    ChromeFamily.breeze => const SettingsFraming(
+      cardRadius: 6,
+      cardInset: 12,
+      headerUpper: true,
+    ),
+    // Xfce: the squarest of the five and the tightest. Its own frame
+    // rather than generic's, so the fallback can change without moving
+    // Kali. The GRID landing is a separate axis and lands with the
+    // settings shape work; this is the framing only.
+    ChromeFamily.xfce => const SettingsFraming(
+      cardRadius: 3,
+      cardInset: 10,
+      headerUpper: true,
+    ),
+    // A WM: nothing rounds, nothing is inset, and headings are quiet.
+    // The squarest of the six by a clear margin, which is the point.
+    ChromeFamily.wm => const SettingsFraming(
+      cardRadius: 0,
+      cardInset: 8,
+      headerUpper: false,
+    ),
+    // The roundest of the seven. A phone's settings are large soft cards
+    // with generous air between them, which is the opposite end of the
+    // range from `wm`'s radius 0.
+    ChromeFamily.pocket => const SettingsFraming(
+      cardRadius: 16,
+      cardInset: 16,
+      headerUpper: false,
+    ),
+    ChromeFamily.aqua => const SettingsFraming(
+      cardRadius: 12,
+      cardInset: 16,
+      headerUpper: false,
+    ),
+    ChromeFamily.generic => const SettingsFraming(
+      cardRadius: 12,
+      cardInset: 16,
+      headerUpper: false,
+    ),
+  };
 }
 
 /// This screen's resolved skin: the colours it uses (mapped 1:1 from the derived
@@ -222,53 +243,50 @@ class SettingsGroup extends StatelessWidget {
 
     final header = switch (look) {
       SettingsLook.config => Text(
-          '[${configKey(label)}]',
-          style: d.text.value.copyWith(color: c.warn),
-        ),
+        '[${configKey(label)}]',
+        style: d.text.value.copyWith(color: c.warn),
+      ),
       SettingsLook.grouped => Text(
-          title.toUpperCase(),
-          style: TextStyle(
-            color: c.textMuted,
-            fontSize: 12.5,
-            letterSpacing: 0.4,
-          ),
+        title.toUpperCase(),
+        style: TextStyle(
+          color: c.textMuted,
+          fontSize: 12.5,
+          letterSpacing: 0.4,
         ),
+      ),
       SettingsLook.form => Row(
-          children: [
-            Text(
-              title,
-              style: TextStyle(
-                color: c.text,
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-              ),
+        children: [
+          Text(
+            title,
+            style: TextStyle(
+              color: c.text,
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
             ),
-            const SizedBox(width: 10),
-            Expanded(child: Divider(height: 1, thickness: 1, color: c.line)),
-          ],
-        ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(child: Divider(height: 1, thickness: 1, color: c.line)),
+        ],
+      ),
       SettingsLook.boxed ||
       SettingsLook.cinnamon ||
-      SettingsLook.dialog =>
-        Text(
-          title,
-          style: TextStyle(
-            color: c.text,
-            fontSize: look == SettingsLook.cinnamon ? 13.5 : 13,
-            fontWeight: FontWeight.w700,
-          ),
+      SettingsLook.dialog => Text(
+        title,
+        style: TextStyle(
+          color: c.text,
+          fontSize: look == SettingsLook.cinnamon ? 13.5 : 13,
+          fontWeight: FontWeight.w700,
         ),
+      ),
     };
 
     final headerPad = switch (look) {
       SettingsLook.grouped => const EdgeInsets.fromLTRB(16, 0, 16, 6),
       SettingsLook.form => const EdgeInsets.fromLTRB(0, 4, 0, 10),
-      SettingsLook.config || SettingsLook.dialog => const EdgeInsets.only(
-          bottom: 8,
-        ),
+      SettingsLook.config ||
+      SettingsLook.dialog => const EdgeInsets.only(bottom: 8),
       SettingsLook.boxed ||
-      SettingsLook.cinnamon =>
-        const EdgeInsets.fromLTRB(4, 0, 4, 8),
+      SettingsLook.cinnamon => const EdgeInsets.fromLTRB(4, 0, 4, 8),
     };
 
     final Widget body;
@@ -301,8 +319,9 @@ class SettingsGroup extends StatelessWidget {
       body = DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(radius),
-          border:
-              look == SettingsLook.cinnamon ? Border.all(color: c.line) : null,
+          border: look == SettingsLook.cinnamon
+              ? Border.all(color: c.line)
+              : null,
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(radius),
@@ -511,8 +530,8 @@ class SettingsRow extends StatelessWidget {
     if (look == SettingsLook.config) {
       final shown = navigates
           ? (value != null
-              ? Text(value, style: d.text.value)
-              : Icon(Icons.chevron_right, size: 16, color: c.textMuted))
+                ? Text(value, style: d.text.value)
+                : Icon(Icons.chevron_right, size: 16, color: c.textMuted))
           : trailing;
       return InkWell(
         onTap: onTap,
@@ -782,8 +801,9 @@ class SettingsToggleRow extends StatelessWidget {
                         ? green
                         : c.surfaceAlt,
                   ),
-                  trackOutlineColor:
-                      const WidgetStatePropertyAll(Colors.transparent),
+                  trackOutlineColor: const WidgetStatePropertyAll(
+                    Colors.transparent,
+                  ),
                 ),
               ],
             ),
@@ -891,7 +911,8 @@ class _IosGlyph extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fill = accent ??
+    final fill =
+        accent ??
         _bySubject[icon.codePoint] ??
         _cycle[icon.codePoint % _cycle.length];
     return Container(
@@ -899,9 +920,7 @@ class _IosGlyph extends StatelessWidget {
       height: 30,
       decoration: ShapeDecoration(
         color: fill,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(7),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(7)),
       ),
       alignment: Alignment.center,
       child: Icon(icon, size: 18, color: const Color(0xFFFFFFFF)),
@@ -942,9 +961,12 @@ class ValueLabel extends StatelessWidget {
 /// tertiary grey; every other family keeps the Material one.
 Widget disclosure(BuildContext context, SettingsSkin s, {double size = 18}) =>
     ChromeScope.of(context).family == ChromeFamily.pocket
-        ? Icon(Icons.arrow_forward_ios_rounded,
-            size: size * 0.75, color: s.mut.withValues(alpha: 0.6))
-        : Icon(Icons.chevron_right, size: size, color: s.mut);
+    ? Icon(
+        Icons.arrow_forward_ios_rounded,
+        size: size * 0.75,
+        color: s.mut.withValues(alpha: 0.6),
+      )
+    : Icon(Icons.chevron_right, size: size, color: s.mut);
 
 class Chevron extends StatelessWidget {
   const Chevron({super.key});
@@ -1016,10 +1038,7 @@ class ChipValue extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (label != null) ...[
-          Text(
-            label!,
-            style: TextStyle(color: s.mut, fontSize: 12.5),
-          ),
+          Text(label!, style: TextStyle(color: s.mut, fontSize: 12.5)),
           const SizedBox(width: 10),
         ],
         SizedBox(width: 26, height: 40, child: preview),
@@ -1105,7 +1124,8 @@ class Seg extends StatelessWidget {
       );
     }
 
-    final joined = look == SettingsLook.form ||
+    final joined =
+        look == SettingsLook.form ||
         look == SettingsLook.cinnamon ||
         look == SettingsLook.dialog;
     final radius = switch (look) {
@@ -1155,8 +1175,9 @@ class Seg extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 decoration: BoxDecoration(
                   color: fill(entries[i].key == value),
-                  borderRadius:
-                      joined ? null : BorderRadius.circular(radius - 2),
+                  borderRadius: joined
+                      ? null
+                      : BorderRadius.circular(radius - 2),
                   border: joined && i > 0
                       ? Border(left: BorderSide(color: c.line))
                       : null,
@@ -1208,8 +1229,10 @@ class Seg extends StatelessWidget {
                 // as tall as the control it carries.
                 constraints: const BoxConstraints(minHeight: 48),
                 alignment: Alignment.center,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 6,
+                ),
                 decoration: e.key == value
                     ? BoxDecoration(
                         color: s.acc,
@@ -1220,8 +1243,9 @@ class Seg extends StatelessWidget {
                   e.value,
                   style: TextStyle(
                     fontSize: 13,
-                    fontWeight:
-                        e.key == value ? FontWeight.w600 : FontWeight.w400,
+                    fontWeight: e.key == value
+                        ? FontWeight.w600
+                        : FontWeight.w400,
                     color: e.key == value ? s.onAcc : s.mut,
                   ),
                 ),
@@ -1298,10 +1322,7 @@ class StepRow extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(
-              label,
-              style: TextStyle(color: s.tx, fontSize: 15),
-            ),
+            child: Text(label, style: TextStyle(color: s.tx, fontSize: 15)),
           ),
           _StepButton(
             icon: Icons.remove,
@@ -1346,10 +1367,7 @@ class _StepButton extends StatelessWidget {
       child: Container(
         width: 34,
         height: 34,
-        decoration: BoxDecoration(
-          color: s.card2,
-          shape: BoxShape.circle,
-        ),
+        decoration: BoxDecoration(color: s.card2, shape: BoxShape.circle),
         alignment: Alignment.center,
         child: Icon(
           icon,
@@ -1478,8 +1496,10 @@ class OpacityRow extends StatelessWidget {
               Icon(Icons.opacity, size: 20, color: c.textMuted),
               const SizedBox(width: 14),
               Expanded(
-                child: Text(label ?? context.t('settings.surfaceOpacity'),
-                    style: d.text.body),
+                child: Text(
+                  label ?? context.t('settings.surfaceOpacity'),
+                  style: d.text.body,
+                ),
               ),
               if (!following && onFollow != null)
                 GestureDetector(
@@ -1487,12 +1507,16 @@ class OpacityRow extends StatelessWidget {
                   behavior: HitTestBehavior.opaque,
                   child: Padding(
                     padding: const EdgeInsets.only(right: 10),
-                    child: Text(context.t('settings.follow'),
-                        style: d.text.caption.copyWith(color: c.accent)),
+                    child: Text(
+                      context.t('settings.follow'),
+                      style: d.text.caption.copyWith(color: c.accent),
+                    ),
                   ),
                 ),
-              Text('${(value * 100).round()}%',
-                  style: d.text.value.copyWith(color: c.textMuted)),
+              Text(
+                '${(value * 100).round()}%',
+                style: d.text.value.copyWith(color: c.textMuted),
+              ),
             ],
           ),
           ThemedSlider(
@@ -1535,26 +1559,26 @@ class OpacityRow extends StatelessWidget {
 /// instead, so this reads the same flags back rather than asking every call
 /// site to pass a second one.
 bool isInertSettingsRow(Widget w) => switch (w) {
-      SettingsToggleRow(:final enabled) => !enabled,
-      OpacityRow(:final enabled) => !enabled,
-      PreviewChoice(:final enabled) => !enabled,
-      SettingsRow(:final trailing, :final onTap) =>
-        (trailing is Seg && !trailing.enabled) ||
-            (onTap == null &&
-                (trailing is ValueLabel ||
-                    trailing is ChipValue ||
-                    trailing is ValueChevron)),
-      _ => false,
-    };
+  SettingsToggleRow(:final enabled) => !enabled,
+  OpacityRow(:final enabled) => !enabled,
+  PreviewChoice(:final enabled) => !enabled,
+  SettingsRow(:final trailing, :final onTap) =>
+    (trailing is Seg && !trailing.enabled) ||
+        (onTap == null &&
+            (trailing is ValueLabel ||
+                trailing is ChipValue ||
+                trailing is ValueChevron)),
+  _ => false,
+};
 
 /// The value a trailing widget already displays, for rows that show it as
 /// plain text at the right instead.
 String? settingsValueText(Widget trailing) => switch (trailing) {
-      ValueLabel(:final text) => text,
-      ValueChevron(:final text) => text,
-      ChipValue(:final label) => label,
-      _ => null,
-    };
+  ValueLabel(:final text) => text,
+  ValueChevron(:final text) => text,
+  ChipValue(:final label) => label,
+  _ => null,
+};
 
 /// Whether a trailing widget means "opens something" rather than being the
 /// control itself.
@@ -1623,7 +1647,8 @@ class SettingsSubPage extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     EffectiveTheme theme,
-  ) builder;
+  )
+  builder;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

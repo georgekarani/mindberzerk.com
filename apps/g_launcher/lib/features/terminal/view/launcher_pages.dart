@@ -27,18 +27,16 @@ TermPageOpener launcherPages(BuildContext context, EffectiveTheme theme) {
     switch (page) {
       case TermLauncherPage.settings:
         await Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => SettingsScreen(theme: theme),
-          ),
+          MaterialPageRoute<void>(builder: (_) => SettingsScreen(theme: theme)),
         );
         return const TermOutcome.ok();
 
       case TermLauncherPage.themes:
         // No theme argument: ThemesScreen reads the active one itself, the same
         // way the settings row that opens it does.
-        await Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => const ThemesScreen()),
-        );
+        await Navigator.of(
+          context,
+        ).push(MaterialPageRoute<void>(builder: (_) => const ThemesScreen()));
         return const TermOutcome.ok();
 
       // ─── NOT REACHABLE YET, AND NOT GUESSED ───────────────────────────

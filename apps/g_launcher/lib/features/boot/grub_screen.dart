@@ -74,9 +74,9 @@ Future<void> applyGrubChoice(
     case GrubFirmwareSettings():
       boot.playFor(t);
       if (!context.mounted) return;
-      await Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => SettingsScreen(theme: t)),
-      );
+      await Navigator.of(
+        context,
+      ).push(MaterialPageRoute<void>(builder: (_) => SettingsScreen(theme: t)));
     case null:
       boot.playFor(t);
   }
@@ -201,9 +201,10 @@ class _GrubScreenState extends ConsumerState<GrubScreen> {
   Future<void> _preview(ThemeCard card) async {
     _hold();
     final peek = await ref.read(
-      peekedThemeProvider(
-        (packId: card.packIdOrSpec, version: card.remoteVersion),
-      ).future,
+      peekedThemeProvider((
+        packId: card.packIdOrSpec,
+        version: card.remoteVersion,
+      )).future,
     );
     if (!mounted) return;
     final spec = peek?.spec;
@@ -248,11 +249,12 @@ class _GrubScreenState extends ConsumerState<GrubScreen> {
           () => _pop(GrubBootDistro(widget.currentId, verbose: false)),
         ),
         _Entry(
-            context.t('grub.back'),
-            () => setState(() {
-                  _advanced = false;
-                  _selected = 0;
-                })),
+          context.t('grub.back'),
+          () => setState(() {
+            _advanced = false;
+            _selected = 0;
+          }),
+        ),
       ];
     }
 
@@ -265,20 +267,20 @@ class _GrubScreenState extends ConsumerState<GrubScreen> {
     );
 
     _Entry entryFor(ThemeCard c) => switch (c.status) {
-          CardStatus.locked => _Entry(
-              c.name,
-              () => _preview(c),
-              suffix: context.t('grub.locked'),
-            ),
-          CardStatus.available => _Entry(
-              c.name,
-              () => _pop(GrubGetDistro(c)),
-              suffix: context.t('grub.notInstalled'),
-            ),
-          _ => _Entry(c.name, () {
-              if (c.specId != null) _pop(GrubBootDistro(c.specId!));
-            }),
-        };
+      CardStatus.locked => _Entry(
+        c.name,
+        () => _preview(c),
+        suffix: context.t('grub.locked'),
+      ),
+      CardStatus.available => _Entry(
+        c.name,
+        () => _pop(GrubGetDistro(c)),
+        suffix: context.t('grub.notInstalled'),
+      ),
+      _ => _Entry(c.name, () {
+        if (c.specId != null) _pop(GrubBootDistro(c.specId!));
+      }),
+    };
 
     return [
       if (current.isEmpty)
@@ -308,7 +310,8 @@ class _GrubScreenState extends ConsumerState<GrubScreen> {
       setState(() => _selected = (_selected + 1) % entries.length);
     } else if (k == LogicalKeyboardKey.arrowUp) {
       setState(
-          () => _selected = (_selected - 1 + entries.length) % entries.length);
+        () => _selected = (_selected - 1 + entries.length) % entries.length,
+      );
     } else if (k == LogicalKeyboardKey.enter ||
         k == LogicalKeyboardKey.numpadEnter) {
       entries[_selected].onSelect();
@@ -359,9 +362,7 @@ class _GrubScreenState extends ConsumerState<GrubScreen> {
                   const SizedBox(height: 14),
                   Expanded(
                     child: Container(
-                      decoration: BoxDecoration(
-                        border: Border.all(color: _fg),
-                      ),
+                      decoration: BoxDecoration(border: Border.all(color: _fg)),
                       padding: const EdgeInsets.symmetric(vertical: 6),
                       child: ListView.builder(
                         itemCount: entries.length,
@@ -377,8 +378,9 @@ class _GrubScreenState extends ConsumerState<GrubScreen> {
                               constraints: const BoxConstraints(minHeight: 40),
                               alignment: Alignment.centerLeft,
                               color: on ? _fg : _bg,
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 10),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                              ),
                               child: Text(
                                 '$star${e.label}'
                                 '${e.suffix == null ? '' : '  [${e.suffix}]'}',

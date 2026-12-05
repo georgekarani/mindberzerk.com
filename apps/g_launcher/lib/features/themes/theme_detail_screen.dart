@@ -304,9 +304,10 @@ class _HeroState extends ConsumerState<_Hero> {
 
     final peeked = ref
         .watch(
-          peekedThemeProvider(
-            (packId: card.packIdOrSpec, version: card.remoteVersion),
-          ),
+          peekedThemeProvider((
+            packId: card.packIdOrSpec,
+            version: card.remoteVersion,
+          )),
         )
         .value;
 
@@ -328,14 +329,18 @@ class _HeroState extends ConsumerState<_Hero> {
     // from this height and centres it over the distro's gradient, so the
     // number below still decides how big the picture is and no longer decides
     // what shape a phone is.
-    final height =
-        (MediaQuery.sizeOf(context).height * 0.5).clamp(240.0, 520.0);
+    final height = (MediaQuery.sizeOf(context).height * 0.5).clamp(
+      240.0,
+      520.0,
+    );
 
-    final shots = ref
+    final shots =
+        ref
             .watch(
-              storeShotsProvider(
-                (packId: card.packIdOrSpec, version: card.remoteVersion),
-              ),
+              storeShotsProvider((
+                packId: card.packIdOrSpec,
+                version: card.remoteVersion,
+              )),
             )
             .value ??
         const <ImageProvider>[];
@@ -466,8 +471,10 @@ class _ModeStrip extends StatelessWidget {
               child: InkWell(
                 onTap: () => onPick(m),
                 child: Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   child: Text(
                     label,
                     style: TextStyle(
@@ -967,9 +974,10 @@ class _ActionButton extends ConsumerWidget {
     final busy = ref.watch(packProgressProvider).containsKey(card.packIdOrSpec);
 
     final label = switch (card.status) {
-      CardStatus.locked => price == null
-          ? tr('themes.buy')
-          : tr('themes.buyPrice', {'price': price}),
+      CardStatus.locked =>
+        price == null
+            ? tr('themes.buy')
+            : tr('themes.buyPrice', {'price': price}),
       CardStatus.available => tr('themes.get'),
       CardStatus.updateAvailable => tr('themes.update'),
       _ => tr('themes.apply'),

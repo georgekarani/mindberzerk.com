@@ -145,10 +145,16 @@ class ChromeColors {
       // `p.bar`, the desktop's system-bar colour, which is a different surface
       // doing a different job.
       bar: _neutral(p.bgBottom, darkChrome ? 0.188 : 0.975, dark: darkChrome),
-      surface:
-          _neutral(p.bgBottom, darkChrome ? 0.188 : 0.975, dark: darkChrome),
-      surfaceAlt:
-          _neutral(p.bgBottom, darkChrome ? 0.255 : 0.915, dark: darkChrome),
+      surface: _neutral(
+        p.bgBottom,
+        darkChrome ? 0.188 : 0.975,
+        dark: darkChrome,
+      ),
+      surfaceAlt: _neutral(
+        p.bgBottom,
+        darkChrome ? 0.255 : 0.915,
+        dark: darkChrome,
+      ),
       text: ink,
       // Opacity ramps rather than fixed greys, so muted text keeps the ink's
       // hue. Under a warm-white ink this reads warmer; that is intended.
@@ -493,62 +499,62 @@ class ChromeMenu {
   /// The family's answer. Exhaustive with no default arm, so a fifth family
   /// stops compiling here until someone chooses.
   static ChromeMenu forFamily(ChromeFamily family) => switch (family) {
-        // GNOME: a terse popover of plain text items. No icons in menus at all.
-        ChromeFamily.adwaita => const ChromeMenu(
-            shape: MenuShape.list,
-            rowIcons: false,
-            separators: false,
-          ),
-        // Breeze: the glyph strip, icons everywhere, separated groups. The one
-        // family that keeps the chip row, which is what makes a Plasma menu the
-        // odd one out at a glance.
-        ChromeFamily.breeze => const ChromeMenu(
-            shape: MenuShape.glyphs,
-            rowIcons: true,
-            separators: true,
-          ),
-        // Xfce: a dense list WITH icons and no rules. Same body as generic,
-        // and a separate arm rather than a shared one, because generic is the
-        // FALLBACK and xfce is a choice. Collapsing them would mean the next
-        // edit to the fallback silently edits Kali too.
-        ChromeFamily.xfce => const ChromeMenu(
-            shape: MenuShape.list,
-            rowIcons: true,
-            separators: false,
-          ),
-        // A tiling WM: text only and nothing between the rows. The same
-        // statement dmenu makes, made by the menus.
-        //
-        // Separators are what separates it from [aqua], which is also a
-        // text-only list: a Mac groups its menu with rules and a WM does not
-        // group at all.
-        ChromeFamily.wm => const ChromeMenu(
-            shape: MenuShape.list,
-            rowIcons: false,
-            separators: false,
-          ),
-        // A phone: rows divided by hairlines, each with a trailing glyph. The
-        // glyph is what separates it from [aqua], which is the same list
-        // without one, and it is the thing a thumb reads before the word.
-        ChromeFamily.pocket => const ChromeMenu(
-            shape: MenuShape.list,
-            rowIcons: true,
-            separators: true,
-            rowDividers: true,
-          ),
-        // macOS and Pantheon: a plain menu, text only, grouped by a rule.
-        ChromeFamily.aqua => const ChromeMenu(
-            shape: MenuShape.list,
-            rowIcons: false,
-            separators: true,
-          ),
-        // Xfce and the tiling desktops: a dense list WITH icons and no rules.
-        ChromeFamily.generic => const ChromeMenu(
-            shape: MenuShape.list,
-            rowIcons: true,
-            separators: false,
-          ),
-      };
+    // GNOME: a terse popover of plain text items. No icons in menus at all.
+    ChromeFamily.adwaita => const ChromeMenu(
+      shape: MenuShape.list,
+      rowIcons: false,
+      separators: false,
+    ),
+    // Breeze: the glyph strip, icons everywhere, separated groups. The one
+    // family that keeps the chip row, which is what makes a Plasma menu the
+    // odd one out at a glance.
+    ChromeFamily.breeze => const ChromeMenu(
+      shape: MenuShape.glyphs,
+      rowIcons: true,
+      separators: true,
+    ),
+    // Xfce: a dense list WITH icons and no rules. Same body as generic,
+    // and a separate arm rather than a shared one, because generic is the
+    // FALLBACK and xfce is a choice. Collapsing them would mean the next
+    // edit to the fallback silently edits Kali too.
+    ChromeFamily.xfce => const ChromeMenu(
+      shape: MenuShape.list,
+      rowIcons: true,
+      separators: false,
+    ),
+    // A tiling WM: text only and nothing between the rows. The same
+    // statement dmenu makes, made by the menus.
+    //
+    // Separators are what separates it from [aqua], which is also a
+    // text-only list: a Mac groups its menu with rules and a WM does not
+    // group at all.
+    ChromeFamily.wm => const ChromeMenu(
+      shape: MenuShape.list,
+      rowIcons: false,
+      separators: false,
+    ),
+    // A phone: rows divided by hairlines, each with a trailing glyph. The
+    // glyph is what separates it from [aqua], which is the same list
+    // without one, and it is the thing a thumb reads before the word.
+    ChromeFamily.pocket => const ChromeMenu(
+      shape: MenuShape.list,
+      rowIcons: true,
+      separators: true,
+      rowDividers: true,
+    ),
+    // macOS and Pantheon: a plain menu, text only, grouped by a rule.
+    ChromeFamily.aqua => const ChromeMenu(
+      shape: MenuShape.list,
+      rowIcons: false,
+      separators: true,
+    ),
+    // Xfce and the tiling desktops: a dense list WITH icons and no rules.
+    ChromeFamily.generic => const ChromeMenu(
+      shape: MenuShape.list,
+      rowIcons: true,
+      separators: false,
+    ),
+  };
 }
 
 /// The aggregate a primitive reads: colours + type. One object so a widget
@@ -621,15 +627,15 @@ class ChromeData {
 
   /// The same chrome, marked as being inside a menu. See [inMenu].
   ChromeData asMenu() => ChromeData(
-        colors: colors,
-        opacity: opacity,
-        panelBlur: panelBlur,
-        panelTint: panelTint,
-        panelRadius: panelRadius,
-        text: text,
-        family: family,
-        inMenu: true,
-      );
+    colors: colors,
+    opacity: opacity,
+    panelBlur: panelBlur,
+    panelTint: panelTint,
+    panelRadius: panelRadius,
+    text: text,
+    family: family,
+    inMenu: true,
+  );
 
   /// House-chrome floor. See [ChromeColors.bootstrap].
   static const bootstrap = ChromeData(

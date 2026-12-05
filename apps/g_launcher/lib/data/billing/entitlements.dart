@@ -197,7 +197,8 @@ final ownedSkusProvider = StreamProvider<Set<String>>((ref) {
     // next answer. A release build never takes this branch's push.
     if (kDebugMode) {
       unawaited(
-          ref.read(packActionsProvider).pushEntitlements(service.ownedNow));
+        ref.read(packActionsProvider).pushEntitlements(service.ownedNow),
+      );
     }
     return service.owned;
   }
@@ -355,7 +356,7 @@ final packBridgeProvider = Provider<void>((ref) {
 
     final mine = [
       for (final p in packs)
-        if (p.sku == sku) p
+        if (p.sku == sku) p,
     ];
 
     // ─── A BUNDLE CARRIES NO PACK OF ITS OWN ──────────────────────────────
@@ -387,7 +388,7 @@ final packBridgeProvider = Provider<void>((ref) {
         for (final p in packs)
           if (p.sku == wanted &&
               (bundle.grantsAll || bundle.grantedPackIds.contains(p.packId)))
-            p
+            p,
       ];
       final actions = ref.read(packActionsProvider);
       for (final p in target) {

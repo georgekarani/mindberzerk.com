@@ -109,10 +109,10 @@ class FontEntry {
       mono ? '$family  0O1lI  => != ===' : family;
 
   static FontEntry fromJson(Map<String, dynamic> j) => FontEntry(
-        family: (j['family'] as String?) ?? '',
-        category: (j['category'] as String?) ?? 'sans-serif',
-        licence: (j['licence'] as String?) ?? 'ofl',
-      );
+    family: (j['family'] as String?) ?? '',
+    category: (j['category'] as String?) ?? 'sans-serif',
+    licence: (j['licence'] as String?) ?? 'ofl',
+  );
 }
 
 /// Loaded once and held, because the picker can be opened repeatedly and the
@@ -168,5 +168,6 @@ class FontCatalogue {
 /// synchronously and cannot await an asset read. It renders with an empty list
 /// for the frame it takes to parse and rebuilds with the families, which nobody
 /// sees and which is far simpler than making the whole section async.
-final fontCatalogueProvider =
-    FutureProvider<FontCatalogue>((ref) => FontCatalogue.load());
+final fontCatalogueProvider = FutureProvider<FontCatalogue>(
+  (ref) => FontCatalogue.load(),
+);

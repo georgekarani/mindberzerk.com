@@ -181,9 +181,9 @@ class TerminalCommand {
     this.tier = CommandTier.free,
     this.surfaces = const {CommandSurface.tui, CommandSurface.terminal},
   }) : assert(
-          action != CommandAction.spawnDesklet || spawnKind != null,
-          'A spawn command must name the desklet kind it places.',
-        );
+         action != CommandAction.spawnDesklet || spawnKind != null,
+         'A spawn command must name the desklet kind it places.',
+       );
 
   /// The canonical name, and the one `help` prints.
   final String name;
@@ -592,10 +592,7 @@ abstract final class TerminalRegistry {
 
   /// Name or alias to the command that owns it.
   static final Map<String, TerminalCommand> _byName = Map.unmodifiable({
-    for (final c in all) ...{
-      c.name: c,
-      for (final a in c.aliases) a: c,
-    },
+    for (final c in all) ...{c.name: c, for (final a in c.aliases) a: c},
   });
 
   /// The command a name belongs to, or null.
@@ -608,12 +605,12 @@ abstract final class TerminalRegistry {
   /// list comprehension per call puts an allocation on that path.
   static final Map<CommandSurface, List<String>> _namesBySurface =
       Map.unmodifiable({
-    for (final s in CommandSurface.values)
-      s: List<String>.unmodifiable([
-        for (final c in all)
-          if (c.appearsOn(s)) ...[c.name, ...c.aliases],
-      ]),
-  });
+        for (final s in CommandSurface.values)
+          s: List<String>.unmodifiable([
+            for (final c in all)
+              if (c.appearsOn(s)) ...[c.name, ...c.aliases],
+          ]),
+      });
 
   static List<String> namesFor(CommandSurface surface) =>
       _namesBySurface[surface]!;
@@ -723,8 +720,7 @@ abstract final class TerminalRegistry {
   static bool handles(
     String raw, {
     CommandSurface surface = CommandSurface.tui,
-  }) =>
-      resolve(raw, surface: surface) != null;
+  }) => resolve(raw, surface: surface) != null;
 
   /// A Terminal-app command typed at the TUI prompt WITH arguments, which the
   /// TUI hands over rather than refuses: `apt install telegram`, `cowsay hi`,
@@ -749,32 +745,32 @@ abstract final class TerminalRegistry {
   /// phone is a terminal nobody reads, so this is the vocabulary worth knowing
   /// and the match list is what confirms the rest mid-keystroke.
   static String get helpLine => const [
-        'free',
-        'df',
-        'ls',
-        'top',
-        'uptime',
-        'date',
-        'neofetch',
-        'settings',
-        'clear',
-      ].join(' \u00b7 ');
+    'free',
+    'df',
+    'ls',
+    'top',
+    'uptime',
+    'date',
+    'neofetch',
+    'settings',
+    'clear',
+  ].join(' \u00b7 ');
 
   /// The pre-typing hint, six names and no more.
   ///
   /// The ONLY discovery surface before the first keystroke, since nobody types
   /// a command they do not know exists.
   static String get hintLine => const [
-        'free',
-        'df',
-        'ls',
-        'top',
-        // The one command on this shell that leads somewhere the shell itself
-        // cannot go. Nobody types a command they do not know exists, and this
-        // is the only discovery surface before the first keystroke.
-        'terminal',
-        'settings',
-        'themes',
-        'help',
-      ].join(' \u00b7 ');
+    'free',
+    'df',
+    'ls',
+    'top',
+    // The one command on this shell that leads somewhere the shell itself
+    // cannot go. Nobody types a command they do not know exists, and this
+    // is the only discovery surface before the first keystroke.
+    'terminal',
+    'settings',
+    'themes',
+    'help',
+  ].join(' \u00b7 ');
 }

@@ -108,7 +108,8 @@ class WidgetSpan {
       Object.hash(spanX, spanY, minSpanX, minSpanY, maxSpanX, maxSpanY);
 
   @override
-  String toString() => 'WidgetSpan($spanX x $spanY, min $minSpanX x $minSpanY, '
+  String toString() =>
+      'WidgetSpan($spanX x $spanY, min $minSpanX x $minSpanY, '
       'max $maxSpanX x $maxSpanY)';
 }
 
@@ -128,13 +129,7 @@ abstract final class WidgetResize {
 /// Carried as one record rather than four loose doubles because every function
 /// here needs all of it, and because a caller holding a cell from one distro
 /// and a column count from another is a real mistake that this shape prevents.
-typedef DeskletCell = ({
-  double w,
-  double h,
-  int cols,
-  int rows,
-  double gutter,
-});
+typedef DeskletCell = ({double w, double h, int cols, int rows, double gutter});
 
 /// Everything a footprint can be derived from, already flattened out of both
 /// the Pigeon class and the stored config so [resolve] never sees either.
@@ -199,13 +194,13 @@ abstract final class WidgetSpanResolver {
     final sx = f.targetCellWidth > 0
         ? f.targetCellWidth * colFactor
         : (f.minWidthDp > 0 && measured(cell.w)
-            ? launcherCells(f.minWidthDp) * colFactor
-            : 1);
+              ? launcherCells(f.minWidthDp) * colFactor
+              : 1);
     final sy = f.targetCellHeight > 0
         ? f.targetCellHeight * rowFactor
         : (f.minHeightDp > 0 && measured(cell.h)
-            ? launcherCells(f.minHeightDp) * rowFactor
-            : 1);
+              ? launcherCells(f.minHeightDp) * rowFactor
+              : 1);
 
     final spanX = sx.clamp(1, cols);
     final spanY = sy.clamp(1, rows);
@@ -218,10 +213,16 @@ abstract final class WidgetSpanResolver {
     // resizeMode bit is checked anyway: a provider that reports both is not
     // obliged to keep them consistent, and a resize handle that appears on a
     // RESIZE_NONE widget is a visible bug either way.
-    final floorX =
-        _cellsForDp(f.minResizeWidthDp, cell.w, cell.gutter).clamp(1, spanX);
-    final floorY =
-        _cellsForDp(f.minResizeHeightDp, cell.h, cell.gutter).clamp(1, spanY);
+    final floorX = _cellsForDp(
+      f.minResizeWidthDp,
+      cell.w,
+      cell.gutter,
+    ).clamp(1, spanX);
+    final floorY = _cellsForDp(
+      f.minResizeHeightDp,
+      cell.h,
+      cell.gutter,
+    ).clamp(1, spanY);
 
     final canX = WidgetResize.canResizeX(f.resizeMode);
     final canY = WidgetResize.canResizeY(f.resizeMode);

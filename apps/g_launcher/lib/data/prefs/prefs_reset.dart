@@ -70,72 +70,72 @@ abstract final class PrefsReset {
   /// [canReset] tests, so the UI can hide an affordance that would do nothing
   /// rather than offering a button that appears broken.
   static LauncherPrefs section(LauncherPrefs p, PrefsSection s) => switch (s) {
-        // Icon look only. The icon PACK is included: it is a choice among
-        // installed content, and clearing it uninstalls nothing.
-        PrefsSection.icons => p.clearing(
-            iconSizeDp: true,
-            iconTreatment: true,
-            cornerRadius: true,
-            systemIconPack: true,
-            iconPackId: true,
-          ),
-        PrefsSection.type => p.clearing(labelLines: true, textScale: true),
+    // Icon look only. The icon PACK is included: it is a choice among
+    // installed content, and clearing it uninstalls nothing.
+    PrefsSection.icons => p.clearing(
+      iconSizeDp: true,
+      iconTreatment: true,
+      cornerRadius: true,
+      systemIconPack: true,
+      iconPackId: true,
+    ),
+    PrefsSection.type => p.clearing(labelLines: true, textScale: true),
 
-        // Folder APPEARANCE. The folders themselves are content and are
-        // dissolved from the Folders screen's Ungroup rows, not from here.
-        PrefsSection.folders => p.clearing(
-            folderCols: true,
-            folderRows: true,
-            folderShape: true,
-            folderOrderCustom: true,
-          ),
+    // Folder APPEARANCE. The folders themselves are content and are
+    // dissolved from the Folders screen's Ungroup rows, not from here.
+    PrefsSection.folders => p.clearing(
+      folderCols: true,
+      folderRows: true,
+      folderShape: true,
+      folderOrderCustom: true,
+    ),
 
-        // Behaviour and density. `hiddenApps` is the set they built and
-        // `drawerSlots` is the arrangement they dragged; both survive.
-        PrefsSection.drawer => p.clearing(
-            drawerCols: true,
-            drawerSearchPosition: true,
-            drawerScrollStyle: true,
-            drawerGrouping: true,
-            drawerSortMode: true,
-            drawerPageCount: true,
-            drawerOpacity: true,
-            hiddenAppsSearchable: true,
-          ),
-        PrefsSection.wallpaper => p.clearing(
-            wallpaperLock: true,
-            wallpaperRotationMinutes: true,
-            wallpaperRotationSource: true,
-            wallpaperFit: true,
-          ),
+    // Behaviour and density. `hiddenApps` is the set they built and
+    // `drawerSlots` is the arrangement they dragged; both survive.
+    PrefsSection.drawer => p.clearing(
+      drawerCols: true,
+      drawerSearchPosition: true,
+      drawerScrollStyle: true,
+      drawerGrouping: true,
+      drawerSortMode: true,
+      drawerPageCount: true,
+      drawerOpacity: true,
+      hiddenAppsSearchable: true,
+    ),
+    PrefsSection.wallpaper => p.clearing(
+      wallpaperLock: true,
+      wallpaperRotationMinutes: true,
+      wallpaperRotationSource: true,
+      wallpaperFit: true,
+    ),
 
-        // A Map rather than a nullable field, so this is a copyWith to empty
-        // rather than a clearing flag, and `clearing(gestures: true)` does not
-        // exist. Empty is exactly "the user has bound nothing", which is what
-        // lets the distro's defaults and then the built-in defaults apply
-        // again. See `resolveGestureBinding`.
-        PrefsSection.gestures => p.copyWith(gestures: const {}),
-        PrefsSection.desktop => p.clearing(
-            dockSide: true,
-            dockGridButton: true,
-            rows: true,
-            cols: true,
-            topBar: true,
-            topBarSide: true,
-            topBarStats: true,
-            workspaceCount: true,
-            dockOpacity: true,
-            barOpacity: true,
-          ),
+    // A Map rather than a nullable field, so this is a copyWith to empty
+    // rather than a clearing flag, and `clearing(gestures: true)` does not
+    // exist. Empty is exactly "the user has bound nothing", which is what
+    // lets the distro's defaults and then the built-in defaults apply
+    // again. See `resolveGestureBinding`.
+    PrefsSection.gestures => p.copyWith(gestures: const {}),
+    PrefsSection.desktop => p.clearing(
+      dockSide: true,
+      dockGridButton: true,
+      rows: true,
+      cols: true,
+      topBar: true,
+      topBarSide: true,
+      topBarStats: true,
+      workspaceCount: true,
+      dockOpacity: true,
+      barOpacity: true,
+    ),
 
-        // The four rejoin as one. See the note on [PrefsSection].
-        PrefsSection.surfaces => p.clearing(
-            surfaceOpacity: true,
-            dockOpacity: true,
-            drawerOpacity: true,
-            barOpacity: true,
-          ),
-      };
+    // The four rejoin as one. See the note on [PrefsSection].
+    PrefsSection.surfaces => p.clearing(
+      surfaceOpacity: true,
+      dockOpacity: true,
+      drawerOpacity: true,
+      barOpacity: true,
+    ),
+  };
 
   /// Is anything in [s] actually set?
   ///

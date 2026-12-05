@@ -262,35 +262,39 @@ class GnomeDock extends StatelessWidget {
     void addGridButton() {
       children.add(_Separator(vertical: vertical, color: separatorColor));
       children.add(_gapBox(vertical));
-      children.add(_DockSlot(
-        vertical: vertical,
-        outerEdgeIsStart: outerEdgeIsStart,
-        slotSize: slotSize,
-        entry: DockEntry(
-          id: '__activities__',
-          label: context.t('home.activities'),
-          icon: activitiesIcon(),
-          onTap: onActivities,
+      children.add(
+        _DockSlot(
+          vertical: vertical,
+          outerEdgeIsStart: outerEdgeIsStart,
+          slotSize: slotSize,
+          entry: DockEntry(
+            id: '__activities__',
+            label: context.t('home.activities'),
+            icon: activitiesIcon(),
+            onTap: onActivities,
+          ),
+          accent: palette.accent,
+          plate: palette.onDark.withValues(alpha: 0.10),
         ),
-        accent: palette.accent,
-        plate: palette.onDark.withValues(alpha: 0.10),
-      ));
+      );
     }
 
     void addGridButtonStart() {
-      children.add(_DockSlot(
-        vertical: vertical,
-        outerEdgeIsStart: outerEdgeIsStart,
-        slotSize: slotSize,
-        entry: DockEntry(
-          id: '__activities__',
-          label: context.t('home.activities'),
-          icon: activitiesIcon(),
-          onTap: onActivities,
+      children.add(
+        _DockSlot(
+          vertical: vertical,
+          outerEdgeIsStart: outerEdgeIsStart,
+          slotSize: slotSize,
+          entry: DockEntry(
+            id: '__activities__',
+            label: context.t('home.activities'),
+            icon: activitiesIcon(),
+            onTap: onActivities,
+          ),
+          accent: palette.accent,
+          plate: palette.onDark.withValues(alpha: 0.10),
         ),
-        accent: palette.accent,
-        plate: palette.onDark.withValues(alpha: 0.10),
-      ));
+      );
       children.add(_gapBox(vertical));
       children.add(_Separator(vertical: vertical, color: separatorColor));
     }
@@ -299,23 +303,25 @@ class GnomeDock extends StatelessWidget {
 
     for (var i = 0; i < entries.length; i++) {
       if (children.isNotEmpty) children.add(_gapBox(vertical));
-      children.add(_DockSlot(
-        // Only a real app. The Activities slots above pass nothing, so they
-        // stay a plain button: it is drawn by the dock rather than held by it
-        // and has no component key to carry.
-        draggable: true,
-        vertical: vertical,
-        outerEdgeIsStart: outerEdgeIsStart,
-        slotSize: slotSize,
-        entry: entries[i],
-        accent: palette.accent,
-        // ONLY the app slots. The Activities button is not in `favourites`, so
-        // it has no position to move to and nothing to move around it; making
-        // it draggable would let a user try to reorder a thing the dock draws
-        // rather than a thing the dock holds.
-        onReorder: onReorder,
-        caretColor: palette.accent,
-      ));
+      children.add(
+        _DockSlot(
+          // Only a real app. The Activities slots above pass nothing, so they
+          // stay a plain button: it is drawn by the dock rather than held by it
+          // and has no component key to carry.
+          draggable: true,
+          vertical: vertical,
+          outerEdgeIsStart: outerEdgeIsStart,
+          slotSize: slotSize,
+          entry: entries[i],
+          accent: palette.accent,
+          // ONLY the app slots. The Activities button is not in `favourites`, so
+          // it has no position to move to and nothing to move around it; making
+          // it draggable would let a user try to reorder a thing the dock draws
+          // rather than a thing the dock holds.
+          onReorder: onReorder,
+          caretColor: palette.accent,
+        ),
+      );
     }
 
     if (gridButton == GridButtonPosition.end && entries.isNotEmpty) {
@@ -354,11 +360,7 @@ class GnomeDock extends StatelessWidget {
             spread: (slotSize + DockMetrics.gap) * 2,
             builder: (context, focus) => _flow(
               vertical: vertical,
-              children: _withMotion(
-                children,
-                focus: focus,
-                vertical: vertical,
-              ),
+              children: _withMotion(children, focus: focus, vertical: vertical),
             ),
           );
 
@@ -372,16 +374,15 @@ class GnomeDock extends StatelessWidget {
     final radius = switch (style) {
       GnomeDockStyle.floating => BorderRadius.circular(18),
       GnomeDockStyle.flat => switch (side) {
-          DockSide.bottom ||
-          DockSide.off =>
-            const BorderRadius.vertical(top: Radius.circular(14)),
-          DockSide.left => const BorderRadius.horizontal(
-              right: Radius.circular(14),
-            ),
-          DockSide.right => const BorderRadius.horizontal(
-              left: Radius.circular(14),
-            ),
-        },
+        DockSide.bottom ||
+        DockSide.off => const BorderRadius.vertical(top: Radius.circular(14)),
+        DockSide.left => const BorderRadius.horizontal(
+          right: Radius.circular(14),
+        ),
+        DockSide.right => const BorderRadius.horizontal(
+          left: Radius.circular(14),
+        ),
+      },
     };
 
     // ─── MEASURED HERE, NOT AT THE SHELL'S Positioned ────────────────────
@@ -440,9 +441,10 @@ class GnomeDock extends StatelessWidget {
                 ? null
                 : [
                     BoxShadow(
-                        color: palette.accent.withValues(alpha: 0.55),
-                        blurRadius: 14,
-                        spreadRadius: 1)
+                      color: palette.accent.withValues(alpha: 0.55),
+                      blurRadius: 14,
+                      spreadRadius: 1,
+                    ),
                   ],
           ),
           child: ClipRRect(
@@ -464,13 +466,15 @@ class GnomeDock extends StatelessWidget {
                   // distro's own alpha, and Ubuntu's is 0xBD on purpose; overwriting
                   // it would make every distro's dock equally solid and throw away an
                   // authored value to honour a preference.
-                  color:
-                      palette.dock.withValues(alpha: palette.dock.a * opacity),
+                  color: palette.dock.withValues(
+                    alpha: palette.dock.a * opacity,
+                  ),
                   // Was Ubuntu.dockBorder, a fixed white-10% hairline. Derived from
                   // the palette now, so a light-chrome distro gets a hairline that is
                   // actually visible against it instead of Ubuntu's.
-                  border:
-                      Border.all(color: palette.onDark.withValues(alpha: 0.10)),
+                  border: Border.all(
+                    color: palette.onDark.withValues(alpha: 0.10),
+                  ),
                   borderRadius: radius,
                 ),
                 child: flow,
@@ -499,10 +503,9 @@ class GnomeDock extends StatelessWidget {
   static Widget _flow({
     required bool vertical,
     required List<Widget> children,
-  }) =>
-      vertical
-          ? Column(mainAxisSize: MainAxisSize.min, children: children)
-          : Row(mainAxisSize: MainAxisSize.min, children: children);
+  }) => vertical
+      ? Column(mainAxisSize: MainAxisSize.min, children: children)
+      : Row(mainAxisSize: MainAxisSize.min, children: children);
 
   /// Wrap each real slot in the hover motion, leaving the furniture alone.
   ///
@@ -535,7 +538,8 @@ class GnomeDock extends StatelessWidget {
             // `gap` between, which is what this dock's own Flex lays out.
             // Measuring would need a key per child and a post-frame pass to
             // learn what the layout already knows.
-            centre: DockMetrics.padding +
+            centre:
+                DockMetrics.padding +
                 slotSize / 2 +
                 (slot++) * (slotSize + DockMetrics.gap),
           ),
@@ -558,21 +562,20 @@ class GnomeDock extends StatelessWidget {
     required DockFocus? focus,
     required bool vertical,
     required double centre,
-  }) =>
-      DockSlotMotion(
-        mode: hover,
-        focus: focus,
-        centre: centre,
-        slotSize: slotSize,
-        vertical: vertical,
-        child: DockPressMotion(
-          mode: press,
-          focus: focus,
-          centre: centre,
-          vertical: vertical,
-          child: child,
-        ),
-      );
+  }) => DockSlotMotion(
+    mode: hover,
+    focus: focus,
+    centre: centre,
+    slotSize: slotSize,
+    vertical: vertical,
+    child: DockPressMotion(
+      mode: press,
+      focus: focus,
+      centre: centre,
+      vertical: vertical,
+      child: child,
+    ),
+  );
 
   static Widget _gapBox(bool vertical) => vertical
       ? const SizedBox(height: DockMetrics.gap)

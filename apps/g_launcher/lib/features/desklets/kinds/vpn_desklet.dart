@@ -49,23 +49,21 @@ class _VpnDeskletState extends State<VpnDesklet> {
   @override
   void initState() {
     super.initState();
-    GVpn.status().then((s) {
+    GVpn.status()
+        .then((s) {
+          if (mounted) setState(() => _status = s);
+        })
+        .catchError((Object _) {
+          // No g_family on this build, or G VPN too old: keep "open G VPN".
+        });
+    _sub = GVpn.watch().listen((s) {
       if (mounted) setState(() => _status = s);
-    }).catchError((Object _) {
-      // No g_family on this build, or G VPN too old: keep "open G VPN".
-    });
-    _sub = GVpn.watch().listen(
-      (s) {
-        if (mounted) setState(() => _status = s);
-      },
-      onError: (Object _) {},
-    );
+    }, onError: (Object _) {});
     // A pause counts down; nothing else here changes without an event.
     // Gated, so the countdown does not wake the phone behind other apps.
     _tick = GatedTicker(const Duration(seconds: 30), () {
       if (mounted && _status.state == GVpnState.paused) setState(() {});
-    })
-      ..start();
+    })..start();
   }
 
   @override
@@ -83,8 +81,8 @@ class _VpnDeskletState extends State<VpnDesklet> {
         // Resuming a pause is a connect to the same server.
         GVpn.connect();
       case GVpnState.connecting ||
-            GVpnState.notInstalled ||
-            GVpnState.unavailable:
+          GVpnState.notInstalled ||
+          GVpnState.unavailable:
         // Opens G VPN, or its Play page when it is not installed.
         GVpn.open(referrer: 'g_launcher');
     }
@@ -108,10 +106,12 @@ class _VpnDeskletState extends State<VpnDesklet> {
               ? _terminalBody(view)
               : DeskletBody(
                   custom: _StatusLine(
-                      theme: widget.theme,
-                      skin: widget.skin,
-                      view: view,
-                      onAction: _primary)),
+                    theme: widget.theme,
+                    skin: widget.skin,
+                    view: view,
+                    onAction: _primary,
+                  ),
+                ),
         ),
       ),
     );
@@ -120,17 +120,19 @@ class _VpnDeskletState extends State<VpnDesklet> {
   /// On the shell the desklet IS a command's output, so it uses the frame's
   /// own rows. The words are command output and stay English, like `df -h`.
   DeskletBody _terminalBody(_VpnView v) => DeskletBody(
-        command: 'gvpn status',
-        rows: [
-          DeskletRow('state',
-              value: v.shellState, accent: v.mark == _Mark.check),
-          if (v.server != null) DeskletRow('server', value: v.server),
-          if (v.fraction != null)
-            DeskletRow('resumes', value: v.shellDetail, fraction: v.fraction),
-        ],
-        custom: _ShellAction(
-            theme: widget.theme, label: v.shellAction, onTap: _primary),
-      );
+    command: 'gvpn status',
+    rows: [
+      DeskletRow('state', value: v.shellState, accent: v.mark == _Mark.check),
+      if (v.server != null) DeskletRow('server', value: v.server),
+      if (v.fraction != null)
+        DeskletRow('resumes', value: v.shellDetail, fraction: v.fraction),
+    ],
+    custom: _ShellAction(
+      theme: widget.theme,
+      label: v.shellAction,
+      onTap: _primary,
+    ),
+  );
 }
 
 enum _Mark { check, pause, sync, warn, none }
@@ -251,11 +253,12 @@ class _VpnView {
 /// action on surfaces that have room for a button (card and panel). On bare,
 /// the whole desklet is the button.
 class _StatusLine extends StatelessWidget {
-  const _StatusLine(
-      {required this.theme,
-      required this.skin,
-      required this.view,
-      required this.onAction});
+  const _StatusLine({
+    required this.theme,
+    required this.skin,
+    required this.view,
+    required this.onAction,
+  });
 
   final EffectiveTheme theme;
   final DeskletSkin skin;
@@ -271,9 +274,10 @@ class _StatusLine extends StatelessWidget {
     final shadows = bare
         ? [
             Shadow(
-                color: p.bgBottom.withValues(alpha: 0.55),
-                blurRadius: 10,
-                offset: const Offset(0, 2))
+              color: p.bgBottom.withValues(alpha: 0.55),
+              blurRadius: 10,
+              offset: const Offset(0, 2),
+            ),
           ]
         : null;
     final markColour = view.mark == _Mark.check ? p.accent : p.onDark;
@@ -287,10 +291,11 @@ class _StatusLine extends StatelessWidget {
           size: Size.square(bare ? 40 : 30),
           child: CustomPaint(
             painter: _ShieldPainter(
-                colour: markColour,
-                mark: view.mark,
-                filled: view.mark == _Mark.check,
-                shadow: bare),
+              colour: markColour,
+              mark: view.mark,
+              filled: view.mark == _Mark.check,
+              shadow: bare,
+            ),
           ),
         ),
         SizedBox(width: bare ? 14 : 10),
@@ -359,11 +364,12 @@ class _StatusLine extends StatelessWidget {
 /// The one action, as the surface draws a control: a rounded pill on card,
 /// a flat mono label on panel.
 class _ActionChip extends StatelessWidget {
-  const _ActionChip(
-      {required this.theme,
-      required this.skin,
-      required this.label,
-      required this.onTap});
+  const _ActionChip({
+    required this.theme,
+    required this.skin,
+    required this.label,
+    required this.onTap,
+  });
 
   final EffectiveTheme theme;
   final DeskletSkin skin;
@@ -386,13 +392,15 @@ class _ActionChip extends StatelessWidget {
             color: panel ? null : p.accent,
             border: panel ? Border.all(color: p.accent) : null,
             borderRadius: BorderRadius.circular(
-                panel ? 0 : skin.num_('radius', 10) * 0.7),
+              panel ? 0 : skin.num_('radius', 10) * 0.7,
+            ),
           ),
           child: Text(
             panel ? label.toLowerCase() : label,
             style: TextStyle(
-              fontFamily:
-                  panel ? theme.typography.mono : theme.typography.display,
+              fontFamily: panel
+                  ? theme.typography.mono
+                  : theme.typography.display,
               fontSize: 14,
               fontWeight: FontWeight.w700,
               color: panel ? p.accent : p.bgBottom,
@@ -406,8 +414,11 @@ class _ActionChip extends StatelessWidget {
 
 /// `[ connect ]` under the shell output.
 class _ShellAction extends StatelessWidget {
-  const _ShellAction(
-      {required this.theme, required this.label, required this.onTap});
+  const _ShellAction({
+    required this.theme,
+    required this.label,
+    required this.onTap,
+  });
 
   final EffectiveTheme theme;
   final String label;
@@ -415,35 +426,37 @@ class _ShellAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        button: true,
-        child: GestureDetector(
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 44),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              widthFactor: 1,
-              child: Text(
-                '[ $label ]',
-                style: TextStyle(
-                    fontFamily: theme.typography.mono,
-                    fontSize: 13,
-                    color: theme.palette.accent),
-              ),
+    button: true,
+    child: GestureDetector(
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 44),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          widthFactor: 1,
+          child: Text(
+            '[ $label ]',
+            style: TextStyle(
+              fontFamily: theme.typography.mono,
+              fontSize: 13,
+              color: theme.palette.accent,
             ),
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 /// A shield with its state's mark. Drawn rather than an icon font, so every
 /// distro gets the same silhouette in its own colour.
 class _ShieldPainter extends CustomPainter {
-  _ShieldPainter(
-      {required this.colour,
-      required this.mark,
-      required this.filled,
-      required this.shadow});
+  _ShieldPainter({
+    required this.colour,
+    required this.mark,
+    required this.filled,
+    required this.shadow,
+  });
 
   final Color colour;
   final _Mark mark;
@@ -503,10 +516,15 @@ class _ShieldPainter extends CustomPainter {
       case _Mark.warn:
         canvas.drawLine(Offset(12 * s, 8 * s), Offset(12 * s, 13 * s), ink);
         canvas.drawCircle(
-            Offset(12 * s, 16.2 * s), 1.1 * s, Paint()..color = colour);
+          Offset(12 * s, 16.2 * s),
+          1.1 * s,
+          Paint()..color = colour,
+        );
       case _Mark.sync:
-        final r =
-            Rect.fromCircle(center: Offset(12 * s, 12 * s), radius: 3.6 * s);
+        final r = Rect.fromCircle(
+          center: Offset(12 * s, 12 * s),
+          radius: 3.6 * s,
+        );
         canvas.drawArc(r, 3.4, 2.4, false, ink);
         canvas.drawArc(r, 0.26, 2.4, false, ink);
       case _Mark.none:

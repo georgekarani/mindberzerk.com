@@ -108,8 +108,8 @@ class SshKeystoreKeyPair extends SSHKeyPair {
   /// like a private key and is not.
   @override
   String toPem() => throw UnsupportedError(
-        'A keystore key has no exportable form. That is the point of it.',
-      );
+    'A keystore key has no exportable form. That is the point of it.',
+  );
 }
 
 /// ─── WHY THESE TWO EXIST ────────────────────────────────────────────────────

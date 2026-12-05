@@ -47,11 +47,7 @@ import 'workspaces/workspace_overview.dart';
 /// lands on a desklet is claimed by the desklet instead, because the tile is
 /// deeper in the tree and wins on its own.
 class DesktopHold extends ConsumerWidget {
-  const DesktopHold({
-    super.key,
-    required this.theme,
-    required this.child,
-  });
+  const DesktopHold({super.key, required this.theme, required this.child});
 
   final EffectiveTheme theme;
   final Widget child;

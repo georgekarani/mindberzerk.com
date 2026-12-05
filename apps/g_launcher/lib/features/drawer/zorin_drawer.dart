@@ -122,10 +122,7 @@ class _ZorinDrawerState extends ConsumerState<ZorinDrawer> {
         if (i is FolderDrawerItem) i,
     ];
 
-    final all = <AppEntry>[
-      ...apps,
-      for (final f in folders) ...f.members,
-    ];
+    final all = <AppEntry>[...apps, for (final f in folders) ...f.members];
     final seen = <String>{};
     final deduped = <AppEntry>[
       for (final a in all)
@@ -220,13 +217,16 @@ class _ZorinDrawerState extends ConsumerState<ZorinDrawer> {
             child: Container(
               padding: EdgeInsets.only(bottom: navInset),
               decoration: BoxDecoration(
-                color: palette.bgBottom
-                    .withValues(alpha: 0.985 * theme.drawerOpacity),
-                borderRadius:
-                    const BorderRadius.vertical(top: Radius.circular(24)),
+                color: palette.bgBottom.withValues(
+                  alpha: 0.985 * theme.drawerOpacity,
+                ),
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(24),
+                ),
                 border: Border(
-                  top:
-                      BorderSide(color: palette.onDark.withValues(alpha: 0.16)),
+                  top: BorderSide(
+                    color: palette.onDark.withValues(alpha: 0.16),
+                  ),
                 ),
               ),
               child: Column(
@@ -500,37 +500,37 @@ class _Foot extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     Widget button(IconData icon, String label, VoidCallback onTap) => Expanded(
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () {
-              HapticFeedback.lightImpact();
-              onTap();
-            },
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  icon,
-                  size: 20,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          HapticFeedback.lightImpact();
+          onTap();
+        },
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              icon,
+              size: 20,
+              color: theme.palette.onDark.withValues(alpha: 0.6),
+            ),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontFamily: theme.typography.display,
+                  fontSize: 13 * theme.textScale,
                   color: theme.palette.onDark.withValues(alpha: 0.6),
                 ),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontFamily: theme.typography.display,
-                      fontSize: 13 * theme.textScale,
-                      color: theme.palette.onDark.withValues(alpha: 0.6),
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
-          ),
-        );
+          ],
+        ),
+      ),
+    );
 
     return SizedBox(
       height: height,
@@ -576,9 +576,7 @@ class _Search extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => SearchPage(theme: theme),
-          ),
+          MaterialPageRoute<void>(builder: (_) => SearchPage(theme: theme)),
         ),
         child: Container(
           height: height,
@@ -592,11 +590,7 @@ class _Search extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Icon(
-                Icons.search,
-                size: 20,
-                color: theme.palette.accent,
-              ),
+              Icon(Icons.search, size: 20, color: theme.palette.accent),
               const SizedBox(width: 10),
               Text(
                 context.t('drawer.searchApps'),

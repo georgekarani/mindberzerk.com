@@ -76,8 +76,10 @@ class _StackDeskletState extends State<StackDesklet> {
 
   @override
   Widget build(BuildContext context) {
-    final members =
-        DeskletLayout.stackContents(widget.theme.prefs, widget.desklet.id);
+    final members = DeskletLayout.stackContents(
+      widget.theme.prefs,
+      widget.desklet.id,
+    );
 
     // An empty or single-member stack should not exist: `removeFromStack`
     // dissolves at one. This is the floor for a prefs file written by hand or

@@ -105,8 +105,7 @@ abstract final class CommandRouter {
   static String webSearchUrl(
     String q, {
     SearchEngine engine = SearchEngine.google,
-  }) =>
-      engine.urlFor(q);
+  }) => engine.urlFor(q);
 
   /// The Play fallback, for the "Search Play Store" row.
   static String playSearchUrl(String q) =>

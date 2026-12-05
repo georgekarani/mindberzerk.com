@@ -125,23 +125,23 @@ class SystemStats {
 
   @override
   int get hashCode => Object.hash(
-        batteryPercent,
-        cpuPercent,
-        memUsedGb,
-        memTotalGb,
-        netDownBytesPerSec,
-        netUpBytesPerSec,
-        wifiConnected,
-        muted,
-        batteryCharging,
-        batteryTempC,
-        batteryCurrentMa,
-        storageUsedBytes,
-        storageTotalBytes,
-        thermalStatus,
-        transport,
-        uptime?.inMinutes,
-      );
+    batteryPercent,
+    cpuPercent,
+    memUsedGb,
+    memTotalGb,
+    netDownBytesPerSec,
+    netUpBytesPerSec,
+    wifiConnected,
+    muted,
+    batteryCharging,
+    batteryTempC,
+    batteryCurrentMa,
+    storageUsedBytes,
+    storageTotalBytes,
+    thermalStatus,
+    transport,
+    uptime?.inMinutes,
+  );
 
   bool get hasMemory => memUsedGb != null && memTotalGb != null;
 
@@ -309,8 +309,9 @@ SystemStats _toStats(api.DeviceStats? prev, api.DeviceStats now) {
 
   // A non-positive interval means the clock did not advance between samples —
   // impossible in normal operation, catastrophic as a divisor.
-  final seconds =
-      (elapsedMs == null || elapsedMs <= 0) ? null : elapsedMs / 1000.0;
+  final seconds = (elapsedMs == null || elapsedMs <= 0)
+      ? null
+      : elapsedMs / 1000.0;
 
   const bytesPerGb = 1024 * 1024 * 1024;
   final memTotal = now.memTotalBytes;
@@ -322,8 +323,9 @@ SystemStats _toStats(api.DeviceStats? prev, api.DeviceStats now) {
   return SystemStats(
     batteryPercent: now.batteryPercent,
     batteryCharging: now.batteryCharging,
-    batteryTempC:
-        now.batteryTempDeciC == null ? null : now.batteryTempDeciC! / 10.0,
+    batteryTempC: now.batteryTempDeciC == null
+        ? null
+        : now.batteryTempDeciC! / 10.0,
     // Magnitude only; see the field doc. Microamps to milliamps.
     batteryCurrentMa: now.batteryCurrentMicroA == null
         ? null
@@ -433,8 +435,8 @@ String formatTime(DateTime t) =>
 /// phone, so the launcher's clock disagreed with Android's own status bar.
 String formatClock(BuildContext context, DateTime t) =>
     MediaQuery.alwaysUse24HourFormatOf(context)
-        ? formatTime(t)
-        : TimeOfDay.fromDateTime(t).format(context);
+    ? formatTime(t)
+    : TimeOfDay.fromDateTime(t).format(context);
 
 const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const _daysLong = [

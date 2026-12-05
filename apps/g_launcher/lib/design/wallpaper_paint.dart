@@ -51,13 +51,13 @@ class WallpaperPaint extends StatelessWidget {
 
   /// The fit the framing actually names, before any guard.
   BoxFit get _authoredFit => switch (framing.resolvedFit) {
-        'fill' => BoxFit.fill,
-        'contain' => BoxFit.contain,
-        // Actual size. Nothing scales it but the zoom below, which is the whole
-        // meaning of the fit.
-        'center' => BoxFit.none,
-        _ => BoxFit.cover,
-      };
+    'fill' => BoxFit.fill,
+    'contain' => BoxFit.contain,
+    // Actual size. Nothing scales it but the zoom below, which is the whole
+    // meaning of the fit.
+    'center' => BoxFit.none,
+    _ => BoxFit.cover,
+  };
 
   /// ─── THE GUARD: `fill` ONLY MEANS ANYTHING IN A BOX SHAPED LIKE THE PHONE ─
   ///
@@ -119,10 +119,7 @@ class WallpaperPaint extends StatelessWidget {
   }
 
   Widget _paint(BoxFit fit) {
-    final align = Alignment(
-      framing.focalX * 2 - 1,
-      framing.focalY * 2 - 1,
-    );
+    final align = Alignment(framing.focalX * 2 - 1, framing.focalY * 2 - 1);
 
     return ColoredBox(
       color: palette.bgTop,

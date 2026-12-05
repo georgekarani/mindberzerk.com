@@ -70,8 +70,9 @@ class SshKeyStore extends AsyncNotifier<List<String>> {
   }
 }
 
-final sshKeysProvider =
-    AsyncNotifierProvider<SshKeyStore, List<String>>(SshKeyStore.new);
+final sshKeysProvider = AsyncNotifierProvider<SshKeyStore, List<String>>(
+  SshKeyStore.new,
+);
 
 Future<String?> activeKeyAlias() async {
   final prefs = await SharedPreferences.getInstance();

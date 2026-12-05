@@ -34,6 +34,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:g_launcher/i18n/i18n.dart';
 
 import '../../../data/prefs/home_layout.dart';
+import '../../../data/prefs/chrome_icons.dart';
+import '../../icons/chrome_icon.dart';
 import '../../../data/repositories/app_repository.dart';
 import '../../../data/repositories/shell_apps.dart';
 import '../../../data/usage/usage_repository.dart';
@@ -106,8 +108,9 @@ const _deviceRadius = 44.0;
 /// A [Notifier] rather than a `StateProvider` so the two verbs are named. Six
 /// places will eventually want to close this and `state = false` at each of
 /// them is how `openApps` ended up existing.
-final workspaceOverviewProvider =
-    NotifierProvider<WorkspaceOverviewOpen, bool>(WorkspaceOverviewOpen.new);
+final workspaceOverviewProvider = NotifierProvider<WorkspaceOverviewOpen, bool>(
+  WorkspaceOverviewOpen.new,
+);
 
 class WorkspaceOverviewOpen extends Notifier<bool> {
   @override
@@ -521,8 +524,9 @@ class _GnomeOverviewState extends ConsumerState<_GnomeOverview> {
                     )
                   : PageView.builder(
                       controller: widget.pages,
-                      scrollDirection:
-                          widget.horizontal ? Axis.horizontal : Axis.vertical,
+                      scrollDirection: widget.horizontal
+                          ? Axis.horizontal
+                          : Axis.vertical,
                       itemCount: widget.count < WorkspaceCount.max
                           ? widget.count + 1
                           : widget.count,
@@ -559,7 +563,8 @@ class _GnomeOverviewState extends ConsumerState<_GnomeOverview> {
             Positioned(
               left: 0,
               right: 0,
-              bottom: screen.height * _gnomeDashBottom +
+              bottom:
+                  screen.height * _gnomeDashBottom +
                   MediaQuery.viewPaddingOf(context).bottom,
               child: Center(
                 child: _GnomeDash(
@@ -750,18 +755,18 @@ class _GnomeDash extends ConsumerWidget {
     ];
 
     Widget slot(Widget child, VoidCallback onTap, String label) => Semantics(
-          button: true,
-          label: label,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: onTap,
-            child: SizedBox(
-              width: _icon + 8,
-              height: _icon + 8,
-              child: Center(child: child),
-            ),
-          ),
-        );
+      button: true,
+      label: label,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: SizedBox(
+          width: _icon + 8,
+          height: _icon + 8,
+          child: Center(child: child),
+        ),
+      ),
+    );
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -775,7 +780,12 @@ class _GnomeDash extends ConsumerWidget {
           for (final a in shown)
             slot(AppIcon(entry: a, size: _icon), () => onLaunch(a), a.label),
           slot(
-            Icon(Icons.apps, size: 30, color: palette.onDark),
+            ChromeIcon(
+              slot: ChromeIcons.appGrid,
+              size: 30,
+              color: palette.onDark,
+              fallback: Icon(Icons.apps, size: 30, color: palette.onDark),
+            ),
             onGrid,
             context.t('drawer.allApps'),
           ),
@@ -873,7 +883,9 @@ class _Card extends StatelessWidget {
               // would be, so the miniature keeps the whole screen uncropped.
               child: Stack(
                 children: [
-                  Positioned.fill(child: _Miniature(theme: theme, page: page)),
+                  Positioned.fill(
+                    child: _Miniature(theme: theme, page: page),
+                  ),
                   if (head != null)
                     Positioned(top: 0, left: 0, right: 0, child: head!),
                 ],
@@ -1155,11 +1167,11 @@ class _CardHeadState extends ConsumerState<_CardHead> {
     final trashTint = !canRemove
         ? palette.onDark.withValues(alpha: 0.28)
         : _armed
-            // theme-exempt: the palette carries no danger colour, and the
-            // accent is the home pill's orange, so an armed delete would read
-            // as a selection.
-            ? const Color(0xFFE06C75)
-            : palette.onDark.withValues(alpha: 0.85);
+        // theme-exempt: the palette carries no danger colour, and the
+        // accent is the home pill's orange, so an armed delete would read
+        // as a selection.
+        ? const Color(0xFFE06C75)
+        : palette.onDark.withValues(alpha: 0.85);
 
     return Container(
       height: 44,

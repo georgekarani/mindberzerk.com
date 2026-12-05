@@ -18,10 +18,10 @@ import 'term_parse.dart';
 
 class TermRegistry {
   TermRegistry(List<TermCommand> commands)
-      : _byName = <String, TermCommand>{
-          for (final TermCommand c in commands) c.name: c,
-        },
-        _ordered = List<TermCommand>.unmodifiable(commands);
+    : _byName = <String, TermCommand>{
+        for (final TermCommand c in commands) c.name: c,
+      },
+      _ordered = List<TermCommand>.unmodifiable(commands);
 
   static final TermRegistry instance = TermRegistry(_builtins);
 
@@ -130,10 +130,7 @@ class TermRegistry {
 
 /// Runs one typed line.
 class TermEngine {
-  const TermEngine({
-    this.registry,
-    this.parser = const TermParser(),
-  });
+  const TermEngine({this.registry, this.parser = const TermParser()});
 
   final TermRegistry? registry;
   final TermParser parser;
@@ -201,9 +198,11 @@ class TermEngine {
     if (dropped > 0) {
       // The count is real, so this states a fact rather than standing in for
       // one. Same rule as everywhere else here.
-      out.add(TermTextChunk(<TermLine>[
-        TermLine.of('$dropped more lines not shown', TermInk.dim),
-      ]));
+      out.add(
+        TermTextChunk(<TermLine>[
+          TermLine.of('$dropped more lines not shown', TermInk.dim),
+        ]),
+      );
     }
     return out;
   }

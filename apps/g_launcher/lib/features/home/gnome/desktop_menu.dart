@@ -498,12 +498,12 @@ class DesktopAction extends StatelessWidget {
   /// The same action, told whether to draw its word. A copy rather than a
   /// mutable field so an action list can be built once and worn two ways.
   DesktopAction withLabels(bool show) => DesktopAction(
-        icon: icon,
-        label: label,
-        onTap: onTap,
-        dot: dot,
-        showLabel: show,
-      );
+    icon: icon,
+    label: label,
+    onTap: onTap,
+    dot: dot,
+    showLabel: show,
+  );
 
   @override
   Widget build(BuildContext context) {

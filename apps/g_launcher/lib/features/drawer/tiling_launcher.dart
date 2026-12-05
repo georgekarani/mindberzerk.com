@@ -226,8 +226,9 @@ class _TilingLauncherState extends ConsumerState<TilingLauncher> {
                   // NOT scaled: it is the dimming of the desktop behind, not a
                   // surface of ours, and fading it with this setting would make
                   // a translucent launcher unreadable over a bright wallpaper.
-                  color:
-                      palette.bar.withValues(alpha: 0.98 * theme.drawerOpacity),
+                  color: palette.bar.withValues(
+                    alpha: 0.98 * theme.drawerOpacity,
+                  ),
                   // Tiling WMs draw a hard accent border round the focused
                   // window. That border is the whole aesthetic; do not round it
                   // away.
@@ -432,13 +433,14 @@ class _DmenuBar extends StatelessWidget {
           ),
           const SizedBox(width: 6),
           Expanded(
-              child: _DmenuItems(
-            theme: theme,
-            mono: mono,
-            query: query,
-            results: results,
-            items: items,
-          )),
+            child: _DmenuItems(
+              theme: theme,
+              mono: mono,
+              query: query,
+              results: results,
+              items: items,
+            ),
+          ),
         ],
       ),
     );
@@ -533,18 +535,18 @@ class _DmenuItemsState extends ConsumerState<_DmenuItems> {
 
   /// One edge glyph, or nothing.
   Widget _marker(String glyph, bool show) => SizedBox(
-        width: 11,
-        child: show
-            ? Text(
-                glyph,
-                style: TextStyle(
-                  fontFamily: widget.mono,
-                  fontSize: 13,
-                  color: widget.theme.palette.accent.withValues(alpha: 0.75),
-                ),
-              )
-            : null,
-      );
+    width: 11,
+    child: show
+        ? Text(
+            glyph,
+            style: TextStyle(
+              fontFamily: widget.mono,
+              fontSize: 13,
+              color: widget.theme.palette.accent.withValues(alpha: 0.75),
+            ),
+          )
+        : null,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -574,76 +576,79 @@ class _DmenuItemsState extends ConsumerState<_DmenuItems> {
       // there is no scrolling past anything, only sideways along it.
       final shown = results.take(20).toList();
 
-      return _framed(ListView.builder(
+      return _framed(
+        ListView.builder(
+          controller: _controller,
+          scrollDirection: Axis.horizontal,
+          itemCount: shown.length,
+          itemBuilder: (context, i) {
+            final entry = shown[i].item;
+            return _DmenuItem(
+              theme: theme,
+              mono: mono,
+              // NOT highlighted per character. The card highlights matched
+              // letters in the accent, which is rofi showing its work; dmenu
+              // marks the SELECTION and nothing else, and running both idioms
+              // at once would put two kinds of accent text on one line.
+              label: entry.label,
+              selected: i == 0,
+              onTap: () {
+                launchDrawerApp(ref, entry);
+                ref.read(paletteQueryProvider.notifier).state = '';
+              },
+              onLongPress: (rowContext) => showDrawerAppMenu(
+                rowContext,
+                ref,
+                theme,
+                entry,
+                anchor: AnchoredMenu.anchorOf(rowContext),
+              ),
+            );
+          },
+        ),
+      );
+    }
+
+    return _framed(
+      ListView.builder(
         controller: _controller,
         scrollDirection: Axis.horizontal,
-        itemCount: shown.length,
+        itemCount: items.length,
         itemBuilder: (context, i) {
-          final entry = shown[i].item;
+          final item = items[i];
           return _DmenuItem(
             theme: theme,
             mono: mono,
-            // NOT highlighted per character. The card highlights matched
-            // letters in the accent, which is rofi showing its work; dmenu
-            // marks the SELECTION and nothing else, and running both idioms
-            // at once would put two kinds of accent text on one line.
-            label: entry.label,
-            selected: i == 0,
-            onTap: () {
-              launchDrawerApp(ref, entry);
-              ref.read(paletteQueryProvider.notifier).state = '';
+            label: item.label,
+            // NOTHING is selected with an empty query. Enter runs the top match
+            // and there is no match yet, so inverting the first item would
+            // promise a binding that `launchTopMatch` will refuse.
+            selected: false,
+            onTap: () => activateDrawerItem(context, ref, theme, item),
+            onLongPress: switch (item) {
+              AppDrawerItem(:final entry) => (rowContext) => showDrawerAppMenu(
+                rowContext,
+                ref,
+                theme,
+                entry,
+                anchor: AnchoredMenu.anchorOf(rowContext),
+              ),
+              final FolderDrawerItem f => (rowContext) => drawerFolderSettings(
+                rowContext,
+                ref,
+                theme,
+                f,
+                anchor: AnchoredMenu.anchorOf(rowContext),
+              ),
+              LauncherSettingsItem() ||
+              DeviceSettingsItem() ||
+              TerminalDrawerItem() ||
+              HiddenFolderItem() => null,
             },
-            onLongPress: (rowContext) => showDrawerAppMenu(
-              rowContext,
-              ref,
-              theme,
-              entry,
-              anchor: AnchoredMenu.anchorOf(rowContext),
-            ),
           );
         },
-      ));
-    }
-
-    return _framed(ListView.builder(
-      controller: _controller,
-      scrollDirection: Axis.horizontal,
-      itemCount: items.length,
-      itemBuilder: (context, i) {
-        final item = items[i];
-        return _DmenuItem(
-          theme: theme,
-          mono: mono,
-          label: item.label,
-          // NOTHING is selected with an empty query. Enter runs the top match
-          // and there is no match yet, so inverting the first item would
-          // promise a binding that `launchTopMatch` will refuse.
-          selected: false,
-          onTap: () => activateDrawerItem(context, ref, theme, item),
-          onLongPress: switch (item) {
-            AppDrawerItem(:final entry) => (rowContext) => showDrawerAppMenu(
-                  rowContext,
-                  ref,
-                  theme,
-                  entry,
-                  anchor: AnchoredMenu.anchorOf(rowContext),
-                ),
-            final FolderDrawerItem f => (rowContext) => drawerFolderSettings(
-                  rowContext,
-                  ref,
-                  theme,
-                  f,
-                  anchor: AnchoredMenu.anchorOf(rowContext),
-                ),
-            LauncherSettingsItem() ||
-            DeviceSettingsItem() ||
-            TerminalDrawerItem() ||
-            HiddenFolderItem() =>
-              null,
-          },
-        );
-      },
-    ));
+      ),
+    );
   }
 
   /// The strip with its edge markers, if there is anything past either edge.
@@ -652,12 +657,12 @@ class _DmenuItemsState extends ConsumerState<_DmenuItems> {
   /// width instead of floating over the last match, so a marker never covers
   /// the label it is telling you about.
   Widget _framed(Widget list) => Row(
-        children: [
-          _marker('<', _before),
-          Expanded(child: list),
-          _marker('>', _more),
-        ],
-      );
+    children: [
+      _marker('<', _before),
+      Expanded(child: list),
+      _marker('>', _more),
+    ],
+  );
 }
 
 /// One inline match. Selected means INVERTED, which is dmenu's SchemeSel.
@@ -860,8 +865,12 @@ class _Results extends ConsumerWidget {
             ref.read(paletteQueryProvider.notifier).state = '';
           },
           onLongPress: (rowContext) => showDrawerAppMenu(
-              rowContext, ref, theme, entry,
-              anchor: AnchoredMenu.anchorOf(rowContext)),
+            rowContext,
+            ref,
+            theme,
+            entry,
+            anchor: AnchoredMenu.anchorOf(rowContext),
+          ),
         );
       },
     );
@@ -902,27 +911,29 @@ class _AllList extends ConsumerWidget {
             child: switch (item) {
               AppDrawerItem(:final entry) => AppIcon(entry: entry, size: size),
               FolderDrawerItem() => Icon(
-                  Icons.folder_outlined,
-                  size: size * 0.9,
-                  color: theme.palette.accent,
-                ),
-              LauncherSettingsItem() =>
-                LauncherBrandIcon(theme: theme, size: size),
+                Icons.folder_outlined,
+                size: size * 0.9,
+                color: theme.palette.accent,
+              ),
+              LauncherSettingsItem() => LauncherBrandIcon(
+                theme: theme,
+                size: size,
+              ),
               DeviceSettingsItem() => Icon(
-                  Icons.settings,
-                  size: size * 0.85,
-                  color: theme.palette.onDark,
-                ),
+                Icons.settings,
+                size: size * 0.85,
+                color: theme.palette.onDark,
+              ),
               TerminalDrawerItem() => Icon(
-                  Icons.terminal,
-                  size: size * 0.85,
-                  color: theme.palette.onDark,
-                ),
+                Icons.terminal,
+                size: size * 0.85,
+                color: theme.palette.onDark,
+              ),
               HiddenFolderItem() => Icon(
-                  Icons.lock_outline,
-                  size: size * 0.85,
-                  color: theme.palette.onDark,
-                ),
+                Icons.lock_outline,
+                size: size * 0.85,
+                color: theme.palette.onDark,
+              ),
             },
           ),
           label: Text(
@@ -938,16 +949,23 @@ class _AllList extends ConsumerWidget {
           onTap: () => activateDrawerItem(context, ref, theme, item),
           onLongPress: switch (item) {
             AppDrawerItem(:final entry) => (rowContext) => showDrawerAppMenu(
-                rowContext, ref, theme, entry,
-                anchor: AnchoredMenu.anchorOf(rowContext)),
+              rowContext,
+              ref,
+              theme,
+              entry,
+              anchor: AnchoredMenu.anchorOf(rowContext),
+            ),
             final FolderDrawerItem f => (rowContext) => drawerFolderSettings(
-                rowContext, ref, theme, f,
-                anchor: AnchoredMenu.anchorOf(rowContext)),
+              rowContext,
+              ref,
+              theme,
+              f,
+              anchor: AnchoredMenu.anchorOf(rowContext),
+            ),
             LauncherSettingsItem() ||
             DeviceSettingsItem() ||
             TerminalDrawerItem() ||
-            HiddenFolderItem() =>
-              null,
+            HiddenFolderItem() => null,
           },
         );
       },
@@ -1068,11 +1086,7 @@ class _Highlighted extends StatelessWidget {
 
 /// waybar-style footer: a count and the key hints, in the bar's own idiom.
 class _Hint extends StatelessWidget {
-  const _Hint({
-    required this.theme,
-    required this.mono,
-    required this.count,
-  });
+  const _Hint({required this.theme, required this.mono, required this.count});
 
   final EffectiveTheme theme;
   final String mono;

@@ -69,8 +69,9 @@ class DrawerPage extends Notifier<int> {
 /// ring that clears on the next deliberate touch always outlasts the question,
 /// and costs nothing to dismiss because dismissing it is whatever the user was
 /// going to do next anyway.
-final locateTargetProvider =
-    NotifierProvider<LocateTarget, String?>(LocateTarget.new);
+final locateTargetProvider = NotifierProvider<LocateTarget, String?>(
+  LocateTarget.new,
+);
 
 class LocateTarget extends Notifier<String?> {
   @override

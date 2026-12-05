@@ -38,8 +38,9 @@ class TilingShell extends ConsumerStatefulWidget {
 }
 
 class _TilingShellState extends ConsumerState<TilingShell> {
-  late final PageController _pages =
-      PageController(initialPage: ref.read(activeWorkspaceProvider));
+  late final PageController _pages = PageController(
+    initialPage: ref.read(activeWorkspaceProvider),
+  );
 
   @override
   void dispose() {
@@ -189,121 +190,121 @@ class _Waybar extends ConsumerWidget {
     // ONE builder for both paths, so the fallback cannot drift from the
     // authored bar the way two literal lists would.
     Widget? build(PanelModule m) => switch (m) {
-          // The launcher keybind, made tappable: rofi/wofi, drawer-shaped.
-          PanelModule.activities => GestureDetector(
-              onTap: () => openApps(ref),
-              behavior: HitTestBehavior.opaque,
-              // A thumb's target, not a mouse's: the glyph at 20dp inside the
-              // bar's full height and 44dp of width.
-              child: SizedBox(
-                width: 44,
-                child: Center(
-                  child: Icon(Icons.terminal, size: 20, color: accent),
+      // The launcher keybind, made tappable: rofi/wofi, drawer-shaped.
+      PanelModule.activities => GestureDetector(
+        onTap: () => openApps(ref),
+        behavior: HitTestBehavior.opaque,
+        // A thumb's target, not a mouse's: the glyph at 20dp inside the
+        // bar's full height and 44dp of width.
+        child: SizedBox(
+          width: 44,
+          child: Center(child: Icon(Icons.terminal, size: 20, color: accent)),
+        ),
+      ),
+      PanelModule.pager => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < count; i++)
+            _Workspace(
+              index: i,
+              active: active,
+              square: theme.barEdge,
+              accent: accent,
+              onDark: onDark,
+              mono: mono,
+              onTap: () => ref.read(activeWorkspaceProvider.notifier).goTo(i),
+            ),
+        ],
+      ),
+      PanelModule.spacer => const Spacer(),
+      // Each nullable stat hides its own module rather than printing a
+      // placeholder, the same rule as the conky. A hidden module returns
+      // null and is dropped, so an authored bar does not carry a gap where
+      // a reading was unavailable.
+      // ─── EACH MODULE NOW SHOWS WHAT ITS NAME SAYS ─────────────────
+      //
+      // `network` printed CPU and `storage` printed a BATTERY percentage
+      // here, and nowhere else. Four shells meant one thing by those two
+      // words and this shell meant another, with no error and nothing on
+      // screen to say so.
+      //
+      // The cost was not cosmetic. EndeavourOS authored `storage` on its
+      // bar, so it drew a battery number beside Android's own battery
+      // icon, and neither the CDN audit nor the Settings switches could
+      // see it: both look for a module called `battery`. A vocabulary that
+      // means something different on one shell is a trap for the next
+      // person who authors a waybar, and the audit that cannot read it is
+      // the proof.
+      //
+      // CPU KEEPS A HOME. `cpu` is genuinely the readout a waybar leads
+      // with, and there is no module for it, so it rides on `activities`
+      // below rather than being deleted. A module for it is a Pigeon-free
+      // spec change and belongs in its own pass.
+      // `↓ 4.2M ↑ 0.8M`, the same two figures and the same formatter the
+      // conky and the GNOME readouts use, so one reading cannot be
+      // rendered two ways on two shells.
+      PanelModule.network =>
+        stats?.hasNet == true
+            ? _Module(
+                'net',
+                '↓${SystemStats.rate(stats!.netDownBytesPerSec)} '
+                    '↑${SystemStats.rate(stats.netUpBytesPerSec)}',
+                onDark,
+                mono,
+              )
+            : null,
+      PanelModule.memory =>
+        (stats != null && stats.hasMemory)
+            ? _Module('mem', stats.memLabel, onDark, mono)
+            : null,
+      PanelModule.storage =>
+        stats?.hasStorage == true
+            ? _Module(
+                'disk',
+                SystemStats.bytes(
+                  stats!.storageTotalBytes! - stats.storageUsedBytes!,
                 ),
-              ),
-            ),
-          PanelModule.pager => Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (var i = 0; i < count; i++)
-                  _Workspace(
-                    index: i,
-                    active: active,
-                    square: theme.barEdge,
-                    accent: accent,
-                    onDark: onDark,
-                    mono: mono,
-                    onTap: () =>
-                        ref.read(activeWorkspaceProvider.notifier).goTo(i),
-                  ),
-              ],
-            ),
-          PanelModule.spacer => const Spacer(),
-          // Each nullable stat hides its own module rather than printing a
-          // placeholder, the same rule as the conky. A hidden module returns
-          // null and is dropped, so an authored bar does not carry a gap where
-          // a reading was unavailable.
-          // ─── EACH MODULE NOW SHOWS WHAT ITS NAME SAYS ─────────────────
-          //
-          // `network` printed CPU and `storage` printed a BATTERY percentage
-          // here, and nowhere else. Four shells meant one thing by those two
-          // words and this shell meant another, with no error and nothing on
-          // screen to say so.
-          //
-          // The cost was not cosmetic. EndeavourOS authored `storage` on its
-          // bar, so it drew a battery number beside Android's own battery
-          // icon, and neither the CDN audit nor the Settings switches could
-          // see it: both look for a module called `battery`. A vocabulary that
-          // means something different on one shell is a trap for the next
-          // person who authors a waybar, and the audit that cannot read it is
-          // the proof.
-          //
-          // CPU KEEPS A HOME. `cpu` is genuinely the readout a waybar leads
-          // with, and there is no module for it, so it rides on `activities`
-          // below rather than being deleted. A module for it is a Pigeon-free
-          // spec change and belongs in its own pass.
-          // `↓ 4.2M ↑ 0.8M`, the same two figures and the same formatter the
-          // conky and the GNOME readouts use, so one reading cannot be
-          // rendered two ways on two shells.
-          PanelModule.network => stats?.hasNet == true
-              ? _Module(
-                  'net',
-                  '↓${SystemStats.rate(stats!.netDownBytesPerSec)} '
-                      '↑${SystemStats.rate(stats.netUpBytesPerSec)}',
-                  onDark,
-                  mono,
-                )
-              : null,
-          PanelModule.memory => (stats != null && stats.hasMemory)
-              ? _Module('mem', stats.memLabel, onDark, mono)
-              : null,
-          PanelModule.storage => stats?.hasStorage == true
-              ? _Module(
-                  'disk',
-                  SystemStats.bytes(
-                    stats!.storageTotalBytes! - stats.storageUsedBytes!,
-                  ),
-                  onDark,
-                  mono,
-                )
-              : null,
-          PanelModule.battery => stats?.batteryPercent == null
-              ? null
-              : _Module('bat', '${stats!.batteryPercent}%', onDark, mono),
-          PanelModule.clock => _Module(null, formatTime(now), onDark, mono),
-          // The one door into quick settings on a desktop with no tray. A
-          // waybar's right end is where its own tray and notifications sit.
-          PanelModule.tray => PanelTrayButton(
-              palette: theme.palette,
-              stacked: false,
-              compact: true,
-            ),
-          // The focused window's title is the middle of every waybar; on a
-          // phone it names where you are.
-          // Flexible, so a long name shortens instead of pushing the bar's
-          // right end off the screen.
-          PanelModule.title => Flexible(
-              child: PanelTitleModule(theme: theme, vertical: false),
-            ),
-          // A waybar has no application menu, no window-button strip and no
-          // system tray, and inventing one would put a Plasma affordance on a
-          // desktop that has never had it. Authored, they are dropped rather
-          // than fatal, the same contract PanelModule.parse keeps.
-          PanelModule.kickoff ||
-          PanelModule.tasks ||
-          // `battery` draws now, as text in the readout run, which is what a
-          // waybar does with it. `wifi` and `volume` stay dropped: those are
-          // tappable Plasma chips, and an app button on a tiling bar is one
-          // too, because this desktop launches from a keybind.
-          PanelModule.wifi ||
-          PanelModule.volume ||
-          PanelModule.workspacesButton ||
-          PanelModule.appsButton ||
-          // A tiling WM is always tiled; a toggle here would offer to stop.
-          PanelModule.tiling ||
-          PanelModule.app =>
-            null,
-        };
+                onDark,
+                mono,
+              )
+            : null,
+      PanelModule.battery =>
+        stats?.batteryPercent == null
+            ? null
+            : _Module('bat', '${stats!.batteryPercent}%', onDark, mono),
+      PanelModule.clock => _Module(null, formatTime(now), onDark, mono),
+      // The one door into quick settings on a desktop with no tray. A
+      // waybar's right end is where its own tray and notifications sit.
+      PanelModule.tray => PanelTrayButton(
+        palette: theme.palette,
+        stacked: false,
+        compact: true,
+      ),
+      // The focused window's title is the middle of every waybar; on a
+      // phone it names where you are.
+      // Flexible, so a long name shortens instead of pushing the bar's
+      // right end off the screen.
+      PanelModule.title => Flexible(
+        child: PanelTitleModule(theme: theme, vertical: false),
+      ),
+      // A waybar has no application menu, no window-button strip and no
+      // system tray, and inventing one would put a Plasma affordance on a
+      // desktop that has never had it. Authored, they are dropped rather
+      // than fatal, the same contract PanelModule.parse keeps.
+      PanelModule.kickoff ||
+      PanelModule.tasks ||
+      // `battery` draws now, as text in the readout run, which is what a
+      // waybar does with it. `wifi` and `volume` stay dropped: those are
+      // tappable Plasma chips, and an app button on a tiling bar is one
+      // too, because this desktop launches from a keybind.
+      PanelModule.wifi ||
+      PanelModule.volume ||
+      PanelModule.workspacesButton ||
+      PanelModule.appsButton ||
+      // A tiling WM is always tiled; a toggle here would offer to stop.
+      PanelModule.tiling ||
+      PanelModule.app => null,
+    };
 
     // `whereType<Widget>()`, not a null-aware element: a module that has no
     // reading to show returns null and is dropped, and this is the spelling the
@@ -405,7 +406,10 @@ class _Waybar extends ConsumerWidget {
           padding: EdgeInsets.only(
             bottom: atBottom ? MediaQuery.viewPaddingOf(context).bottom : 0,
           ),
-          child: SizedBox(height: height, child: Row(children: children)),
+          child: SizedBox(
+            height: height,
+            child: Row(children: children),
+          ),
         ),
       );
     }
@@ -479,9 +483,7 @@ class _Workspace extends StatelessWidget {
           color: on ? accent.withValues(alpha: 0.95) : Colors.transparent,
           borderRadius: BorderRadius.circular(square ? 0 : 8),
           border: square
-              ? Border.all(
-                  color: on ? accent : onDark.withValues(alpha: 0.25),
-                )
+              ? Border.all(color: on ? accent : onDark.withValues(alpha: 0.25))
               : null,
         ),
         child: Text(

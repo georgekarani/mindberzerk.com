@@ -73,17 +73,17 @@ double folderCornerRadius(EffectiveTheme theme, double size) {
     // null (or anything unrecognised, e.g. a pref written by a newer build):
     // follow the theme's own icon treatment.
     _ => switch (theme.icons.treatment) {
-        IconTreatment.circle => 0.5,
-        IconTreatment.square => 0.0,
-        IconTreatment.squircle => 0.30,
-        // A teardrop has no single radius; a circle is the closest honest
-        // approximation and beats a square sitting among teardrops.
-        IconTreatment.teardrop => 0.5,
-        // `original` keeps each app's own artwork, so there is no shape to
-        // match — fall back to the neutral default.
-        IconTreatment.original => 0.22,
-        IconTreatment.roundedSquare => theme.icons.cornerRadius,
-      },
+      IconTreatment.circle => 0.5,
+      IconTreatment.square => 0.0,
+      IconTreatment.squircle => 0.30,
+      // A teardrop has no single radius; a circle is the closest honest
+      // approximation and beats a square sitting among teardrops.
+      IconTreatment.teardrop => 0.5,
+      // `original` keeps each app's own artwork, so there is no shape to
+      // match — fall back to the neutral default.
+      IconTreatment.original => 0.22,
+      IconTreatment.roundedSquare => theme.icons.cornerRadius,
+    },
   };
   return size * fraction;
 }
@@ -140,9 +140,9 @@ void activateDrawerItem(
 /// Push G Launcher's own settings. SettingsScreen re-reads the live theme, so
 /// the push-time snapshot is only its fallback.
 void openLauncherSettings(BuildContext context, EffectiveTheme theme) {
-  Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (_) => SettingsScreen(theme: theme)),
-  );
+  Navigator.of(
+    context,
+  ).push(MaterialPageRoute<void>(builder: (_) => SettingsScreen(theme: theme)));
 }
 
 /// The app long-press menu: pin/unpin, app info, uninstall.
@@ -175,6 +175,7 @@ Future<void> showDrawerAppMenu(
   WidgetRef ref,
   EffectiveTheme theme,
   AppEntry entry, {
+
   /// Where the menu opens. Null centres it, which is what a caller that cannot
   /// measure itself gets; see [AnchoredMenu.show].
   Rect? anchor,
@@ -365,13 +366,15 @@ Future<void> showDrawerAppMenu(
               if (host.mounted) host.showMessage(host.t('drawer.homeIsFull'));
               return;
             }
-            prefs.edit((p) => HomeLayout.addToHome(
-                  p,
-                  entry.componentKey,
-                  page: 0,
-                  capacity: theme.rows * theme.cols,
-                  cols: theme.cols,
-                ));
+            prefs.edit(
+              (p) => HomeLayout.addToHome(
+                p,
+                entry.componentKey,
+                page: 0,
+                capacity: theme.rows * theme.cols,
+                cols: theme.cols,
+              ),
+            );
           },
         ),
 
@@ -405,11 +408,13 @@ Future<void> showDrawerAppMenu(
               if (host.mounted) host.showMessage(host.t('drawer.dockIsFull'));
               return;
             }
-            prefs.edit((p) => HomeLayout.pinToDock(
-                  p,
-                  entry.componentKey,
-                  capacity: DockMetrics.maxCapacity,
-                ));
+            prefs.edit(
+              (p) => HomeLayout.pinToDock(
+                p,
+                entry.componentKey,
+                capacity: DockMetrics.maxCapacity,
+              ),
+            );
           },
         ),
 
@@ -491,7 +496,7 @@ Future<void> showDrawerAppMenu(
             title: sheet.t('drawer.moveTo'),
             subtitle:
                 DrawerLayout.folderOf(theme.prefs, entry.componentKey)?.name ??
-                    CategorySet.forTheme(theme).fallback,
+                CategorySet.forTheme(theme).fallback,
             trailing: const Icon(Icons.chevron_right, size: 20),
             onTap: () {
               Navigator.pop(sheet);
@@ -597,12 +602,12 @@ void locateApp(
 /// older Dart bundle produces. Reporting that as the generic failure is correct;
 /// reporting it as success would be the exact bug this whole change is fixing.
 String uninstallRefusalKey(String status) => switch (status) {
-      UninstallStatus.systemApp => 'drawer.uninstallSystemApp',
-      UninstallStatus.workProfile => 'drawer.uninstallWorkProfile',
-      UninstallStatus.unknownApp => 'drawer.uninstallUnknownApp',
-      UninstallStatus.noInstaller => 'drawer.uninstallNoInstaller',
-      _ => 'drawer.uninstallFailed',
-    };
+  UninstallStatus.systemApp => 'drawer.uninstallSystemApp',
+  UninstallStatus.workProfile => 'drawer.uninstallWorkProfile',
+  UninstallStatus.unknownApp => 'drawer.uninstallUnknownApp',
+  UninstallStatus.noInstaller => 'drawer.uninstallNoInstaller',
+  _ => 'drawer.uninstallFailed',
+};
 
 /// Open a folder.
 ///
@@ -700,9 +705,9 @@ Future<void> drawerFolderSettings(
         subtitle: context.t('drawer.theAppsReturnTo'),
         onTap: () {
           Navigator.pop(sheet);
-          ref.read(prefsProvider(theme.spec.id).notifier).edit(
-                (p) => DrawerLayout.dissolve(p, item.folder.id),
-              );
+          ref
+              .read(prefsProvider(theme.spec.id).notifier)
+              .edit((p) => DrawerLayout.dissolve(p, item.folder.id));
         },
       ),
     ],
@@ -891,9 +896,7 @@ Future<void> showMoveToSheet(
   // `DrawerLayout.fileInto` matches an existing folder BY NAME before creating
   // one, so a user folder name has always been a valid destination. Only the
   // list was missing, which is why this fix is a list and not a code path.
-  final folders = [
-    for (final f in theme.prefs.drawerFolders) f.name,
-  ];
+  final folders = [for (final f in theme.prefs.drawerFolders) f.name];
 
   // ─── THE FALLBACK FIRST, THEN FOLDERS, THEN SHELVES ───────────────────────
   //
@@ -942,7 +945,7 @@ Future<void> showMoveToSheet(
       final c = ChromeScope.of(sheet).colors;
       final current =
           DrawerLayout.folderOf(theme.prefs, entry.componentKey)?.name ??
-              cats.fallback;
+          cats.fallback;
 
       return Column(
         mainAxisSize: MainAxisSize.min,
@@ -1047,8 +1050,9 @@ void moveAppToShelf(
 
   ref.read(prefsProvider(theme.spec.id).notifier).edit((p) {
     final from = DrawerLayout.folderOf(p, key);
-    final unfiled =
-        from == null ? p : DrawerLayout.removeFromFolder(p, from.id, key);
+    final unfiled = from == null
+        ? p
+        : DrawerLayout.removeFromFolder(p, from.id, key);
     // Moving TO the fallback is the removal and nothing else: it is not a
     // folder, so there is nothing to file into.
     if (slot == cats.fallback) return unfiled;

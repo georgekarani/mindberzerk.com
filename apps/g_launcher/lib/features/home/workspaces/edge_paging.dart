@@ -35,8 +35,9 @@ import '../../drawer/drawer_drag.dart';
 /// Set by the sources (grid apps, grid folders, dock slots), read by
 /// [EdgePageSensor]. A provider for `dockDragActiveProvider`'s reason: the writer
 /// is a tile, the reader is the pager several widgets above it.
-final homeDragActiveProvider =
-    NotifierProvider<HomeDragActive, bool>(HomeDragActive.new);
+final homeDragActiveProvider = NotifierProvider<HomeDragActive, bool>(
+  HomeDragActive.new,
+);
 
 class HomeDragActive extends Notifier<bool> {
   @override
@@ -102,13 +103,13 @@ class _EdgePageSensorState extends ConsumerState<EdgePageSensor> {
   }
 
   Widget _sensor(int side) => DragTarget<DrawerDrag>(
-        onWillAcceptWithDetails: (_) {
-          _enter(side);
-          return false;
-        },
-        onLeave: (_) => _leave(side),
-        builder: (_, __, ___) => const SizedBox.expand(),
-      );
+    onWillAcceptWithDetails: (_) {
+      _enter(side);
+      return false;
+    },
+    onLeave: (_) => _leave(side),
+    builder: (_, __, ___) => const SizedBox.expand(),
+  );
 
   @override
   Widget build(BuildContext context) {

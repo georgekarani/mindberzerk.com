@@ -43,6 +43,13 @@ class IconPackActions {
     return chosen ?? distroPack;
   }
 
+  /// Every app wearing its own icon: no line pack, no Linux theme, no pack
+  /// from Play. The one state none of the store's cards can reach.
+  bool get isOriginal =>
+      theme.prefs.iconBrandPackId == kNoIconPack &&
+      theme.prefs.iconPackId == kNoIconPack &&
+      theme.prefs.systemIconPack == null;
+
   bool isApplied(PackInfo p) => p.packType == 'brand'
       ? appliedLine == p.packId
       : theme.prefs.iconPackId == p.packId;
@@ -69,18 +76,33 @@ class IconPackActions {
   Future<void> apply(PackInfo p) {
     final prefs = ref.read(prefsProvider(theme.spec.id).notifier);
     if (p.packType == 'brand') {
+      // Leaving Original also lets the distro's own Linux theme back in, which
+      // Original switched off with the sentinel.
+      final fromOriginal = theme.prefs.iconPackId == kNoIconPack;
       if (p.packId == distroPack) {
-        return prefs.edit((prev) => prev.clearing(iconBrandPackId: true));
+        return prefs.edit(
+          (prev) =>
+              prev.clearing(iconBrandPackId: true, iconPackId: fromOriginal),
+        );
       }
-      return prefs.edit((prev) => prev.copyWith(iconBrandPackId: p.packId));
+      return prefs.edit(
+        (prev) => prev
+            .copyWith(iconBrandPackId: p.packId)
+            .clearing(iconPackId: fromOriginal),
+      );
     }
     return prefs.edit((prev) => prev.copyWith(iconPackId: p.packId));
   }
 
-  /// Draw every app with its own icon, no line pack.
+  /// Draw every app with its own icon: no line pack, no Linux theme and no
+  /// pack from Play. Shape and size stay, because they belong to the distro.
   Future<void> useOriginalIcons() => ref
       .read(prefsProvider(theme.spec.id).notifier)
-      .edit((prev) => prev.copyWith(iconBrandPackId: kNoIconPack));
+      .edit(
+        (prev) => prev
+            .copyWith(iconBrandPackId: kNoIconPack, iconPackId: kNoIconPack)
+            .clearing(systemIconPack: true),
+      );
 
   /// Stop drawing a Linux theme over the line pack.
   Future<void> removeLinuxTheme() => ref
@@ -88,12 +110,13 @@ class IconPackActions {
       .edit((prev) => prev.clearing(iconPackId: true));
 
   /// Use an icon pack installed from Play, or none.
-  Future<void> chooseSystemPack(String? packageName) =>
-      ref.read(prefsProvider(theme.spec.id).notifier).edit(
-            (prev) => packageName == null
-                ? prev.clearing(systemIconPack: true)
-                : prev.copyWith(systemIconPack: packageName),
-          );
+  Future<void> chooseSystemPack(String? packageName) => ref
+      .read(prefsProvider(theme.spec.id).notifier)
+      .edit(
+        (prev) => packageName == null
+            ? prev.clearing(systemIconPack: true)
+            : prev.copyWith(systemIconPack: packageName),
+      );
 
   Future<void> download(PackInfo p, {required bool thenApply}) async {
     final result = await ref.read(packActionsProvider).install(p.packId);

@@ -159,8 +159,9 @@ class _Row extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ink =
-        theme.palette.onDark.withValues(alpha: onTap == null ? 0.5 : 0.9);
+    final ink = theme.palette.onDark.withValues(
+      alpha: onTap == null ? 0.5 : 0.9,
+    );
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,

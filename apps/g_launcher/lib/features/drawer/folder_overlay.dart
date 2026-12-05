@@ -87,8 +87,7 @@ Future<void> showFolderOverlay(
   WidgetRef ref,
   EffectiveTheme theme,
   FolderDrawerItem item,
-) =>
-    _showFolder(context, theme, item.folder.id, const DrawerFolderStore());
+) => _showFolder(context, theme, item.folder.id, const DrawerFolderStore());
 
 /// The same screen, over a HOME folder.
 ///
@@ -109,8 +108,7 @@ Future<void> showHomeFolderOverlay(
   WidgetRef ref,
   EffectiveTheme theme,
   String folderId,
-) =>
-    _showFolder(context, theme, folderId, const HomeFolderStore());
+) => _showFolder(context, theme, folderId, const HomeFolderStore());
 
 Future<void> _showFolder(
   BuildContext context,
@@ -128,11 +126,8 @@ Future<void> _showFolder(
       barrierDismissible: false,
       transitionDuration: const Duration(milliseconds: 220),
       reverseTransitionDuration: const Duration(milliseconds: 160),
-      pageBuilder: (_, __, ___) => _FolderOverlay(
-        theme: theme,
-        folderId: folderId,
-        store: store,
-      ),
+      pageBuilder: (_, __, ___) =>
+          _FolderOverlay(theme: theme, folderId: folderId, store: store),
       transitionsBuilder: (_, animation, __, child) {
         final curved = CurvedAnimation(
           parent: animation,
@@ -216,9 +211,9 @@ class _FolderOverlayState extends ConsumerState<_FolderOverlay> {
 
   void _startRename(String current) {
     setState(() {
-      _renaming = TextEditingController(text: current)
-        ..selection =
-            TextSelection(baseOffset: 0, extentOffset: current.length);
+      _renaming = TextEditingController(
+        text: current,
+      )..selection = TextSelection(baseOffset: 0, extentOffset: current.length);
     });
     // Focus AFTER the field exists, or the request lands on nothing.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -349,14 +344,14 @@ class _FolderOverlayState extends ConsumerState<_FolderOverlay> {
       builder: (ctx) {
         final c = ChromeScope.of(ctx).colors;
         Widget option(String label, String? value) => ThemedListRow(
-              title: label,
-              trailing: live.sort == value
-                  ? Icon(Icons.check, size: 20, color: c.accent)
-                  : null,
-              // Wrapped, because null (custom) is a real answer and a bare
-              // null pop means the sheet was dismissed.
-              onTap: () => Navigator.of(ctx).pop([value]),
-            );
+          title: label,
+          trailing: live.sort == value
+              ? Icon(Icons.check, size: 20, color: c.accent)
+              : null,
+          // Wrapped, because null (custom) is a real answer and a bare
+          // null pop means the sheet was dismissed.
+          onTap: () => Navigator.of(ctx).pop([value]),
+        );
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -379,10 +374,7 @@ class _FolderOverlayState extends ConsumerState<_FolderOverlay> {
     FolderSnapshot live,
   ) async {
     // [scoped], never `context`. See [_Actions.onIcon].
-    final picked = await showFolderGlyphPicker(
-      scoped,
-      current: live.glyph,
-    );
+    final picked = await showFolderGlyphPicker(scoped, current: live.glyph);
     // Null is CANCELLED, not cleared. Clearing comes back as the sentinel
     // below, because a nullable return cannot say both things and silently
     // wiping someone's icon when they dismissed a sheet is the worse failure.
@@ -1051,9 +1043,7 @@ void _commitMove(
 
   var name = toName;
   if (name == null) {
-    final taken = {
-      for (final f in DrawerLayout.orderedFolders(prefs)) f.name,
-    };
+    final taken = {for (final f in DrawerLayout.orderedFolders(prefs)) f.name};
     name = tr('drawer.newFolder');
     var n = 2;
     while (taken.contains(name)) {
@@ -1810,53 +1800,53 @@ Future<void> showFolderMemberMenu(
   final play = playStoreAction(context, entry, extras);
   final anchor = Rect.fromCenter(center: at, width: 1, height: 1);
 
-// Captured before pushing, exactly as ThemedSheet and ThemedDialog do: the
-// menu's route is not a descendant of this screen's scope.
+  // Captured before pushing, exactly as ThemedSheet and ThemedDialog do: the
+  // menu's route is not a descendant of this screen's scope.
   final chrome = ChromeScope.of(context);
   final notifier = ref.read(appListProvider.notifier);
   final prefs = ref.read(prefsProvider(theme.spec.id).notifier);
 
-// ─── POSITIONING MOVED TO AnchoredMenu ────────────────────────────────
-//
-// This file wrote the clamp-and-flip first and two other menus copied it with
-// different constants. It is one primitive now, so the disagreements (14
-// versus 16 radius, three different widths) are gone and the two menus that
-// were still bottom sheets could be converted without writing it a fifth
-// time.
-//
-// The height arithmetic is gone with it. `rowCount * rowH + pad` was a guess
-// about a panel that had not been built, and it was wrong for any row that
-// wrapped, any longer translation and any larger system font. AnchoredMenu
-// measures the child instead.
-//
-// Anchored at the FINGER here, deliberately, unlike the drawer's grid where
-// the tile's own rectangle is the better anchor. A folder's contents are laid
-// out tightly and the member you held is small, so the pointer is the more
-// precise statement of which one you meant.
-// ─── COMPUTED BEFORE THE CALL, BECAUSE THE STRIP NEEDS THEM TOO ─────────
-//
-// These lived inside the `rows` closure while every action was a row. Two of
-// the three are quick actions now, and `actions` is evaluated at the call site
-// rather than in a builder, so a value read in both places has to be read
-// before either.
-//
-// Read off the snapshot the menu opened with, same as before. A pin landing
-// from another surface while this menu is up can slip past the check; the
-// write below then refuses against the LIVE prefs and says so, and the window
-// is a tap wide.
+  // ─── POSITIONING MOVED TO AnchoredMenu ────────────────────────────────
+  //
+  // This file wrote the clamp-and-flip first and two other menus copied it with
+  // different constants. It is one primitive now, so the disagreements (14
+  // versus 16 radius, three different widths) are gone and the two menus that
+  // were still bottom sheets could be converted without writing it a fifth
+  // time.
+  //
+  // The height arithmetic is gone with it. `rowCount * rowH + pad` was a guess
+  // about a panel that had not been built, and it was wrong for any row that
+  // wrapped, any longer translation and any larger system font. AnchoredMenu
+  // measures the child instead.
+  //
+  // Anchored at the FINGER here, deliberately, unlike the drawer's grid where
+  // the tile's own rectangle is the better anchor. A folder's contents are laid
+  // out tightly and the member you held is small, so the pointer is the more
+  // precise statement of which one you meant.
+  // ─── COMPUTED BEFORE THE CALL, BECAUSE THE STRIP NEEDS THEM TOO ─────────
+  //
+  // These lived inside the `rows` closure while every action was a row. Two of
+  // the three are quick actions now, and `actions` is evaluated at the call site
+  // rather than in a builder, so a value read in both places has to be read
+  // before either.
+  //
+  // Read off the snapshot the menu opened with, same as before. A pin landing
+  // from another surface while this menu is up can slip past the check; the
+  // write below then refuses against the LIVE prefs and says so, and the window
+  // is a tap wide.
   final words = AppMenuWords.forTheme(theme);
 
-// This used to also exclude `entry.isSystem`, which reads as "system apps
-// cannot be uninstalled" but actually means "apps that shipped with the phone",
-// and on a Samsung device that includes every preinstalled app the user has
-// since updated through Play. Those ARE removable: the system offers to drop
-// the update. Native makes the finer distinction and returns a status.
+  // This used to also exclude `entry.isSystem`, which reads as "system apps
+  // cannot be uninstalled" but actually means "apps that shipped with the phone",
+  // and on a Samsung device that includes every preinstalled app the user has
+  // since updated through Play. Those ARE removable: the system offers to drop
+  // the update. Native makes the finer distinction and returns a status.
   final canUninstall = !entry.isWorkProfile;
 
-// Being in a folder does not bar an app from the dock: pinToDock takes any
-// componentKey and has no idea where the drawer files it. Pinned members get
-// Unpin; unpinned ones get Pin only while the dock has room, because offering a
-// pin that can only be refused is a button that exists to say no.
+  // Being in a folder does not bar an app from the dock: pinToDock takes any
+  // componentKey and has no idea where the drawer files it. Pinned members get
+  // Unpin; unpinned ones get Pin only while the dock has room, because offering a
+  // pin that can only be refused is a button that exists to say no.
   final isPinned = HomeLayout.isPinned(theme.prefs, entry.componentKey);
   final dockHasSpace = theme.prefs.favourites.length < DockMetrics.maxCapacity;
   final showPinRow = isPinned || dockHasSpace;
@@ -2019,11 +2009,7 @@ Future<void> showFolderMemberMenu(
 }
 
 class _Dots extends StatelessWidget {
-  const _Dots({
-    required this.count,
-    required this.page,
-    required this.color,
-  });
+  const _Dots({required this.count, required this.page, required this.color});
 
   final int count;
   final int page;

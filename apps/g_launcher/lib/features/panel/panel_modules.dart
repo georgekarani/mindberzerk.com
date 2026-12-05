@@ -57,9 +57,9 @@ class PanelHost {
 
   /// The stat modules on this panel, in the theme's order.
   List<PanelModule> get statRun => [
-        for (final i in items)
-          if (isStatModule(i.kind)) i.kind,
-      ];
+    for (final i in items)
+      if (isStatModule(i.kind)) i.kind,
+  ];
 }
 
 /// Below this width the panel is on an upright phone. See [panelItemsShown].
@@ -155,28 +155,28 @@ Widget panelModuleWidget(WidgetRef ref, PanelItem item, PanelHost host) {
     // The package is why the caller walks items rather than kinds. A null one
     // cannot happen: `PanelItem.parse` drops `app:` with nothing after it.
     PanelModule.app => PanelAppButton(
-        theme: theme,
-        package: item.package ?? '',
-      ),
+      theme: theme,
+      package: item.package ?? '',
+    ),
     PanelModule.kickoff => PanelKickoffButton(
-        theme: theme,
-        onTap: () => openApps(ref),
-      ),
+      theme: theme,
+      onTap: () => openApps(ref),
+    ),
 
     // BARE, no Expanded. `PanelBar` applies the flex, because an Expanded must
     // be a direct child of that Flex and this function is called from inside a
     // collection literal.
-    PanelModule.tasks => PanelTaskStrip(
-        theme: theme,
-        vertical: host.vertical,
-      ),
+    PanelModule.tasks => PanelTaskStrip(theme: theme, vertical: host.vertical),
     PanelModule.pager => PanelPager(theme: theme),
-    PanelModule.title =>
-      PanelTitleModule(theme: theme, vertical: host.vertical),
+    PanelModule.title => PanelTitleModule(
+      theme: theme,
+      vertical: host.vertical,
+    ),
     // Words do not fit a 40dp vertical strip; the toggle is a glyph and does.
-    PanelModule.workspacesButton => host.vertical
-        ? const SizedBox.shrink()
-        : PanelWorkspacesButton(theme: theme),
+    PanelModule.workspacesButton =>
+      host.vertical
+          ? const SizedBox.shrink()
+          : PanelWorkspacesButton(theme: theme),
     PanelModule.appsButton =>
       host.vertical ? const SizedBox.shrink() : PanelAppsButton(theme: theme),
     PanelModule.tiling => PanelTilingToggle(theme: theme),
@@ -186,17 +186,17 @@ Widget panelModuleWidget(WidgetRef ref, PanelItem item, PanelHost host) {
     // `PanelItem.parseAll` replaces `tray` with wifi, volume and battery on
     // every other edge, so a bottom panel never reaches this arm.
     PanelModule.tray => PanelTrayButton(
-        palette: theme.palette,
-        stacked: host.vertical,
-        // One button while Android's bar is up, on every edge: the three
-        // glyphs are the status row, and the status row is Android's until the
-        // user hands it to the panel. See [panelItemsShown].
-        compact: theme.statusBar,
-      ),
+      palette: theme.palette,
+      stacked: host.vertical,
+      // One button while Android's bar is up, on every edge: the three
+      // glyphs are the status row, and the status row is Android's until the
+      // user hands it to the panel. See [panelItemsShown].
+      compact: theme.statusBar,
+    ),
     PanelModule.clock => PanelClockModule(
-        onDark: theme.palette.onDark,
-        narrow: host.vertical,
-      ),
+      onDark: theme.palette.onDark,
+      narrow: host.vertical,
+    ),
     PanelModule.spacer => const Spacer(),
 
     // ─── ONE WIDGET, ONE SUBSCRIPTION, DRAWN AT THE FIRST OF THE THREE ─────
@@ -204,9 +204,7 @@ Widget panelModuleWidget(WidgetRef ref, PanelItem item, PanelHost host) {
     // Lifted out of `gnome_top_bar`, where it was the reason every other panel
     // in the app answered these three with nothing. The run is read off the
     // host so the theme keeps deciding where in the panel they appear.
-    PanelModule.network ||
-    PanelModule.memory ||
-    PanelModule.storage =>
+    PanelModule.network || PanelModule.memory || PanelModule.storage =>
       item.kind == host.statRun.first
           ? PanelReadouts(
               palette: theme.palette,

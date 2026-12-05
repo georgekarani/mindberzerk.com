@@ -153,8 +153,9 @@ class _QueryDrawerState extends ConsumerState<QueryDrawer> {
             color: Colors.transparent,
             child: Container(
               decoration: BoxDecoration(
-                color: palette.bgBottom
-                    .withValues(alpha: 0.985 * theme.drawerOpacity),
+                color: palette.bgBottom.withValues(
+                  alpha: 0.985 * theme.drawerOpacity,
+                ),
                 borderRadius: BorderRadius.circular(8),
                 // The accent, at full strength. This is the one drawer with a
                 // coloured border, and it is doing work: a line with no frame
@@ -251,8 +252,8 @@ class _QueryDrawerState extends ConsumerState<QueryDrawer> {
                         // has its answer above and no apps to miss.
                         empty:
                             results.isEmpty && ref.watchRoute(query).searchApps
-                                ? _Empty(theme: theme, query: query)
-                                : const SizedBox.shrink(),
+                            ? _Empty(theme: theme, query: query)
+                            : const SizedBox.shrink(),
                       ),
                     ),
                   ),

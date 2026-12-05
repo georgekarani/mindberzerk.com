@@ -56,7 +56,9 @@ class ThemedScaffold extends ConsumerWidget {
     // Derive chrome from the live theme; bootstrap while it loads / on error.
     // maybeWhen keeps the loading + error cases collapsed onto the same floor
     // so there is never an un-themed flash of a different kind.
-    final data = ref.watch(effectiveThemeProvider).maybeWhen(
+    final data = ref
+        .watch(effectiveThemeProvider)
+        .maybeWhen(
           // ─── THE OPACITY WAS BEING DROPPED HERE ──────────────────
           //
           // Every other builder of ChromeData passes it; this one did not, so
@@ -100,7 +102,8 @@ class ThemedScaffold extends ConsumerWidget {
                 actions: actions,
                 leading: leading,
                 implyLeading: automaticallyImplyLeading,
-                centerTitle: look?.centeredTitle ?? centerTitle),
+                centerTitle: look?.centeredTitle ?? centerTitle,
+              ),
         floatingActionButton: floatingActionButton,
         body: look == null ? body : SettingsLookScope(look: look, child: body),
       ),

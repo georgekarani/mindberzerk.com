@@ -76,7 +76,8 @@ sealed class _VisibilityGate {
   // Only `resumed` counts as visible. `inactive` covers the notification
   // shade and transitions; pausing there is cheap and resumes instantly.
   void _sync() {
-    final shouldRun = !_disposed &&
+    final shouldRun =
+        !_disposed &&
         _listener != null &&
         _enabled &&
         _state == AppLifecycleState.resumed;

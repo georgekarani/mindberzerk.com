@@ -123,8 +123,11 @@ class DeskletFrame extends StatelessWidget {
       DeskletSurface.bare => _Bare(theme: theme, skin: skin, body: body),
       DeskletSurface.card => _Card(theme: theme, skin: skin, body: body),
       DeskletSurface.panel => _Panel(theme: theme, skin: skin, body: body),
-      DeskletSurface.terminal =>
-        _Terminal(theme: theme, skin: skin, body: body),
+      DeskletSurface.terminal => _Terminal(
+        theme: theme,
+        skin: skin,
+        body: body,
+      ),
     };
   }
 }
@@ -157,17 +160,17 @@ Color _accentOf(EffectiveTheme t, DeskletSkin s) =>
 /// read. The tight one is an outline that thin mono strokes keep on any photo;
 /// the soft one still does the lifting on a dark wallpaper.
 List<Shadow> _shadows(EffectiveTheme t) => [
-      Shadow(
-        color: t.palette.bgBottom.withValues(alpha: 0.85),
-        blurRadius: 2,
-        offset: const Offset(0, 1),
-      ),
-      Shadow(
-        color: t.palette.bgBottom.withValues(alpha: 0.55),
-        blurRadius: 10,
-        offset: const Offset(0, 2),
-      ),
-    ];
+  Shadow(
+    color: t.palette.bgBottom.withValues(alpha: 0.85),
+    blurRadius: 2,
+    offset: const Offset(0, 1),
+  ),
+  Shadow(
+    color: t.palette.bgBottom.withValues(alpha: 0.55),
+    blurRadius: 10,
+    offset: const Offset(0, 2),
+  ),
+];
 
 // ─────────────────────────────────────────────────────────────────────────────
 // bare — the conky. GNOME and Aqua.
@@ -265,9 +268,7 @@ class _BareRow extends StatelessWidget {
           if (row.value != null)
             TextSpan(
               text: row.value,
-              style: TextStyle(
-                color: row.accent ? accent : p.onDark,
-              ),
+              style: TextStyle(color: row.accent ? accent : p.onDark),
             ),
         ],
       ),
@@ -279,8 +280,9 @@ class _BareRow extends StatelessWidget {
     // would have to steal width from the numbers, and on a 2-cell tile there is
     // none to steal.
     return Column(
-      crossAxisAlignment:
-          right ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+      crossAxisAlignment: right
+          ? CrossAxisAlignment.end
+          : CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
         text,
@@ -472,7 +474,8 @@ class _Panel extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-        child: body.custom ??
+        child:
+            body.custom ??
             Center(
               child: Text(
                 text,
@@ -649,9 +652,7 @@ class _Bar extends StatelessWidget {
         child: Stack(
           children: [
             Positioned.fill(
-              child: ColoredBox(
-                color: p.onDark.withValues(alpha: 0.18),
-              ),
+              child: ColoredBox(color: p.onDark.withValues(alpha: 0.18)),
             ),
             FractionallySizedBox(
               widthFactor: f,

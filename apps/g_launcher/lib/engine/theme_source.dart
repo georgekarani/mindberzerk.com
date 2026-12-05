@@ -78,9 +78,7 @@ class ThemeSource {
   /// and [ThemeAsset.exists] reports false for everything it hands out, so a
   /// renderer that forgets the flag degrades to the fallback rather than to a
   /// hole.
-  const ThemeSource.remote()
-      : dir = null,
-        themeId = null;
+  const ThemeSource.remote() : dir = null, themeId = null;
 
   /// null for bundled and remote. Absolute directory for installed.
   final String? dir;
@@ -137,10 +135,10 @@ class ThemeSource {
 
   @override
   String toString() => switch ((dir, themeId)) {
-        (final d?, _) => 'ThemeSource.installed($d)',
-        (_, final t?) => 'ThemeSource.bundled($t)',
-        _ => 'ThemeSource.remote',
-      };
+    (final d?, _) => 'ThemeSource.installed($d)',
+    (_, final t?) => 'ThemeSource.bundled($t)',
+    _ => 'ThemeSource.remote',
+  };
 }
 
 /// One resolved asset: a path plus the knowledge of how to open it.

@@ -58,12 +58,12 @@ class LiquidGlass extends StatelessWidget {
 
   /// The pane's tint, for a surface that already owns its blur (the dock).
   static LinearGradient fill({required bool dark}) => LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: dark
-            ? const [Color(0x33000000), Color(0x59000000)]
-            : const [Color(0x42FFFFFF), Color(0x14FFFFFF)],
-      );
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: dark
+        ? const [Color(0x33000000), Color(0x59000000)]
+        : const [Color(0x42FFFFFF), Color(0x14FFFFFF)],
+  );
 
   /// The hairline round the pane.
   static const edge = Color(0x47FFFFFF);
@@ -72,13 +72,13 @@ class LiquidGlass extends StatelessWidget {
   /// first few pixels. Drawn as a FOREGROUND, over the content, so it reads as
   /// the edge of the glass rather than as a line under it.
   static BoxDecoration rim(BorderRadius radius) => BoxDecoration(
-        borderRadius: radius,
-        gradient: const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment(0, -0.82),
-          colors: [Color(0x55FFFFFF), Color(0x00FFFFFF)],
-        ),
-      );
+    borderRadius: radius,
+    gradient: const LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment(0, -0.82),
+      colors: [Color(0x55FFFFFF), Color(0x00FFFFFF)],
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {

@@ -11,10 +11,9 @@ import '../command/search_settings.dart';
 
 /// Open Search settings. Settings and the search page's overflow both call
 /// this, so the page has one way in.
-Future<void> openSearchSettings(BuildContext context) =>
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const SearchSettingsScreen()),
-    );
+Future<void> openSearchSettings(BuildContext context) => Navigator.of(
+  context,
+).push(MaterialPageRoute<void>(builder: (_) => const SearchSettingsScreen()));
 
 /// The web engine and the person's own bangs, launcher-wide.
 ///
@@ -25,7 +24,8 @@ class SearchSettingsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final settings = ref.watch(searchSettingsProvider).asData?.value ??
+    final settings =
+        ref.watch(searchSettingsProvider).asData?.value ??
         const SearchSettings();
     final notifier = ref.read(searchSettingsProvider.notifier);
     final builtInKeys = {for (final b in Bangs.builtIn) b.key};
@@ -216,9 +216,9 @@ class _BangEditorState extends State<_BangEditor> {
       setState(() => _tried = true);
       return;
     }
-    Navigator.of(context).pop(
-      Bang(_keyValue, _label.text.trim(), _template.text.trim()),
-    );
+    Navigator.of(
+      context,
+    ).pop(Bang(_keyValue, _label.text.trim(), _template.text.trim()));
   }
 
   @override
@@ -231,9 +231,7 @@ class _BangEditorState extends State<_BangEditor> {
     return Padding(
       // Lifted above the keyboard, which a scroll-controlled sheet does not
       // do on its own.
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.viewInsetsOf(context).bottom,
-      ),
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
         child: Column(
@@ -287,10 +285,7 @@ class _BangEditorState extends State<_BangEditor> {
                   onPressed: () => Navigator.of(context).pop(),
                 ),
                 const SizedBox(width: 8),
-                ThemedButton(
-                  label: context.t('common.save'),
-                  onPressed: _save,
-                ),
+                ThemedButton(label: context.t('common.save'), onPressed: _save),
               ],
             ),
           ],

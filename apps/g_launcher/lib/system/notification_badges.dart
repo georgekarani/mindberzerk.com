@@ -29,8 +29,9 @@ const _channel = MethodChannel('g_launcher/notifications');
 /// they revoke it: the service publishes an empty map on disconnect rather than
 /// leaving the last numbers on screen, because every one of them is by then a
 /// claim it cannot support.
-final badgeCountsProvider =
-    NotifierProvider<BadgeCounts, Map<String, int>>(BadgeCounts.new);
+final badgeCountsProvider = NotifierProvider<BadgeCounts, Map<String, int>>(
+  BadgeCounts.new,
+);
 
 class BadgeCounts extends Notifier<Map<String, int>> {
   @override
@@ -162,12 +163,12 @@ BadgeStyle badgeStyleFor(EffectiveTheme theme) {
     // distro's own answer rather than to a fixed one means an unknown string
     // degrades to sensible rather than to wrong.
     _ => switch (theme.shell) {
-        ShellKind.gnome => BadgeStyle.dot,
-        ShellKind.aqua => BadgeStyle.count,
-        ShellKind.plasma => BadgeStyle.count,
-        ShellKind.tiling => BadgeStyle.none,
-        ShellKind.tui => BadgeStyle.none,
-      },
+      ShellKind.gnome => BadgeStyle.dot,
+      ShellKind.aqua => BadgeStyle.count,
+      ShellKind.plasma => BadgeStyle.count,
+      ShellKind.tiling => BadgeStyle.none,
+      ShellKind.tui => BadgeStyle.none,
+    },
   };
 }
 

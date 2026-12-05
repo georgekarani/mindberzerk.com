@@ -40,11 +40,8 @@ Future<bool> showTerminalProSheet(
     useSafeArea: true,
     backgroundColor: palette.bg,
     barrierColor: Colors.black.withValues(alpha: 0.55),
-    builder: (_) => _ProSheet(
-      command: command,
-      palette: palette,
-      fontFamily: fontFamily,
-    ),
+    builder: (_) =>
+        _ProSheet(command: command, palette: palette, fontFamily: fontFamily),
   );
   return started ?? false;
 }
@@ -78,8 +75,9 @@ class _ProSheet extends ConsumerWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    context
-                        .t('terminal.needsTerminalPro', {'command': command}),
+                    context.t('terminal.needsTerminalPro', {
+                      'command': command,
+                    }),
                     style: TextStyle(
                       fontFamily: fontFamily,
                       fontSize: 15,
@@ -94,7 +92,8 @@ class _ProSheet extends ConsumerWidget {
             _Line(
               palette: p,
               fontFamily: fontFamily,
-              text: 'Keys held in this phone\'s secure chip, unlocked with '
+              text:
+                  'Keys held in this phone\'s secure chip, unlocked with '
                   'your fingerprint. The key itself can never leave the device.',
             ),
             _Line(
@@ -172,11 +171,7 @@ class _ProSheet extends ConsumerWidget {
 }
 
 class _Line extends StatelessWidget {
-  const _Line({
-    required this.text,
-    required this.palette,
-    this.fontFamily,
-  });
+  const _Line({required this.text, required this.palette, this.fontFamily});
 
   final String text;
   final TerminalPalette palette;

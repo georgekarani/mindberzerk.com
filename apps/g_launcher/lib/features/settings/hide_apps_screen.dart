@@ -29,9 +29,9 @@ Future<void> openHideApps(
     title: context.t('hidden.confirmManage'),
   );
   if (!ok || !context.mounted) return;
-  await Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (_) => HideAppsScreen(theme: theme)),
-  );
+  await Navigator.of(
+    context,
+  ).push(MaterialPageRoute<void>(builder: (_) => HideAppsScreen(theme: theme)));
 }
 
 /// Hide apps, One UI style: every app in one grid, tap to hide or unhide.
@@ -72,10 +72,12 @@ class _HideAppsScreenState extends ConsumerState<HideAppsScreen> {
 
     // RAW list: shellApps has the hidden ones filtered out, and they are
     // exactly what this page has to show.
-    final all = [
-      ...ref.watch(appListProvider).asData?.value ?? const <AppEntry>[],
-    ]..sort(
-        (a, b) => SearchText.fold(a.label).compareTo(SearchText.fold(b.label)));
+    final all =
+        [...ref.watch(appListProvider).asData?.value ?? const <AppEntry>[]]
+          ..sort(
+            (a, b) =>
+                SearchText.fold(a.label).compareTo(SearchText.fold(b.label)),
+          );
 
     final shown = _query.isEmpty
         ? all
@@ -137,8 +139,9 @@ class _HideAppsScreenState extends ConsumerState<HideAppsScreen> {
                     child: Text(
                       _query.isEmpty
                           ? context.t('hidden.everythingHidden')
-                          : context
-                              .t('search.nothingMatches', {'query': _query}),
+                          : context.t('search.nothingMatches', {
+                              'query': _query,
+                            }),
                       style: d.text.caption,
                     ),
                   ),
@@ -253,10 +256,13 @@ class _HideAppsScreenState extends ConsumerState<HideAppsScreen> {
           final t = live.hasValue ? live.requireValue : theme;
           final notifier = r.read(prefsProvider(t.spec.id).notifier);
           final locked = r.watch(hiddenLockProvider).asData?.value ?? false;
-          final availability =
-              r.watch(userAuthAvailabilityProvider).asData?.value;
+          final availability = r
+              .watch(userAuthAvailabilityProvider)
+              .asData
+              ?.value;
           final canLock = availability == UserAuthStatus.ready;
-          final folder = r.watch(hiddenFolderProvider).asData?.value ??
+          final folder =
+              r.watch(hiddenFolderProvider).asData?.value ??
               const HiddenFolderSettings();
 
           return Column(
@@ -272,8 +278,9 @@ class _HideAppsScreenState extends ConsumerState<HideAppsScreen> {
                   value: locked,
                   // Off is always allowed (this page is already behind the
                   // lock). On needs a phone that can answer the prompt.
-                  onChanged:
-                      locked || canLock ? (v) => _setLock(host, r, v) : null,
+                  onChanged: locked || canLock
+                      ? (v) => _setLock(host, r, v)
+                      : null,
                 ),
               ),
               ThemedListRow(
@@ -282,9 +289,8 @@ class _HideAppsScreenState extends ConsumerState<HideAppsScreen> {
                 subtitle: ctx.t('hidden.findSub'),
                 trailing: ThemedToggle(
                   value: HiddenApps.searchable(t.prefs),
-                  onChanged: (v) => notifier.edit(
-                    (p) => p.copyWith(hiddenAppsSearchable: v),
-                  ),
+                  onChanged: (v) =>
+                      notifier.edit((p) => p.copyWith(hiddenAppsSearchable: v)),
                 ),
               ),
               ThemedListRow(

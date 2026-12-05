@@ -30,8 +30,9 @@ final launcherHostApiProvider = Provider<LauncherHostApi>((ref) {
 /// Native pushes the *full* list on every change (install / uninstall / update /
 /// suspend / profile switch) and we swap it wholesale. No deltas, no merge
 /// logic, no way to drift out of sync with the system.
-final appListProvider =
-    AsyncNotifierProvider<AppList, List<AppEntry>>(AppList.new);
+final appListProvider = AsyncNotifierProvider<AppList, List<AppEntry>>(
+  AppList.new,
+);
 
 class AppList extends AsyncNotifier<List<AppEntry>> {
   /// What native sent, untouched. The state is this with the user's own
@@ -57,7 +58,8 @@ class AppList extends AsyncNotifier<List<AppEntry>> {
       _labels = labels;
       if (state.hasValue) state = AsyncData(_labelled(_raw));
     });
-    _labels = ref.read(globalPrefsProvider).value?.appLabels ??
+    _labels =
+        ref.read(globalPrefsProvider).value?.appLabels ??
         const <String, String>{};
 
     _raw = await ref.read(launcherHostApiProvider).getInstalledApps();
@@ -99,12 +101,14 @@ class AppList extends AsyncNotifier<List<AppEntry>> {
   Future<void> launch(AppEntry entry, {Rect? iconBounds}) async {
     final hidden = ref.read(globalPrefsProvider).asData?.value.hiddenApps;
     if (hidden != null && hidden.contains(entry.componentKey)) {
-      final title = ref
-          .read(translationsProvider)
-          .t('hidden.confirmOpen', {'name': entry.label});
+      final title = ref.read(translationsProvider).t('hidden.confirmOpen', {
+        'name': entry.label,
+      });
       if (!await confirmHiddenAccess(ref, title: title)) return;
     }
-    return ref.read(launcherHostApiProvider).launchApp(
+    return ref
+        .read(launcherHostApiProvider)
+        .launchApp(
           entry.componentKey,
           iconBounds?.left,
           iconBounds?.top,
@@ -200,8 +204,10 @@ class _AppListSink implements LauncherFlutterApi {
 /// [HiddenApps.forSearch] owns the admission rule. Do not reimplement it here.
 typedef VisibleAppsKey = ({String query, EffectiveTheme theme});
 
-final visibleAppsProvider =
-    Provider.family<List<AppEntry>, VisibleAppsKey>((ref, key) {
+final visibleAppsProvider = Provider.family<List<AppEntry>, VisibleAppsKey>((
+  ref,
+  key,
+) {
   final all = ref.watch(appListProvider).asData?.value ?? const <AppEntry>[];
   final query = key.query;
 

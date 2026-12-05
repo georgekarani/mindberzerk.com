@@ -162,9 +162,10 @@ class StorePreview extends ConsumerWidget {
     // different provider and the preview follows the catalogue by itself.
     final peeked = ref
         .watch(
-          peekedThemeProvider(
-            (packId: card.packIdOrSpec, version: card.remoteVersion),
-          ),
+          peekedThemeProvider((
+            packId: card.packIdOrSpec,
+            version: card.remoteVersion,
+          )),
         )
         .value;
 
@@ -180,8 +181,9 @@ class StorePreview extends ConsumerWidget {
     var dockTiles = const <Widget>[];
 
     // The distro's own first wallpaper, resolved where its files are.
-    final ownName =
-        peeked.spec.wallpapers.isEmpty ? null : peeked.spec.wallpapers.first;
+    final ownName = peeked.spec.wallpapers.isEmpty
+        ? null
+        : peeked.spec.wallpapers.first;
     final folder = ownName == null || peeked.assetsOnDisk
         ? null
         : ref.watch(packCdnFolderProvider(card.packIdOrSpec)).value;

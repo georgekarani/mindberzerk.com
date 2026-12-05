@@ -88,7 +88,7 @@ String? distroLinePackFor(EffectiveTheme theme, Iterable<PackInfo> catalogue) {
   final ids = {for (final p in catalogue) p.packId};
   for (final id in [
     theme.spec.icons.brandPack,
-    defaultLinePackFor(theme.spec.id)
+    defaultLinePackFor(theme.spec.id),
   ]) {
     if (id != null && id.isNotEmpty && ids.contains(id)) return id;
   }
@@ -119,15 +119,16 @@ final iconFamiliesProvider = Provider<List<IconFamily>>((ref) {
   int rank(PackInfo p) =>
       p.packId == own || p.packId == '$distroBase-bold' ? 0 : 1;
 
-  List<PackInfo> colours(String family) => [
+  List<PackInfo> colours(String family) =>
+      [
         for (final p in catalogue)
           if (isChoosableBrand(p) && brandFamilyOf(p.packId) == family) p,
       ]..sort((a, b) {
-          final r = rank(a).compareTo(rank(b));
-          return r != 0
-              ? r
-              : a.title.toLowerCase().compareTo(b.title.toLowerCase());
-        });
+        final r = rank(a).compareTo(rank(b));
+        return r != 0
+            ? r
+            : a.title.toLowerCase().compareTo(b.title.toLowerCase());
+      });
 
   String titleOf(String packId, String fallback) {
     for (final p in catalogue) {

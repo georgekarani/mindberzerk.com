@@ -99,8 +99,8 @@ FolderContents resolveFolderContents(
       final f = id is! String
           ? null
           : inDrawer
-              ? DrawerLayout.folder(theme.prefs, id)
-              : HomeLayout.folder(theme.prefs, id);
+          ? DrawerLayout.folder(theme.prefs, id)
+          : HomeLayout.folder(theme.prefs, id);
       return (
         title: f?.name ?? tr('desklets.folder.missing'),
         apps: [
@@ -224,11 +224,7 @@ class FolderDesklet extends ConsumerWidget {
         else
           SizedBox(
             width: grid * cellW + (grid - 1) * _gap,
-            child: Wrap(
-              spacing: _gap,
-              runSpacing: _gap,
-              children: cells,
-            ),
+            child: Wrap(spacing: _gap, runSpacing: _gap, children: cells),
           ),
       ],
     );
@@ -236,33 +232,33 @@ class FolderDesklet extends ConsumerWidget {
     return switch (skin.surface) {
       // A panel tile: flat, with the accent edge every waybar module wears.
       DeskletSurface.panel => DecoratedBox(
-          decoration: BoxDecoration(
-            color: skin.fill(p.bar, 0.9),
-            borderRadius: BorderRadius.circular(skin.num_('radius', 4)),
-            border: Border.all(color: accent, width: 1.5),
-          ),
-          child: Padding(padding: const EdgeInsets.all(12), child: body),
+        decoration: BoxDecoration(
+          color: skin.fill(p.bar, 0.9),
+          borderRadius: BorderRadius.circular(skin.num_('radius', 4)),
+          border: Border.all(color: accent, width: 1.5),
         ),
+        child: Padding(padding: const EdgeInsets.all(12), child: body),
+      ),
       // A Breeze card, Plasma's Folder View.
       DeskletSurface.card => DecoratedBox(
-          decoration: BoxDecoration(
-            color: skin.fill(p.bar, 0.72),
-            borderRadius: BorderRadius.circular(skin.num_('radius', 10)),
-            border: Border.all(color: p.onDark.withValues(alpha: 0.12)),
-          ),
-          child: Padding(padding: const EdgeInsets.all(14), child: body),
+        decoration: BoxDecoration(
+          color: skin.fill(p.bar, 0.72),
+          borderRadius: BorderRadius.circular(skin.num_('radius', 10)),
+          border: Border.all(color: p.onDark.withValues(alpha: 0.12)),
         ),
+        child: Padding(padding: const EdgeInsets.all(14), child: body),
+      ),
       // GNOME and the iOS-like desktops: a translucent plate, rounder, the
       // way their own folders sit on the wallpaper. Text alone would leave
       // icons floating with nothing to say they belong together.
       DeskletSurface.bare || DeskletSurface.terminal => DecoratedBox(
-          decoration: BoxDecoration(
-            color: p.bgBottom.withValues(alpha: skin.num_('opacity', 0.45)),
-            borderRadius: BorderRadius.circular(skin.num_('radius', 26)),
-            border: Border.all(color: p.onDark.withValues(alpha: 0.14)),
-          ),
-          child: Padding(padding: const EdgeInsets.all(16), child: body),
+        decoration: BoxDecoration(
+          color: p.bgBottom.withValues(alpha: skin.num_('opacity', 0.45)),
+          borderRadius: BorderRadius.circular(skin.num_('radius', 26)),
+          border: Border.all(color: p.onDark.withValues(alpha: 0.14)),
         ),
+        child: Padding(padding: const EdgeInsets.all(16), child: body),
+      ),
     };
   }
 }
@@ -528,8 +524,10 @@ class _TerminalListing extends StatelessWidget {
               children: [
                 TextSpan(
                   text: '~ ❯ ',
-                  style:
-                      TextStyle(color: p.accent, fontWeight: FontWeight.w700),
+                  style: TextStyle(
+                    color: p.accent,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 TextSpan(
                   // Commands stay English, like `df -h`: it names a path.

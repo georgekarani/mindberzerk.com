@@ -31,10 +31,10 @@ abstract final class FunCommands {
         final (a, b) = think
             ? ('(', ')')
             : i == 0
-                ? ('/', '\\')
-                : i == lines.length - 1
-                    ? ('\\', '/')
-                    : ('|', '|');
+            ? ('/', '\\')
+            : i == lines.length - 1
+            ? ('\\', '/')
+            : ('|', '|');
         out.add('$a $l $b');
       }
     }
@@ -56,15 +56,15 @@ abstract final class FunCommands {
   /// append-only, and a train that redraws itself would scroll the whole
   /// history away.
   static List<String> sl() => const [
-        '        ( ) ( )  o O',
-        '     __[]__[]__ _____  ____________  ____________',
-        '    |  G  |  |  |    | |  []  []  | |  []  []  |',
-        '   [|_____|__|__|____|=|__________|=|__________|',
-        '    (o)--(o)  (o)--(o)   (o)  (o)     (o)  (o)',
-        '  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
-        '',
-        '${_dim}you typed sl. you meant ls.$_reset',
-      ];
+    '        ( ) ( )  o O',
+    '     __[]__[]__ _____  ____________  ____________',
+    '    |  G  |  |  |    | |  []  []  | |  []  []  |',
+    '   [|_____|__|__|____|=|__________|=|__________|',
+    '    (o)--(o)  (o)--(o)   (o)  (o)     (o)  (o)',
+    '  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
+    '',
+    '${_dim}you typed sl. you meant ls.$_reset',
+  ];
 
   /// `fortune`. Original lines, so nothing here is anyone else's quote.
   static List<String> fortune([math.Random? rng]) {
@@ -94,12 +94,7 @@ abstract final class FunCommands {
     const glyphs = 'ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄ0123456789:.=*+-<>';
     return [
       for (var row = 0; row < 14; row++)
-        '$_green${String.fromCharCodes([
-              for (var col = 0; col < 34; col++)
-                r.nextInt(4) == 0
-                    ? 0x20
-                    : glyphs.codeUnitAt(r.nextInt(glyphs.length)),
-            ])}$_reset',
+        '$_green${String.fromCharCodes([for (var col = 0; col < 34; col++) r.nextInt(4) == 0 ? 0x20 : glyphs.codeUnitAt(r.nextInt(glyphs.length))])}$_reset',
       '${_dim}wake up. the launcher has you.$_reset',
     ];
   }
@@ -129,8 +124,9 @@ abstract final class FunCommands {
   /// deserves.
   static List<String> rm(String args) {
     final a = args.trim();
-    if (RegExp(r'(^|\s)-[a-z]*r[a-z]*f?[a-z]*\s+/\*?$|--no-preserve-root')
-        .hasMatch(a)) {
+    if (RegExp(
+      r'(^|\s)-[a-z]*r[a-z]*f?[a-z]*\s+/\*?$|--no-preserve-root',
+    ).hasMatch(a)) {
       return [
         "rm: it is dangerous to operate recursively on '/'",
         '${_dim}nice try. your launcher has nothing to give.$_reset',

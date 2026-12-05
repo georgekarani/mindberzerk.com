@@ -80,12 +80,7 @@ final stageLongPressProvider =
 /// rebuilt in a different page element within the same frame. Without it, the
 /// old State's deferred forget would delete the rect the new State had just
 /// reported, and the widget would vanish until something moved.
-typedef StageRect = ({
-  int widgetId,
-  Rect rect,
-  Object owner,
-  StageLook look,
-});
+typedef StageRect = ({int widgetId, Rect rect, Object owner, StageLook look});
 
 /// How native draws a hosted widget inside its rectangle. PHASE 4.
 ///
@@ -159,8 +154,9 @@ class StageRects extends Notifier<Map<String, StageRect>> {
       (a.height - b.height).abs() < 0.5;
 }
 
-final stageRectsProvider =
-    NotifierProvider<StageRects, Map<String, StageRect>>(StageRects.new);
+final stageRectsProvider = NotifierProvider<StageRects, Map<String, StageRect>>(
+  StageRects.new,
+);
 
 /// Is the desktop still enough to show live widgets?
 ///
@@ -193,8 +189,9 @@ class StageMotion extends Notifier<bool> {
   }
 }
 
-final stageMovingProvider =
-    NotifierProvider<StageMotion, bool>(StageMotion.new);
+final stageMovingProvider = NotifierProvider<StageMotion, bool>(
+  StageMotion.new,
+);
 
 /// How many routes are stacked over the desktop.
 ///
@@ -414,15 +411,17 @@ class _WidgetStageSyncState extends ConsumerState<WidgetStageSync> {
     // POST-FRAME, because this runs during build and a platform call from
     // inside build can reenter.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _channel.invokeMethod<void>('sync', {
-        'rects': flat,
-        'visible': visible,
-        'interactive': interactive,
-      }).catchError((_) {
-        // Nothing to do and nothing to say. A failed sync leaves the stage
-        // where it was, which is the last correct position, and the next
-        // layout pass sends it again.
-      });
+      _channel
+          .invokeMethod<void>('sync', {
+            'rects': flat,
+            'visible': visible,
+            'interactive': interactive,
+          })
+          .catchError((_) {
+            // Nothing to do and nothing to say. A failed sync leaves the stage
+            // where it was, which is the last correct position, and the next
+            // layout pass sends it again.
+          });
     });
 
     return const SizedBox.shrink();

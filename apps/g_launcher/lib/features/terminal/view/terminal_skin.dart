@@ -85,7 +85,7 @@ class TerminalSpec {
       motd: motd is List
           ? <String>[
               for (final Object? line in motd)
-                if (line is String) line
+                if (line is String) line,
             ]
           : const <String>[],
       hint: json['hint'] as String?,
@@ -185,17 +185,17 @@ class TerminalSkin {
 
   /// A ROLE to a colour. The only place in the shell where that mapping exists.
   Color ink(TermInk role) => switch (role) {
-        TermInk.text => foreground,
-        TermInk.key => accent,
-        // Four alpha steps off the foreground rather than four authored greys.
-        // A distro that ships one foreground gets a readable hierarchy without
-        // authoring anything, and a light palette gets the same hierarchy the
-        // other way up for free.
-        TermInk.dim => foreground.withValues(alpha: 0.45),
-        TermInk.accent => accent,
-        TermInk.warn => accent,
-        TermInk.bad => kTerminalErrorInk,
-      };
+    TermInk.text => foreground,
+    TermInk.key => accent,
+    // Four alpha steps off the foreground rather than four authored greys.
+    // A distro that ships one foreground gets a readable hierarchy without
+    // authoring anything, and a light palette gets the same hierarchy the
+    // other way up for free.
+    TermInk.dim => foreground.withValues(alpha: 0.45),
+    TermInk.accent => accent,
+    TermInk.warn => accent,
+    TermInk.bad => kTerminalErrorInk,
+  };
 
   /// The selected-row wash and the hint rule, both off the foreground at the
   /// alphas `terminal_tokens.dart` arrived at.
@@ -213,14 +213,13 @@ class TerminalSkin {
     TermInk role = TermInk.text,
     double? size,
     FontWeight? weight,
-  }) =>
-      TextStyle(
-        fontFamily: mono,
-        fontSize: size ?? fontSize,
-        height: lineHeight,
-        fontWeight: weight,
-        color: ink(role),
-      );
+  }) => TextStyle(
+    fontFamily: mono,
+    fontSize: size ?? fontSize,
+    height: lineHeight,
+    fontWeight: weight,
+    color: ink(role),
+  );
 
   /// Fill `{user}`, `{host}` and `{cwd}` in a prompt template.
   String render(String template, String cwd) => template

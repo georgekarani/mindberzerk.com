@@ -52,87 +52,86 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
   }
 
   Future<void> _backUp() => _guard(() async {
-        final record = await ref.read(backupsProvider.notifier).create();
-        if (!mounted) return;
-        context.showMessage(
-          record == null
-              ? context.t('settings.backup.failed')
-              : context.t('settings.backup.done'),
-        );
-      });
+    final record = await ref.read(backupsProvider.notifier).create();
+    if (!mounted) return;
+    context.showMessage(
+      record == null
+          ? context.t('settings.backup.failed')
+          : context.t('settings.backup.done'),
+    );
+  });
 
   Future<void> _findBackups() => _guard(() async {
-        final picked = await ref.read(backupFolderProvider.notifier).choose();
-        if (picked == null || !mounted) return;
-        final added = await ref.read(backupsProvider.notifier).absorbFolder();
-        if (!mounted) return;
+    final picked = await ref.read(backupFolderProvider.notifier).choose();
+    if (picked == null || !mounted) return;
+    final added = await ref.read(backupsProvider.notifier).absorbFolder();
+    if (!mounted) return;
 
-        // ─── STRAIGHT TO THE ONE THEY CAME FOR ────────────────────────────
-        //
-        // This reported a count and left a list to read. Someone who has just
-        // pointed at their backup folder wants the newest backup in it, so
-        // that one opens. The rest stay in the list behind it.
-        final found = _newestBroughtIn(
-          ref.read(backupsProvider).value ?? const [],
-        );
-        if (added > 0 && found != null) {
-          _openRestore(found);
-          return;
-        }
+    // ─── STRAIGHT TO THE ONE THEY CAME FOR ────────────────────────────
+    //
+    // This reported a count and left a list to read. Someone who has just
+    // pointed at their backup folder wants the newest backup in it, so
+    // that one opens. The rest stay in the list behind it.
+    final found = _newestBroughtIn(ref.read(backupsProvider).value ?? const []);
+    if (added > 0 && found != null) {
+      _openRestore(found);
+      return;
+    }
 
-        context.showMessage(switch (added) {
-          0 => context.t('settings.backup.noneInFolder'),
-          1 => context.t('settings.backup.foundOne'),
-          _ => context.t('settings.backup.foundCount', {'count': '$added'}),
-        });
-      });
+    context.showMessage(switch (added) {
+      0 => context.t('settings.backup.noneInFolder'),
+      1 => context.t('settings.backup.foundOne'),
+      _ => context.t('settings.backup.foundCount', {'count': '$added'}),
+    });
+  });
 
   /// Settings only, never photos: a copy sent to another phone should be a
   /// message-sized file.
   Future<void> _send() => _guard(() async {
-        final Uint8List bytes;
-        try {
-          bytes = await PrefsBackup.encode(
-            store: ref.read(prefsStoreProvider),
-            repo: ref.read(prefsRepositoryProvider),
-            collections: await ref.read(wallpaperCollectionsProvider.future),
-            includeWallpapers: false,
-            deviceLabel: await ref.read(deviceLabelProvider.future),
-            installedApps: const {},
-          );
-        } catch (_) {
-          if (mounted) {
-            context.showMessage(context.t('settings.backup.prepareFailed'));
-          }
-          return;
-        }
-        final ok = await ref
-            .read(launcherHostApiProvider)
-            .shareBackup(PrefsBackup.suggestedFileName(), bytes);
-        if (!ok && mounted) {
-          context.showMessage(context.t('settings.backup.sendFailed'));
-        }
-      });
+    final Uint8List bytes;
+    try {
+      bytes = await PrefsBackup.encode(
+        store: ref.read(prefsStoreProvider),
+        repo: ref.read(prefsRepositoryProvider),
+        collections: await ref.read(wallpaperCollectionsProvider.future),
+        includeWallpapers: false,
+        deviceLabel: await ref.read(deviceLabelProvider.future),
+        installedApps: const {},
+      );
+    } catch (_) {
+      if (mounted) {
+        context.showMessage(context.t('settings.backup.prepareFailed'));
+      }
+      return;
+    }
+    final ok = await ref
+        .read(launcherHostApiProvider)
+        .shareBackup(PrefsBackup.suggestedFileName(), bytes);
+    if (!ok && mounted) {
+      context.showMessage(context.t('settings.backup.sendFailed'));
+    }
+  });
 
   Future<void> _open() => _guard(() async {
-        final file = await FilePicker.pickFile(type: FileType.any);
-        if (file == null) return;
+    final file = await FilePicker.pickFile(type: FileType.any);
+    if (file == null) return;
 
-        final bytes = Uint8List.fromList(await file.readAsBytes());
-        final summary = PrefsBackup.inspect(bytes);
-        if (summary == null) {
-          if (mounted) context.showMessage(context.t('settings.thatIsNotA'));
-          return;
-        }
-        final record =
-            await ref.read(backupsProvider.notifier).adopt(bytes, summary);
-        if (!mounted) return;
-        if (record == null) {
-          context.showMessage(context.t('settings.couldNotReadThat'));
-          return;
-        }
-        _openRestore(record);
-      });
+    final bytes = Uint8List.fromList(await file.readAsBytes());
+    final summary = PrefsBackup.inspect(bytes);
+    if (summary == null) {
+      if (mounted) context.showMessage(context.t('settings.thatIsNotA'));
+      return;
+    }
+    final record = await ref
+        .read(backupsProvider.notifier)
+        .adopt(bytes, summary);
+    if (!mounted) return;
+    if (record == null) {
+      context.showMessage(context.t('settings.couldNotReadThat'));
+      return;
+    }
+    _openRestore(record);
+  });
 
   /// The newest backup that came from the folder and holds a layout.
   ///
@@ -160,8 +159,9 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
   @override
   Widget build(BuildContext context) {
     final backups = ref.watch(backupsProvider);
-    final records =
-        backups.hasValue ? backups.requireValue : const <BackupRecord>[];
+    final records = backups.hasValue
+        ? backups.requireValue
+        : const <BackupRecord>[];
     final latest = records.isEmpty ? null : records.first;
 
     final scheduleAsync = ref.watch(backupScheduleProvider);
@@ -184,16 +184,18 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
         children: [
           _Status(latest: latest),
           ThemedSectionHeader(context.t('settings.backup.savedTo')),
-          ThemedListCard(children: [
-            ThemedListRow(
-              icon: Icons.smartphone,
-              title: context.t('settings.backup.thisPhone'),
-              subtitle: _whereOnPhone(folder),
-              trailing: latest == null
-                  ? null
-                  : Icon(Icons.check_rounded, size: 20, color: c.ok),
-            ),
-          ]),
+          ThemedListCard(
+            children: [
+              ThemedListRow(
+                icon: Icons.smartphone,
+                title: context.t('settings.backup.thisPhone'),
+                subtitle: _whereOnPhone(folder),
+                trailing: latest == null
+                    ? null
+                    : Icon(Icons.check_rounded, size: 20, color: c.ok),
+              ),
+            ],
+          ),
           ThemedSectionHeader(context.t('settings.backup.howOften')),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
@@ -215,73 +217,79 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                       onPressed: _busy
                           ? null
                           : () => ref
-                              .read(backupScheduleProvider.notifier)
-                              .setFrequency(f),
+                                .read(backupScheduleProvider.notifier)
+                                .setFrequency(f),
                     ),
                   ),
                 ],
               ],
             ),
           ),
-          ThemedListCard(children: [
-            ThemedListRow(
-              icon: Icons.photo_library_outlined,
-              title: context.t('settings.backup.photos'),
-              subtitle: contents == null || contents.photoCount == 0
-                  ? null
-                  : context.t('settings.backup.photosSub', {
-                      'n': '${contents.photoCount}',
-                      'size': sizeLabel(context, contents.photoBytes),
-                    }),
-              enabled: !_busy && photosAsync.hasValue,
-              trailing: ThemedToggle(
-                value: withPhotos,
-                onChanged: _busy || !photosAsync.hasValue
+          ThemedListCard(
+            children: [
+              ThemedListRow(
+                icon: Icons.photo_library_outlined,
+                title: context.t('settings.backup.photos'),
+                subtitle: contents == null || contents.photoCount == 0
                     ? null
-                    : (v) =>
-                        ref.read(includeWallpapersProvider.notifier).set(v),
+                    : context.t('settings.backup.photosSub', {
+                        'n': '${contents.photoCount}',
+                        'size': sizeLabel(context, contents.photoBytes),
+                      }),
+                enabled: !_busy && photosAsync.hasValue,
+                trailing: ThemedToggle(
+                  value: withPhotos,
+                  onChanged: _busy || !photosAsync.hasValue
+                      ? null
+                      : (v) =>
+                            ref.read(includeWallpapersProvider.notifier).set(v),
+                ),
               ),
-            ),
-          ]),
+            ],
+          ),
           if (records.isNotEmpty) ...[
             ThemedSectionHeader(context.t('settings.backup.found')),
-            ThemedListCard(children: [
-              for (final r in records)
-                ThemedListRow(
-                  icon: r.imported ? Icons.phonelink_ring : Icons.history,
-                  title: _titleOf(context, r),
-                  subtitle: _subtitleOf(context, r),
-                  enabled: !_busy,
-                  onTap: () => _openRestore(r),
-                  trailing: Icon(
-                    Icons.chevron_right,
-                    size: 18,
-                    color: c.textFaint,
+            ThemedListCard(
+              children: [
+                for (final r in records)
+                  ThemedListRow(
+                    icon: r.imported ? Icons.phonelink_ring : Icons.history,
+                    title: _titleOf(context, r),
+                    subtitle: _subtitleOf(context, r),
+                    enabled: !_busy,
+                    onTap: () => _openRestore(r),
+                    trailing: Icon(
+                      Icons.chevron_right,
+                      size: 18,
+                      color: c.textFaint,
+                    ),
                   ),
-                ),
-            ]),
+              ],
+            ),
           ],
           ThemedSectionHeader(context.t('settings.backup.more')),
-          ThemedListCard(children: [
-            ThemedListRow(
-              icon: Icons.manage_search,
-              title: context.t('settings.backup.findBackups'),
-              enabled: !_busy,
-              onTap: _findBackups,
-            ),
-            ThemedListRow(
-              icon: Icons.folder_open,
-              title: context.t('settings.backup.openFile'),
-              enabled: !_busy,
-              onTap: _open,
-            ),
-            ThemedListRow(
-              icon: Icons.send_outlined,
-              title: context.t('settings.backup.sendCopy'),
-              enabled: !_busy,
-              onTap: _send,
-            ),
-          ]),
+          ThemedListCard(
+            children: [
+              ThemedListRow(
+                icon: Icons.manage_search,
+                title: context.t('settings.backup.findBackups'),
+                enabled: !_busy,
+                onTap: _findBackups,
+              ),
+              ThemedListRow(
+                icon: Icons.folder_open,
+                title: context.t('settings.backup.openFile'),
+                enabled: !_busy,
+                onTap: _open,
+              ),
+              ThemedListRow(
+                icon: Icons.send_outlined,
+                title: context.t('settings.backup.sendCopy'),
+                enabled: !_busy,
+                onTap: _send,
+              ),
+            ],
+          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
             child: Row(
@@ -381,10 +389,10 @@ class _Status extends StatelessWidget {
 }
 
 String _frequencyLabel(BuildContext c, BackupFrequency f) => switch (f) {
-      BackupFrequency.daily => c.t('settings.backup.daily'),
-      BackupFrequency.weekly => c.t('settings.backup.weekly'),
-      BackupFrequency.onChange => c.t('settings.backup.onChange'),
-    };
+  BackupFrequency.daily => c.t('settings.backup.daily'),
+  BackupFrequency.weekly => c.t('settings.backup.weekly'),
+  BackupFrequency.onChange => c.t('settings.backup.onChange'),
+};
 
 String _titleOf(BuildContext c, BackupRecord r) {
   final when = dayLabel(c, r.takenAt);
@@ -398,11 +406,19 @@ String _titleOf(BuildContext c, BackupRecord r) {
 
 String _subtitleOf(BuildContext c, BackupRecord r) {
   final parts = <String>[
-    plural(c, r.themeCount, 'settings.backup.distroOne',
-        'settings.backup.distroOther'),
+    plural(
+      c,
+      r.themeCount,
+      'settings.backup.distroOne',
+      'settings.backup.distroOther',
+    ),
     if (r.carriesPhotos)
-      plural(c, r.photoCount, 'settings.backup.pictureOne',
-          'settings.backup.pictureOther'),
+      plural(
+        c,
+        r.photoCount,
+        'settings.backup.pictureOne',
+        'settings.backup.pictureOther',
+      ),
     sizeLabel(c, r.sizeBytes),
   ];
   return parts.join(', ');

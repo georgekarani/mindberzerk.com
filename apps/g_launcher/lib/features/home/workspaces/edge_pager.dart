@@ -50,9 +50,7 @@ enum EdgeZone { none, left, right }
 enum EdgePagerAction { none, pageLeft, pageRight }
 
 class EdgePager {
-  EdgePager({
-    this.config = const EdgePagerConfig(),
-  });
+  EdgePager({this.config = const EdgePagerConfig()});
 
   final EdgePagerConfig config;
 

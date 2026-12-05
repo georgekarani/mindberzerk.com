@@ -114,8 +114,9 @@ class SshHostStore extends AsyncNotifier<List<SshHost>> {
   }
 }
 
-final sshHostsProvider =
-    AsyncNotifierProvider<SshHostStore, List<SshHost>>(SshHostStore.new);
+final sshHostsProvider = AsyncNotifierProvider<SshHostStore, List<SshHost>>(
+  SshHostStore.new,
+);
 
 /// Which saved hosts this install may actually connect to.
 ///
@@ -224,5 +225,5 @@ class KnownHostStore extends AsyncNotifier<Map<String, KnownHost>> {
 
 final knownHostsProvider =
     AsyncNotifierProvider<KnownHostStore, Map<String, KnownHost>>(
-  KnownHostStore.new,
-);
+      KnownHostStore.new,
+    );

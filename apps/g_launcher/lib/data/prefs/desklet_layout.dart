@@ -373,7 +373,8 @@ class DeskletLayout {
       );
     }
 
-    final marking = byUser &&
+    final marking =
+        byUser &&
         d.kind == 'appwidget' &&
         !WidgetSpanResolver.isUserSized(d.config);
 
@@ -410,15 +411,15 @@ class DeskletLayout {
       d.copyWith(
         spanX: sx,
         spanY: sy,
-        config:
-            marking ? {...d.config, WidgetConfigKeys.userSized: true} : null,
+        config: marking
+            ? {...d.config, WidgetConfigKeys.userSized: true}
+            : null,
       ),
     );
   }
 
-  static LauncherPrefs remove(LauncherPrefs p, String id) => p.copyWith(
-        desklets: p.desklets.where((d) => d.id != id).toList(),
-      );
+  static LauncherPrefs remove(LauncherPrefs p, String id) =>
+      p.copyWith(desklets: p.desklets.where((d) => d.id != id).toList());
 
   /// MERGES config keys rather than replacing the map.
   ///
@@ -629,7 +630,7 @@ class DeskletLayout {
     if (raw is! List) return const [];
     return [
       for (final e in raw)
-        if (e is String) e
+        if (e is String) e,
     ];
   }
 
@@ -637,9 +638,9 @@ class DeskletLayout {
   /// exist. A dangling id is not an error: an uninstalled provider can take its
   /// desklet with it.
   static List<Desklet> stackContents(LauncherPrefs p, String stackId) => [
-        for (final id in membersOf(p, stackId))
-          if (byId(p, id) case final d?) d,
-      ];
+    for (final id in membersOf(p, stackId))
+      if (byId(p, id) case final d?) d,
+  ];
 
   /// Is this desklet parked inside a stack?
   static bool isStacked(Desklet d) => d.page == stackedPage;
@@ -680,7 +681,7 @@ class DeskletLayout {
           // member's group the way the member did.
           group: d.group,
           config: {
-            'members': [id]
+            'members': [id],
           },
         ),
       ],
@@ -714,10 +715,12 @@ class DeskletLayout {
               x,
         ],
       ),
-      stack.copyWith(config: {
-        ...stack.config,
-        'members': [...members, memberId],
-      }),
+      stack.copyWith(
+        config: {
+          ...stack.config,
+          'members': [...members, memberId],
+        },
+      ),
     );
   }
 
@@ -881,9 +884,9 @@ class DeskletLayout {
 
       final sx = _clampSpanX(kind, d.spanX, cols);
       final sy = _clampSpanY(kind, d.spanY, rows);
-      out.add(sx == d.spanX && sy == d.spanY
-          ? d
-          : d.copyWith(spanX: sx, spanY: sy));
+      out.add(
+        sx == d.spanX && sy == d.spanY ? d : d.copyWith(spanX: sx, spanY: sy),
+      );
     }
 
     // Identity-stable when nothing changed, so this can be called on every load
@@ -997,12 +1000,14 @@ class DeskletLayout {
         if (ids.contains(d.id)) d.id,
     };
     if (present.length < 2) return p;
-    return _dissolveSingles(p.copyWith(
-      desklets: [
-        for (final d in p.desklets)
-          if (present.contains(d.id)) d.copyWith(group: groupId) else d,
-      ],
-    ));
+    return _dissolveSingles(
+      p.copyWith(
+        desklets: [
+          for (final d in p.desklets)
+            if (present.contains(d.id)) d.copyWith(group: groupId) else d,
+        ],
+      ),
+    );
   }
 
   /// Takes [ids] out of their groups. A group left with one member is
@@ -1011,12 +1016,14 @@ class DeskletLayout {
     if (!p.desklets.any((d) => ids.contains(d.id) && d.group != null)) {
       return p;
     }
-    return _dissolveSingles(p.copyWith(
-      desklets: [
-        for (final d in p.desklets)
-          if (ids.contains(d.id)) d.copyWith(clearGroup: true) else d,
-      ],
-    ));
+    return _dissolveSingles(
+      p.copyWith(
+        desklets: [
+          for (final d in p.desklets)
+            if (ids.contains(d.id)) d.copyWith(clearGroup: true) else d,
+        ],
+      ),
+    );
   }
 
   /// Lines [ids] up against their shared bounding box.
@@ -1045,19 +1052,13 @@ class DeskletLayout {
     // Centres by integer halving of the box, so the rounding is the same for
     // every tile and two equal spans always land on the same cell.
     ({int col, int row}) target(Desklet d) => switch (how) {
-          DeskletAlign.left => (col: left, row: d.row),
-          DeskletAlign.right => (col: right - d.spanX, row: d.row),
-          DeskletAlign.centerX => (
-              col: (left + right - d.spanX) ~/ 2,
-              row: d.row,
-            ),
-          DeskletAlign.top => (col: d.col, row: top),
-          DeskletAlign.bottom => (col: d.col, row: bottom - d.spanY),
-          DeskletAlign.middle => (
-              col: d.col,
-              row: (top + bottom - d.spanY) ~/ 2,
-            ),
-        };
+      DeskletAlign.left => (col: left, row: d.row),
+      DeskletAlign.right => (col: right - d.spanX, row: d.row),
+      DeskletAlign.centerX => (col: (left + right - d.spanX) ~/ 2, row: d.row),
+      DeskletAlign.top => (col: d.col, row: top),
+      DeskletAlign.bottom => (col: d.col, row: bottom - d.spanY),
+      DeskletAlign.middle => (col: d.col, row: (top + bottom - d.spanY) ~/ 2),
+    };
 
     return placeMany(
       p,
@@ -1151,11 +1152,11 @@ class DeskletLayout {
   // ─── INTERNAL ──────────────────────────────────────────────────────────────
 
   static LauncherPrefs _replace(LauncherPrefs p, Desklet next) => p.copyWith(
-        desklets: [
-          for (final d in p.desklets)
-            if (d.id == next.id) next else d,
-        ],
-      );
+    desklets: [
+      for (final d in p.desklets)
+        if (d.id == next.id) next else d,
+    ],
+  );
 
   /// A span is bounded by the kind AND by the grid. A theme with 3 columns
   /// cannot host a 4-wide fastfetch however generous the kind's maximum is, and

@@ -71,15 +71,14 @@ String? packActionLabel(
   WidgetRef ref,
   PackInfo p,
   CardStatus status,
-) =>
-    switch (status) {
-      CardStatus.locked =>
-        ref.watch(productPriceProvider(p.sku)) ?? context.t('themes.buy'),
-      CardStatus.available => context.t('themes.get'),
-      CardStatus.updateAvailable => context.t('themes.update'),
-      CardStatus.bundled || CardStatus.installed => context.t('themes.apply'),
-      CardStatus.requiresAppUpdate => context.t('themes.updateApp'),
-    };
+) => switch (status) {
+  CardStatus.locked =>
+    ref.watch(productPriceProvider(p.sku)) ?? context.t('themes.buy'),
+  CardStatus.available => context.t('themes.get'),
+  CardStatus.updateAvailable => context.t('themes.update'),
+  CardStatus.bundled || CardStatus.installed => context.t('themes.apply'),
+  CardStatus.requiresAppUpdate => context.t('themes.updateApp'),
+};
 
 /// A family drawn with this phone's own apps.
 ///
@@ -138,11 +137,14 @@ class FamilyIcons extends ConsumerWidget {
 
     final dpr = MediaQuery.devicePixelRatioOf(context);
     final tint = v.tint ?? previewHexOf(c.text);
-    final bytes = ref
+    final bytes =
+        ref
             .watch(
-              iconPreviewProvider(
-                (tint: tint, sizePx: (size * dpr).round(), count: count),
-              ),
+              iconPreviewProvider((
+                tint: tint,
+                sizePx: (size * dpr).round(),
+                count: count,
+              )),
             )
             .value ??
         const <Uint8List?>[];
@@ -227,8 +229,8 @@ class _PreviewImage extends ConsumerWidget {
     final ImageProvider? image = url == null
         ? null
         : url.startsWith('file://')
-            ? FileImage(File(url.substring('file://'.length)))
-            : NetworkImage(url);
+        ? FileImage(File(url.substring('file://'.length)))
+        : NetworkImage(url);
     if (image == null && fallback != null) return fallback!;
     return SizedBox(
       height: height,

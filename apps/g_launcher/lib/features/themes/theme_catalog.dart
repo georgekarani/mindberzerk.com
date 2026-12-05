@@ -134,8 +134,11 @@ enum CardStatus {
       this == CardStatus.installed ||
       this == CardStatus.updateAvailable;
 
-  static CardStatus parse(String raw,
-      {required bool unlocked, required bool free}) {
+  static CardStatus parse(
+    String raw, {
+    required bool unlocked,
+    required bool free,
+  }) {
     if (raw == 'requiresAppUpdate') return CardStatus.requiresAppUpdate;
     if (raw == 'bundled') return CardStatus.bundled;
     if (raw == 'installed') return CardStatus.installed;
@@ -199,7 +202,6 @@ class ThemePreviewSpec {
 }
 
 @immutable
-
 /// One thing a distro does that the card can name.
 ///
 /// ─── TWO ON THE CARD, THE REST ON THE DETAIL PAGE ─────────────────────────
@@ -273,70 +275,70 @@ class ThemeCard {
   String get packIdOrSpec => specId ?? id;
 
   ThemeCard withPack(PackInfo p) => ThemeCard(
-        id: id,
-        name: name,
-        subtitle: subtitle,
-        // Recomputed: a floor card authored as `pro` before billing existed
-        // must follow the catalogue, not its own stale guess.
-        tier: p.sku == null ? ThemeTier.free : ThemeTier.pro,
-        preview: preview,
-        specId: specId,
-        bundled: bundled,
-        status: CardStatus.parse(
-          p.state,
-          unlocked: p.unlocked,
-          free: p.sku == null,
-        ),
-        sku: p.sku,
-        sizeBytes: p.sizeBytes,
-        remoteVersion: p.version,
-        installedVersion: p.installedVersion,
-        // ─── THE INDEX WINS, BUT ONLY WHEN IT SPOKE ────────────────────────
-        //
-        // Three states, and collapsing any two of them is a bug:
-        //
-        //   null          this entry predates the features block. Keep whatever
-        //                 the floor card had, which is now nothing: the three
-        //                 bundled distros author their rows in their specs, the
-        //                 same place the other twelve do.
-        //   empty list    this entry HAS the block and chose to name nothing.
-        //                 An editorial decision, and overriding it with the
-        //                 floor card's rows would silently ignore it.
-        //   non-empty     use it.
-        //
-        // The first cut of this used `p.features ?? features` with an empty
-        // list treated as absent, which reads fine and makes "publish a distro
-        // with no rows" impossible to express.
-        //
-        // NOW THAT NO FLOOR CARD AUTHORS ROWS, null and empty render the same
-        // thing, and the branch looks like it could collapse. It stays: the
-        // day one of them carries rows again the two answers diverge, and this
-        // is cheaper than rediscovering why.
-        features: p.features == null
-            ? features
-            : [
-                for (final f in p.features!)
-                  if (f != null)
-                    ThemeFeature(
-                      title: f.title,
-                      body: f.body,
-                      exclusive: f.exclusive,
-                    ),
-              ],
-        // ─── THE SAME "INDEX WINS WHEN IT SPOKE" RULE, WITHOUT THE DANCE ────
-        //
-        // [features] needed three branches because a LIST cannot distinguish
-        // "no block published" from "a block that names nothing": both arrive
-        // as something empty-looking, and collapsing them silently overrides an
-        // editorial decision to say nothing.
-        //
-        // A nullable int and a nullable string already carry that distinction
-        // in the type, so `??` is the whole rule here. A published `0`
-        // wallpapers is not null and correctly beats the floor card's value.
-        wallpaperCount: p.wallpaperCount ?? wallpaperCount,
-        iconPackTitle: p.iconPackTitle ?? iconPackTitle,
-        fontName: p.fontName ?? fontName,
-      );
+    id: id,
+    name: name,
+    subtitle: subtitle,
+    // Recomputed: a floor card authored as `pro` before billing existed
+    // must follow the catalogue, not its own stale guess.
+    tier: p.sku == null ? ThemeTier.free : ThemeTier.pro,
+    preview: preview,
+    specId: specId,
+    bundled: bundled,
+    status: CardStatus.parse(
+      p.state,
+      unlocked: p.unlocked,
+      free: p.sku == null,
+    ),
+    sku: p.sku,
+    sizeBytes: p.sizeBytes,
+    remoteVersion: p.version,
+    installedVersion: p.installedVersion,
+    // ─── THE INDEX WINS, BUT ONLY WHEN IT SPOKE ────────────────────────
+    //
+    // Three states, and collapsing any two of them is a bug:
+    //
+    //   null          this entry predates the features block. Keep whatever
+    //                 the floor card had, which is now nothing: the three
+    //                 bundled distros author their rows in their specs, the
+    //                 same place the other twelve do.
+    //   empty list    this entry HAS the block and chose to name nothing.
+    //                 An editorial decision, and overriding it with the
+    //                 floor card's rows would silently ignore it.
+    //   non-empty     use it.
+    //
+    // The first cut of this used `p.features ?? features` with an empty
+    // list treated as absent, which reads fine and makes "publish a distro
+    // with no rows" impossible to express.
+    //
+    // NOW THAT NO FLOOR CARD AUTHORS ROWS, null and empty render the same
+    // thing, and the branch looks like it could collapse. It stays: the
+    // day one of them carries rows again the two answers diverge, and this
+    // is cheaper than rediscovering why.
+    features: p.features == null
+        ? features
+        : [
+            for (final f in p.features!)
+              if (f != null)
+                ThemeFeature(
+                  title: f.title,
+                  body: f.body,
+                  exclusive: f.exclusive,
+                ),
+          ],
+    // ─── THE SAME "INDEX WINS WHEN IT SPOKE" RULE, WITHOUT THE DANCE ────
+    //
+    // [features] needed three branches because a LIST cannot distinguish
+    // "no block published" from "a block that names nothing": both arrive
+    // as something empty-looking, and collapsing them silently overrides an
+    // editorial decision to say nothing.
+    //
+    // A nullable int and a nullable string already carry that distinction
+    // in the type, so `??` is the whole rule here. A published `0`
+    // wallpapers is not null and correctly beats the floor card's value.
+    wallpaperCount: p.wallpaperCount ?? wallpaperCount,
+    iconPackTitle: p.iconPackTitle ?? iconPackTitle,
+    fontName: p.fontName ?? fontName,
+  );
 
   final String id;
 
@@ -430,9 +432,11 @@ class ThemeCard {
     // still not a chip. "0 wallpapers" is the placeholder string this codebase
     // does not print.
     if (walls != null && walls > 0) {
-      out.add(walls == 1
-          ? tr('themes.oneWallpaper')
-          : tr('themes.nWallpapers', {'n': '$walls'}));
+      out.add(
+        walls == 1
+            ? tr('themes.oneWallpaper')
+            : tr('themes.nWallpapers', {'n': '$walls'}),
+      );
     }
 
     final font = fontName;
@@ -583,19 +587,19 @@ Color? _previewColor(String? hex) {
 /// blank one, and this is the same degrade-never-throw contract every other
 /// parsed enum in this file follows.
 PreviewLayout? _layoutFrom(String? raw) => switch (raw) {
-      'dockLeft' => PreviewLayout.dockLeft,
-      'dockBottom' => PreviewLayout.dockBottom,
-      'dockFlat' => PreviewLayout.dockFlat,
-      'dockMagnified' => PreviewLayout.dockMagnified,
-      'noDock' => PreviewLayout.noDock,
-      'barBottom' => PreviewLayout.barBottom,
-      'dash' => PreviewLayout.dash,
-      'tiled' => PreviewLayout.tiled,
-      'iconsCentered' => PreviewLayout.iconsCentered,
-      'iconsLeft' => PreviewLayout.iconsLeft,
-      'terminal' => PreviewLayout.terminal,
-      _ => null,
-    };
+  'dockLeft' => PreviewLayout.dockLeft,
+  'dockBottom' => PreviewLayout.dockBottom,
+  'dockFlat' => PreviewLayout.dockFlat,
+  'dockMagnified' => PreviewLayout.dockMagnified,
+  'noDock' => PreviewLayout.noDock,
+  'barBottom' => PreviewLayout.barBottom,
+  'dash' => PreviewLayout.dash,
+  'tiled' => PreviewLayout.tiled,
+  'iconsCentered' => PreviewLayout.iconsCentered,
+  'iconsLeft' => PreviewLayout.iconsLeft,
+  'terminal' => PreviewLayout.terminal,
+  _ => null,
+};
 
 ThemePreviewSpec _previewFromPack(PackInfo p) {
   const fallback = ThemePreviewSpec(
@@ -641,7 +645,8 @@ ThemePreviewSpec _previewFromPack(PackInfo p) {
     //
     // Unknown for a shell string from a newer build, the same contract every
     // other parsed enum here follows: degrade, never throw.
-    layout: _layoutFrom(p.previewLayout) ??
+    layout:
+        _layoutFrom(p.previewLayout) ??
         switch (shell) {
           'gnome' => PreviewLayout.dockLeft,
           'plasma' => PreviewLayout.dockBottom,
@@ -668,68 +673,67 @@ ThemePreviewSpec _previewFromPack(PackInfo p) {
 
 /// A catalogue entry as the storefront card sees it.
 ThemeCard _cardFromPack(PackInfo p) => ThemeCard(
-      id: p.packId,
-      name: p.title,
-      // NO VERSION FALLBACK. See [ThemeCard.subtitle]: an empty summary draws
-      // nothing, because the alternative was printing the pack version and it
-      // did exactly that on all fourteen distros.
-      subtitle: p.summary,
-      // ─── THERE IS NO DE TAG ON THIS CARD, AND THAT IS DELIBERATE ────────
-      //
-      // `ThemeCard.tag` existed to print GNOME, Plasma, Tiling or TUI, derived
-      // from `previewShell`, and it was the last thing on the card still
-      // deciding anything from the shell. It said GNOME on Kali, whose chrome,
-      // menu and panels are Xfce throughout, and EndeavourOS read KDE Plasma
-      // for weeks.
-      //
-      // `summary` already carries the fact and carries it correctly, as
-      // `2024.3 · Xfce`. Two labels for one thing, one authored and one
-      // derived, means the derived one is wrong on the distros that matter.
-      // The field is gone; this note is what stops it coming back.
-      tier: p.sku == null ? ThemeTier.free : ThemeTier.pro,
-      preview: _previewFromPack(p),
-      specId: p.packId,
-      status:
-          CardStatus.parse(p.state, unlocked: p.unlocked, free: p.sku == null),
-      sku: p.sku,
-      sizeBytes: p.sizeBytes,
-      remoteVersion: p.version,
-      installedVersion: p.installedVersion,
-      // No floor card to fall back to, so these are whatever the index said and
-      // null otherwise. Every pack published today lands here with all three
-      // null and draws no strip, which is the correct reading of a catalogue
-      // that has not been asked the question yet.
-      wallpaperCount: p.wallpaperCount,
-      iconPackTitle: p.iconPackTitle,
-      fontName: p.fontName,
-      // ─── THE ROWS, AND THE BUG THAT HID FOR A MONTH ────────────────────
-      //
-      // This was ABSENT, so every field on the card was listed by name except
-      // this one and `features` fell through to its `const []` default. Eleven
-      // of fourteen distros could not show a row whatever the signed index
-      // carried, and nothing anywhere reported a problem: the cards rendered,
-      // the chips rendered, the index was correct, and the rows were simply
-      // never asked for.
-      //
-      // It stayed invisible because the three distros that DID show rows are
-      // the three with floor cards, and those go through `withPack` rather
-      // than here. So the feature the whole storefront was built around worked
-      // on exactly the distros that did not need it.
-      //
-      // Same shape as the `preview`, `requires` and `contents` drops in
-      // `publish-core.ts`: a constructor that names every field silently omits
-      // the new one, and the default is always something plausible.
-      //
-      // NO THREE-STATE DANCE HERE, unlike `withPack`. That one distinguishes a
-      // null block from an empty one because a floor card's rows are worth
-      // protecting; there is no floor card at this call site, so null and
-      // empty both correctly mean no rows.
-      features: [
-        for (final f in p.features ?? const [])
-          if (f != null)
-            ThemeFeature(title: f.title, body: f.body, exclusive: f.exclusive),
-      ],
-    );
+  id: p.packId,
+  name: p.title,
+  // NO VERSION FALLBACK. See [ThemeCard.subtitle]: an empty summary draws
+  // nothing, because the alternative was printing the pack version and it
+  // did exactly that on all fourteen distros.
+  subtitle: p.summary,
+  // ─── THERE IS NO DE TAG ON THIS CARD, AND THAT IS DELIBERATE ────────
+  //
+  // `ThemeCard.tag` existed to print GNOME, Plasma, Tiling or TUI, derived
+  // from `previewShell`, and it was the last thing on the card still
+  // deciding anything from the shell. It said GNOME on Kali, whose chrome,
+  // menu and panels are Xfce throughout, and EndeavourOS read KDE Plasma
+  // for weeks.
+  //
+  // `summary` already carries the fact and carries it correctly, as
+  // `2024.3 · Xfce`. Two labels for one thing, one authored and one
+  // derived, means the derived one is wrong on the distros that matter.
+  // The field is gone; this note is what stops it coming back.
+  tier: p.sku == null ? ThemeTier.free : ThemeTier.pro,
+  preview: _previewFromPack(p),
+  specId: p.packId,
+  status: CardStatus.parse(p.state, unlocked: p.unlocked, free: p.sku == null),
+  sku: p.sku,
+  sizeBytes: p.sizeBytes,
+  remoteVersion: p.version,
+  installedVersion: p.installedVersion,
+  // No floor card to fall back to, so these are whatever the index said and
+  // null otherwise. Every pack published today lands here with all three
+  // null and draws no strip, which is the correct reading of a catalogue
+  // that has not been asked the question yet.
+  wallpaperCount: p.wallpaperCount,
+  iconPackTitle: p.iconPackTitle,
+  fontName: p.fontName,
+  // ─── THE ROWS, AND THE BUG THAT HID FOR A MONTH ────────────────────
+  //
+  // This was ABSENT, so every field on the card was listed by name except
+  // this one and `features` fell through to its `const []` default. Eleven
+  // of fourteen distros could not show a row whatever the signed index
+  // carried, and nothing anywhere reported a problem: the cards rendered,
+  // the chips rendered, the index was correct, and the rows were simply
+  // never asked for.
+  //
+  // It stayed invisible because the three distros that DID show rows are
+  // the three with floor cards, and those go through `withPack` rather
+  // than here. So the feature the whole storefront was built around worked
+  // on exactly the distros that did not need it.
+  //
+  // Same shape as the `preview`, `requires` and `contents` drops in
+  // `publish-core.ts`: a constructor that names every field silently omits
+  // the new one, and the default is always something plausible.
+  //
+  // NO THREE-STATE DANCE HERE, unlike `withPack`. That one distinguishes a
+  // null block from an empty one because a floor card's rows are worth
+  // protecting; there is no floor card at this call site, so null and
+  // empty both correctly mean no rows.
+  features: [
+    for (final f in p.features ?? const [])
+      if (f != null)
+        ThemeFeature(title: f.title, body: f.body, exclusive: f.exclusive),
+  ],
+);
 
 /// The catalogue floor: what the Themes screen shows before the CDN index has
 /// ever been read, and what it falls back to offline.

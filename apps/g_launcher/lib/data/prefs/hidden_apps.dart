@@ -45,15 +45,13 @@ abstract final class HiddenApps {
   /// compare by identity.
   static LauncherPrefs hide(LauncherPrefs p, String componentKey) =>
       p.hiddenApps.contains(componentKey)
-          ? p
-          : p.copyWith(hiddenApps: {...p.hiddenApps, componentKey});
+      ? p
+      : p.copyWith(hiddenApps: {...p.hiddenApps, componentKey});
 
   static LauncherPrefs unhide(LauncherPrefs p, String componentKey) =>
       p.hiddenApps.contains(componentKey)
-          ? p.copyWith(
-              hiddenApps: {...p.hiddenApps}..remove(componentKey),
-            )
-          : p;
+      ? p.copyWith(hiddenApps: {...p.hiddenApps}..remove(componentKey))
+      : p;
 
   static LauncherPrefs unhideAll(LauncherPrefs p) =>
       p.hiddenApps.isEmpty ? p : p.copyWith(hiddenApps: const {});

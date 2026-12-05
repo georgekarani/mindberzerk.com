@@ -81,11 +81,11 @@ class _DockEntranceState extends State<DockEntrance>
   }
 
   Offset get _travel => switch (widget.from) {
-        AxisDirection.up => const Offset(0, 1),
-        AxisDirection.down => const Offset(0, -1),
-        AxisDirection.right => const Offset(-1, 0),
-        AxisDirection.left => const Offset(1, 0),
-      };
+    AxisDirection.up => const Offset(0, 1),
+    AxisDirection.down => const Offset(0, -1),
+    AxisDirection.right => const Offset(-1, 0),
+    AxisDirection.left => const Offset(1, 0),
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -102,44 +102,46 @@ class _DockEntranceState extends State<DockEntrance>
         return switch (widget.mode) {
           // Rises from its own edge, about its own height, fading in.
           'slide' => FractionalTranslation(
-              translation: _travel * (1 - e),
-              child: Opacity(opacity: e, child: child),
-            ),
+            translation: _travel * (1 - e),
+            child: Opacity(opacity: e, child: child),
+          ),
           // Grows out from its centre along the edge it sits on.
           'expand' => Transform.scale(
-              scaleX: widget.from == AxisDirection.up ||
-                      widget.from == AxisDirection.down
-                  ? 0.6 + 0.4 * e
-                  : 1,
-              scaleY: widget.from == AxisDirection.left ||
-                      widget.from == AxisDirection.right
-                  ? 0.6 + 0.4 * e
-                  : 1,
-              child: Opacity(opacity: e, child: child),
-            ),
+            scaleX:
+                widget.from == AxisDirection.up ||
+                    widget.from == AxisDirection.down
+                ? 0.6 + 0.4 * e
+                : 1,
+            scaleY:
+                widget.from == AxisDirection.left ||
+                    widget.from == AxisDirection.right
+                ? 0.6 + 0.4 * e
+                : 1,
+            child: Opacity(opacity: e, child: child),
+          ),
           // Comes into focus.
           'blur' => ImageFiltered(
-              imageFilter: ImageFilter.blur(
-                sigmaX: 14 * (1 - e),
-                sigmaY: 14 * (1 - e),
-              ),
-              child: Opacity(opacity: e, child: child),
+            imageFilter: ImageFilter.blur(
+              sigmaX: 14 * (1 - e),
+              sigmaY: 14 * (1 - e),
             ),
+            child: Opacity(opacity: e, child: child),
+          ),
           // Revealed along its length, so the icons appear one after another.
           'stagger' => ShaderMask(
-              blendMode: BlendMode.dstIn,
-              shaderCallback: (rect) => _wipe(rect, e),
-              child: child,
-            ),
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (rect) => _wipe(rect, e),
+            child: child,
+          ),
           // A single highlight crossing the dock as it fades in.
           'gloss' => Opacity(
-              opacity: (e * 1.6).clamp(0.0, 1.0),
-              child: ShaderMask(
-                blendMode: BlendMode.srcATop,
-                shaderCallback: (rect) => _sheen(rect, v),
-                child: child,
-              ),
+            opacity: (e * 1.6).clamp(0.0, 1.0),
+            child: ShaderMask(
+              blendMode: BlendMode.srcATop,
+              shaderCallback: (rect) => _sheen(rect, v),
+              child: child,
             ),
+          ),
           _ => child!,
         };
       },

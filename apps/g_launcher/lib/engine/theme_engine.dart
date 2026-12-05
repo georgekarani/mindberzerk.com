@@ -173,8 +173,10 @@ Future<ThemeSpec?> _loadAsset(String assetPath) async {
 ///
 /// FAMILY, keyed by pack id, so Riverpod caches per pack: a wallpaper page
 /// listing several distros reads each spec once rather than once per rebuild.
-final packSpecProvider =
-    FutureProvider.family<ThemeSpec?, String>((ref, packId) async {
+final packSpecProvider = FutureProvider.family<ThemeSpec?, String>((
+  ref,
+  packId,
+) async {
   if (packId.isEmpty) return null;
 
   final installed = await _loadInstalled(packId);

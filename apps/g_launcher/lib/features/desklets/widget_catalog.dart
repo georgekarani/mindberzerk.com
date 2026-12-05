@@ -25,14 +25,14 @@ import '../../platform/launcher_api.g.dart' as api;
 /// treatment `LayoutResolver` and `HomeLayout` already get, and this is
 /// arithmetic whose failures only ever showed up on one phone at a time.
 WidgetFootprint widgetFootprint(api.WidgetProviderInfo p) => (
-      minWidthDp: p.minWidthDp,
-      minHeightDp: p.minHeightDp,
-      minResizeWidthDp: p.minResizeWidthDp,
-      minResizeHeightDp: p.minResizeHeightDp,
-      targetCellWidth: p.targetCellWidth,
-      targetCellHeight: p.targetCellHeight,
-      resizeMode: p.resizeMode,
-    );
+  minWidthDp: p.minWidthDp,
+  minHeightDp: p.minHeightDp,
+  minResizeWidthDp: p.minResizeWidthDp,
+  minResizeHeightDp: p.minResizeHeightDp,
+  targetCellWidth: p.targetCellWidth,
+  targetCellHeight: p.targetCellHeight,
+  resizeMode: p.resizeMode,
+);
 
 /// One app and the widgets it offers.
 class WidgetAppGroup {
@@ -54,8 +54,9 @@ class WidgetAppGroup {
 /// wiring an invalidation channel for a screen most sessions never see. If a
 /// live-updating catalogue is ever wanted, invalidate this from the existing
 /// `onAppsChanged` path.
-final installedWidgetProvidersProvider =
-    FutureProvider<List<WidgetAppGroup>>((ref) async {
+final installedWidgetProvidersProvider = FutureProvider<List<WidgetAppGroup>>((
+  ref,
+) async {
   final list = await api.LauncherHostApi().getInstalledWidgetProviders();
 
   // Preserve first-seen app label per package; the native list is already
@@ -92,9 +93,9 @@ typedef WidgetPreviewRequest = ({String providerKey, int width, int height});
 
 final widgetPreviewProvider =
     FutureProvider.family<Uint8List?, WidgetPreviewRequest>((ref, req) async {
-  return api.LauncherHostApi().getWidgetPreview(
-    req.providerKey,
-    req.width,
-    req.height,
-  );
-});
+      return api.LauncherHostApi().getWidgetPreview(
+        req.providerKey,
+        req.width,
+        req.height,
+      );
+    });

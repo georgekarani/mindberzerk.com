@@ -43,6 +43,8 @@ import '../features/home/workspaces/workspace_overview.dart';
 import '../features/home/workspaces/workspace_dots.dart';
 import '../platform/launcher_api.g.dart';
 import 'safe_page.dart';
+import '../data/prefs/chrome_icons.dart';
+import '../features/icons/chrome_icon.dart';
 import '../features/desklets/layout_lock.dart';
 
 /// The Ubuntu 24.04 / any-GNOME desktop. Authentic reading: no app icons on the
@@ -74,8 +76,9 @@ class GnomeShell extends ConsumerStatefulWidget {
 }
 
 class _GnomeShellState extends ConsumerState<GnomeShell> {
-  late final PageController _pages =
-      PageController(initialPage: ref.read(activeWorkspaceProvider));
+  late final PageController _pages = PageController(
+    initialPage: ref.read(activeWorkspaceProvider),
+  );
 
   @override
   void dispose() {
@@ -145,7 +148,9 @@ class _GnomeShellState extends ConsumerState<GnomeShell> {
     bool after, {
     required List<String> visible,
   }) {
-    ref.read(prefsProvider(widget.theme.spec.id).notifier).edit(
+    ref
+        .read(prefsProvider(widget.theme.spec.id).notifier)
+        .edit(
           (p) => HomeLayout.reorderDockKeys(
             HomeLayout.adoptDock(p, visible),
             movedKey,
@@ -403,65 +408,65 @@ class _GnomeShellState extends ConsumerState<GnomeShell> {
     // WORKSPACE's LayoutBuilder, so every panel that takes space shrinks the
     // box the dock is positioned within, and they cannot overlap.
     List<Widget> panelsOn(TopBarSide side) => [
-          for (final p in theme.panels)
-            if (p.side == side)
-              Opacity(
-                // Opacity rather than a conditional, unchanged reasoning: see
-                // the note below. Dropping a panel would let the workspace grow
-                // into the freed space for one frame, and that reflow is
-                // visible through the Activities wash.
-                opacity: activitiesOpen ? 0 : 1,
-                // ─── HOLD THE BAR TO REARRANGE IT ───────────────────────
-                //
-                // `panelEdit` was read by `plasma_shell` and nothing else, so
-                // it was a field a gnome-family distro could author and never
-                // see. This shell draws panels now, and one it cannot edit is
-                // a bar with a setting that lies about it.
-                //
-                // The callback is NULL rather than the branch returning an
-                // unwrapped child, exactly as plasma_shell argues: the tree
-                // keeps its shape and no recognizer is registered when there
-                // is nothing to enter. Null again while editing, where a
-                // second hold has nothing to do.
-                child: GestureDetector(
-                  behavior: HitTestBehavior.translucent,
-                  // `editing`, the value this build already WATCHED at the
-                  // top, not a second `ref.read` here. Two reads of one
-                  // provider inside a single build can answer differently, and
-                  // the watched one is the value the rest of this tree was
-                  // laid out against.
-                  onLongPress: (!theme.panelEdit || editing)
-                      ? null
-                      : () async {
-                          if (layoutLockRefuses(context)) return;
-                          HapticFeedback.mediumImpact();
-                          // The same flow as Plasma's `PanelBar`: the editor
-                          // sheet is the panel editor, and edit mode only marks
-                          // which panel it is about. Entering the mode with no
-                          // sheet left the user in "editing workspace" with an
-                          // Add button that dropped a widget, and no way to
-                          // remove a module.
-                          //
-                          // The notifier is captured before the await: the
-                          // sheet can change the panel's edge, which rebuilds
-                          // this bar into another slot and unmounts `ref`.
-                          final edit = ref.read(deskletEditProvider.notifier);
-                          edit.enterPanel();
-                          await showPanelEditor(context, theme);
-                          edit.exit();
-                        },
-                  child: GnomeTopBar(
-                    palette: theme.palette,
-                    onActivities: _openActivities,
-                    displayFontFamily: theme.typography.display,
-                    panel: p,
-                    systemStatusBar: theme.statusBar,
-                    // For the Xfce modules. See [GnomeTopBar.theme].
-                    theme: theme,
-                  ),
-                ),
+      for (final p in theme.panels)
+        if (p.side == side)
+          Opacity(
+            // Opacity rather than a conditional, unchanged reasoning: see
+            // the note below. Dropping a panel would let the workspace grow
+            // into the freed space for one frame, and that reflow is
+            // visible through the Activities wash.
+            opacity: activitiesOpen ? 0 : 1,
+            // ─── HOLD THE BAR TO REARRANGE IT ───────────────────────
+            //
+            // `panelEdit` was read by `plasma_shell` and nothing else, so
+            // it was a field a gnome-family distro could author and never
+            // see. This shell draws panels now, and one it cannot edit is
+            // a bar with a setting that lies about it.
+            //
+            // The callback is NULL rather than the branch returning an
+            // unwrapped child, exactly as plasma_shell argues: the tree
+            // keeps its shape and no recognizer is registered when there
+            // is nothing to enter. Null again while editing, where a
+            // second hold has nothing to do.
+            child: GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              // `editing`, the value this build already WATCHED at the
+              // top, not a second `ref.read` here. Two reads of one
+              // provider inside a single build can answer differently, and
+              // the watched one is the value the rest of this tree was
+              // laid out against.
+              onLongPress: (!theme.panelEdit || editing)
+                  ? null
+                  : () async {
+                      if (layoutLockRefuses(context)) return;
+                      HapticFeedback.mediumImpact();
+                      // The same flow as Plasma's `PanelBar`: the editor
+                      // sheet is the panel editor, and edit mode only marks
+                      // which panel it is about. Entering the mode with no
+                      // sheet left the user in "editing workspace" with an
+                      // Add button that dropped a widget, and no way to
+                      // remove a module.
+                      //
+                      // The notifier is captured before the await: the
+                      // sheet can change the panel's edge, which rebuilds
+                      // this bar into another slot and unmounts `ref`.
+                      final edit = ref.read(deskletEditProvider.notifier);
+                      edit.enterPanel();
+                      await showPanelEditor(context, theme);
+                      edit.exit();
+                    },
+              child: GnomeTopBar(
+                palette: theme.palette,
+                onActivities: _openActivities,
+                displayFontFamily: theme.typography.display,
+                panel: p,
+                systemStatusBar: theme.statusBar,
+                // For the Xfce modules. See [GnomeTopBar.theme].
+                theme: theme,
               ),
-        ];
+            ),
+          ),
+    ];
 
     final workspace = <Widget>[
       // ── WHY THIS IS AN OPACITY AND NOT AN `if` ──────────────────
@@ -655,7 +660,7 @@ class _GnomeShellState extends ConsumerState<GnomeShell> {
                 final showDock = theme.dockReveal == 'apps'
                     ? (side != DockSide.off && activitiesOpen)
                     : ((side != DockSide.off || dockRevealed) &&
-                        !activitiesOpen);
+                          !activitiesOpen);
 
                 return Stack(
                   children: [
@@ -696,8 +701,8 @@ class _GnomeShellState extends ConsumerState<GnomeShell> {
                         // anyone who has used one notices at once.
                         scrollDirection:
                             theme.workspaceAxis == WorkspaceAxis.horizontal
-                                ? Axis.horizontal
-                                : Axis.vertical,
+                            ? Axis.horizontal
+                            : Axis.vertical,
                         // Frozen while editing. A tile being dragged up the
                         // screen and a vertical pager are the same gesture,
                         // and the arena would hand it to whichever claimed
@@ -812,8 +817,8 @@ class _GnomeShellState extends ConsumerState<GnomeShell> {
                         top: horizontalWorkspaces ? null : 0,
                         bottom: horizontalWorkspaces
                             ? (side == DockSide.bottom
-                                ? DockMetrics.reserve + 9
-                                : insets.bottom + 9)
+                                  ? DockMetrics.reserve + 9
+                                  : insets.bottom + 9)
                             : 0,
                         child: Center(
                           child: WorkspaceDots(
@@ -827,14 +832,12 @@ class _GnomeShellState extends ConsumerState<GnomeShell> {
                             // without any, which also means it has no way to
                             // look a key up. See [WorkspaceDots.stripLabel].
                             stripLabel: context.t('settings.workspaces'),
-                            stripValue: context.t(
-                              'home.workspaceNOfTotal',
-                              {'n': '${active + 1}', 'total': '$count'},
-                            ),
-                            dotLabel: (i) => context.t(
-                              'home.workspaceN',
-                              {'n': '${i + 1}'},
-                            ),
+                            stripValue: context.t('home.workspaceNOfTotal', {
+                              'n': '${active + 1}',
+                              'total': '$count',
+                            }),
+                            dotLabel: (i) =>
+                                context.t('home.workspaceN', {'n': '${i + 1}'}),
                             accent: theme.palette.accent,
                             gradient: theme.spec.accentGradient,
                             // Was Ubuntu.dotIdle. An inactive workspace dot
@@ -895,8 +898,20 @@ class _GnomeShellState extends ConsumerState<GnomeShell> {
                                             ? AxisDirection.left
                                             : AxisDirection.right,
                                         child: GnomeDock(
+                                          activitiesIconBuilder: (g) =>
+                                              ChromeIcon(
+                                                slot: ChromeIcons.appGrid,
+                                                size: g,
+                                                color: theme.palette.onDark,
+                                                fallback: Icon(
+                                                  Icons.apps_rounded,
+                                                  size: g,
+                                                  color: theme.palette.onDark,
+                                                ),
+                                              ),
                                           style: GnomeDockStyle.parse(
-                                              theme.dockStyle),
+                                            theme.dockStyle,
+                                          ),
                                           entries: entries,
                                           // Passed through rather than pinned to
                                           // left: the dock draws its running bars
@@ -957,8 +972,19 @@ class _GnomeShellState extends ConsumerState<GnomeShell> {
                                   mode: theme.dockEntrance,
                                   from: AxisDirection.up,
                                   child: GnomeDock(
-                                    style:
-                                        GnomeDockStyle.parse(theme.dockStyle),
+                                    activitiesIconBuilder: (g) => ChromeIcon(
+                                      slot: ChromeIcons.appGrid,
+                                      size: g,
+                                      color: theme.palette.onDark,
+                                      fallback: Icon(
+                                        Icons.apps_rounded,
+                                        size: g,
+                                        color: theme.palette.onDark,
+                                      ),
+                                    ),
+                                    style: GnomeDockStyle.parse(
+                                      theme.dockStyle,
+                                    ),
                                     entries: entries,
                                     side: DockSide.bottom,
                                     gridButton: gridButton,

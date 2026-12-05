@@ -90,11 +90,11 @@ class _WallpaperFramingScreenState
   /// is on screen, so a pack with nothing authored still gets a working reset
   /// back to centre.
   WallpaperFraming get _authored => resolveWallpaperFraming(
-        user: const {},
-        authored: widget.theme.spec.wallpaperMeta,
-        source: widget.source,
-        legacyFit: widget.theme.prefs.wallpaperFit,
-      );
+    user: const {},
+    authored: widget.theme.spec.wallpaperMeta,
+    source: widget.source,
+    legacyFit: widget.theme.prefs.wallpaperFit,
+  );
 
   bool get _framable => WallpaperFraming.fitIsFramable(_framing.fit);
 
@@ -107,10 +107,14 @@ class _WallpaperFramingScreenState
         // what every photo cropper does and what the hand expects. The 0.8
         // factor makes a full swipe cross most of the image rather than all of
         // it, so the ends are reachable without the middle being twitchy.
-        focalX:
-            (_framing.focalX - (d.delta.dx / size.width) * 0.8).clamp(0.0, 1.0),
-        focalY: (_framing.focalY - (d.delta.dy / size.height) * 0.8)
-            .clamp(0.0, 1.0),
+        focalX: (_framing.focalX - (d.delta.dx / size.width) * 0.8).clamp(
+          0.0,
+          1.0,
+        ),
+        focalY: (_framing.focalY - (d.delta.dy / size.height) * 0.8).clamp(
+          0.0,
+          1.0,
+        ),
       );
     });
   }
@@ -259,8 +263,9 @@ class _WallpaperFramingScreenState
                   children: [
                     _Pill(
                       icon: Icons.swap_horiz,
-                      label:
-                          _lockFace ? tr('settings.lock') : tr('settings.home'),
+                      label: _lockFace
+                          ? tr('settings.lock')
+                          : tr('settings.home'),
                       onTap: () => setState(() => _lockFace = !_lockFace),
                     ),
                     if (_framing != _authored) ...[
@@ -312,11 +317,7 @@ class _Stage extends StatelessWidget {
         // arithmetic is how the picture on the page and the picture on this
         // screen would come to disagree, which is the exact failure this screen
         // exists to fix one level down.
-        WallpaperPaint(
-          image: image,
-          palette: p,
-          framing: framing,
-        ),
+        WallpaperPaint(image: image, palette: p, framing: framing),
         IgnorePointer(
           child: lockFace ? _LockGhost(theme: theme) : _HomeGhost(theme: theme),
         ),
@@ -429,10 +430,7 @@ class _LockGhost extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          Text(
-            'Tue, Aug 25',
-            style: d.text.caption.copyWith(color: p.onDark),
-          ),
+          Text('Tue, Aug 25', style: d.text.caption.copyWith(color: p.onDark)),
         ],
       ),
     );
@@ -521,11 +519,7 @@ class _Plate extends StatelessWidget {
 }
 
 class _Pill extends StatelessWidget {
-  const _Pill({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
+  const _Pill({required this.icon, required this.label, required this.onTap});
 
   final IconData icon;
   final String label;

@@ -71,10 +71,10 @@ abstract final class ExitInfo {
 
     final List<Object?> records;
     try {
-      records = await _channel.invokeMethod<List<Object?>>(
-            'drain',
-            <String, Object?>{'commit': commit},
-          ) ??
+      records =
+          await _channel.invokeMethod<List<Object?>>('drain', <String, Object?>{
+            'commit': commit,
+          }) ??
           const <Object?>[];
     } catch (e) {
       // MissingPluginException on a build where the bridge is not registered,

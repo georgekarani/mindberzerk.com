@@ -121,9 +121,10 @@ List<Widget> applicationsSection(
             subtitle: !theme.canChooseDrawerColumns.available
                 ? context.t(theme.canChooseDrawerColumns.why!)
                 : theme.drawerGrouping == 'library'
-                    ? tr('settings.theLibraryIsTwo')
-                    : tr('settings.thisDistro'),
-            subtitleTint: (!theme.canChooseDrawerColumns.available ||
+                ? tr('settings.theLibraryIsTwo')
+                : tr('settings.thisDistro'),
+            subtitleTint:
+                (!theme.canChooseDrawerColumns.available ||
                     theme.drawerGrouping == 'library')
                 ? SettingsSkin.of(context).warn
                 : null,
@@ -145,18 +146,19 @@ List<Widget> applicationsSection(
             // A null `onTap` is how `SettingsRow` says inert; it has no
             // `enabled` flag. The tinted subtitle carries the reason, the same
             // way `_GestureRow` tints its workspace-scrolling warning.
-            onTap: (theme.drawerGrouping == 'library' ||
+            onTap:
+                (theme.drawerGrouping == 'library' ||
                     !theme.canChooseDrawerColumns.available)
                 ? null
                 : () => showStepperSheet(
-                      context,
-                      title: context.t('settings.drawerColumns'),
-                      value: theme.drawerCols,
-                      min: 3,
-                      max: 8,
-                      onChanged: (v) =>
-                          notifier.edit((p) => p.copyWith(drawerCols: v)),
-                    ),
+                    context,
+                    title: context.t('settings.drawerColumns'),
+                    value: theme.drawerCols,
+                    min: 3,
+                    max: 8,
+                    onChanged: (v) =>
+                        notifier.edit((p) => p.copyWith(drawerCols: v)),
+                  ),
           ),
         ),
         // ── THE PICTURE IS THE CONTROL ─────────────────────────────
@@ -205,9 +207,10 @@ List<Widget> applicationsSection(
               subtitle: !theme.canChooseDrawerMotion.available
                   ? context.t(theme.canChooseDrawerMotion.why!)
                   : theme.drawerGrouping == 'library'
-                      ? tr('settings.theLibraryIsAlways')
-                      : context.t('settings.oneLongListOr'),
-              enabled: theme.drawerGrouping != 'library' &&
+                  ? tr('settings.theLibraryIsAlways')
+                  : context.t('settings.oneLongListOr'),
+              enabled:
+                  theme.drawerGrouping != 'library' &&
                   theme.canChooseDrawerMotion.available,
               // Shown as List regardless of what the pref holds, because that is
               // what the drawer is actually doing. Leaving the stored value
@@ -252,11 +255,12 @@ List<Widget> applicationsSection(
                 // alphabetical and so would have looked correct while quietly
                 // putting a value in prefs that no reader matches on.
                 notifier.edit(
-                  (p) => v == 'vertical' &&
+                  (p) =>
+                      v == 'vertical' &&
                           (p.drawerSortMode ?? 'custom') == 'custom'
                       ? p
-                          .copyWith(drawerScrollStyle: v)
-                          .clearing(drawerSortMode: true)
+                            .copyWith(drawerScrollStyle: v)
+                            .clearing(drawerSortMode: true)
                       : p.copyWith(drawerScrollStyle: v),
                 );
                 // PLAYED ON EVERY TAP, including a tap on the style already
@@ -269,9 +273,8 @@ List<Widget> applicationsSection(
               // carried this pair since `dockSide` needed it. Mint authors a
               // list; one tap on Pages ended that everywhere.
               following: theme.prefs.drawerScrollStyle == null,
-              onFollow: () => notifier.edit(
-                (p) => p.clearing(drawerScrollStyle: true),
-              ),
+              onFollow: () =>
+                  notifier.edit((p) => p.clearing(drawerScrollStyle: true)),
               // ── LIST FIRST, THEN THE CATALOGUE ────────────────────────
               //
               // `vertical` is prepended rather than living in
@@ -362,7 +365,8 @@ List<Widget> applicationsSection(
           SettingsRow(
             icon: Icons.sort_by_alpha,
             title: context.t('settings.groupAToZ'),
-            subtitle: !theme.canChooseDrawerGrouping.available &&
+            subtitle:
+                !theme.canChooseDrawerGrouping.available &&
                     theme.drawerGrouping != 'library'
                 ? context.t(theme.canChooseDrawerGrouping.why!)
                 : switch (theme.drawerGrouping) {
@@ -376,15 +380,15 @@ List<Widget> applicationsSection(
                     _ => tr('settings.oneFlatRunOf'),
                   },
             trailing: Seg(
-              enabled: theme.canChooseDrawerGrouping.available ||
+              enabled:
+                  theme.canChooseDrawerGrouping.available ||
                   theme.drawerGrouping == 'library',
               value: theme.drawerGrouping,
               // elementary authors `library` and Zorin authors it too. One tap
               // here buried both, on every distro, with nothing saying so.
               following: theme.prefs.drawerGrouping == null,
-              onFollow: () => notifier.edit(
-                (p) => p.clearing(drawerGrouping: true),
-              ),
+              onFollow: () =>
+                  notifier.edit((p) => p.clearing(drawerGrouping: true)),
               // NOT `const`. The Library entry below is conditional on a
               // capability read at build time, and a conditional element makes
               // the whole literal non-constant. Every other options map on this
@@ -477,7 +481,7 @@ List<Widget> applicationsSection(
               value: theme.drawerListStyle,
               options: {
                 'grid': tr('drawer.viewGrid'),
-                'rows': tr('settings.rows')
+                'rows': tr('settings.rows'),
               },
               onChanged: (v) => notifier.edit((p) {
                 if (v != 'rows') return p.copyWith(drawerListStyle: v);
@@ -524,7 +528,7 @@ List<Widget> applicationsSection(
               value: theme.drawerRowExpand,
               options: {
                 'off': tr('settings.backup.off'),
-                'on': tr('settings.on')
+                'on': tr('settings.on'),
               },
               onChanged: (v) => notifier.edit((p) {
                 if (v != 'on') return p.copyWith(drawerRowExpand: v);
@@ -657,17 +661,15 @@ List<Widget> applicationsSection(
               // tries afterwards wears the choice they made on Deepin. Same
               // pair and same argument as `dockSide` in `desktop_section`.
               following: theme.prefs.drawerSearchPosition == null,
-              onFollow: () => notifier.edit(
-                (p) => p.clearing(drawerSearchPosition: true),
-              ),
+              onFollow: () =>
+                  notifier.edit((p) => p.clearing(drawerSearchPosition: true)),
               options: {
                 'top': tr('settings.top'),
                 'bottom': tr('settings.bottom'),
                 'off': tr('settings.backup.off'),
               },
-              onChanged: (v) => notifier.edit(
-                (p) => p.copyWith(drawerSearchPosition: v),
-              ),
+              onChanged: (v) =>
+                  notifier.edit((p) => p.copyWith(drawerSearchPosition: v)),
             ),
           ),
         ),
@@ -689,7 +691,8 @@ List<Widget> applicationsSection(
           ],
           Builder(
             builder: (context) {
-              final search = ref.watch(searchSettingsProvider).asData?.value ??
+              final search =
+                  ref.watch(searchSettingsProvider).asData?.value ??
                   const SearchSettings();
               return SettingsRow(
                 icon: Icons.travel_explore,
@@ -709,10 +712,12 @@ List<Widget> applicationsSection(
           ),
         ),
         // PHASE 9. Off by default; on asks for contacts access.
-        FilterRow(
-          const ['contacts', 'people', 'phone', 'search contacts'],
-          _ContactsRow(theme: theme),
-        ),
+        FilterRow(const [
+          'contacts',
+          'people',
+          'phone',
+          'search contacts',
+        ], _ContactsRow(theme: theme)),
       ],
     ),
 
@@ -830,10 +835,12 @@ List<Widget> applicationsSection(
           ),
         ),
         // PHASE 9. Off by default, kept on the phone, deleted when off.
-        FilterRow(
-          const ['notification', 'history', 'notification history', 'missed'],
-          _HistoryToggleRow(theme: theme),
-        ),
+        FilterRow(const [
+          'notification',
+          'history',
+          'notification history',
+          'missed',
+        ], _HistoryToggleRow(theme: theme)),
         if (theme.prefs.notificationHistory == true)
           FilterRow(
             const ['notification', 'history', 'notification history'],
@@ -853,10 +860,14 @@ List<Widget> applicationsSection(
       label: context.t('settings.permissions'),
       query: q,
       rows: const [
-        FilterRow(
-          ['permission', 'notification', 'access', 'badge', 'allow', 'grant'],
-          _BadgeAccessRow(),
-        ),
+        FilterRow([
+          'permission',
+          'notification',
+          'access',
+          'badge',
+          'allow',
+          'grant',
+        ], _BadgeAccessRow()),
       ],
     ),
   ];
@@ -1108,12 +1119,17 @@ class _BadgeStyleRow extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.circle_notifications_outlined,
-                  size: 20, color: c.textMuted),
+              Icon(
+                Icons.circle_notifications_outlined,
+                size: 20,
+                color: c.textMuted,
+              ),
               const SizedBox(width: 14),
               Expanded(
-                child: Text(context.t('settings.badges.style'),
-                    style: d.text.body),
+                child: Text(
+                  context.t('settings.badges.style'),
+                  style: d.text.body,
+                ),
               ),
             ],
           ),
@@ -1205,8 +1221,11 @@ void _showRemovedFromDock(
             onTap: () {
               Navigator.pop(sheet);
               notifier.edit((p) => HomeLayout.restoreToDock(p, key));
-              context.showMessage(context
-                  .t('settings.canReturnToDock', {'name': labels[key] ?? key}));
+              context.showMessage(
+                context.t('settings.canReturnToDock', {
+                  'name': labels[key] ?? key,
+                }),
+              );
             },
           ),
         if (removed.length > 1)

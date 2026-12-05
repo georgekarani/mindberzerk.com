@@ -38,8 +38,9 @@ void showBatteryMenu(BuildContext context, WidgetRef ref) {
     title: context.t('shell.moduleBattery'),
     rows: (menu) => [
       ThemedListRow(
-        icon:
-            charging ? Icons.battery_charging_full : Icons.battery_std_outlined,
+        icon: charging
+            ? Icons.battery_charging_full
+            : Icons.battery_std_outlined,
         title: pct == null ? menu.t('common.unknown') : '$pct%',
         subtitle: menu.t(charging ? 'shell.charging' : 'shell.discharging'),
       ),

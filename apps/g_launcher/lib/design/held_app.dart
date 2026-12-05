@@ -39,8 +39,9 @@ class HeldApp extends Notifier<String?> {
 /// Stored on its own key rather than in the global prefs bucket: it is a
 /// device preference with no distro default to fall back to, and keeping it out
 /// of that bucket keeps it out of the promotion rules that bucket carries.
-final heldMotionProvider =
-    NotifierProvider<HeldMotionPref, HeldMotion>(HeldMotionPref.new);
+final heldMotionProvider = NotifierProvider<HeldMotionPref, HeldMotion>(
+  HeldMotionPref.new,
+);
 
 class HeldMotionPref extends Notifier<HeldMotion> {
   static const _key = 'heldMotion';
@@ -84,11 +85,7 @@ class HeldExempt extends InheritedWidget {
 /// Swapping a bare child for a wrapped one would remount the icon, and the
 /// icon is an async bitmap: every icon on screen would flash on each hold.
 class HeldGlyph extends ConsumerWidget {
-  const HeldGlyph({
-    super.key,
-    required this.componentKey,
-    required this.child,
-  });
+  const HeldGlyph({super.key, required this.componentKey, required this.child});
 
   final String componentKey;
   final Widget child;
@@ -106,8 +103,9 @@ class HeldGlyph extends ConsumerWidget {
     // The phone's own "remove animations" wins: the held app only lifts,
     // which marks it without anything moving on a loop.
     final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    final effective =
-        reduce && motion != HeldMotion.none ? HeldMotion.lift : motion;
+    final effective = reduce && motion != HeldMotion.none
+        ? HeldMotion.lift
+        : motion;
 
     return AnimatedOpacity(
       opacity: held == null || isHeld ? 1 : dimmed,

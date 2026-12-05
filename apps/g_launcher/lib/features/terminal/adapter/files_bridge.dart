@@ -79,10 +79,8 @@ class FilesBridge {
     return raw?.whereType<String>().toList();
   }
 
-  Future<int?> size(TermPath path) => _call<int>(
-        'size',
-        <String, Object?>{'segments': _segments(path)},
-      );
+  Future<int?> size(TermPath path) =>
+      _call<int>('size', <String, Object?>{'segments': _segments(path)});
 
   Future<TermOutcome> makeDirectory(TermPath path) =>
       _mutate('mkdir', <String, Object?>{'segments': _segments(path)});
@@ -91,22 +89,19 @@ class FilesBridge {
       _mutate('create', <String, Object?>{'segments': _segments(path)});
 
   Future<TermOutcome> delete(TermPath path, bool recursive) => _mutate(
-        'delete',
-        <String, Object?>{
-          'segments': _segments(path),
-          'recursive': recursive,
-        },
-      );
+    'delete',
+    <String, Object?>{'segments': _segments(path), 'recursive': recursive},
+  );
 
   Future<TermOutcome> copy(TermPath from, TermPath to) => _mutate(
-        'copy',
-        <String, Object?>{'from': _segments(from), 'to': _segments(to)},
-      );
+    'copy',
+    <String, Object?>{'from': _segments(from), 'to': _segments(to)},
+  );
 
   Future<TermOutcome> move(TermPath from, TermPath to) => _mutate(
-        'move',
-        <String, Object?>{'from': _segments(from), 'to': _segments(to)},
-      );
+    'move',
+    <String, Object?>{'from': _segments(from), 'to': _segments(to)},
+  );
 
   Future<TermOutcome> open(TermPath path) =>
       _mutate('open', <String, Object?>{'segments': _segments(path)});
@@ -128,8 +123,10 @@ class FilesBridge {
   }
 
   Future<TermOutcome> _mutate(String method, Map<String, Object?> args) async {
-    final Map<Object?, Object?>? raw =
-        await _call<Map<Object?, Object?>>(method, args);
+    final Map<Object?, Object?>? raw = await _call<Map<Object?, Object?>>(
+      method,
+      args,
+    );
     if (raw == null) {
       return const TermOutcome.failed('storage did not answer');
     }

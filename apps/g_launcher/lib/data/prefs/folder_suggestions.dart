@@ -79,16 +79,18 @@ class FolderSuggestion {
           other.id == id &&
           other.name == name &&
           other.kind == kind &&
-          const ListEquality<String>()
-              .equals(other.componentKeys, componentKeys);
+          const ListEquality<String>().equals(
+            other.componentKeys,
+            componentKeys,
+          );
 
   @override
   int get hashCode => Object.hash(
-        id,
-        name,
-        kind,
-        const ListEquality<String>().hash(componentKeys),
-      );
+    id,
+    name,
+    kind,
+    const ListEquality<String>().hash(componentKeys),
+  );
 }
 
 class FolderSuggestions {
@@ -225,12 +227,14 @@ class FolderSuggestions {
         if (a.isGame || a.category == categoryGame) a.componentKey,
     ];
     if (games.length >= gamesThreshold) {
-      out.add(FolderSuggestion(
-        id: 'games',
-        name: 'Games',
-        kind: SuggestionKind.games,
-        componentKeys: games,
-      ));
+      out.add(
+        FolderSuggestion(
+          id: 'games',
+          name: 'Games',
+          kind: SuggestionKind.games,
+          componentKeys: games,
+        ),
+      );
     }
 
     // ── Social ───────────────────────────────────────────────────────────────
@@ -250,12 +254,14 @@ class FolderSuggestions {
           a.componentKey,
     ];
     if (social.length >= socialThreshold) {
-      out.add(FolderSuggestion(
-        id: 'social',
-        name: 'Social',
-        kind: SuggestionKind.social,
-        componentKeys: social,
-      ));
+      out.add(
+        FolderSuggestion(
+          id: 'social',
+          name: 'Social',
+          kind: SuggestionKind.social,
+          componentKeys: social,
+        ),
+      );
     }
 
     // ── Publisher clusters ───────────────────────────────────────────────────
@@ -274,12 +280,14 @@ class FolderSuggestions {
 
     for (final e in byVendor.entries) {
       if (e.value.length < publisherThreshold) continue;
-      out.add(FolderSuggestion(
-        id: 'pub:${e.key}',
-        name: _vendorNames[e.key] ?? _titleCase(e.key),
-        kind: SuggestionKind.publisher,
-        componentKeys: e.value,
-      ));
+      out.add(
+        FolderSuggestion(
+          id: 'pub:${e.key}',
+          name: _vendorNames[e.key] ?? _titleCase(e.key),
+          kind: SuggestionKind.publisher,
+          componentKeys: e.value,
+        ),
+      );
     }
 
     out.removeWhere((s) => prefs.dismissedSuggestions.contains(s.id));
@@ -399,8 +407,8 @@ class FolderSuggestions {
   /// Let a dismissed group be offered again — for a "reset suggestions" row.
   static LauncherPrefs clearDismissals(LauncherPrefs p) =>
       p.dismissedSuggestions.isEmpty
-          ? p
-          : p.copyWith(dismissedSuggestions: const {});
+      ? p
+      : p.copyWith(dismissedSuggestions: const {});
 
   /// The vendor segment of a package name: `com.google.android.youtube` →
   /// `google`. Null when the package has no usable vendor segment, or when it

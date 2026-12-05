@@ -58,12 +58,7 @@ class BootColors {
     Color text = const Color(0xFFC8C8C8),
     Color dim = const Color(0xFF7A8FA0),
   }) =>
-      BootColors(
-        background: background,
-        text: text,
-        dim: dim,
-        accent: accent,
-      );
+      BootColors(background: background, text: text, dim: dim, accent: accent);
 
   Color get resolvedGrubBar => grubBar ?? accent;
 
@@ -125,9 +120,11 @@ class _BootSequenceState extends State<BootSequence> {
         MediaQuery.maybeOf(context)?.disableAnimations ?? false;
     if (reduceMotion) {
       // Honour the opt-out: show the whole log at once, hold briefly, done.
-      setState(() => _visible
-        ..clear()
-        ..addAll(widget.spec.lines));
+      setState(
+        () => _visible
+          ..clear()
+          ..addAll(widget.spec.lines),
+      );
       _scheduleScroll();
       _timer = Timer(const Duration(milliseconds: 350), _finishOut);
       return;
@@ -163,9 +160,11 @@ class _BootSequenceState extends State<BootSequence> {
     if (!widget.skippable || _fading) return;
     _cancelled = true;
     _timer?.cancel();
-    setState(() => _visible
-      ..clear()
-      ..addAll(widget.spec.lines));
+    setState(
+      () => _visible
+        ..clear()
+        ..addAll(widget.spec.lines),
+    );
     _scheduleScroll();
     _finishOut();
   }
@@ -205,9 +204,7 @@ class _BootSequenceState extends State<BootSequence> {
             physics: const NeverScrollableScrollPhysics(),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final line in _visible) _line(line, c),
-              ],
+              children: [for (final line in _visible) _line(line, c)],
             ),
           ),
         ),
@@ -272,12 +269,26 @@ class _BootSequenceState extends State<BootSequence> {
     TextStyle mono,
   ) {
     return Text.rich(
-      TextSpan(children: [
-        TextSpan(text: '[', style: mono.copyWith(color: c.dim)),
-        TextSpan(text: tag, style: mono.copyWith(color: tagColor)),
-        TextSpan(text: '] ', style: mono.copyWith(color: c.dim)),
-        TextSpan(text: message, style: mono.copyWith(color: c.text)),
-      ]),
+      TextSpan(
+        children: [
+          TextSpan(
+            text: '[',
+            style: mono.copyWith(color: c.dim),
+          ),
+          TextSpan(
+            text: tag,
+            style: mono.copyWith(color: tagColor),
+          ),
+          TextSpan(
+            text: '] ',
+            style: mono.copyWith(color: c.dim),
+          ),
+          TextSpan(
+            text: message,
+            style: mono.copyWith(color: c.text),
+          ),
+        ],
+      ),
     );
   }
 }
