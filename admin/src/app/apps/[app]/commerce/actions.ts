@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 
 import { NotAuthorised, requireAdmin } from '@/lib/core/auth';
-import { addManualProduct, removeManualProduct, type ManualProduct } from '@/lib/core/product-ids';
+import { addManualProduct, removeManualProduct, setManualProductKind, type ManualProduct } from '@/lib/core/product-ids';
 import { isAppId, type AppId } from '@/lib/core/registry';
 import {
   repairEntitlements,
@@ -27,6 +27,7 @@ export async function addProductIdAction(
   app: string,
   productId: string,
   note: string,
+  feature = false,
 ): Promise<ProductListResult> {
   try {
     await requireAdmin();
@@ -36,7 +37,26 @@ export async function addProductIdAction(
   }
   if (!isAppId(app)) return { ok: false, error: `Unknown app '${app}'` };
 
-  const result = await addManualProduct(app as AppId, productId, note);
+  const result = await addManualProduct(app as AppId, productId, note, feature ? 'feature' : undefined);
+  if (result.ok) revalidatePath(`/apps/${app}/commerce`);
+  return result;
+}
+
+/** Mark an id as selling an app feature (no pack), or clear that. */
+export async function setProductFeatureAction(
+  app: string,
+  productId: string,
+  feature: boolean,
+): Promise<ProductListResult> {
+  try {
+    await requireAdmin();
+  } catch (e) {
+    if (e instanceof NotAuthorised) return { ok: false, error: 'Not authorised' };
+    throw e;
+  }
+  if (!isAppId(app)) return { ok: false, error: `Unknown app '${app}'` };
+
+  const result = await setManualProductKind(app as AppId, productId, feature ? 'feature' : undefined);
   if (result.ok) revalidatePath(`/apps/${app}/commerce`);
   return result;
 }

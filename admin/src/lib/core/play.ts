@@ -242,12 +242,21 @@ export async function listPlayProducts(packageName: string | null): Promise<Play
       });
 
       if (res.status === 401 || res.status === 403) {
+        // Google's own reason first: "API not enabled" and "no access to this
+        // app" are both 403s and need different fixes.
+        const reason = await res
+          .json()
+          .then((j: { error?: { message?: string } }) => j.error?.message ?? '')
+          .catch(() => '');
+        const disabled = /has not been used|is disabled|SERVICE_DISABLED/i.test(reason);
         return {
           ok: false,
           packageName,
-          error:
-            `Play refused the request (${res.status}). The service account needs to be invited in ` +
-            'Play Console under Users and permissions, for this app. An IAM role is not enough.',
+          error: disabled
+            ? `Play refused the request (${res.status}): the Google Play Android Developer API is not enabled in this Google Cloud project. ${reason}`
+            : `Play refused the request (${res.status}). The service account needs to be invited in ` +
+              'Play Console under Users and permissions, with access to this app. An IAM role is not enough.' +
+              (reason ? ` Google says: ${reason}` : ''),
         };
       }
       if (res.status === 404) {

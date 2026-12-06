@@ -1,5 +1,7 @@
 'use client';
 
+import * as React from 'react';
+
 /**
  * Form controls for the G VPN admin screens, in the panel's own tokens:
  * a real switch for on/off, a segmented choice for one-of-a-few, a stepper
@@ -119,14 +121,44 @@ export function Stepper({
 
 /** One setting: what it is and what it does on the left, the control on the right. */
 export function SettingRow({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+  // The hint sits behind an info button: the row reads as a name and a
+  // control, and the explanation is one tap or hover away.
   return (
-    <div className="flex items-center justify-between gap-4 border-b border-site-line py-3 last:border-b-0">
-      <div className="min-w-0">
-        <div className="text-[13px] font-semibold text-site-ink">{title}</div>
-        {hint && <div className="mt-0.5 text-[11.5px] leading-relaxed text-site-ink-3">{hint}</div>}
-      </div>
+    <div className="flex items-center gap-3 border-b border-site-line py-3.5 last:border-b-0">
+      <div className="min-w-0 flex-1 text-[15px] font-semibold text-site-ink">{title}</div>
+      {hint && <InfoTip text={hint} />}
       <div className="shrink-0">{children}</div>
     </div>
+  );
+}
+
+/**
+ * A small "i" that shows [text] on hover, focus and tap. A real button, so it
+ * is reachable by keyboard and announced with its text.
+ */
+export function InfoTip({ text }: { text: string }) {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <span className="relative shrink-0">
+      <button
+        type="button"
+        aria-label={text}
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+        onBlur={() => setOpen(false)}
+        className="peer grid size-7 place-items-center rounded-full border border-site-line text-[12px] font-bold text-site-ink-3 transition hover:text-site-ink"
+      >
+        i
+      </button>
+      <span
+        role="tooltip"
+        className={`pointer-events-none absolute bottom-[calc(100%+8px)] right-0 z-30 w-[260px] rounded-[10px] bg-site-solid px-3 py-2 text-[12.5px] leading-relaxed text-site-solid-ink shadow-site-deep transition peer-hover:opacity-100 peer-focus-visible:opacity-100 ${
+          open ? 'opacity-100' : 'opacity-0'
+        }`}
+      >
+        {text}
+      </span>
+    </span>
   );
 }
 
@@ -153,14 +185,16 @@ export function SaveBar({
   return (
     <div
       aria-live="polite"
-      className={`sticky bottom-4 z-20 transition-all duration-200 ${shown ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0'}`}
+      // FIXED, not sticky: a hidden sticky bar still takes its height in the
+      // page and leaves a gap under the last setting.
+      className={`fixed inset-x-0 bottom-6 z-40 px-4 transition-all duration-200 ${shown ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0'}`}
     >
-      <div className="ml-auto flex w-fit items-center gap-3 rounded-[14px] border border-site-line bg-site-card px-4 py-2.5 shadow-[0_12px_30px_rgba(0,0,0,0.35)]">
-        <span className={`text-[12.5px] font-semibold ${note ? (note.ok ? 'text-site-ok' : 'text-site-bad') : 'text-site-ink'}`}>
+      <div className="mx-auto flex w-fit items-center gap-3 rounded-[18px] border border-site-line bg-site-card/90 py-2 pl-5 pr-2 shadow-site-deep backdrop-blur">
+        <span className={`text-[13.5px] font-medium ${note ? (note.ok ? 'text-site-ok' : 'text-site-bad') : 'text-site-ink'}`}>
           {note ? note.message : 'Unsaved changes'}
         </span>
         {dirty && !busy && (
-          <button type="button" onClick={onDiscard} className="rounded-lg px-2.5 py-1.5 text-[12px] font-semibold text-site-ink-3 hover:text-site-ink">
+          <button type="button" onClick={onDiscard} className="h-10 rounded-[12px] px-3 text-[13.5px] font-semibold text-site-ink-3 hover:text-site-ink">
             Discard
           </button>
         )}
@@ -169,7 +203,7 @@ export function SaveBar({
             type="button"
             disabled={busy}
             onClick={onSave}
-            className="rounded-lg border border-site-accent bg-site-accent px-3.5 py-1.5 text-[12px] font-semibold text-white transition hover:bg-site-accent-deep disabled:opacity-50"
+            className="h-10 rounded-[12px] bg-site-solid px-4 text-[13.5px] font-semibold text-site-solid-ink transition hover:bg-site-solid-hover disabled:opacity-50"
           >
             {busy ? 'Saving' : saveLabel}
           </button>

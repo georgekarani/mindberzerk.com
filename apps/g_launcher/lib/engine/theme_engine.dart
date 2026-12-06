@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/billing/trials.dart' show distroTrialLockProvider;
 import '../data/prefs/prefs_repository.dart';
 import '../platform/pack_api.g.dart';
 import 'theme_registry.dart';
@@ -86,7 +87,17 @@ final activeThemeSpecProvider = FutureProvider<ThemeSpec>((ref) async {
   // Watching (not reading) is the whole point: change the selection and this
   // provider re-runs, effectiveThemeProvider rebuilds on top of it, and the
   // live desktop repaints.
-  final selectedId = await ref.watch(selectedThemeIdProvider.future);
+  var selectedId = await ref.watch(selectedThemeIdProvider.future);
+
+  // ─── AN ENDED DISTRO TRIAL WEARS THE DISTRO FROM BEFORE IT ──────────────
+  //
+  // Enforced here, the one place every route to a distro passes through, so
+  // no store, setup or rice screen can put an unpaid pack back on. Watched,
+  // so the desktop changes the minute the day is up. The selection itself is
+  // put back by `watchDistroTrialEnd`; this line is what holds if that never
+  // ran (the phone was off when the trial ended).
+  final lock = ref.watch(distroTrialLockProvider);
+  if (lock != null && selectedId == lock.specId) selectedId = lock.previousThemeId;
 
   // 1. An installed pack, INCLUDING one that supersedes a bundled id. Also
   //    covers a selection this build has never heard of: an id from a newer

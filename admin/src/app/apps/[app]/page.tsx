@@ -118,7 +118,10 @@ export default async function AppOverviewPage({
 
   const broken = commerce.rows.filter((r) => worstTone(r.problems) === 'bad');
   const warned = commerce.rows.filter((r) => worstTone(r.problems) === 'warn');
-  const sellable = commerce.rows.filter((r) => r.sellable).length;
+  // A product deactivated in Play and tracked nowhere is retired, not unsold:
+  // it stays out of both sides of "N of M sellable".
+  const offered = commerce.rows.filter((r) => !(r.state === 'untracked' && r.play && r.play.activeOptions === 0));
+  const sellable = offered.filter((r) => r.sellable).length;
   const size = live.packs.reduce((n, p) => n + p.sizeBytes, 0);
 
   const byType = (t: string) => live.packs.filter((p) => p.packType === t);
@@ -244,7 +247,7 @@ export default async function AppOverviewPage({
     tasks.push({
       level: 'ok',
       title: 'Free trials live',
-      detail: `${t.settings.hours} h per phone · ${t.total} started · ${t.active} running · ${t.converted} bought after`,
+      detail: `${t.settings.hours} h, one per phone for ${t.settings.kinds.map((k) => (k === 'studio' ? 'styles' : 'distros')).join(' and ') || 'nothing'} · ${t.total} started · ${t.active} running · ${t.converted} bought after`,
       href: `/apps/${appId}/trials`,
       where: 'Trials',
     });
@@ -284,6 +287,16 @@ export default async function AppOverviewPage({
         crumb={appName(appId)}
         title="Overview"
         meta={meta?.pkg ?? undefined}
+        // THE ONE FIGURE: what can be sold, when Play answers. Without Play,
+        // the packs actually live, which the bucket always knows.
+        figure={playDown ? (bucketDown ? 'unknown' : live.packs.length) : sellable}
+        figureLabel={
+          playDown
+            ? bucketDown
+              ? 'bucket unreachable'
+              : `packs live · ${bytes(size)}`
+            : `of ${offered.length} products sellable`
+        }
         actions={
           <>
             {meta?.pkg && (
@@ -311,10 +324,14 @@ export default async function AppOverviewPage({
               note={bucketDown ? undefined : when(live.generatedAt)}
             />
             <SlabCell
-              label="Sellable"
-              value={playDown ? 'not measured' : `${sellable} of ${commerce.rows.length}`}
-              measured={!playDown}
-              note={playDown ? 'Play unreachable' : broken.length ? `${broken.length} broken` : 'all good'}
+              label="Free trials"
+              value={trials?.summary ? trials.summary.total : 'unknown'}
+              measured={!!trials?.summary}
+              note={
+                trials?.summary
+                  ? `${trials.summary.active} running · ${trials.summary.converted} bought after`
+                  : 'trials Worker unreachable'
+              }
             />
             <SlabCell
               label="Distros"
@@ -326,8 +343,7 @@ export default async function AppOverviewPage({
       />
 
       <SoftPanel
-        title="What needs doing"
-        note="every failure this panel can see, in one list"
+        title="Needs doing"
         right={
           <span className="font-mono text-[11.5px] text-site-ink-3">
             {blockers} blocking, {watch} to watch
@@ -340,7 +356,7 @@ export default async function AppOverviewPage({
         ))}
       </SoftPanel>
 
-      <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr]">
+      <div className="grid gap-12 lg:grid-cols-[1.5fr_1fr]">
         <SoftPanel
           title="Storage by pack"
           right={<span className="font-mono text-[11.5px] text-site-ink-3">{bytes(size)}</span>}
@@ -389,7 +405,7 @@ export default async function AppOverviewPage({
         </SoftPanel>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-12 lg:grid-cols-2">
         <SoftPanel
           title="Installs"
           right={
@@ -481,7 +497,7 @@ export default async function AppOverviewPage({
         </SoftPanel>
       </div>
 
-      <SoftPanel title="Revenue" note="not rebuilt here, on purpose">
+      <SoftPanel title="Revenue">
         <p className="max-w-[70ch] text-[12.5px] leading-relaxed">
           Play&apos;s financial reports are the system of record, and a revenue figure with two
           answers is worse than one with none. What this panel adds instead are the questions Play

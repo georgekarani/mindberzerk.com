@@ -2,6 +2,8 @@
 
 import * as React from 'react';
 
+import { InfoTip } from '@/components/g-vpn/controls';
+
 import { repairEntitlementsAction } from '@/app/apps/[app]/commerce/actions';
 import type { EntitlementRepair } from '@/lib/g-launcher/repair-entitlements';
 
@@ -40,20 +42,17 @@ export function RepairGrants({ app }: { app: string }) {
   }
 
   return (
-    <div className="mt-3 rounded-xl border border-site-line bg-site-plan p-4">
-      <div className="flex flex-wrap items-center gap-3">
+    <div className="flex flex-col items-end gap-2">
+      <div className="flex items-center gap-2">
+        <InfoTip text="Adds the icon pack each paid distro owns. Never removes a grant, so it is safe to run twice." />
         <button
           type="button"
           disabled={busy}
           onClick={() => run(false)}
-          className="rounded-lg bg-site-ink px-3 py-1.5 font-mono text-[12px] font-semibold text-site-plan disabled:opacity-50"
+          className="inline-flex h-10 items-center rounded-[10px] border border-site-line bg-site-card px-4 text-[14px] font-semibold text-site-ink transition hover:border-site-ink disabled:opacity-50"
         >
           {busy ? 'Working' : 'Repair grants'}
         </button>
-        <span className="text-[11.5px] text-site-ink-3">
-          Adds the icon pack each paid distro owns. Never removes a grant, so it
-          is safe to run twice.
-        </span>
       </div>
 
       {out && !out.ok ? (

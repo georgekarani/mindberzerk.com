@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/crash_context.dart';
 import 'data/billing/entitlements.dart';
+import 'data/billing/trials.dart';
 import 'data/prefs/setup_state.dart';
 import 'data/review/review_prompt.dart';
 import 'data/update/update_repository.dart';
@@ -11,6 +12,7 @@ import 'design/theme.dart';
 import 'features/desklets/widget_stage.dart';
 import 'features/home/home_intent.dart';
 import 'features/home/home_screen.dart';
+import 'features/themes/theme_actions.dart' show watchDistroTrialEnd;
 import 'features/settings/backup_schedule_host.dart';
 import 'features/setup/setup_screen.dart';
 import 'i18n/i18n.dart';
@@ -184,6 +186,15 @@ class _Root extends ConsumerWidget {
     // moment an Activity exists and the storefront opens onto answers that are
     // already there. See `billingWarmupProvider`.
     ref.watch(billingWarmupProvider);
+
+    // ── FREE TRIALS ──────────────────────────────────────────────────────
+    //
+    // Mounted here for the same reason as the lines above: it must outlive a
+    // theme switch. The watch reports a purchase after a trial once; the
+    // listen puts the previous distro back when a distro trial ends unbought,
+    // and says so over whatever screen is open.
+    ref.watch(trialConversionWatchProvider);
+    watchDistroTrialEnd(context, ref);
 
     final done = ref.watch(setupCompletedProvider);
 

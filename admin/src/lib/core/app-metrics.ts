@@ -256,6 +256,19 @@ function propertyFor(app: string): string | null {
   return raw ? raw.replace(/^properties\//, '') : null;
 }
 
+/**
+ * `545782251:15332361427` names a property AND one data stream in it.
+ *
+ * Needed because Firebase put every app of the project into ONE property
+ * (G Launcher, G Recovery and the site share `545782251`), so a bare property
+ * id would report the three apps' users as one. With a stream, every report
+ * is filtered to that app's stream.
+ */
+function splitProperty(value: string): { property: string; stream: string | null } {
+  const [property, stream] = value.split(':');
+  return { property: property.trim(), stream: stream?.trim() || null };
+}
+
 export async function appAudience(app: string, days = 30): Promise<Measured<AudienceSummary>> {
   const property = propertyFor(app);
   if (!property) {
@@ -280,7 +293,11 @@ export async function appAudience(app: string, days = 30): Promise<Measured<Audi
     return { ok: false, reason: 'The GA4 client is not installed. Run `npm i @google-analytics/data`.' };
   }
 
-  const prop = `properties/${property}`;
+  const { property: id, stream } = splitProperty(property);
+  const prop = `properties/${id}`;
+  const dimensionFilter = stream
+    ? { filter: { fieldName: 'streamId', stringFilter: { matchType: 'EXACT' as const, value: stream } } }
+    : undefined;
   try {
     const [daily] = await api.runReport({
       property: prop,
@@ -288,12 +305,14 @@ export async function appAudience(app: string, days = 30): Promise<Measured<Audi
       dimensions: [{ name: 'date' }],
       metrics: [{ name: 'activeUsers' }, { name: 'newUsers' }],
       orderBys: [{ dimension: { dimensionName: 'date' } }],
+      dimensionFilter,
     });
 
     const [prior] = await api.runReport({
       property: prop,
       dateRanges: [{ startDate: `${days * 2}daysAgo`, endDate: `${days + 1}daysAgo` }],
       metrics: [{ name: 'activeUsers' }],
+      dimensionFilter,
     });
 
     const rows = daily.rows ?? [];

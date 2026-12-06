@@ -84,7 +84,9 @@ export const viewport: Viewport = {
  * design, which is what `suppressHydrationWarning` on <html> is for. Scoped to
  * that one element: a genuine mismatch anywhere inside the app still reports.
  */
-const THEME_REPLAY = `try{var t=localStorage.getItem('mb-theme');if(t==='light'||t==='dark'){document.documentElement.dataset.theme=t}}catch(e){}`;
+// A stored choice wins everywhere. With none, the panel opens dark; the public
+// pages ('/' and '/gvpn') keep following the system.
+const THEME_REPLAY = `try{var t=localStorage.getItem('mb-theme');var p=location.pathname;if(t!=='light'&&t!=='dark'&&p!=='/'&&p.indexOf('/gvpn')!==0){t='dark'}if(t==='light'||t==='dark'){document.documentElement.dataset.theme=t}}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

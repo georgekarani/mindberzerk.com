@@ -24,7 +24,7 @@ import '../features/dock/dock_metrics.dart' show DockMetrics;
 // The trial gate for paid Studio styles. A cycle through studio_styles, the
 // same one entitlements already has; Dart resolves it and nothing runs at
 // import time.
-import '../features/icons/studio_trial.dart' show studioWearableProvider;
+import '../data/billing/trials.dart' show studioWearableProvider;
 import '../i18n/i18n.dart';
 import '../platform/launcher_api.g.dart' as api;
 import '../system/notification_history.dart';

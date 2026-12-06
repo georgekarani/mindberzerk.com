@@ -65,6 +65,9 @@ export function SweepOrphans({ app, groups }: { app: string; groups: OrphanGroup
   }
 
   const mb = (n: number) => `${(n / (1024 * 1024)).toFixed(2)} MB`;
+  // Superseded versions: the safest sweep, since the live version is still
+  // published and no app build reads an older one from the current index.
+  const stale = groups.filter((g) => g.kind === 'stale');
 
   return (
     <div>
@@ -125,6 +128,38 @@ export function SweepOrphans({ app, groups }: { app: string; groups: OrphanGroup
       </div>
 
       <div className="flex flex-wrap items-center gap-3 border-t border-site-line pt-3">
+        {confirming === 'stale' ? (
+          <>
+            <span className="max-w-[52ch] rounded-lg bg-site-plan-soft px-2.5 py-2 text-[11px] leading-relaxed text-site-plan">
+              Deletes only old versions of packs that are live at a newer one, {stale.reduce((n, g) => n + g.keys.length, 0)}{' '}
+              objects. Retired packs and files in old folders stay.
+            </span>
+            <button
+              disabled={busy}
+              onClick={() => void sweep(stale.map((g) => g.dir))}
+              className="shrink-0 text-[11.5px] font-bold text-site-plan transition hover:brightness-110 disabled:opacity-50"
+            >
+              {busy ? 'Deleting' : 'Confirm'}
+            </button>
+            <button
+              disabled={busy}
+              onClick={() => setConfirming(null)}
+              className="shrink-0 text-[11.5px] font-semibold text-site-ink-3 transition hover:text-site-ink"
+            >
+              Cancel
+            </button>
+          </>
+        ) : confirming !== '*' && stale.length > 0 ? (
+          <button
+            onClick={() => {
+              setError(null);
+              setConfirming('stale');
+            }}
+            className="shrink-0 text-[11.5px] font-semibold text-site-ink-3 transition hover:text-site-plan"
+          >
+            Sweep old versions only
+          </button>
+        ) : null}
         {confirming === '*' ? (
           <>
             <span className="max-w-[52ch] rounded-lg bg-site-plan-soft px-2.5 py-2 text-[11px] leading-relaxed text-site-plan">

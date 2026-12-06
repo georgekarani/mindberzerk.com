@@ -15,6 +15,7 @@ import '../cdn/pack_repository.dart';
 import '../prefs/prefs_repository.dart';
 import 'debug_unlocks.dart';
 import 'pending_apply.dart';
+import 'trials.dart';
 
 /// PHASE C3 — the app-side wiring over `g_account`.
 ///
@@ -177,8 +178,10 @@ final ownedSkusProvider = StreamProvider<Set<String>>((ref) {
   // Push down to native on every change, INCLUDING the empty first emit.
   // Native starts empty and never persists, so a missed push after a purchase
   // leaves someone who has paid staring at a download that refuses.
+  // `nativeEntitlements` adds the distro on trial, if one is running, so a
+  // Play update mid-trial never takes the trial pack away from native.
   final sub = service.owned.listen((owned) {
-    ref.read(packActionsProvider).pushEntitlements(merged(owned));
+    ref.read(packActionsProvider).pushEntitlements(nativeEntitlements(ref, merged(owned)));
   });
   ref.onDispose(sub.cancel);
 
@@ -201,7 +204,7 @@ final ownedSkusProvider = StreamProvider<Set<String>>((ref) {
     // next answer. A release build never takes this branch's push.
     if (kDebugMode) {
       unawaited(
-        ref.read(packActionsProvider).pushEntitlements(service.ownedNow),
+        ref.read(packActionsProvider).pushEntitlements(nativeEntitlements(ref, service.ownedNow)),
       );
     }
     return service.owned;
@@ -210,7 +213,7 @@ final ownedSkusProvider = StreamProvider<Set<String>>((ref) {
   // A debug unlock changes nothing Play knows about, so no `owned` emit will
   // follow it. Push and emit the merged set now; Play's later answers merge in.
   final now = merged(service.ownedNow);
-  unawaited(ref.read(packActionsProvider).pushEntitlements(now));
+  unawaited(ref.read(packActionsProvider).pushEntitlements(nativeEntitlements(ref, now)));
   return (() async* {
     yield now;
     yield* service.owned.map(merged);
@@ -344,7 +347,7 @@ final packBridgeProvider = Provider<void>((ref) {
   // rather than a comment on another provider.
   final service = ref.watch(entitlementServiceProvider);
   final sub = service.purchased.listen((sku) async {
-    await ref.read(packActionsProvider).pushEntitlements(service.ownedNow);
+    await ref.read(packActionsProvider).pushEntitlements(nativeEntitlements(ref, service.ownedNow));
     ref.invalidate(catalogueProvider);
 
     List<PackInfo> packs;

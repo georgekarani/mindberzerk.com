@@ -282,6 +282,11 @@ export async function commerceReport(app: AppId): Promise<CommerceReport> {
       continue;
     }
 
+    // A product nothing here sells or tracks, with no active purchase option,
+    // is retired: deactivated in Play on purpose (a product ID can never be
+    // deleted). Nothing advertises it, so nothing can fail to charge.
+    if (r.play.activeOptions === 0 && r.state === 'untracked') continue;
+
     if (r.play.activeOptions === 0) {
       const drafts = r.play.purchaseOptions.filter((o) => o.state === 'DRAFT').length;
       out(

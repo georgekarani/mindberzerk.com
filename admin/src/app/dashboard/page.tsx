@@ -178,7 +178,6 @@ export default async function DashboardPage() {
 
       <SoftPanel
         title="Apps"
-        note="from the registry"
         right={<SoftButton href="/apps/g-launcher/registry">Edit registry</SoftButton>}
         flush
       >
@@ -211,7 +210,7 @@ export default async function DashboardPage() {
         })}
       </SoftPanel>
 
-      <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr]">
+      <div className="grid gap-12 lg:grid-cols-[1.5fr_1fr]">
         <SoftPanel title="Site traffic" note="mindberzerk.com">
           {!traffic.connected ? (
             <div className="rounded-[15px] border-[1.5px] border-dashed border-site-line bg-site-sunk p-5">

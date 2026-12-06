@@ -183,7 +183,6 @@ export function CoverageEditor({
 
       <Section
         title="Apps"
-        note="One row per package. Status sources are saved, not restored"
         idLabel="Package"
         rows={doc.apps}
         idOf={(e) => e.pkg ?? ''}
@@ -196,7 +195,6 @@ export function CoverageEditor({
 
       <Section
         title="Manufacturers"
-        note="Brand 'any' applies everywhere. Matched against Build.MANUFACTURER"
         idLabel="Brand"
         rows={doc.oem}
         idOf={(e) => e.brand ?? ''}
@@ -262,7 +260,7 @@ function Section({
   placeholder,
 }: {
   title: string;
-  note: string;
+  note?: string;
   idLabel: string;
   rows: Entry[];
   idOf: (entry: Entry) => string;
@@ -278,7 +276,7 @@ function Section({
         <h2 className="font-site-display text-[15px] font-bold tracking-[-0.015em] text-site-ink">
           {title}
         </h2>
-        <span className="text-[11.5px] text-site-ink-3">{note}</span>
+        {note && <span className="text-[11.5px] text-site-ink-3">{note}</span>}
         <button type="button" onClick={onAdd} className={`${btn} ml-auto`}>
           Add row
         </button>

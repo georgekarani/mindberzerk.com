@@ -5,7 +5,7 @@ import { useState } from 'react';
 
 import { SaveBar, SettingRow, Stepper, Switch } from '@/components/g-vpn/controls';
 import { SoftPanel } from '@/components/studio/ui';
-import type { TrialSettings, TrialSummary } from '@/lib/g-launcher/trials';
+import type { TrialKind, TrialSettings, TrialSummary } from '@/lib/g-launcher/trials';
 
 /**
  * The trial switches: on or off, how long a trial lasts, what can be tried,
@@ -33,7 +33,7 @@ export function TrialsPanel({ summary, error }: { summary: TrialSummary | null; 
     setNote(null);
     setS({ ...s, ...patch });
   };
-  const toggleKind = (kind: 'studio' | 'distro', on: boolean) =>
+  const toggleKind = (kind: TrialKind, on: boolean) =>
     set({ kinds: on ? [...new Set([...s.kinds, kind])] : s.kinds.filter((k) => k !== kind) });
 
   const save = async () => {
@@ -62,29 +62,17 @@ export function TrialsPanel({ summary, error }: { summary: TrialSummary | null; 
 
   return (
     <>
-      <SoftPanel
-        title="Trials"
-        note="one free trial per phone, ever"
-        right={
-          <span
-            className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.06em] ${
-              saved.enabled ? 'bg-site-ok-soft text-site-ok' : 'bg-site-sunk text-site-ink-3'
-            }`}
-          >
-            {saved.enabled ? 'Live' : 'Off'}
-          </span>
-        }
-      >
+      <SoftPanel title="Settings">
         <SettingRow title="Trials on" hint="Off hides Try for a day; trials already running finish as planned.">
           <Switch checked={s.enabled} onChange={(enabled) => set({ enabled })} label="Trials on" />
         </SettingRow>
-        <SettingRow title="Trial length" hint="Applies to trials started after saving.">
+        <SettingRow title="Trial length" hint="For styles and distros alike. Applies to trials started after saving.">
           <Stepper value={s.hours} min={1} max={168} onChange={(hours) => set({ hours })} label="hours" suffix="hours" />
         </SettingRow>
         <SettingRow title="Studio styles can be tried">
           <Switch checked={s.kinds.includes('studio')} onChange={(on) => toggleKind('studio', on)} label="Studio styles" />
         </SettingRow>
-        <SettingRow title="Distros can be tried" hint="Needs the distro trial in the app before it shows.">
+        <SettingRow title="Distros can be tried" hint="One paid distro per phone, separate from the style trial. It goes back to the previous distro when the day is up.">
           <Switch checked={s.kinds.includes('distro')} onChange={(on) => toggleKind('distro', on)} label="Distros" />
         </SettingRow>
         <SettingRow title="New trials per network, per day" hint="Carriers put many people behind one address, so keep it generous.">

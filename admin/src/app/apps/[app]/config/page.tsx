@@ -184,7 +184,6 @@ export default async function ConfigPage({ params }: { params: Promise<{ app: st
 
           <SoftPanel
             title="Other keys in the template"
-            note="added in the console, carried across untouched"
             right={<span className="font-mono text-[11.5px] text-site-ink-3">{state.foreign.length}</span>}
             flush
           >

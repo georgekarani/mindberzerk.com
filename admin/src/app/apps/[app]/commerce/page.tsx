@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { adminGate } from '@/app/components/admin-gate';
 import { RepairGrants } from '@/components/repair-grants';
 import { StudioShell } from '@/components/studio/shell';
-import { AppSlab, KVRow, SoftPanel } from '@/components/studio/ui';
+import { AppSlab, KVRow, SlabCell, SoftPanel } from '@/components/studio/ui';
 import { commerceReport, worstTone, type SkuRow } from '@/lib/core/commerce';
 import { appMeta, appName, isAppId } from '@/lib/core/registry';
 import { skuKindLabel } from '@/lib/core/skus';
@@ -125,7 +125,9 @@ export default async function CommercePage({
   const unlinked = report.rows.filter((r) => r.state === 'unlinked').length;
   const untracked = report.rows.filter((r) => r.state === 'untracked').length;
 
-  const sellable = report.rows.filter((r) => r.sellable).length;
+  // Retired: deactivated in Play and tracked nowhere. Out of "N of M".
+  const offered = report.rows.filter((r) => !(r.state === 'untracked' && r.play && r.play.activeOptions === 0));
+  const sellable = offered.filter((r) => r.sellable).length;
   const broken = report.rows.filter((r) => worstTone(r.problems) === 'bad').length;
   const warned = report.rows.filter((r) => worstTone(r.problems) === 'warn').length;
 
@@ -188,37 +190,19 @@ export default async function CommercePage({
         crumb={appName(app)}
         title="Commerce"
         meta={`${report.rows.length} ${report.rows.length === 1 ? 'product' : 'products'} · ${report.paidPackCount} paid ${report.paidPackCount === 1 ? 'pack' : 'packs'} · ${report.freePackCount} free`}
-      >
-        {/* THE HEALTH OF THE JOIN, as one line. Four stat tiles said less: two
-            restated the header, and the two that mattered were the ones you had
-            to read the table to trust. */}
-        <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 font-mono text-[11px] text-white/45">
-          <span>
-            sellable{' '}
-            <span className="tnum text-white/80">
-              {report.play.ok ? `${sellable} of ${report.rows.length}` : 'unknown'}
-            </span>
-          </span>
-          <span>
-            broken <span className={`tnum ${broken ? 'text-[#ff8b83]' : 'text-white/80'}`}>{broken}</span>
-          </span>
-          <span>
-            warned <span className={`tnum ${warned ? 'text-[#ffb27a]' : 'text-white/80'}`}>{warned}</span>
-          </span>
-          <span>
-            play{' '}
-            <span className={report.play.ok ? 'text-[#5ee0a8]' : 'text-[#ffb27a]'}>
-              {report.play.ok ? 'reachable' : 'unreachable'}
-            </span>
-          </span>
-        </div>
-      </AppSlab>
+        figure={report.play.ok ? sellable : 'unknown'}
+        figureLabel={report.play.ok ? `of ${offered.length} sellable` : 'Play unreachable'}
+        actions={<RepairGrants app={app} />}
+        metrics={
+          <>
+            <SlabCell label="Broken" value={broken} />
+            <SlabCell label="To watch" value={warned} />
+            <SlabCell label="Selling" value={selling} note={`${features} app ${features === 1 ? 'feature' : 'features'}`} />
+            <SlabCell label="Not linked" value={unlinked} note={untracked > 0 ? `${untracked} in Play only` : undefined} />
+          </>
+        }
+      />
 
-      {/* ─── THE REPAIR, DIRECTLY UNDER THE COUNTS ─────────────────────────
-          Above the filter chips, because it acts on the whole catalogue rather
-          than on whatever the chips have narrowed to, and a whole-catalogue
-          action sitting below a filter reads as if it applies to the filter. */}
-      <RepairGrants app={app} />
 
       <div className="flex flex-wrap gap-2">
         {[
@@ -262,14 +246,10 @@ export default async function CommercePage({
         selected={sel ?? null}
       />
 
-      <p className="px-1 font-mono text-[11px] uppercase tracking-[0.15em] text-site-ink-3">
-        {selling} selling &middot; {features} feature &middot; {unlinked} not linked
-        {untracked > 0 && <> &middot; {untracked} in Play only</>}
-      </p>
 
-      <div className="grid items-start gap-4 lg:grid-cols-[1fr_306px]">
+      <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="flex min-w-0 flex-col gap-4">
-          <section className="overflow-hidden rounded-[18px] border border-site-line bg-site-card shadow-site-soft">
+          <section className="border-t border-site-line">
             {shown.length === 0 ? (
               <p className="px-[18px] py-10 text-center text-[13px] text-site-ink-3">
                 {/* The old zero-products empty state is gone. It became
@@ -339,7 +319,6 @@ export default async function CommercePage({
               written down somewhere before anything can offer it. */}
           <SoftPanel
             title="Add a product ID"
-            note="after you create it in Play Console"
             right={<span className="font-mono text-[11.5px] text-site-ink-3">{manual.products.length}</span>}
           >
             {manual.unreachable ? (
@@ -367,7 +346,7 @@ export default async function CommercePage({
         {selected && (
           <aside
             id="detail"
-            className="overflow-hidden rounded-[18px] border border-site-line bg-site-card shadow-site-soft lg:sticky lg:top-4"
+            className="overflow-hidden rounded-[28px] bg-site-card lg:sticky lg:top-24"
           >
             <div className="px-4 pb-4 pt-3.5">
               <div className="break-all font-mono text-[13px] font-semibold text-site-ink">

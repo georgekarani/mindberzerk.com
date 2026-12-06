@@ -114,6 +114,8 @@ export async function VpnOverview() {
         crumb={appName(APP_ID)}
         title="Overview"
         meta={meta?.pkg ?? undefined}
+        figure={down ? 'unknown' : listed.length}
+        figureLabel={down ? 'Worker unreachable' : `of ${state.servers.length} servers listed`}
         actions={
           <>
             {meta?.pkg && (
@@ -128,13 +130,7 @@ export async function VpnOverview() {
         }
         metrics={
           <>
-            <SlabCell
-              label="Listed"
-              value={down ? 'unknown' : listed.length}
-              of={down ? undefined : `of ${state.servers.length}`}
-              measured={!down}
-              note={down ? 'Worker unreachable' : `${countries} countries`}
-            />
+            <SlabCell label="Countries" value={down ? 'unknown' : countries} measured={!down} />
             <SlabCell label="Fast" value={down ? 'unknown' : fast} measured={!down} note="graded fast" />
             <SlabCell
               label="Overrides"
@@ -147,13 +143,13 @@ export async function VpnOverview() {
         }
       />
 
-      <SoftPanel title="What needs doing" flush>
+      <SoftPanel title="Needs doing" flush>
         {tasks.map((t, i) => (
           <TaskRow key={i} {...t} />
         ))}
       </SoftPanel>
 
-      <SoftPanel title="Sources" note="at the last refresh">
+      <SoftPanel title="Sources">
         <KVRow k="VPN Gate" v={vpngate.v} tone={vpngate.tone} />
         <KVRow k="OneConnect" v={state.oneconnectKey ? oneconnect.v : 'no key set'} tone={state.oneconnectKey ? oneconnect.tone : 'bad'} />
       </SoftPanel>

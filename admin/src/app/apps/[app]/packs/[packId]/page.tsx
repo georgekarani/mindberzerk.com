@@ -154,7 +154,7 @@ export default async function PackPage({
       {theme && (
         <>
           <div className="grid gap-4 lg:grid-cols-2">
-            <SoftPanel title="Resolved" note="what the launcher's parser produced">
+            <SoftPanel title="Resolved">
               <KVRow k="shell" v={<span className="font-mono">{theme.shell}</span>} />
               <KVRow k="chrome" v={<span className="font-mono">{theme.chromeFamily}</span>} />
               <KVRow k="tier" v={<span className="font-mono">{theme.tier}</span>} />
@@ -266,7 +266,6 @@ export default async function PackPage({
           {theme.notes.length > 0 && (
             <SoftPanel
               title="What the parser did"
-              note="every fallback it took, including the silent ones"
               right={
                 <span className="font-mono text-[11.5px] text-site-ink-3">
                   {degraded.length} degraded, {lints.length} lint, {defaults.length} default
@@ -305,7 +304,6 @@ export default async function PackPage({
 
       <SoftPanel
         title="Files"
-        note="every byte the signature covers"
         right={
           <span className="font-mono text-[11.5px] text-site-ink-3">
             {manifest?.files.length ?? 0} in manifest

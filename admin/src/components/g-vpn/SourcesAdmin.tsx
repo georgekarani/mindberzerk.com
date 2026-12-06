@@ -74,7 +74,7 @@ export function SourcesAdmin({
   return (
     <div className="flex flex-col gap-4">
       <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
-        <SoftPanel title="Sources" note="where free servers come from">
+        <SoftPanel title="Sources">
           <SettingRow title="VPN Gate" hint="Volunteer servers from the University of Tsukuba project.">
             <Switch
               checked={o.sources.vpngate}
@@ -98,7 +98,7 @@ export function SourcesAdmin({
           )}
         </SoftPanel>
 
-        <SoftPanel title="Protocols" note="how phones connect to free servers">
+        <SoftPanel title="Protocols">
           <SettingRow title="OpenVPN" hint="Every VPN Gate and OneConnect server.">
             <Switch
               checked={o.protocols.openvpn}
@@ -154,7 +154,6 @@ export function SourcesAdmin({
 
       <SoftPanel
         title="Countries"
-        note="switch a whole country off in the app"
         right={<span className="text-[11.5px] text-site-ink-3">{o.hiddenCountries.length} hidden</span>}
         flush
       >

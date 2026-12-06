@@ -108,7 +108,6 @@ export default async function BundlesPage({ params }: { params: Promise<{ app: s
 
       <SoftPanel
         title="How each pack is obtained"
-        note="free, its own product ID, or a bundle"
         right={
           unreachablePacks.length > 0 ? (
             <span className="rounded-full bg-site-plan-soft px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-site-plan">

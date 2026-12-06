@@ -61,7 +61,6 @@ export function GServersSwitch({ summary, error }: { summary: BrokerSummary | nu
     <>
       <SoftPanel
         title="G Servers"
-        note="Oracle · each phone gets its own key"
         right={
           <span
             className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.06em] ${

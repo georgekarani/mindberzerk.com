@@ -29,19 +29,21 @@ library;
 
 import 'dart:async';
 
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:g_launcher/i18n/i18n.dart';
 
 import '../../data/billing/bundle_offer.dart';
 import '../../data/billing/entitlements.dart';
 import '../../data/billing/pending_apply.dart';
+import '../../data/billing/trials.dart';
 import '../../data/cdn/distro_packs.dart';
 import '../../data/cdn/pack_repository.dart';
 import '../../data/prefs/prefs_repository.dart';
 import '../../design/branded_message.dart';
 import '../../engine/effective_theme.dart';
 import 'theme_catalog.dart';
+import 'theme_detail_screen.dart';
 
 /// Is this the distro currently being worn.
 ///
@@ -222,38 +224,7 @@ Future<void> runThemeCardAction(
       await _download(context, ref, card, thenApply: true);
 
     case CardStatus.locked:
-      // ── RECORD THE INTENT BEFORE OPENING PLAY ──────────────────────────
-      //
-      // A tap on a locked card is "I want to wear this", not "I would like to
-      // own this". The download happens either way once the entitlement lands;
-      // this is what tells the app to APPLY the distro too, and only for a
-      // purchase that started with a deliberate tap.
-      //
-      // Set BEFORE `buy()` rather than after, because a purchase can complete
-      // before that await returns on a fast payment method, and an intent
-      // recorded afterwards would arrive too late to be read.
-      //
-      // ON DISK, not in memory: the install runs in a worker that outlives this
-      // process, so an intent that does not is an intent that is missing
-      // exactly when the download took the scenic route.
-      final store = ref.read(prefsStoreProvider);
-      await PendingApply.set(store, card.sku!);
-
-      final started = await ref.read(buyProvider)(card.sku!);
-      if (!started) {
-        // OUTSIDE the mounted check, deliberately. Play never opened, so
-        // nothing will ever consume the intent, and one left on disk would
-        // apply this distro at the next launch inside the window.
-        await PendingApply.clear(store);
-      }
-      if (!started && context.mounted) {
-        // Either Play is unreachable or the product does not exist in the
-        // console. Both render as a card with no price, so say something honest
-        // rather than nothing.
-        context.showMessage(
-          context.t('themes.notAvailableToBuy', {'name': card.name}),
-        );
-      }
+      await runThemeCardPurchase(context, ref, card);
 
     case CardStatus.requiresAppUpdate:
       context.showMessage(tr('themes.msg.needsAppUpdate', {'name': card.name}));
@@ -292,4 +263,116 @@ Future<void> runBundlePurchase(
       );
     }
   }
+}
+
+/// Buy [card]'s distro: record the intent to wear it, then open Play.
+///
+/// Shared by a tap on a locked card and the Buy button on a distro that is on
+/// trial, where native already treats the pack as owned and the card is not
+/// locked, so [runThemeCardAction] would apply it instead of selling it.
+Future<void> runThemeCardPurchase(
+  BuildContext context,
+  WidgetRef ref,
+  ThemeCard card,
+) async {
+  // ── RECORD THE INTENT BEFORE OPENING PLAY ──────────────────────────
+  //
+  // A tap on a locked card is "I want to wear this", not "I would like to
+  // own this". The download happens either way once the entitlement lands;
+  // this is what tells the app to APPLY the distro too, and only for a
+  // purchase that started with a deliberate tap.
+  //
+  // Set BEFORE `buy()` rather than after, because a purchase can complete
+  // before that await returns on a fast payment method, and an intent
+  // recorded afterwards would arrive too late to be read.
+  //
+  // ON DISK, not in memory: the install runs in a worker that outlives this
+  // process, so an intent that does not is an intent that is missing
+  // exactly when the download took the scenic route.
+  final store = ref.read(prefsStoreProvider);
+  await PendingApply.set(store, card.sku!);
+
+  final started = await ref.read(buyProvider)(card.sku!);
+  if (!started) {
+    // OUTSIDE the mounted check, deliberately. Play never opened, so
+    // nothing will ever consume the intent, and one left on disk would
+    // apply this distro at the next launch inside the window.
+    await PendingApply.clear(store);
+  }
+  if (!started && context.mounted) {
+    // Either Play is unreachable or the product does not exist in the
+    // console. Both render as a card with no price, so say something honest
+    // rather than nothing.
+    context.showMessage(
+      context.t('themes.notAvailableToBuy', {'name': card.name}),
+    );
+  }
+}
+
+/// Start this phone's one distro trial with [card]: the server records it,
+/// native is told the pack may download, and the distro is downloaded and
+/// worn. The distro worn now is remembered as the one to return to.
+Future<void> startDistroTrial(
+  BuildContext context,
+  WidgetRef ref,
+  ThemeCard card,
+) async {
+  final sku = card.sku;
+  if (sku == null) return;
+  final previous = await ref.read(selectedThemeIdProvider.future);
+  final error = await ref.read(trialProvider.notifier).startDistro(
+        DistroTrialInfo(
+          packId: card.packIdOrSpec,
+          specId: card.specId ?? card.packIdOrSpec,
+          sku: sku,
+          name: card.name,
+          previousThemeId: previous,
+        ),
+      );
+  if (!context.mounted) return;
+  if (error != null) {
+    context.showMessage(context.t('icons.trial.error.${error.name}'));
+    return;
+  }
+  // The catalogue was re-read with the trial pack unlocked; download and
+  // wear it from the card as it is now.
+  await _download(context, ref, card.withStatus(CardStatus.available), thenApply: true);
+}
+
+/// "Back to Ubuntu": end the distro trial now. The trial is not given back;
+/// [watchDistroTrialEnd] puts the previous distro back on and says so.
+Future<void> endDistroTrialEarly(BuildContext context, WidgetRef ref) async {
+  final trials = ref.read(trialProvider.notifier);
+  await trials.endEarly(kDistroTrial);
+  if (context.mounted && ref.read(trialProvider).active(kDistroTrial)) {
+    context.showMessage(context.t('icons.trial.error.offline'));
+  }
+}
+
+/// Puts the previous distro back on when a distro trial ends unbought, and
+/// tells the person, with a way to unlock it. Called from `_Root`, which
+/// outlives every shell, so it fires wherever the person is. Also catches a
+/// trial that ended while the phone was off, on the first frame after boot.
+void watchDistroTrialEnd(BuildContext context, WidgetRef ref) {
+  ref.listen<DistroTrialInfo?>(distroTrialLockProvider, (before, lock) async {
+    if (lock == null || before != null) return;
+    final selected = await ref.read(selectedThemeIdProvider.future);
+    if (selected != lock.specId) return;
+    final selection = ref.read(selectedThemeIdProvider.notifier);
+    final back = lock.previousThemeId;
+    if (back == null) {
+      await selection.clear();
+    } else {
+      await selection.select(back);
+    }
+    if (!context.mounted) return;
+    context.showMessage(
+      context.t('themes.trial.endedToast', {'name': lock.name}),
+      actionLabel: context.t('themes.trial.unlock', {'name': lock.name}),
+      onAction: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => ThemeDetailScreen(packId: lock.packId)),
+      ),
+      duration: const Duration(seconds: 6),
+    );
+  });
 }

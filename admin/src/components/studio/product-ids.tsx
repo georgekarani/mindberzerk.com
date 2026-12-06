@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 
-import { addProductIdAction, removeProductIdAction } from '@/app/apps/[app]/commerce/actions';
+import { addProductIdAction, removeProductIdAction, setProductFeatureAction } from '@/app/apps/[app]/commerce/actions';
 import type { ManualProduct } from '@/lib/core/product-ids';
 
 /**
@@ -92,7 +92,10 @@ export function ProductIds({
   const [error, setError] = useState<string | null>(null);
 
   const grouped = useMemo(() => {
-    const rest = [...products];
+    // Features first: declared, not inferred, so they never land under a
+    // prefix group they only share a spelling with (`icons_studio`).
+    const features = products.filter((p) => p.kind === 'feature');
+    const rest = products.filter((p) => p.kind !== 'feature');
     const out: { group: Group; rows: ManualProduct[] }[] = [];
     for (const g of GROUPS) {
       const rows = rest.filter((p) => g.test(p.productId));
@@ -105,23 +108,40 @@ export function ProductIds({
         rows: rest,
       });
     }
+    if (features.length) {
+      out.push({
+        group: { key: 'feature', label: 'App features', hint: 'unlocks something in the app, no pack', test: () => true },
+        rows: features,
+      });
+    }
     return out;
   }, [products]);
 
-  const unlinked = products.filter((p) => (linked[p.productId] ?? []).length === 0).length;
+  const unlinked = products.filter((p) => p.kind !== 'feature' && (linked[p.productId] ?? []).length === 0).length;
+  const [feature, setFeature] = useState(false);
 
   async function add() {
     if (!id.trim()) return;
     setBusy(true);
     setError(null);
-    const res = await addProductIdAction(app, id, note);
+    const res = await addProductIdAction(app, id, note, feature);
     if (res.ok) {
       setProducts(res.products);
       setId('');
       setNote('');
+      setFeature(false);
     } else {
       setError(res.error);
     }
+    setBusy(false);
+  }
+
+  async function markFeature(productId: string, on: boolean) {
+    setBusy(true);
+    setError(null);
+    const res = await setProductFeatureAction(app, productId, on);
+    if (res.ok) setProducts(res.products);
+    else setError(res.error);
     setBusy(false);
   }
 
@@ -161,6 +181,10 @@ export function ProductIds({
           placeholder="what it sells, in your words"
           className={input}
         />
+        <label className="flex shrink-0 items-center gap-2 text-[12.5px] text-site-ink-3">
+          <input type="checkbox" checked={feature} onChange={(e) => setFeature(e.target.checked)} />
+          App feature
+        </label>
         <button
           onClick={add}
           disabled={busy || !id.trim()}
@@ -211,7 +235,11 @@ export function ProductIds({
                       {/* WHAT IT ACTUALLY DOES. An id that unlocks nothing is a
                           product Play can charge for that delivers nothing, and
                           that is worth seeing without opening a builder. */}
-                      {unlocks.length > 0 ? (
+                      {p.kind === 'feature' ? (
+                        <span className="shrink-0 rounded-full bg-site-plan-soft px-2.5 py-0.5 text-[10.5px] text-site-plan">
+                          app feature
+                        </span>
+                      ) : unlocks.length > 0 ? (
                         <span className="shrink-0 truncate rounded-full bg-site-ok-soft px-2.5 py-0.5 font-mono text-[10.5px] text-site-ok">
                           unlocks {unlocks.join(', ')}
                         </span>
@@ -229,6 +257,18 @@ export function ProductIds({
                           title="Transcribed from Play Console, not read from it"
                           className="size-1.5 shrink-0 rounded-full bg-site-ink-3/50"
                         />
+                      )}
+
+                      {/* Only offered where it can be true: something that
+                          unlocks a pack is not a feature. */}
+                      {unlocks.length === 0 && (
+                        <button
+                          onClick={() => markFeature(p.productId, p.kind !== 'feature')}
+                          disabled={busy}
+                          className="shrink-0 text-[11.5px] font-semibold text-site-ink-3 transition hover:text-site-ink disabled:opacity-40"
+                        >
+                          {p.kind === 'feature' ? 'Not a feature' : 'Mark as feature'}
+                        </button>
                       )}
 
                       <button

@@ -18,7 +18,7 @@ import '../../design/branded_message.dart';
 import '../../design/components/components.dart';
 import '../../engine/effective_theme.dart';
 import 'studio_styles.dart';
-import 'studio_trial.dart';
+import '../../data/billing/trials.dart';
 
 class IconStylesPage extends ConsumerStatefulWidget {
   const IconStylesPage({super.key});
@@ -134,7 +134,9 @@ class _IconStylesPageState extends ConsumerState<IconStylesPage> {
               if (error == null) {
                 await StudioActions(ref, theme).applyOwned(selected);
               } else if (mounted) {
-                context.showMessage(context.t('icons.trial.error.${error.name}'));
+                // `this.context`: the build's `context` parameter shadows the
+                // State's, and only the State's is covered by `mounted`.
+                this.context.showMessage(this.context.t('icons.trial.error.${error.name}'));
               }
             }),
             onApply: () => _run(() async {
@@ -376,7 +378,7 @@ class _ActionBar extends StatelessWidget {
     // ON TRIAL: buying is the main action, taking it off the second, and the
     // time left sits between so the deadline is never a surprise.
     if (onTrial) {
-      final left = trial!.left;
+      final left = trial!.left(kStudioTrial);
       final time = left.inHours >= 1
           ? context.t('icons.trial.hours', {'n': '${left.inHours}'})
           : context.t('icons.trial.minutes', {'n': '${left.inMinutes.clamp(1, 59)}'});
@@ -405,8 +407,8 @@ class _ActionBar extends StatelessWidget {
     }
 
     final t = trial;
-    final offer = !canWear && t != null && t.canStartStudio;
-    final ended = !canWear && t?.trial?.item == trialItem && !t!.active;
+    final offer = !canWear && t != null && t.canStart(kStudioTrial);
+    final ended = !canWear && t?.trials[kStudioTrial]?.item == trialItem && !t!.active(kStudioTrial);
     final label = worn
         ? context.t('icons.studio.remove')
         : canWear
@@ -445,7 +447,7 @@ class _ActionBar extends StatelessWidget {
           if (offer) ...[
             const SizedBox(height: 6),
             ThemedButton(
-              label: t!.hours == 24
+              label: t.hours == 24
                   ? context.t('icons.trial.tryDay')
                   : context.t('icons.trial.tryHours', {'n': '${t.hours}'}),
               expand: true,

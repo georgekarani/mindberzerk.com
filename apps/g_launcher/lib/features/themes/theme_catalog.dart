@@ -38,6 +38,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/billing/trials.dart' show distroTrialLockProvider;
 import '../../data/cdn/pack_repository.dart';
 import '../../platform/pack_api.g.dart';
 import 'package:g_launcher/i18n/i18n.dart';
@@ -275,6 +276,27 @@ class ThemeCard {
   /// never heard of it.
   String get packIdOrSpec => specId ?? id;
 
+  /// The same card in another [status]. Only for overrides Dart owns, such as
+  /// an ended trial; native's answer stays the source everywhere else.
+  ThemeCard withStatus(CardStatus status) => ThemeCard(
+        id: id,
+        name: name,
+        subtitle: subtitle,
+        tier: tier,
+        preview: preview,
+        specId: specId,
+        bundled: bundled,
+        status: status,
+        sku: sku,
+        sizeBytes: sizeBytes,
+        remoteVersion: remoteVersion,
+        installedVersion: installedVersion,
+        features: features,
+        wallpaperCount: wallpaperCount,
+        iconPackTitle: iconPackTitle,
+        fontName: fontName,
+      );
+
   ThemeCard withPack(PackInfo p) => ThemeCard(
         id: id,
         name: name,
@@ -511,7 +533,20 @@ final themeCatalogProvider = FutureProvider<List<ThemeCard>>((ref) async {
     merged.add(_cardFromPack(entry.value));
   }
 
-  return merged;
+  // ─── AN ENDED DISTRO TRIAL LOCKS ITS CARD, PACK ON DISK OR NOT ───────────
+  //
+  // Native reports a downloaded pack as installed whoever owns it, which is
+  // right for a refund or a cold start before Play answers. A trial is the
+  // one case Dart knows better: the day is over and nothing was bought, so
+  // the card offers Buy again instead of a free Apply.
+  final lock = ref.watch(distroTrialLockProvider);
+  if (lock == null) return merged;
+  return [
+    for (final card in merged)
+      card.packIdOrSpec == lock.packId && card.status != CardStatus.locked
+          ? card.withStatus(CardStatus.locked)
+          : card,
+  ];
 });
 
 /// Bundled themes only, resolved SYNCHRONOUSLY.

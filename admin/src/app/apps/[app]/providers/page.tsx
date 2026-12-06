@@ -39,7 +39,7 @@ export default async function ProvidersPage({ params }: { params: Promise<{ app:
         metrics={
           <>
             <SlabCell label="Providers" value={down ? 'unknown' : shown.length} measured={!down} note={`${setUp} set up`} />
-            <SlabCell label="Users" value={down ? 'unknown' : users} measured={!down} note="installs, this month and last" />
+            <SlabCell label="Users" value={down ? 'unknown' : users} measured={!down} />
             <SlabCell label="Ratings" value={down ? 'unknown' : ratings} measured={!down} note="one per phone a month" />
             <SlabCell
               label="Countries"

@@ -105,7 +105,13 @@ export async function siteTraffic(days = 30): Promise<Traffic<TrafficSummary>> {
   if ('error' in c) return { connected: false, reason: c.error };
 
   const w = windowFor(days);
-  const prop = `properties/${property}`;
+  // `property:stream` limits every report to the site's own data stream: the
+  // Firebase property also holds both Android apps.
+  const [id, stream] = property.split(':');
+  const prop = `properties/${id.trim()}`;
+  const dimensionFilter = stream?.trim()
+    ? { filter: { fieldName: 'streamId', stringFilter: { matchType: 'EXACT' as const, value: stream.trim() } } }
+    : undefined;
 
   try {
     // Three small reports rather than one wide one: a single report cannot mix
@@ -116,12 +122,14 @@ export async function siteTraffic(days = 30): Promise<Traffic<TrafficSummary>> {
       dimensions: [{ name: 'date' }],
       metrics: [{ name: 'activeUsers' }],
       orderBys: [{ dimension: { dimensionName: 'date' } }],
+      dimensionFilter,
     });
 
     const [previous] = await c.api.runReport({
       property: prop,
       dateRanges: [{ startDate: w.prevStart, endDate: w.prevEnd }],
       metrics: [{ name: 'activeUsers' }],
+      dimensionFilter,
     });
 
     const [bySource] = await c.api.runReport({
@@ -131,6 +139,7 @@ export async function siteTraffic(days = 30): Promise<Traffic<TrafficSummary>> {
       metrics: [{ name: 'activeUsers' }],
       orderBys: [{ metric: { metricName: 'activeUsers' }, desc: true }],
       limit: 6,
+      dimensionFilter,
     });
 
     const series = (daily.rows ?? []).map((r) => ({

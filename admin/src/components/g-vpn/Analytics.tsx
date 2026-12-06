@@ -171,7 +171,7 @@ export async function VpnAnalytics({ days }: { days: number }) {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <SoftPanel title="Connections" note="by kind of server and protocol">
+        <SoftPanel title="Connections">
           {!connections.connected ? (
             <NotConnected reason={connections.reason} />
           ) : connections.data.length === 0 ? (
@@ -232,7 +232,7 @@ export async function VpnAnalytics({ days }: { days: number }) {
           )}
         </SoftPanel>
 
-        <SoftPanel title="Export and Workers" note="where these numbers come from">
+        <SoftPanel title="Export and Workers">
           <KVRow
             k="BigQuery export"
             v={state.connected ? `${state.data.days} daily tables` : 'not connected'}

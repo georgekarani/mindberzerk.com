@@ -213,6 +213,40 @@ export async function addManualProduct(
 }
 
 /**
+ * Declare what an id sells, or clear the declaration with `undefined`.
+ *
+ * Exists for one case: a product that unlocks behaviour in the app rather than
+ * a pack (`terminal_pro`, `icons_studio`). Declared a feature, it stops
+ * reading as "unlocks nothing", which is correct for it and a real problem for
+ * anything else.
+ */
+export async function setManualProductKind(
+  app: AppId,
+  productId: string,
+  kind: SkuKind | undefined,
+): Promise<{ ok: true; products: ManualProduct[] } | { ok: false; error: string }> {
+  let products: ManualProduct[];
+  try {
+    products = await read(app);
+  } catch (e) {
+    return { ok: false, error: (e as Error).message };
+  }
+  const row = products.find((p) => p.productId === productId);
+  if (!row) return { ok: false, error: `'${productId}' is not in the list.` };
+  row.kind = kind && kind !== skuKind(productId) ? kind : undefined;
+  try {
+    await putObject(
+      KEY(app),
+      Buffer.from(JSON.stringify({ products }, null, 2) + '\n', 'utf8'),
+      'application/json',
+    );
+    return { ok: true, products };
+  } catch (e) {
+    return { ok: false, error: (e as Error).message };
+  }
+}
+
+/**
  * Forget an id.
  *
  * REMOVES IT FROM THIS LIST AND NOTHING ELSE. It does not touch Play, and it

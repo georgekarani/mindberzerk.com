@@ -199,10 +199,11 @@ env:
   #
   # Also add the App Hosting service account as a Viewer in GA4 admin, Property
   # access management, or every read returns PERMISSION_DENIED.
-  # - variable: GA4_PROPERTY_ID
-  #   value: "000000000"
-  #   availability:
-  #     - RUNTIME
+  # `property:stream`, as for the apps below.
+  - variable: GA4_PROPERTY_ID
+    value: "545782251:15288848219"
+    availability:
+      - RUNTIME
 
   # ── per-app measurement ──────────────────────────────────────────────────
   # INSTALLS AND ACTIVE USERS COME FROM DIFFERENT SYSTEMS, and neither is the
@@ -214,19 +215,22 @@ env:
   # Download reports, Statistics. A bare bucket id or a full gs:// URI both
   # work. The service account needs "View app information and download bulk
   # reports" at ACCOUNT level, not per app.
-  # - variable: PLAY_REPORTS_BUCKET
-  #   value: pubsite_prod_rev_0000000000000000000
-  #   availability:
-  #     - RUNTIME
+  - variable: PLAY_REPORTS_BUCKET
+    value: pubsite_prod_8965127905950081681
+    availability:
+      - RUNTIME
 
   # One GA4 property per app, from GA4 admin, Property details. NUMERIC, not
   # the G- measurement id. The variable name is the app id, uppercased with
   # hyphens as underscores.
-  # - variable: GA4_PROPERTY_G_LAUNCHER
-  #   value: "000000000"
-  #   availability:
-  #     - RUNTIME
-  # - variable: GA4_PROPERTY_G_RECOVERY
-  #   value: "000000000"
-  #   availability:
-  #     - RUNTIME
+  #
+  # `property:stream`: Firebase put every app in one property (545782251), so
+  # the stream id is what keeps G Launcher's users apart from G Recovery's.
+  - variable: GA4_PROPERTY_G_LAUNCHER
+    value: "545782251:15332361427"
+    availability:
+      - RUNTIME
+  - variable: GA4_PROPERTY_G_RECOVERY
+    value: "545782251:15426126637"
+    availability:
+      - RUNTIME

@@ -46,6 +46,7 @@ import 'package:g_launcher/i18n/i18n.dart';
 
 import '../../data/billing/bundle_offer.dart';
 import '../../data/billing/entitlements.dart';
+import '../../data/billing/trials.dart';
 import '../../data/cdn/pack_repository.dart';
 import '../../design/components/components.dart';
 import '../../design/device_preview.dart';
@@ -715,16 +716,104 @@ class _BuyAreaState extends ConsumerState<_BuyArea> {
   bool _bundle = false;
 
   @override
+  void initState() {
+    super.initState();
+    // The server's latest word on this phone's trials, every time a distro
+    // page opens: the switch in the panel may have changed since.
+    unawaited(ref.read(trialProvider.notifier).refresh());
+  }
+
+  @override
   Widget build(BuildContext context) {
     final card = widget.card;
     final offer = ref.watch(allDistrosOfferProvider);
     final price = ref.watch(productPriceProvider(card.sku));
+    final trial = ref.watch(trialProvider);
+    final packId = card.packIdOrSpec;
 
-    final action = _ActionButton(card: card, onTap: widget.onTap);
-    if (offer == null ||
-        offer.owned ||
-        card.status != CardStatus.locked ||
-        !offer.covers(card.packIdOrSpec)) {
+    // ON TRIAL, native treats the pack as owned, so the card is not locked.
+    // What Play says decides whether the person has actually bought it.
+    final owned = ref.watch(ownedSkusProvider).asData?.value ?? const <String>{};
+    final bought = card.sku != null && (owned.contains(card.sku) || (offer?.owned ?? false));
+    final trying = !bought && trial.tryingDistro(packId);
+    final locked = card.status == CardStatus.locked;
+
+    final body = _buyBody(card, offer, price, sellable: locked || trying, trying: trying);
+
+    final note = trying
+        ? context.t('icons.trial.left', {'time': _timeLeft(context, trial.left(kDistroTrial))})
+        : locked && trial.distroTrialEnded(packId)
+            ? context.t('themes.trial.ended', {'name': card.name})
+            : null;
+    final canTry = locked && card.sku != null && trial.canStart(kDistroTrial);
+    if (note == null && !canTry && !trying) return body;
+
+    final c = ChromeScope.of(context).colors;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (note != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Text(
+              note,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 12.5, color: c.textMuted),
+            ),
+          ),
+        body,
+        if (canTry || trying) ...[
+          const SizedBox(height: 4),
+          ThemedButton(
+            label: trying
+                ? context.t('themes.trial.back', {'name': _previousName(trial)})
+                : trial.hours == 24
+                    ? context.t('themes.trial.try', {'name': card.name})
+                    : context.t('themes.trial.tryHours', {'name': card.name, 'n': '${trial.hours}'}),
+            expand: true,
+            kind: ThemedButtonKind.text,
+            onPressed: () => unawaited(
+              trying ? endDistroTrialEarly(context, ref) : startDistroTrial(context, ref, card),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  /// The name of the distro a trial goes back to, from the catalogue.
+  /// Nothing chosen before the trial means the engine's floor, Ubuntu.
+  String _previousName(TrialState trial) {
+    final back = trial.distro?.previousThemeId;
+    final cards = ref.watch(themeCatalogProvider).value ?? const <ThemeCard>[];
+    for (final c in cards) {
+      if (back != null && (c.specId == back || c.id == back)) return c.name;
+    }
+    return 'Ubuntu';
+  }
+
+  static String _timeLeft(BuildContext context, Duration left) => left.inHours >= 1
+      ? context.t('icons.trial.hours', {'n': '${left.inHours}'})
+      : context.t('icons.trial.minutes', {'n': '${left.inMinutes.clamp(1, 59)}'});
+
+  /// The buy choice and its button, as before trials existed. [sellable] is a
+  /// locked card or one on trial; [trying] sends the single Buy to Play
+  /// directly, because the card itself is not locked while on trial.
+  Widget _buyBody(
+    ThemeCard card,
+    BundleOffer? offer,
+    String? price, {
+    required bool sellable,
+    required bool trying,
+  }) {
+    final action = trying
+        ? _ActionButton(
+            card: card.withStatus(CardStatus.locked),
+            onTap: () => unawaited(runThemeCardPurchase(context, ref, card)),
+          )
+        : _ActionButton(card: card, onTap: widget.onTap);
+    if (offer == null || offer.owned || !sellable || !offer.covers(card.packIdOrSpec)) {
       return action;
     }
 

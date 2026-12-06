@@ -294,14 +294,16 @@ export default async function DistrosPage({
         exportHref={`/apps/${appId}/distros/export`}
       />
 
-      <div className="grid items-start gap-4 lg:grid-cols-[1fr_306px]">
-        <section className="overflow-hidden rounded-[18px] border border-site-line bg-site-card shadow-site-soft">
+      <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
+        {/* THE GRID: every distro as the phone it draws, so the catalogue is
+            judged by looking, not by reading ids. One surface, no card frame. */}
+        <section aria-label="Distros">
           {shown.length === 0 ? (
-            <div className="px-[18px] py-10 text-center">
-              <p className="text-[13px] text-site-ink-3">
+            <div className="border-y border-site-line py-12 text-center">
+              <p className="text-[14px] text-site-ink-3">
                 {active === 'all' ? 'No distros yet.' : `No ${active} distros.`}
               </p>
-              <div className="mt-3 flex justify-center">
+              <div className="mt-4 flex justify-center">
                 {active === 'all' ? (
                   <SoftButton href={`/apps/${appId}/distros/builder`}>New distro</SoftButton>
                 ) : (
@@ -310,79 +312,71 @@ export default async function DistrosPage({
               </div>
             </div>
           ) : (
-            shown.map((r) => {
-              const p = specs.get(r.id)?.palette;
-              const shell = specs.get(r.id)?.shell;
-              const on = selected?.id === r.id;
-              const version =
-                r.publishedVersion != null
-                  ? `live v${r.publishedVersion}`
-                  : r.draftVersion != null
-                    ? `draft v${r.draftVersion}`
-                    : 'no version';
-              return (
-                <Link
-                  key={r.id}
-                  href={href(r.id)}
-                  className={`relative flex items-center gap-3.5 border-t border-site-line px-4 py-2.5 transition first:border-t-0 ${
-                    on ? 'bg-site-accent-soft' : 'hover:bg-site-sunk'
-                  }`}
-                >
-                  {on && <span aria-hidden className="absolute inset-y-0 left-0 w-[3px] bg-site-accent" />}
-
-                  {/* A bundled distro cannot be deleted at all, so it gets a
-                      placeholder rather than a box that refuses on press. */}
-                  <RowCheck id={r.id} disabled={r.bundled} why="ships inside the app" />
-
-                  {/* The wallpaper swatch. Phone-shaped on purpose: it is a
-                      miniature of the thing, not a colour sample. */}
-                  <span
-                    aria-hidden
-                    className="relative h-[46px] w-[34px] shrink-0 overflow-hidden rounded-lg border border-white/10"
-                    style={{
-                      background: `linear-gradient(165deg, ${hex(p?.bgTop, '#2a2438')}, ${hex(p?.bgBottom, '#14101c')})`,
-                    }}
-                  >
-                    <span className="absolute inset-x-0 top-0 h-[5px] bg-black/30" />
-                    <span
-                      className="absolute bottom-[5px] left-[5px] size-[9px] rounded-[3px]"
-                      style={{ background: hex(p?.accent, 'rgba(255,255,255,0.35)') }}
-                    />
-                  </span>
-
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13.5px] font-semibold text-site-ink">
-                      {r.title || r.id}
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-x-5 gap-y-8">
+              {shown.map((r) => {
+                const spec = specs.get(r.id);
+                const p = spec?.palette;
+                const on = selected?.id === r.id;
+                return (
+                  <div key={r.id} className="group relative">
+                    <Link
+                      href={href(r.id)}
+                      aria-current={on ? 'true' : undefined}
+                      className="block focus-visible:outline-none"
+                    >
+                      {/* 246x494 is ThemePreview's own box; at 0.5 the clip is
+                          123x247. Wallpaper colours fill it when a distro has
+                          no theme.json to draw. */}
+                      <span
+                        className={`mx-auto block h-[247px] w-[123px] overflow-hidden rounded-[18px] transition ${
+                          on
+                            ? 'ring-2 ring-site-accent ring-offset-4 ring-offset-site-page'
+                            : 'group-hover:ring-1 group-hover:ring-site-line group-hover:ring-offset-4 group-hover:ring-offset-site-page'
+                        }`}
+                        style={
+                          spec
+                            ? undefined
+                            : { background: `linear-gradient(165deg, ${hex(p?.bgTop, '#2a2438')}, ${hex(p?.bgBottom, '#14101c')})` }
+                        }
+                      >
+                        {spec && (
+                          <span className="block w-[246px] origin-top-left scale-50">
+                            <ThemePreview spec={spec} />
+                          </span>
+                        )}
+                      </span>
+                      <span className="mt-3 block truncate text-center text-[14px] font-semibold text-site-ink">
+                        {r.title || r.id}
+                      </span>
+                      <span className="mt-0.5 block truncate text-center font-mono text-[11.5px] text-site-ink-3">
+                        {r.sku ? r.sku.replace(/^distro_/, '') : 'free'}
+                        {spec?.shell ? ` \u00b7 ${spec.shell}` : ''}
+                      </span>
+                    </Link>
+                    <span className="mt-2 flex flex-wrap justify-center gap-1.5">
+                      <StateChip row={r} listed={isListed(listing, r.id)} />
+                      <BuildChip bundled={r.bundled} min={minOf(r.id)} play={playBuild} />
                     </span>
-                    <span className="mt-0.5 block truncate font-mono text-[11px] text-site-ink-3">
-                      {r.id}
-                      {shell ? ` \u00b7 ${shell}` : ''} {'\u00b7'} {version}
+                    {/* Bulk selection, in the corner so it never fights the
+                        tap that opens the sheet. A bundled distro cannot be
+                        deleted, so it gets none. */}
+                    <span className="absolute left-1 top-1">
+                      <RowCheck id={r.id} disabled={r.bundled} why="ships inside the app" />
                     </span>
-                  </span>
-
-                  <BuildChip bundled={r.bundled} min={minOf(r.id)} play={playBuild} />
-
-                  <StateChip row={r} listed={isListed(listing, r.id)} />
-
-                  <span
-                    className={`w-[104px] shrink-0 truncate text-right font-mono text-[11.5px] ${
-                      r.sku ? 'text-site-ink' : 'text-site-ink-3'
-                    }`}
-                  >
-                    {r.sku ?? 'free'}
-                  </span>
-                </Link>
-              );
-            })
+                  </div>
+                );
+              })}
+            </div>
           )}
         </section>
 
         {selected && (
           <aside
             id="detail"
-            className="overflow-hidden rounded-[18px] border border-site-line bg-site-card shadow-site-soft lg:sticky lg:top-4"
+            aria-label="Selected distro"
+            className="overflow-hidden rounded-[28px] bg-site-card lg:sticky lg:top-24"
           >
-            <div className="flex justify-center border-b border-site-line bg-site-sunk py-3.5">
+            <div className="flex justify-center py-5">
               {selectedSpec ? (
                 /* THE CLIP BOX IS SIZED FROM ThemePreview'S OWN GEOMETRY: a
                    232x480 phone inside 7px of padding is 246x494, times the
@@ -501,22 +495,12 @@ export default async function DistrosPage({
                 )}
               </div>
 
-              {selected.bundled && (
-                <p className="mt-3 border-t border-site-line pt-3 text-[11px] leading-relaxed text-site-ink-3">
-                  Bundled distros ship inside the APK, so they are always available and cannot be
-                  delisted or deleted.
-                </p>
-              )}
             </div>
           </aside>
         )}
       </div>
       </BulkProvider>
 
-      <p className="px-0.5 text-[11.5px] leading-relaxed text-site-ink-3">
-        A distro is a theme pack plus an optional icon pack. Product ID is the Play SKU; blank is
-        free. To pull a live CDN pack from every device, use Unpublish on the CDN objects screen.
-      </p>
     </StudioShell>
   );
 }

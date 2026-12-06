@@ -129,7 +129,7 @@ export function CommerceMap({
   });
 
   return (
-    <section className="overflow-hidden rounded-[18px] border border-site-line bg-site-card shadow-site-soft">
+    <section className="overflow-hidden border-y border-site-line">
       <div className="grid grid-cols-[1fr_210px_1fr] gap-0 px-5 pb-6 pt-4">
         <Column label="Products" hint="what a person buys">
           <div className="relative" style={{ height }}>

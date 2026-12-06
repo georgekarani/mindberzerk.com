@@ -119,7 +119,8 @@ export const REGISTRY: AppMeta[] = [
     name: 'G Recovery',
     pkg: 'com.mindhunter.g_recovery',
     mark: 'R',
-    tint: '#D93D00',
+    // Teal, so it never reads as G Launcher's orange in the nav.
+    tint: '#0F9D8A',
     managed: true,
     state: 'build',
     blurb:

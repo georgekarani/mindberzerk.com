@@ -289,7 +289,6 @@ export default async function PacksPage({
           {orphans.ok && orphans.groups.length > 0 && (
             <SoftPanel
               title="Orphaned objects"
-              note="left behind on purpose, swept on an explicit confirm"
               right={
                 <span className="font-mono text-[11.5px] text-site-ink-3">
                   {orphans.objectCount} objects · {bytes(orphans.totalBytes)}
@@ -306,7 +305,7 @@ export default async function PacksPage({
           )}
 
           {live.entitlements.length > 0 && (
-            <SoftPanel title="Bundles" note="entitlements carried in this index" flush>
+            <SoftPanel title="Bundles" flush>
               {live.entitlements.map((e) => (
                 <div
                   key={e.sku}

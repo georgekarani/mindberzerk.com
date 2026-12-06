@@ -344,6 +344,29 @@ export function StudioShell({ app, children }: { app?: string; children: React.R
   const [navOpen, setNavOpen] = React.useState(false);
 
   /**
+   * THE RAIL'S WIDTH: icons only, or icons with names. Remembered per browser.
+   * Starts narrow on the server and on first paint, then takes the stored
+   * choice, so hydration never disagrees with the markup.
+   */
+  const [wide, setWide] = React.useState(false);
+  React.useEffect(() => {
+    try {
+      setWide(localStorage.getItem('mb-rail') === 'wide');
+    } catch {
+      // No storage (private mode): stays narrow.
+    }
+  }, []);
+  const toggleWide = () =>
+    setWide((w) => {
+      try {
+        localStorage.setItem('mb-rail', w ? 'narrow' : 'wide');
+      } catch {
+        // The toggle still works for this visit.
+      }
+      return !w;
+    });
+
+  /**
    * CLOSE ON NAVIGATION, keyed on the path rather than on a click handler.
    *
    * A handler on every Link would be twenty call sites and would miss the ones
@@ -408,41 +431,37 @@ export function StudioShell({ app, children }: { app?: string; children: React.R
   );
 
   /**
-   * THE TOP BAR'S PLACES: the studio, then one tab per managed app. The app a
-   * page belongs to is underlined, the way Airbnb marks the section a host is
-   * in. Rendered in the bar from md up and at the top of the drawer below it.
+   * THE PLACES: the studio, then one dot per managed app. They head the rail
+   * and the drawer, so which app a page belongs to is visible from colour.
    */
   const places = [
-    { id: 'studio', label: 'Studio', href: '/dashboard', on: !app },
-    ...MANAGED.map((a) => ({ id: a.id, label: a.name, href: `/apps/${a.id}`, on: a.id === app })),
+    { id: 'studio', label: 'Studio', href: '/dashboard', on: !app, tint: null as string | null },
+    ...MANAGED.map((a) => ({
+      id: a.id,
+      label: a.name,
+      href: `/apps/${a.id}`,
+      on: a.id === app,
+      tint: appMeta(a.id)?.tint ?? null,
+    })),
   ];
 
+  /** Flat list of this page's destinations, the rail's icons. */
+  const destinations: Section[] = meta
+    ? sectionsFor(meta.id).flatMap((g) => g.items)
+    : STUDIO_NAV.map((n) => ({ label: n.label, href: n.href, icon: '' }));
+  const studioIcon = (href?: string) => STUDIO_NAV.find((n) => n.href === href)?.icon;
+
   /**
-   * THE SIDEBAR: the current app's sections, or the studio's pages. Written
-   * once and rendered twice, docked from lg up and in the drawer below it, so
-   * the two can never drift.
+   * THE DRAWER below lg: the same destinations with their names, grouped as
+   * before. Written once so the rail and the drawer cannot drift.
    */
-  const sidebar = (
+  const drawer = (
     <nav aria-label={meta ? `${meta.name} sections` : 'Studio'} className="flex flex-col gap-0.5">
-      {meta ? (
-        <>
-          <Link href={`/apps/${meta.id}`} className="mb-4 flex items-center gap-3 px-3">
-            <span
-              aria-hidden
-              className="grid size-10 shrink-0 place-items-center rounded-[11px] text-[15px] font-bold text-white"
-              style={{ background: meta.tint }}
-            >
-              {meta.mark}
-            </span>
-            <span className="min-w-0">
-              <span className="block text-[15px] font-bold text-site-ink">{meta.name}</span>
-              <span className="block truncate text-[12px] text-site-ink-3">{meta.pkg}</span>
-            </span>
-          </Link>
-          {sectionsFor(meta.id).map((group, gi) => (
+      {meta
+        ? sectionsFor(meta.id).map((group, gi) => (
             <div key={group.label || `g${gi}`} className="flex flex-col gap-0.5">
               {group.label && (
-                <div className="px-3 pb-1.5 pt-5 text-[12px] font-semibold text-site-ink-3">
+                <div className="px-3 pb-1.5 pt-5 text-[11px] font-semibold uppercase tracking-[0.09em] text-site-ink-3">
                   {group.label}
                 </div>
               )}
@@ -452,127 +471,171 @@ export function StudioShell({ app, children }: { app?: string; children: React.R
                     {glyph(GLYPH[s.icon] ?? GLYPH.overview)}
                     <span className="truncate">{s.label}</span>
                   </Link>
-                ) : (
-                  <span
-                    key={s.label}
-                    title="Not built yet"
-                    className={`${item(false)} cursor-default opacity-50`}
-                  >
-                    {glyph(GLYPH[s.icon] ?? GLYPH.overview)}
-                    <span className="truncate">{s.label}</span>
-                  </span>
-                ),
+                ) : null,
               )}
             </div>
+          ))
+        : STUDIO_NAV.map((n) => (
+            <Link key={n.href} href={n.href} className={item(active(n.href))}>
+              {glyph(n.icon)}
+              {n.label}
+            </Link>
           ))}
-        </>
-      ) : (
-        STUDIO_NAV.map((n) => (
-          <Link key={n.href} href={n.href} className={item(active(n.href))}>
-            {glyph(n.icon)}
-            {n.label}
-          </Link>
-        ))
-      )}
     </nav>
   );
 
-  const logo = (
-    <Link href="/dashboard" className="flex shrink-0 items-center gap-2.5">
-      <span
-        aria-hidden
-        className="relative size-8 shrink-0 rounded-[9px]"
-        style={{
-          background: 'conic-gradient(from 210deg at 60% 40%, #6d4ae8, #a04ae8, #e8703a, #6d4ae8)',
-        }}
-      >
-        <span className="absolute inset-[9px] rounded-[3px] bg-site-card" />
-      </span>
-      <span className="text-[16px] font-bold tracking-tight text-site-ink">Mindberzerk</span>
+  /**
+   * One rail button, 44 px tall. Narrow: the icon, its name on hover and
+   * focus. Wide: the icon and its name side by side.
+   */
+  const railLink = (key: string, href: string, label: string, on: boolean, icon: React.ReactNode) => (
+    <Link
+      key={key}
+      href={href}
+      aria-label={wide ? undefined : label}
+      aria-current={on ? 'page' : undefined}
+      className={`group relative flex h-11 shrink-0 items-center rounded-[12px] transition ${
+        wide ? 'w-full gap-3 px-3.5' : 'w-11 justify-center'
+      } ${on ? 'bg-site-sunk text-site-ink' : 'text-site-ink-3 hover:bg-site-sunk/70 hover:text-site-ink'}`}
+    >
+      {icon}
+      {wide ? (
+        <span className="truncate text-[14px] font-medium">{label}</span>
+      ) : (
+        <span className="pointer-events-none absolute left-[calc(100%+10px)] top-1/2 z-50 -translate-y-1/2 whitespace-nowrap rounded-[8px] bg-site-solid px-2.5 py-1 text-[12px] font-semibold text-site-solid-ink opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">
+          {label}
+        </span>
+      )}
     </Link>
   );
 
-  return (
-    <div
-      data-surface="soft"
-      className="min-h-[100dvh] bg-site-page font-site-sans text-site-ink-2"
+  const mark = (
+    <span
+      aria-hidden
+      className="relative size-9 shrink-0 rounded-[11px]"
+      style={{ background: 'conic-gradient(from 210deg at 60% 40%, #6d4ae8, #a04ae8, #e8703a, #6d4ae8)' }}
     >
-      <header className="sticky top-0 z-40 flex h-[72px] items-center gap-4 border-b border-site-line bg-site-card px-4 sm:px-8">
+      <span className="absolute inset-[10px] rounded-[3px] bg-site-page" />
+    </span>
+  );
+
+  const iconButton =
+    'grid size-10 shrink-0 place-items-center rounded-full text-site-ink-3 transition hover:bg-site-sunk hover:text-site-ink';
+
+  return (
+    <div data-surface="soft" className="min-h-[100dvh] bg-site-page font-site-sans text-site-ink-2">
+      {/* THE TOP BAR: the studio and one tab per app, the place a page belongs
+          to underlined. Site, theme and sign out on the right. Translucent, so
+          the page reads under it as it scrolls. */}
+      <header className="sticky top-0 z-40 flex h-16 items-center gap-2 border-b border-site-line bg-site-page/85 px-3 backdrop-blur-xl sm:px-6">
         <button
           type="button"
           onClick={() => setNavOpen(true)}
           aria-label="Open navigation"
           aria-expanded={navOpen}
-          className="flex size-10 items-center justify-center rounded-[10px] text-site-ink-2 transition hover:bg-site-sunk lg:hidden"
+          className={`${iconButton} lg:hidden`}
         >
           <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden>
             <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" />
           </svg>
         </button>
-        {logo}
-        <nav aria-label="Places" className="ml-6 hidden h-full items-stretch gap-1 md:flex">
+        <Link href="/dashboard" aria-label="Mindberzerk studio" className="flex shrink-0 items-center gap-2.5 pr-2">
+          {mark}
+          <span className="hidden text-[15px] font-bold tracking-tight text-site-ink sm:inline">Mindberzerk</span>
+        </Link>
+        <nav aria-label="Apps" className="ml-2 flex h-full min-w-0 items-stretch overflow-x-auto">
           {places.map((p) => (
             <Link
               key={p.id}
               href={p.href}
               aria-current={p.on ? 'page' : undefined}
-              className={`flex items-center px-3.5 text-[14px] font-semibold transition ${
+              className={`flex shrink-0 items-center gap-2 px-3 text-[14px] font-semibold transition ${
                 p.on
                   ? 'text-site-ink shadow-[inset_0_-2px_0_var(--color-site-ink)]'
                   : 'text-site-ink-3 hover:text-site-ink'
               }`}
             >
+              {p.tint && <span aria-hidden className="size-2 rounded-full" style={{ background: p.tint }} />}
               {p.label}
             </Link>
           ))}
         </nav>
-        <div className="flex-1" />
-        <a
-          href="/"
-          target="_blank"
-          rel="noreferrer"
-          className="hidden h-10 items-center rounded-full px-4 text-[14px] font-semibold text-site-ink-2 transition hover:bg-site-sunk sm:flex"
-        >
-          View the site
+        <span className="flex-1" />
+        <a href="/" target="_blank" rel="noreferrer" aria-label="View the site" title="View the site" className={`${iconButton} hidden sm:grid`}>
+          {glyph(
+            <>
+              <path d="M9 2.5h4.5V7M13.5 2.5 7.5 8.5" />
+              <path d="M12 9.5v3a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3" />
+            </>,
+          )}
         </a>
-        <ThemeToggle />
-        <button
-          onClick={out}
-          className="h-10 rounded-full border border-site-line px-4 text-[14px] font-semibold text-site-ink transition hover:border-site-ink"
-        >
-          Sign out
+        <ThemeToggle className={iconButton} />
+        <button type="button" onClick={out} aria-label="Sign out" title="Sign out" className={iconButton}>
+          {glyph(<path d="M10 2.5h2.5a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10M7 11l3-3-3-3M10 8H2.5" />)}
         </button>
       </header>
 
-      {/* Below lg the sidebar is a drawer OVER the content: at phone width
-          there is no room to push into. Mounted only while open. */}
       {navOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <button
             type="button"
             aria-label="Close navigation"
             onClick={() => setNavOpen(false)}
-            className="absolute inset-0 bg-black/40"
+            className="absolute inset-0 bg-black/50"
           />
-          <div className="absolute inset-y-0 left-0 flex w-[min(86vw,300px)] flex-col gap-5 overflow-y-auto bg-site-card p-4 shadow-2xl">
-            {logo}
-            <div className="flex flex-col gap-0.5 md:hidden">
-              {places.map((p) => (
-                <Link key={p.id} href={p.href} className={item(p.on)}>
-                  {p.label}
-                </Link>
-              ))}
-            </div>
-            {sidebar}
+          <div className="absolute inset-y-0 left-0 flex w-[min(86vw,300px)] flex-col gap-4 overflow-y-auto bg-site-page p-4 shadow-2xl">
+            {meta && (
+              <div className="flex items-center gap-3 px-3 pt-1">
+                <span aria-hidden className="size-3 rounded-full" style={{ background: meta.tint }} />
+                <span className="text-[15px] font-bold text-site-ink">{meta.name}</span>
+              </div>
+            )}
+            {drawer}
           </div>
         </div>
       )}
 
-      <div className="flex">
-        <aside className="sticky top-[72px] hidden h-[calc(100dvh-72px)] w-[256px] shrink-0 overflow-y-auto px-4 py-7 lg:block">
-          {sidebar}
+      <div className="lg:flex">
+        {/* THE RAIL, lg and up: only this app's pages, a name on hover. Sticks
+            under the top bar and scrolls on its own when it is long. */}
+        <aside
+          aria-label={meta ? `${meta.name} pages` : 'Studio pages'}
+          className={`sticky top-16 hidden h-[calc(100dvh-64px)] shrink-0 flex-col gap-1.5 overflow-y-auto border-r border-site-line py-5 transition-[width] duration-200 lg:flex ${
+            wide ? 'w-[232px] items-stretch px-3' : 'w-[72px] items-center'
+          }`}
+        >
+          {destinations.map((d) =>
+            d.href
+              ? railLink(
+                  `d-${d.label}`,
+                  d.href,
+                  d.label,
+                  active(d.href),
+                  glyph(meta ? (GLYPH[d.icon] ?? GLYPH.overview) : studioIcon(d.href)),
+                )
+              : null,
+          )}
+          <span className="flex-1" />
+          <button
+            type="button"
+            onClick={toggleWide}
+            aria-label={wide ? 'Collapse the side panel' : 'Expand the side panel'}
+            aria-expanded={wide}
+            className={`flex h-11 shrink-0 items-center rounded-[12px] text-site-ink-3 transition hover:bg-site-sunk hover:text-site-ink ${
+              wide ? 'w-full gap-3 px-3.5' : 'w-11 justify-center'
+            }`}
+          >
+            {glyph(
+              <>
+                <rect x="2" y="2.5" width="12" height="11" rx="2" />
+                <path d={wide ? 'M6 2.5v11M10.5 6 8.5 8l2 2' : 'M6 2.5v11M9 6l2 2-2 2'} />
+              </>,
+            )}
+            {wide && <span className="text-[14px] font-medium">Collapse</span>}
+          </button>
         </aside>
-        <main className="flex min-w-0 max-w-[1320px] flex-1 flex-col gap-6 px-4 pb-16 pt-8 sm:px-8 lg:px-10">
+
+        <main className="mx-auto flex w-full min-w-0 max-w-[1240px] flex-1 flex-col gap-12 px-5 pb-20 pt-8 sm:px-10 lg:px-14 lg:pt-12">
           {children}
         </main>
       </div>

@@ -63,8 +63,15 @@ export function Slab({
 }
 
 /** The four headline figures, hairline-separated inside the slab. */
+/**
+ * THE FIGURE STRIP: one surface, cells split by hairlines, no tiles. Two
+ * columns on a phone, four from lg.
+ */
+const STRIP =
+  'mt-8 grid grid-cols-2 border-y border-site-line lg:grid-cols-4 [&>*]:border-site-line [&>*:nth-child(n+3)]:border-t lg:[&>*:nth-child(n+3)]:border-t-0 [&>*:nth-child(2n)]:border-l lg:[&>*:not(:first-child)]:border-l';
+
 export function SlabGrid({ children }: { children: React.ReactNode }) {
-  return <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">{children}</div>;
+  return <div className={STRIP}>{children}</div>;
 }
 
 export function SlabCell({
@@ -87,13 +94,13 @@ export function SlabCell({
   measured?: boolean;
 }) {
   return (
-    <div className="rounded-2xl bg-site-card p-5 shadow-site-soft">
-      <div className="text-[13px] font-medium text-site-ink-3">{label}</div>
+    <div className="py-5 pr-5 [&:not(:first-child)]:pl-5">
+      <div className="text-[12.5px] font-medium text-site-ink-3">{label}</div>
       <div
         className={
           measured
-            ? 'mt-1.5 text-[30px] font-bold leading-tight tracking-[-0.02em] text-site-ink tabular-nums'
-            : 'mt-1.5 text-[19px] font-semibold leading-tight text-site-ink-3'
+            ? 'mt-1.5 text-[26px] font-bold leading-tight tracking-[-0.02em] text-site-ink tabular-nums'
+            : 'mt-1.5 text-[18px] font-semibold leading-tight text-site-ink-3'
         }
       >
         {value}
@@ -140,13 +147,15 @@ export function SoftPanel({
   children: React.ReactNode;
 }) {
   return (
-    <section className="overflow-hidden rounded-2xl bg-site-card shadow-site-soft">
-      <header className="flex flex-wrap items-center gap-x-3 gap-y-1 px-6 py-4">
-        <h2 className="text-[18px] font-bold tracking-[-0.01em] text-site-ink">{title}</h2>
+    // ONE SURFACE: a section is a title over a hairline, never a card. Rows
+    // inside own their padding and draw their own hairlines.
+    <section>
+      <header className="flex flex-wrap items-baseline gap-x-3 gap-y-1 pb-3.5">
+        <h2 className="text-[22px] font-bold tracking-[-0.01em] text-site-ink">{title}</h2>
         {note && <span className="text-[13px] text-site-ink-3">{note}</span>}
         {right && <div className="ml-auto flex items-center gap-2">{right}</div>}
       </header>
-      <div className={flush ? '' : 'px-6 pb-6'}>{children}</div>
+      <div className={`border-t border-site-line ${flush ? '' : 'pt-4'}`}>{children}</div>
     </section>
   );
 }
@@ -304,31 +313,25 @@ export function AppRow({
   action?: React.ReactNode;
 }) {
   return (
-    <div
-      className="relative flex items-center gap-3.5 border-t border-site-line px-[18px] py-3.5"
-      style={{ ['--tint' as string]: app.tint }}
-    >
-      <span aria-hidden className="absolute inset-y-0 left-0 w-[3px] opacity-90" style={{ background: app.tint }} />
+    // A hairline row, no edge stripe: the mark carries the app's colour.
+    <div className="flex items-center gap-3.5 border-b border-site-line px-1 py-4">
       <span
         aria-hidden
-        className="grid size-9 shrink-0 place-items-center rounded-[11px] font-site-display text-[15px] font-extrabold text-white"
-        style={{
-          background: `linear-gradient(140deg, color-mix(in srgb, ${app.tint} 78%, #fff 22%), ${app.tint})`,
-          boxShadow: `0 4px 12px color-mix(in srgb, ${app.tint} 34%, transparent)`,
-        }}
+        className="grid size-10 shrink-0 place-items-center rounded-[12px] font-site-display text-[15px] font-extrabold text-white"
+        style={{ background: app.tint }}
       >
         {app.mark}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-2 text-[13.5px] font-semibold text-site-ink">
+        <span className="flex items-center gap-2 text-[15px] font-semibold text-site-ink">
           <span className="truncate">{app.name}</span>
           <StatePill state={app.state} />
         </span>
-        <span className="block truncate font-mono text-[11px] text-site-ink-3">
+        <span className="mt-0.5 block truncate font-mono text-[12px] text-site-ink-3">
           {app.pkg ?? 'no package yet'}
         </span>
       </span>
-      {status && <span className="hidden text-[11.5px] text-site-ink-3 sm:block">{status}</span>}
+      {status && <span className="hidden text-[13px] text-site-ink-3 sm:block">{status}</span>}
       <StoreLinks app={app} />
       {action}
     </div>
@@ -355,9 +358,11 @@ export function AppRow({
 export function AppSlab({
   tint: _tint,
   mark: _mark,
-  crumb: _crumb,
+  crumb,
   title,
   meta,
+  figure,
+  figureLabel,
   actions,
   metrics,
   children,
@@ -367,24 +372,43 @@ export function AppSlab({
   crumb: string;
   title: string;
   meta?: React.ReactNode;
+  /**
+   * The page's ONE big measured figure. With it, the title moves into the
+   * eyebrow and the figure leads; without it, the title does.
+   */
+  figure?: React.ReactNode;
+  /** What the figure counts, beside it: "of 32 products sellable". */
+  figureLabel?: React.ReactNode;
   actions?: React.ReactNode;
   metrics?: React.ReactNode;
   children?: React.ReactNode;
 }) {
-  // The app, its tint and mark live in the sidebar header now, so the page
-  // header is only what this page is: a title, one line, its actions, and
-  // its figures as tiles.
   return (
-    <section className="pt-2">
-      <div className="flex flex-wrap items-end gap-4">
+    <section>
+      <div className="flex flex-wrap items-end gap-x-6 gap-y-4">
         <div className="min-w-0">
-          <h1 className="text-[32px] font-bold tracking-[-0.02em] text-site-ink">{title}</h1>
-          {meta && <div className="mt-1 text-[15px] text-site-ink-3">{meta}</div>}
+          <div className="text-[13px] font-medium text-site-ink-3">
+            {crumb}
+            {figure !== undefined && <> · {title}</>}
+          </div>
+          {figure !== undefined ? (
+            <div className="mt-2.5 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+              <h1 className="font-site-display text-[64px] font-extrabold leading-[0.9] tracking-[-0.03em] text-site-ink tabular-nums sm:text-[88px]">
+                {figure}
+              </h1>
+              {figureLabel && <span className="text-[18px] font-medium text-site-ink-2 sm:text-[20px]">{figureLabel}</span>}
+            </div>
+          ) : (
+            <h1 className="mt-1.5 font-site-display text-[40px] font-extrabold leading-tight tracking-[-0.02em] text-site-ink">
+              {title}
+            </h1>
+          )}
+          {meta && <div className="mt-2 text-[14px] text-site-ink-3">{meta}</div>}
         </div>
         <div className="flex-1" />
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>
-      {metrics && <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">{metrics}</div>}
+      {metrics && <div className={STRIP}>{metrics}</div>}
       {children}
     </section>
   );
@@ -448,16 +472,17 @@ export function TaskRow({
         <span className="block text-[15px] font-medium text-site-ink">{title}</span>
         <span className="mt-0.5 block text-[13px] leading-relaxed text-site-ink-3">{detail}</span>
       </span>
-      {where && (
-        <span className="hidden h-9 shrink-0 items-center rounded-[10px] border border-site-line px-3.5 text-[13px] font-semibold text-site-ink sm:inline-flex">
-          {where}
-        </span>
+      {where && <span className="hidden shrink-0 text-[13px] text-site-ink-3 sm:inline">{where}</span>}
+      {href && (
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-site-ink-3" aria-hidden>
+          <path d="M6 3.5 10.5 8 6 12.5" />
+        </svg>
       )}
     </>
   );
-  const shell = 'flex items-center gap-4 border-t border-site-line px-6 py-3.5';
+  const shell = 'flex items-center gap-4 border-b border-site-line px-1 py-4';
   return href ? (
-    <Link href={href} className={`${shell} transition hover:bg-site-page`}>
+    <Link href={href} className={`${shell} transition hover:bg-site-sunk/40`}>
       {body}
     </Link>
   ) : (

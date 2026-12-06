@@ -198,6 +198,8 @@ export async function RecoveryOverview() {
         crumb={appName(APP_ID)}
         title="Overview"
         meta={meta?.pkg ?? undefined}
+        figure={bucketDown ? 'unknown' : publishedCount}
+        figureLabel={bucketDown ? 'bucket unreachable' : `of ${content.length} documents published`}
         actions={
           <>
             {meta?.pkg && (
@@ -225,11 +227,9 @@ export async function RecoveryOverview() {
               }
             />
             <SlabCell
-              label="Documents"
-              value={bucketDown ? 'unknown' : publishedCount}
-              of={bucketDown ? undefined : `of ${content.length}`}
+              label="Published"
+              value={bucketDown ? 'unknown' : bytes(index.sizeBytes)}
               measured={!bucketDown}
-              note={bucketDown ? undefined : bytes(index.sizeBytes)}
             />
             <SlabCell
               label="Paths mapped"
@@ -252,8 +252,7 @@ export async function RecoveryOverview() {
       />
 
       <SoftPanel
-        title="What needs doing"
-        note="every failure this panel can see, in one list"
+        title="Needs doing"
         right={
           <span className="font-mono text-[11.5px] text-site-ink-3">
             {blockers} blocking, {watch} to watch
@@ -269,7 +268,6 @@ export async function RecoveryOverview() {
       <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr]">
         <SoftPanel
           title="Trash paths"
-          note="what devices are holding right now"
           right={
             <Link
               href={`/apps/${APP_ID}/coverage`}
@@ -295,7 +293,7 @@ export async function RecoveryOverview() {
         </SoftPanel>
 
         <div className="flex flex-col gap-4">
-          <SoftPanel title="Documents" note="one row per pack this app reads">
+          <SoftPanel title="Documents">
             {content.map((c) => (
               <KVRow
                 key={c.plan.packId}
@@ -321,7 +319,7 @@ export async function RecoveryOverview() {
             )}
           </SoftPanel>
 
-          <SoftPanel title="Reach" note="measured, or named as absent">
+          <SoftPanel title="Reach">
             {installs.ok ? (
               <>
                 <KVRow k="Installs, 30d" v={installs.data.installs.toLocaleString()} />

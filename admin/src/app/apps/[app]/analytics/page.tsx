@@ -144,7 +144,7 @@ export default async function AnalyticsPage({
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <SoftPanel title="Setup funnel" note="by the step names the launcher logs">
+        <SoftPanel title="Setup funnel">
           <NotConnected result={funnel}>
             {funnel.connected && (
               <div>
@@ -162,7 +162,7 @@ export default async function AnalyticsPage({
           </NotConnected>
         </SoftPanel>
 
-        <SoftPanel title="Retention by first distro" note="the segment the console cannot produce">
+        <SoftPanel title="Retention by first distro">
           <NotConnected result={retention}>
             {retention.connected && (
               <div>
@@ -196,7 +196,7 @@ export default async function AnalyticsPage({
         </SoftPanel>
       </div>
 
-      <SoftPanel title="Everything else" note="rendered in Firebase, not rebuilt here">
+      <SoftPanel title="Everything else">
         <p className="max-w-[70ch] text-[12.5px] leading-relaxed">
           Active users, the retention overview and raw event counts are rendered in the Firebase
           console. This page holds only what the console cannot express, which is why it is short.
@@ -296,7 +296,6 @@ async function RecoveryAnalytics({ app }: { app: string }) {
             <SlabCell
               label="Custom events"
               value={0}
-              note="nothing logged by the app yet"
             />
             <SlabCell
               label="Export"
