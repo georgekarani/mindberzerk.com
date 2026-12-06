@@ -1518,6 +1518,12 @@ abstract class LauncherHostApi {
     String styleId,
     int sizePx,
   );
+
+  /// TRIALS. A SHA-256 of this phone's ANDROID_ID and an app salt, as 64 hex
+  /// characters: the trials server's key for "this phone already had its
+  /// free day". Survives reinstalling and clearing data; the raw ID never
+  /// leaves the phone.
+  String trialDeviceId();
 }
 
 // ─── FLUTTER API (Kotlin calls, Dart implements) ─────────────────────────────

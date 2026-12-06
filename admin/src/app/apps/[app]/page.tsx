@@ -23,6 +23,7 @@ import { commerceReport, worstTone } from '@/lib/core/commerce';
 import { orphanReport } from '@/lib/core/orphans';
 import { appMeta, appName, isAppId } from '@/lib/core/registry';
 import { ensureSeededSafe } from '@/lib/g-launcher/themes';
+import { readTrials } from '@/lib/g-launcher/trials';
 
 export const dynamic = 'force-dynamic';
 
@@ -99,9 +100,11 @@ export default async function AppOverviewPage({
   // anything above, so they are fetched after the first group rather than
   // inside it: a 403 on either cannot delay the figures this page has always
   // shown.
-  const [installs, audience] = await Promise.all([
+  const [installs, audience, trials] = await Promise.all([
     appInstalls(meta?.pkg ?? null),
     appAudience(appId, 30),
+    // Never throws: an unreachable Worker comes back as a named error.
+    appId === 'g-launcher' ? readTrials() : Promise.resolve(null),
   ]);
 
   const iconTypes = new Set(['hero', 'icon', 'brand']);
@@ -216,6 +219,34 @@ export default async function AppOverviewPage({
       detail: audience.reason,
       href: `/apps/${appId}/analytics`,
       where: 'Analytics',
+    });
+  }
+  // Free trials live on their own Worker. Unreachable means every phone sees
+  // no Try button, which costs sales quietly rather than breaking anything.
+  if (trials && !trials.summary) {
+    tasks.push({
+      level: 'warn',
+      title: 'Free trials are unreachable',
+      detail: `${trials.error ?? 'The trials Worker did not answer.'} Deploy it with bash backend/glauncher-trials/setup.sh.`,
+      href: `/apps/${appId}/trials`,
+      where: 'Trials',
+    });
+  } else if (trials?.summary && !trials.summary.settings.enabled) {
+    tasks.push({
+      level: 'warn',
+      title: 'Free trials are switched off',
+      detail: 'Phones show no Try for a day button until trials are switched back on.',
+      href: `/apps/${appId}/trials`,
+      where: 'Trials',
+    });
+  } else if (trials?.summary) {
+    const t = trials.summary;
+    tasks.push({
+      level: 'ok',
+      title: 'Free trials live',
+      detail: `${t.settings.hours} h per phone · ${t.total} started · ${t.active} running · ${t.converted} bought after`,
+      href: `/apps/${appId}/trials`,
+      where: 'Trials',
     });
   }
   if (!bucketDown && !live.corrupt && signed) {

@@ -149,6 +149,13 @@ const GLYPH: Record<string, React.ReactNode> = {
       <circle cx="11.6" cy="13" r="1" />
     </>
   ),
+  // An hourglass: a free trial runs out.
+  trials: (
+    <>
+      <path d="M4.5 2.5h7M4.5 13.5h7" />
+      <path d="M5.5 2.5c0 3 5 3.5 5 5.5s-5 2.5-5 5.5M10.5 2.5c0 3-5 3.5-5 5.5s5 2.5 5 5.5" />
+    </>
+  ),
   bundles: (
     <>
       <rect x="2.5" y="5.5" width="11" height="8" rx="1.5" />
@@ -306,7 +313,11 @@ function sectionsFor(app: string): { label: string; items: Section[] }[] {
           ? [{ label: 'Commerce', href: `/apps/${app}/commerce`, icon: 'commerce' }]
           : []),
         ...(app === 'g-launcher'
-          ? [{ label: 'Bundles', href: `/apps/${app}/bundles`, icon: 'bundles' }]
+          ? [
+              { label: 'Bundles', href: `/apps/${app}/bundles`, icon: 'bundles' },
+              // One free day per phone, kept by the glauncher-trials Worker.
+              { label: 'Trials', href: `/apps/${app}/trials`, icon: 'trials' },
+            ]
           : []),
         { label: 'Config', href: `/apps/${app}/config`, icon: 'config' },
         { label: 'Analytics', href: `/apps/${app}/analytics`, icon: 'analytics' },

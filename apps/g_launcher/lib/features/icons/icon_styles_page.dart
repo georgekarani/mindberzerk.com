@@ -7,6 +7,8 @@
 library;
 
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,6 +18,7 @@ import '../../design/branded_message.dart';
 import '../../design/components/components.dart';
 import '../../engine/effective_theme.dart';
 import 'studio_styles.dart';
+import 'studio_trial.dart';
 
 class IconStylesPage extends ConsumerStatefulWidget {
   const IconStylesPage({super.key});
@@ -30,6 +33,19 @@ class _IconStylesPageState extends ConsumerState<IconStylesPage> {
   String? _picked;
   bool _busy = false;
 
+  /// The style to put on once Play confirms the purchase. Set when the buy
+  /// sheet opens; applied only when ownership actually arrives, so closing
+  /// the sheet or a failed payment never wears a paid style.
+  String? _afterPurchase;
+
+  @override
+  void initState() {
+    super.initState();
+    // The server's latest word on this phone's trial, every time the page
+    // opens: the switch in the panel may have changed since the last visit.
+    unawaited(ref.read(trialProvider.notifier).refresh());
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = ref.watch(effectiveThemeProvider).value;
@@ -40,6 +56,15 @@ class _IconStylesPageState extends ConsumerState<IconStylesPage> {
     final worn = theme.prefs.iconStudioStyle;
     final selected = studioStyleById(_picked ?? worn) ?? studioStyles.first;
     final unlocked = ref.watch(studioUnlockedProvider);
+    final trial = ref.watch(trialProvider);
+    ref.listen<bool>(studioUnlockedProvider, (was, now) {
+      final id = _afterPurchase;
+      if (now && was != true && id != null) {
+        _afterPurchase = null;
+        final style = studioStyleById(id);
+        if (style != null) unawaited(StudioActions(ref, theme).apply(style));
+      }
+    });
     final dpr = MediaQuery.devicePixelRatioOf(context);
 
     return ThemedScaffold(
@@ -84,7 +109,7 @@ class _IconStylesPageState extends ConsumerState<IconStylesPage> {
                           dpr: dpr,
                           selected: s.id == selected.id,
                           worn: s.id == worn,
-                          locked: !s.free && !unlocked,
+                          locked: !s.free && !unlocked && !trial.wearing(s.id),
                           onTap: () {
                             HapticFeedback.selectionClick();
                             setState(() => _picked = s.id);
@@ -99,19 +124,29 @@ class _IconStylesPageState extends ConsumerState<IconStylesPage> {
           _ActionBar(
             busy: _busy,
             worn: selected.id == worn,
-            canWear: selected.free || unlocked,
+            canWear: selected.free || unlocked || trial.wearing(selected.id),
+            onTrial: !selected.free && !unlocked && trial.wearing(selected.id),
+            trial: selected.free || unlocked ? null : trial,
+            trialItem: studioTrialItem(selected.id),
             price: ref.watch(studioPriceProvider),
+            onTry: () => _run(() async {
+              final error = await ref.read(trialProvider.notifier).startStudio(selected.id);
+              if (error == null) {
+                await StudioActions(ref, theme).applyOwned(selected);
+              } else if (mounted) {
+                context.showMessage(context.t('icons.trial.error.${error.name}'));
+              }
+            }),
             onApply: () => _run(() async {
               await StudioActions(ref, theme).apply(selected);
             }),
             onRemove: () => _run(() => StudioActions(ref, theme).remove()),
             onBuy: () => _run(() async {
-              final actions = StudioActions(ref, theme);
-              if (await actions.buy()) {
-                // Play has said yes; the entitlement stream may land a frame
-                // later, so the paid check is skipped by applying directly.
-                await actions.applyOwned(selected);
-              }
+              // `buy` is true when Play's sheet OPENS, not when it is paid,
+              // so the style waits for ownership in the listener above.
+              _afterPurchase = selected.id;
+              final opened = await StudioActions(ref, theme).buy();
+              if (!opened) _afterPurchase = null;
             }),
           ),
         ],
@@ -301,47 +336,124 @@ class _ActionBar extends StatelessWidget {
     required this.busy,
     required this.worn,
     required this.canWear,
+    required this.onTrial,
+    required this.trial,
+    required this.trialItem,
     required this.price,
     required this.onApply,
     required this.onRemove,
     required this.onBuy,
+    required this.onTry,
   });
 
   final bool busy;
   final bool worn;
   final bool canWear;
+
+  /// The selected style is worn only because of the running trial.
+  final bool onTrial;
+
+  /// This phone's trial state, or null when the selected style needs none
+  /// (free, or already owned).
+  final TrialState? trial;
+
+  /// The selected style's trial item id, to tell "your trial" from another.
+  final String trialItem;
   final String? price;
   final VoidCallback onApply;
   final VoidCallback onRemove;
   final VoidCallback onBuy;
+  final VoidCallback onTry;
 
   @override
   Widget build(BuildContext context) {
+    final c = ChromeScope.of(context).colors;
+    final unlockLabel = price == null
+        ? context.t('icons.studio.unlock')
+        : context.t('icons.studio.unlockFor', {'price': price!});
+    final bottom = 12 + MediaQuery.viewPaddingOf(context).bottom;
+
+    // ON TRIAL: buying is the main action, taking it off the second, and the
+    // time left sits between so the deadline is never a surprise.
+    if (onTrial) {
+      final left = trial!.left;
+      final time = left.inHours >= 1
+          ? context.t('icons.trial.hours', {'n': '${left.inHours}'})
+          : context.t('icons.trial.minutes', {'n': '${left.inMinutes.clamp(1, 59)}'});
+      return Padding(
+        padding: EdgeInsets.fromLTRB(16, 8, 16, bottom),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              context.t('icons.trial.left', {'time': time}),
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 12.5, color: c.textMuted),
+            ),
+            const SizedBox(height: 8),
+            ThemedButton(label: unlockLabel, expand: true, onPressed: busy ? null : onBuy),
+            const SizedBox(height: 6),
+            ThemedButton(
+              label: worn ? context.t('icons.studio.remove') : context.t('themes.apply'),
+              expand: true,
+              kind: ThemedButtonKind.text,
+              onPressed: busy ? null : (worn ? onRemove : onApply),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final t = trial;
+    final offer = !canWear && t != null && t.canStartStudio;
+    final ended = !canWear && t?.trial?.item == trialItem && !t!.active;
     final label = worn
         ? context.t('icons.studio.remove')
         : canWear
             ? context.t('themes.apply')
-            : price == null
-                ? context.t('icons.studio.unlock')
-                : context.t('icons.studio.unlockFor', {'price': price!});
+            : unlockLabel;
+    final main = ThemedButton(
+      label: label,
+      expand: true,
+      kind: worn ? ThemedButtonKind.secondary : ThemedButtonKind.primary,
+      onPressed: busy
+          ? null
+          : worn
+              ? onRemove
+              : canWear
+                  ? onApply
+                  : onBuy,
+    );
+    if (!offer && !ended) {
+      return Padding(padding: EdgeInsets.fromLTRB(16, 8, 16, bottom), child: main);
+    }
     return Padding(
-      padding: EdgeInsets.fromLTRB(
-        16,
-        8,
-        16,
-        12 + MediaQuery.viewPaddingOf(context).bottom,
-      ),
-      child: ThemedButton(
-        label: label,
-        expand: true,
-        kind: worn ? ThemedButtonKind.secondary : ThemedButtonKind.primary,
-        onPressed: busy
-            ? null
-            : worn
-                ? onRemove
-                : canWear
-                    ? onApply
-                    : onBuy,
+      padding: EdgeInsets.fromLTRB(16, 8, 16, bottom),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (ended)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                context.t('icons.trial.ended'),
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 12.5, color: c.textMuted),
+              ),
+            ),
+          main,
+          if (offer) ...[
+            const SizedBox(height: 6),
+            ThemedButton(
+              label: t!.hours == 24
+                  ? context.t('icons.trial.tryDay')
+                  : context.t('icons.trial.tryHours', {'n': '${t.hours}'}),
+              expand: true,
+              kind: ThemedButtonKind.text,
+              onPressed: busy ? null : onTry,
+            ),
+          ],
+        ],
       ),
     );
   }

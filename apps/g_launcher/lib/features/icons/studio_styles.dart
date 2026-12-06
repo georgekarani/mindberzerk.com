@@ -145,8 +145,8 @@ class StudioActions {
     return true;
   }
 
-  /// Wear [style] straight after a purchase, before the entitlement stream
-  /// has caught up with what Play just confirmed.
+  /// Wear [style] without the paid check. Only for callers that have already
+  /// checked ownership ([apply] does).
   Future<void> applyOwned(StudioStyle style) => _prefs.edit((p) => p
       .copyWith(iconStudioStyle: style.id, iconPackId: kNoIconPack)
       .clearing(systemIconPack: true));

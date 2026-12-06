@@ -14,8 +14,10 @@ import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import com.mindhunter.g_launcher.WidgetProviderInfo
 import java.io.ByteArrayOutputStream
+import java.security.MessageDigest
 import com.mindhunter.g_launcher.AppChangeEvent
 import com.mindhunter.g_launcher.AppChangeReason
 import com.mindhunter.g_launcher.AppEntry
@@ -593,6 +595,18 @@ class LauncherHostApiImpl(
         iconCache.previewStudio(keys, styleId, sizePx.toInt()) { bytes ->
             main.post { callback(Result.success(bytes)) }
         }
+    }
+
+    /**
+     * SHA-256 of ANDROID_ID and a fixed app salt. ANDROID_ID is per app
+     * signing key and per user since Android 8, survives reinstall and
+     * clear-data, and changes only on factory reset: exactly the lifetime a
+     * once-per-phone trial wants. Hashing keeps the raw ID on the phone.
+     */
+    override fun trialDeviceId(): String {
+        val raw = Settings.Secure.getString(appContext.contentResolver, Settings.Secure.ANDROID_ID).orEmpty()
+        val digest = MessageDigest.getInstance("SHA-256").digest("g-launcher-trial|$raw".toByteArray())
+        return digest.joinToString("") { "%02x".format(it) }
     }
 
     override fun previewIconChoice(

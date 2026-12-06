@@ -21,6 +21,10 @@ import '../data/repositories/app_repository.dart';
 // dock is showing, and that count is the dock's own answer rather than a
 // second copy of it. Pure Dart, no Flutter imports, no cycle.
 import '../features/dock/dock_metrics.dart' show DockMetrics;
+// The trial gate for paid Studio styles. A cycle through studio_styles, the
+// same one entitlements already has; Dart resolves it and nothing runs at
+// import time.
+import '../features/icons/studio_trial.dart' show studioWearableProvider;
 import '../i18n/i18n.dart';
 import '../platform/launcher_api.g.dart' as api;
 import '../system/notification_history.dart';
@@ -1194,9 +1198,24 @@ final effectiveThemeProvider = FutureProvider<EffectiveTheme>((ref) async {
   ]);
   if (!ref.mounted) return _superseded();
 
+  // ─── TRIALS: A PAID STUDIO STYLE IS WORN ONLY WHILE IT IS ALLOWED ────────
+  //
+  // Enforced here, at resolve time, rather than by rewriting prefs when a
+  // trial ends: the person's choice stays saved, the icons fall back the
+  // minute the day is up (the trial notifier re-emits at `endsAt`), and the
+  // style returns by itself if they buy. Clearing the style also lets the
+  // distro's Linux theme back in, exactly as `StudioActions.remove` does.
+  final studio = prefs.iconStudioStyle;
+  final worn = studio == null || ref.watch(studioWearableProvider(studio))
+      ? prefs
+      : prefs.clearing(
+          iconStudioStyle: true,
+          iconPackId: prefs.iconPackId == kNoIconPack,
+        );
+
   final effective = EffectiveTheme.resolve(
     spec,
-    prefs,
+    worn,
     systemDark: systemDark,
     wallpaperColors: wallpaperColors,
   );

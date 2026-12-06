@@ -2140,6 +2140,13 @@ interface LauncherHostApi {
    * like the other previews. One entry per key, null where nothing drew.
    */
   fun previewStudioIcons(componentKeys: List<String>, styleId: String, sizePx: Long, callback: (Result<List<ByteArray?>>) -> Unit)
+  /**
+   * TRIALS. A SHA-256 of this phone's ANDROID_ID and an app salt, as 64 hex
+   * characters: the trials server's key for "this phone already had its
+   * free day". Survives reinstalling and clearing data; the raw ID never
+   * leaves the phone.
+   */
+  fun trialDeviceId(): String
 
   companion object {
     /** The codec used by LauncherHostApi. */
@@ -3333,6 +3340,21 @@ interface LauncherHostApi {
                 reply.reply(LauncherApiPigeonUtils.wrapResult(data))
               }
             }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.g_launcher.LauncherHostApi.trialDeviceId$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.trialDeviceId())
+            } catch (exception: Throwable) {
+              LauncherApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
           }
         } else {
           channel.setMessageHandler(null)

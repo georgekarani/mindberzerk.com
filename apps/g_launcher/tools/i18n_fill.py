@@ -7,6 +7,8 @@ Fill the gap between en.json and every other locale, offline.
     python3 tools/i18n_fill.py --locale es --dry-run
     python3 tools/i18n_fill.py --locale es --locale pt
     python3 tools/i18n_fill.py --all
+    python3 tools/i18n_fill.py --repair --dry-run
+    python3 tools/i18n_fill.py --repair
     python3 tools/i18n_audit.py --only parity
 
 Argos runs locally on CPU with no key and no per-string cost, which is the whole
@@ -25,6 +27,20 @@ A machine translator will happily render `{name}` as `{nombre}` and translate
 "Kickoff" into a sports metaphor. Both are protected by substitution before the
 call and restored after, so what goes to the model is prose and what comes back
 still interpolates.
+
+─── WHEN THE SENTINEL COMES BACK MANGLED ────────────────────────────────────
+
+Argos does not always hand a sentinel back whole. In Bengali, Chinese, Thai and
+Persian it returns `QQ1QZX`, `XZ0QZX`, `XQZX` or drops it. Every translation is
+checked against its source's placeholders before it is written: a mangled
+sentinel whose index survived is put back, one placeholder whose index did not
+is put back only if it is the only one missing, and anything else is NOT
+written. A missing key falls back to English at runtime, which is always
+better than a price that renders as `এক্সQXX`.
+
+`--repair` runs the same check over every existing translation: fixes what it
+can, removes what it cannot (so the next fill retranslates it), and only
+reports keys a human reviewed.
 """
 
 import argparse
@@ -217,6 +233,126 @@ def translate_one(engine, text, retries=4):
 
 
 # Punctuation a translator may legitimately add, versus punctuation that is
+# ─── PLACEHOLDER REPAIR ─────────────────────────────────────────────────────
+
+# What a sentinel looks like after Argos has been at it: X, Q and Z in some
+# order, maybe with its index. Standing alone, never inside a Latin word or
+# number, so "XQ0QXURT" and "XQZ0ZXs" (sentinel fused with noise) are not
+# taken as clean tokens and the string is removed instead.
+MANGLED = re.compile(r"(?<![A-Za-z0-9])[XQZxqz]{1,5}(\d{0,2})[XQZxqz]{0,5}(?![A-Za-z0-9])")
+
+
+def _looks_like_sentinel(token):
+    letters = [ch for ch in token.upper() if ch.isalpha()]
+    # Needs enough of the shape to be a sentinel rather than a stray "x".
+    return len(letters) >= 3 and "Q" in letters and ("X" in letters or "Z" in letters)
+
+
+def placeholder_counts(text):
+    """Multiset of `{name}` tokens, so `{n} of {n}` needs both."""
+    counts = {}
+    for m in PLACEHOLDER.finditer(text):
+        counts[m.group(0)] = counts.get(m.group(0), 0) + 1
+    return counts
+
+
+def repair(source, translated):
+    """Return [translated] with its placeholders intact, or None.
+
+    Sentinels are rebuilt from the same `protect(source)` the fill used, so an
+    index in a mangled token maps back to exactly the string it stood for, a
+    placeholder or a protected noun. A token without an index is restored only
+    when exactly one sentinel is unaccounted for; with two or more, any guess
+    could swap `{n}` and `{total}`, and a wrong number reads worse than English.
+    """
+    want = placeholder_counts(source)
+    if placeholder_counts(translated) == want and not any(
+        _looks_like_sentinel(m.group(0)) for m in MANGLED.finditer(translated)
+    ):
+        return translated
+
+    _, restore = protect(source)
+    by_index = {int(t[3:-3]): v for t, v in restore.items()}
+    out = translated
+    # Whatever already came back whole is not unaccounted for.
+    unused = {i: v for i, v in by_index.items()}
+    for i, v in list(unused.items()):
+        if v.startswith("{") and placeholder_counts(out).get(v, 0) >= want.get(v, 0):
+            del unused[i]
+        elif not v.startswith("{") and v in out:
+            del unused[i]
+
+    tokens = [m for m in MANGLED.finditer(out) if _looks_like_sentinel(m.group(0))]
+    pieces = []
+    last = 0
+    undigited = [m for m in tokens if not m.group(1)]
+    for m in tokens:
+        digits = m.group(1)
+        if digits and int(digits) in unused:
+            value = unused.pop(int(digits))
+        elif not digits and len(undigited) == 1 and len(unused) == 1:
+            value = unused.popitem()[1]
+        else:
+            return None
+        pieces.append(out[last:m.start()])
+        pieces.append(value)
+        last = m.end()
+    pieces.append(out[last:])
+    fixed = "".join(pieces)
+
+    if placeholder_counts(fixed) != want:
+        return None
+    if any(_looks_like_sentinel(m.group(0)) for m in MANGLED.finditer(fixed)):
+        return None
+    return fixed
+
+
+def repair_locales(dry_run, reviewed):
+    """Fix or remove every translation whose placeholders do not match."""
+    with open(os.path.join(I18N, BASE), encoding="utf-8") as fh:
+        base = json.load(fh)
+    totals = {"fixed": 0, "removed": 0, "reviewed": 0}
+    for f in locale_files():
+        stem = f[:-5]
+        path = os.path.join(I18N, f)
+        with open(path, encoding="utf-8") as fh:
+            other = json.load(fh)
+        locked = set(reviewed.get(stem, ()))
+        fixed = removed = 0
+        for key, value in list(other.items()):
+            source = base.get(key)
+            if not isinstance(source, str) or not isinstance(value, str):
+                continue
+            result = repair(source, value)
+            if result == value:
+                continue
+            if key in locked:
+                # A human wrote it; a human fixes it.
+                print(f"  {stem}: reviewed key {key} has broken placeholders")
+                totals["reviewed"] += 1
+                continue
+            if result is None:
+                del other[key]
+                removed += 1
+            else:
+                other[key] = result
+                fixed += 1
+            if dry_run and fixed + removed <= 3:
+                print(f"    {key}\n      {value}\n      {result or '(removed, English shows)'}")
+        if fixed or removed:
+            print(f"{stem}: {fixed} fixed, {removed} removed")
+            if not dry_run:
+                write_locale(path, other)
+        totals["fixed"] += fixed
+        totals["removed"] += removed
+    print(f"\n{totals['fixed']} fixed, {totals['removed']} removed, "
+          f"{totals['reviewed']} reviewed keys need a human")
+    if totals["removed"] and not dry_run:
+        print("removed keys show English until the next fill retranslates them:")
+        print("  python3 tools/i18n_fill.py --all")
+    return 0
+
+
 # just the model finishing a sentence nobody asked it to finish.
 TRAILING = ":.;,!"
 
@@ -276,15 +412,15 @@ def main():
         action="store_true",
         help="retranslate every key, not only the missing ones",
     )
+    ap.add_argument(
+        "--repair",
+        action="store_true",
+        help="fix or remove existing translations with broken placeholders",
+    )
     args = ap.parse_args()
 
     if not os.path.isdir(I18N):
         sys.exit(f"run me from the app root; no {I18N}/ here")
-
-    try:
-        import argostranslate  # noqa: F401
-    except ImportError:
-        sys.exit("pip install 'argostranslate>=1.9.0'")
 
     with open(os.path.join(I18N, BASE), encoding="utf-8") as fh:
         base = json.load(fh)
@@ -296,6 +432,15 @@ def main():
                 k: v for k, v in json.load(fh).items()
                 if not k.startswith("_")
             }
+
+    if args.repair:
+        return repair_locales(args.dry_run, reviewed)
+
+    # Only the translating paths need Argos; --repair runs without it.
+    try:
+        import argostranslate  # noqa: F401
+    except ImportError:
+        sys.exit("pip install 'argostranslate>=1.9.0'")
 
     if args.list:
         from argostranslate import package
@@ -373,6 +518,7 @@ def main():
 
         print(f"{stem}: {len(gap)} keys via en -> {code}")
         failed = 0
+        broken = 0
         for i, key in enumerate(gap, 1):
             source = base[key]
             masked, restore = protect(source)
@@ -380,7 +526,11 @@ def main():
             if raw is None:
                 failed += 1
                 continue
-            translated = tidy(source, unprotect(raw, restore))
+            translated = repair(source, tidy(source, unprotect(raw, restore)))
+            if translated is None:
+                # Left missing: English shows, and the next run tries again.
+                broken += 1
+                continue
             other[key] = translated
             if args.dry_run and i <= 5:
                 print(f"    {key}\n      {source}\n      {translated}")
@@ -397,6 +547,9 @@ def main():
 
         if failed:
             print(f"    {failed} strings failed and were left missing")
+        if broken:
+            print(f"    {broken} came back with broken placeholders and were "
+                  f"left missing (English shows)")
 
         if args.dry_run:
             print(f"    (dry run, {stem}.json not written)")

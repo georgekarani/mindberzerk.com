@@ -394,9 +394,22 @@ class EntitlementService {
           }
 
         case PurchaseStatus.error:
-          _emitError(
-            purchase.error?.message ?? 'The purchase could not be completed',
-          );
+          // ─── "YOU ALREADY OWN THIS" MEANS OUR SET IS STALE ──────────────
+          //
+          // Play refuses to sell what the account already owns. If the app
+          // still offered it, the owned set missed a purchase (bought on
+          // another device, or before this run's restore landed). That is
+          // not an error to show; it is a cue to re-read ownership, which
+          // brings the item in and drops its locks.
+          final code = '${purchase.error?.code} ${purchase.error?.message}'
+              .toLowerCase();
+          if (code.contains('alreadyowned') || code.contains('already owned')) {
+            unawaited(restore());
+          } else {
+            _emitError(
+              purchase.error?.message ?? 'The purchase could not be completed',
+            );
+          }
 
         case PurchaseStatus.canceled:
           // Silent. The user closed the sheet; telling them they did is noise.
