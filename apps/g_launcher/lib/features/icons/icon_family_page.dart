@@ -367,14 +367,18 @@ class _Action extends ConsumerWidget {
       );
     }
 
-    final label = switch (status) {
-      CardStatus.locked => context.t('icons.buyFor', {
-          'price': ref.watch(productPriceProvider(variant.sku)) ??
-              context.t('themes.buy'),
-        }),
-      _ => packActionLabel(context, ref, variant, status) ??
-          context.t('themes.apply'),
-    };
+    // Drawing under a Studio style: choosing it again takes the style off
+    // and wears the pack on its own, which is exactly what `choose` does.
+    final label = actions.isUnderStyle(variant)
+        ? context.t('icons.wearAlone')
+        : switch (status) {
+            CardStatus.locked => context.t('icons.buyFor', {
+                'price': ref.watch(productPriceProvider(variant.sku)) ??
+                    context.t('themes.buy'),
+              }),
+            _ => packActionLabel(context, ref, variant, status) ??
+                context.t('themes.apply'),
+          };
 
     return ThemedButton(
       label: label,

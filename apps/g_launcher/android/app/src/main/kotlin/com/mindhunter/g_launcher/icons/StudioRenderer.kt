@@ -378,7 +378,12 @@ object StudioRenderer {
 
     private fun offset(path: Path, d: Float): Path = Path(path).apply { offset(d, d) }
 
-    private fun resolve(ink: StudioInk, app: Int, accent: Int): Int = when (ink) {
+    private fun resolve(color: StudioColor, app: Int, accent: Int): Int = when (color) {
+        is FixedColor -> color.argb
+        is StudioInk -> resolveInk(color, app, accent)
+    }
+
+    private fun resolveInk(ink: StudioInk, app: Int, accent: Int): Int = when (ink) {
         StudioInk.WHITE -> Color.WHITE
         StudioInk.SOFT_WHITE -> 0xFFF2F2F4.toInt()
         StudioInk.NEAR_BLACK -> 0xFF161616.toInt()
@@ -440,8 +445,18 @@ enum class PlateKind { NONE, SOLID, GRADIENT }
 
 enum class StudioShape { INHERIT, SQUARE, PILL, BLOB }
 
+/**
+ * A colour in a recipe: one of the named [StudioInk]s, resolved per icon, or a
+ * [FixedColor] a drop brings with it. Sealed so [StudioRenderer.resolve] is
+ * exhaustive and the launch styles keep naming inks unchanged.
+ */
+sealed interface StudioColor
+
+/** An exact colour from a drop recipe, opaque ARGB. */
+data class FixedColor(val argb: Int) : StudioColor
+
 /** Colours a recipe names. App and accent ones are resolved per icon. */
-enum class StudioInk {
+enum class StudioInk : StudioColor {
     WHITE, SOFT_WHITE, NEAR_BLACK, BLACK, SMOKE, CHARCOAL, PAPER, CLAY_GREY,
     TERMINAL, PHOSPHOR, APP, APP_LIGHT, APP_DARK, APP_PASTEL, APP_SHIFT,
     ACCENT_LIGHT, ACCENT_DARK,
@@ -451,10 +466,10 @@ enum class StudioInk {
 data class StudioRecipe(
     val id: String,
     val plateKind: PlateKind = PlateKind.SOLID,
-    val plate: StudioInk = StudioInk.APP,
-    val plateEnd: StudioInk? = null,
+    val plate: StudioColor = StudioInk.APP,
+    val plateEnd: StudioColor? = null,
     val plateAlpha: Float = 1f,
-    val ink: StudioInk = StudioInk.WHITE,
+    val ink: StudioColor = StudioInk.WHITE,
     val shape: StudioShape = StudioShape.INHERIT,
     val rim: Float = 0f,
     val gloss: Float = 0f,
@@ -470,7 +485,7 @@ data class StudioRecipe(
     val dropShadow: Float = 0f,
     val tilt: Float = 0f,
     val inset: Float = 1f,
-    val outline: StudioInk? = null,
+    val outline: StudioColor? = null,
     val outlineWidth: Float = 0f,
     val strokeScale: Float = 1f,
 )
@@ -510,6 +525,13 @@ object StudioStyles {
         ),
     ).associateBy { it.id }
 
-    /** The recipe for [id], or null for none or an id this build does not know. */
-    fun byId(id: String?): StudioRecipe? = id?.let(all::get)
+    /** Ids of the launch styles. A drop may never reuse one. */
+    val builtInIds: Set<String> get() = all.keys
+
+    /**
+     * The recipe for [id], or null for none or an id this build does not know.
+     * Launch styles first, then the drops this phone has verified, so a drop
+     * can never shadow a launch style.
+     */
+    fun byId(id: String?): StudioRecipe? = id?.let { all[it] ?: StudioDrops.recipe(it) }
 }

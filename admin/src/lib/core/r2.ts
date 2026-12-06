@@ -96,7 +96,10 @@ export async function putObject(key: string, body: Buffer, contentType: string) 
       //
       // Five minutes, because these are read by people and reviewers rather
       // than by an install path, and nothing downstream hashes them.
-      CacheControl: key.endsWith('index.json') || key.endsWith('index.sig')
+      //
+      // Style drops are the index's sibling: a small signed document at a
+      // fixed path that phones fetch behind an ETag, so it is no-cache too.
+      CacheControl: key.endsWith('index.json') || key.endsWith('index.sig') || /\/studio\/(styles\.(json|sig)|drafts\.json)$/.test(key)
         ? 'no-cache'
         : key.startsWith('site/')
           ? 'public, max-age=300'

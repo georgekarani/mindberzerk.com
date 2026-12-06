@@ -97,7 +97,9 @@ final activeThemeSpecProvider = FutureProvider<ThemeSpec>((ref) async {
   // put back by `watchDistroTrialEnd`; this line is what holds if that never
   // ran (the phone was off when the trial ended).
   final lock = ref.watch(distroTrialLockProvider);
-  if (lock != null && selectedId == lock.specId) selectedId = lock.previousThemeId;
+  if (lock != null && selectedId == lock.specId) {
+    selectedId = lock.previousThemeId;
+  }
 
   // 1. An installed pack, INCLUDING one that supersedes a bundled id. Also
   //    covers a selection this build has never heard of: an id from a newer

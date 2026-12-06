@@ -733,15 +733,19 @@ class _BuyAreaState extends ConsumerState<_BuyArea> {
 
     // ON TRIAL, native treats the pack as owned, so the card is not locked.
     // What Play says decides whether the person has actually bought it.
-    final owned = ref.watch(ownedSkusProvider).asData?.value ?? const <String>{};
-    final bought = card.sku != null && (owned.contains(card.sku) || (offer?.owned ?? false));
+    final owned =
+        ref.watch(ownedSkusProvider).asData?.value ?? const <String>{};
+    final bought = card.sku != null &&
+        (owned.contains(card.sku) || (offer?.owned ?? false));
     final trying = !bought && trial.tryingDistro(packId);
     final locked = card.status == CardStatus.locked;
 
-    final body = _buyBody(card, offer, price, sellable: locked || trying, trying: trying);
+    final body = _buyBody(card, offer, price,
+        sellable: locked || trying, trying: trying);
 
     final note = trying
-        ? context.t('icons.trial.left', {'time': _timeLeft(context, trial.left(kDistroTrial))})
+        ? context.t('icons.trial.left',
+            {'time': _timeLeft(context, trial.left(kDistroTrial))})
         : locked && trial.distroTrialEnded(packId)
             ? context.t('themes.trial.ended', {'name': card.name})
             : null;
@@ -770,11 +774,14 @@ class _BuyAreaState extends ConsumerState<_BuyArea> {
                 ? context.t('themes.trial.back', {'name': _previousName(trial)})
                 : trial.hours == 24
                     ? context.t('themes.trial.try', {'name': card.name})
-                    : context.t('themes.trial.tryHours', {'name': card.name, 'n': '${trial.hours}'}),
+                    : context.t('themes.trial.tryHours',
+                        {'name': card.name, 'n': '${trial.hours}'}),
             expand: true,
             kind: ThemedButtonKind.text,
             onPressed: () => unawaited(
-              trying ? endDistroTrialEarly(context, ref) : startDistroTrial(context, ref, card),
+              trying
+                  ? endDistroTrialEarly(context, ref)
+                  : startDistroTrial(context, ref, card),
             ),
           ),
         ],
@@ -793,9 +800,11 @@ class _BuyAreaState extends ConsumerState<_BuyArea> {
     return 'Ubuntu';
   }
 
-  static String _timeLeft(BuildContext context, Duration left) => left.inHours >= 1
-      ? context.t('icons.trial.hours', {'n': '${left.inHours}'})
-      : context.t('icons.trial.minutes', {'n': '${left.inMinutes.clamp(1, 59)}'});
+  static String _timeLeft(BuildContext context, Duration left) =>
+      left.inHours >= 1
+          ? context.t('icons.trial.hours', {'n': '${left.inHours}'})
+          : context.t(
+              'icons.trial.minutes', {'n': '${left.inMinutes.clamp(1, 59)}'});
 
   /// The buy choice and its button, as before trials existed. [sellable] is a
   /// locked card or one on trial; [trying] sends the single Buy to Play
@@ -813,7 +822,10 @@ class _BuyAreaState extends ConsumerState<_BuyArea> {
             onTap: () => unawaited(runThemeCardPurchase(context, ref, card)),
           )
         : _ActionButton(card: card, onTap: widget.onTap);
-    if (offer == null || offer.owned || !sellable || !offer.covers(card.packIdOrSpec)) {
+    if (offer == null ||
+        offer.owned ||
+        !sellable ||
+        !offer.covers(card.packIdOrSpec)) {
       return action;
     }
 

@@ -149,6 +149,13 @@ const GLYPH: Record<string, React.ReactNode> = {
       <circle cx="11.6" cy="13" r="1" />
     </>
   ),
+  // A sparkle over a rounded plate: a generated icon look.
+  styles: (
+    <>
+      <rect x="2.5" y="4.5" width="9" height="9" rx="2.5" />
+      <path d="M12.5 1.8l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z" />
+    </>
+  ),
   // An hourglass: a free trial runs out.
   trials: (
     <>
@@ -274,6 +281,8 @@ function sectionsFor(app: string): { label: string; items: Section[] }[] {
           ? [
               { label: 'Distros', href: `/apps/${app}/distros`, icon: 'distros' },
               { label: 'Icons', href: `/apps/${app}/icons`, icon: 'icons' },
+              // Studio styles and the monthly drops signed beside the index.
+              { label: 'Styles', href: `/apps/${app}/styles`, icon: 'styles' },
             ]
           : []),
         // COVERAGE FIRST. It is the screen this app's whole pipeline exists for.

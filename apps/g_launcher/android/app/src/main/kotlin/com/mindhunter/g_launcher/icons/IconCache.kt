@@ -962,5 +962,5 @@ class IconCache(
         "${treatment.name}:$cornerRadius:$foregroundScale:$backgroundColor:" +
             "$monochromeTint:$heroPack:$backgroundGradientEnd:$gradientAngle:" +
             "$brandPack:${brandTreatment.name}:tint3-$iconTint:" +
-            "studio1-$studioStyle-$studioAccent"
+            "studio1-$studioStyle-$studioAccent-${StudioStyles.byId(studioStyle)?.hashCode() ?: 0}"
 }

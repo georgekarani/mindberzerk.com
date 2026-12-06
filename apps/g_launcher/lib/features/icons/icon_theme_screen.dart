@@ -24,6 +24,7 @@ import 'button_icons_screen.dart';
 import 'icon_appearance_rows.dart';
 import 'icon_pack_actions.dart';
 import 'icon_store_screen.dart';
+import 'studio_styles.dart' show studioLookLabelProvider;
 
 /// One native handle for coverage lookups: a new Pigeon wrapper per card is
 /// a new codec instance for no reason.
@@ -162,10 +163,12 @@ class _Settings extends ConsumerWidget {
     // else the apps' own icons.
     final line = actions.appliedLine;
     final studio = theme.prefs.iconStudioStyle;
-    final current = (studio == null ? null : context.t('icons.style.$studio')) ??
-        titleOf(theme.prefs.iconPackId) ??
-        titleOf(line) ??
-        context.t(line == null ? 'icons.original' : 'icons.distroDefault');
+    // A style names the line family under it too: "Glass · Bold".
+    final current =
+        (studio == null ? null : ref.watch(studioLookLabelProvider)) ??
+            titleOf(theme.prefs.iconPackId) ??
+            titleOf(line) ??
+            context.t(line == null ? 'icons.original' : 'icons.distroDefault');
 
     final system = theme.prefs.systemIconPack;
     final systemLabel =

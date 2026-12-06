@@ -26,6 +26,7 @@ import '../../../engine/theme_spec.dart';
 import '../../boot/grub_prefs.dart';
 import '../../boot/grub_screen.dart';
 import '../../icons/icon_theme_screen.dart';
+import '../../icons/studio_styles.dart' show studioLookLabelProvider;
 import '../../rice/rice_screen.dart';
 import '../settings_rows.dart';
 import '../settings_sheets.dart';
@@ -42,10 +43,9 @@ String _iconsLong(EffectiveTheme theme) {
   return tr('settings.theDistrosOwnIcons');
 }
 
-String _iconsShort(EffectiveTheme theme) {
+String _iconsShort(EffectiveTheme theme, String? studioLook) {
   if (theme.prefs.systemIconPack != null) return tr('settings.custom');
-  final studio = theme.prefs.iconStudioStyle;
-  if (studio != null) return tr('icons.style.$studio');
+  if (studioLook != null) return studioLook;
   final hero = theme.prefs.iconPackId;
   if (hero == kNoIconPack) return tr('icons.original');
   return hero ?? tr('settings.distro');
@@ -189,7 +189,8 @@ List<Widget> appearanceSection(
             // alternatives: a Nova pack covers what it has art for and the
             // distro's icon theme fills the rest. See the file's header.
             subtitle: _iconsLong(theme),
-            trailing: ValueLabel(_iconsShort(theme)),
+            trailing: ValueLabel(
+                _iconsShort(theme, ref.watch(studioLookLabelProvider))),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const IconThemeScreen()),
             ),

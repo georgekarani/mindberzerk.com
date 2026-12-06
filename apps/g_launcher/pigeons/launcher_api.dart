@@ -1524,6 +1524,13 @@ abstract class LauncherHostApi {
   /// free day". Survives reinstalling and clearing data; the raw ID never
   /// leaves the phone.
   String trialDeviceId();
+
+  /// STYLE DROPS. The Studio styles this phone has verified from the CDN, as
+  /// a JSON array of `{id, from, names}`. With [refresh], fetches the signed
+  /// drop file first (a 304 when nothing changed). Never fails: offline gives
+  /// the cached drops.
+  @async
+  String studioDrops(bool refresh);
 }
 
 // ─── FLUTTER API (Kotlin calls, Dart implements) ─────────────────────────────

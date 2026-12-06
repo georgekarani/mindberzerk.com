@@ -13,6 +13,7 @@ import androidx.work.WorkManager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
 import com.mindhunter.g_launcher.theme.PackKeys
+import com.mindhunter.g_launcher.icons.StudioDrops
 import com.mindhunter.g_launcher.theme.PackVerifier
 import com.mindhunter.g_launcher.theme.ThemeAssetLoader
 import java.io.File
@@ -112,6 +113,11 @@ class PackSyncWorker(context: Context, params: WorkerParameters) : Worker(contex
             is IndexResult.Failed -> return Result.retry()
             is IndexResult.Rejected -> return Result.failure()
         }
+
+        // Style drops: a few KB behind an ETag, fetched on any connection like
+        // the index. A drop wearing phone re-keys its icons through the
+        // recipe in IconCache's fingerprint, so nothing else is needed here.
+        StudioDrops.refresh(CdnClient(CdnConfig.baseUrl(packsRoot)), packsRoot, PackKeys.accepted, appVersionCode())
 
         var installedAnything = false
         val toSync = LinkedHashSet<String>().apply {

@@ -119,32 +119,32 @@ List<Widget> iconAppearanceRows(
     // Hidden while a Studio style is worn: native skips the tint for styled
     // icons, and a control that does nothing reads as broken.
     if (theme.prefs.iconStudioStyle == null)
-    SettingsGroup(
-      label: context.t('icons.tint'),
-      rows: [
-        FilterRow(
-          const ['tint', 'colour', 'color', 'monochrome', 'themed icons'],
-          SettingsRow(
-            icon: Icons.format_color_fill_outlined,
-            title: context.t('icons.tint'),
-            trailing: Seg(
-              value: theme.prefs.iconTint ?? 'off',
-              options: {
-                'off': tr('settings.backup.off'),
-                'accent': tr('settings.accent'),
-                'wallpaper': tr('settings.wallpaperAccent'),
-              },
-              // Off clears the key rather than storing a word for "none".
-              onChanged: (v) => notifier.edit(
-                (p) => v == 'off'
-                    ? p.clearing(iconTint: true)
-                    : p.copyWith(iconTint: v),
+      SettingsGroup(
+        label: context.t('icons.tint'),
+        rows: [
+          FilterRow(
+            const ['tint', 'colour', 'color', 'monochrome', 'themed icons'],
+            SettingsRow(
+              icon: Icons.format_color_fill_outlined,
+              title: context.t('icons.tint'),
+              trailing: Seg(
+                value: theme.prefs.iconTint ?? 'off',
+                options: {
+                  'off': tr('settings.backup.off'),
+                  'accent': tr('settings.accent'),
+                  'wallpaper': tr('settings.wallpaperAccent'),
+                },
+                // Off clears the key rather than storing a word for "none".
+                onChanged: (v) => notifier.edit(
+                  (p) => v == 'off'
+                      ? p.clearing(iconTint: true)
+                      : p.copyWith(iconTint: v),
+                ),
               ),
             ),
           ),
-        ),
-      ],
-    ),
+        ],
+      ),
   ];
 }
 

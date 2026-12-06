@@ -58,6 +58,13 @@ class IconPackActions {
       ? theme.prefs.iconStudioStyle == null && appliedLine == p.packId
       : theme.prefs.iconPackId == p.packId;
 
+  /// [p] is the line pack drawing under the worn Studio style: in use, but as
+  /// part of the style rather than on its own.
+  bool isUnderStyle(PackInfo p) =>
+      p.packType == 'brand' &&
+      theme.prefs.iconStudioStyle != null &&
+      appliedLine == p.packId;
+
   /// The pack's state, with the distro's own line pack counted as owned: it
   /// comes with the distro and resolves without a purchase.
   CardStatus statusOf(PackInfo p) {
@@ -77,7 +84,10 @@ class IconPackActions {
 
   /// Wear [p]. The distro's own line pack is the default, so choosing it
   /// clears the override instead of pinning it.
-  Future<void> apply(PackInfo p) {
+  ///
+  /// With [keepStyle], a line pack goes UNDER the worn Studio style as its
+  /// drawings rather than replacing it: the Studio page's pack chips.
+  Future<void> apply(PackInfo p, {bool keepStyle = false}) {
     final prefs = ref.read(prefsProvider(theme.spec.id).notifier);
     if (p.packType == 'brand') {
       // Leaving Original also lets the distro's own Linux theme back in, which
@@ -89,15 +99,15 @@ class IconPackActions {
         return prefs.edit(
           (prev) => prev.clearing(
             iconBrandPackId: true,
-            iconPackId: fromOriginal,
-            iconStudioStyle: true,
+            iconPackId: fromOriginal && !keepStyle,
+            iconStudioStyle: !keepStyle,
           ),
         );
       }
       return prefs.edit(
-        (prev) => prev
-            .copyWith(iconBrandPackId: p.packId)
-            .clearing(iconPackId: fromOriginal, iconStudioStyle: true),
+        (prev) => prev.copyWith(iconBrandPackId: p.packId).clearing(
+            iconPackId: fromOriginal && !keepStyle,
+            iconStudioStyle: !keepStyle),
       );
     }
     // A Linux theme is finished art, so it replaces a Studio style rather
@@ -130,15 +140,16 @@ class IconPackActions {
                 : prev.copyWith(systemIconPack: packageName),
           );
 
-  Future<void> download(PackInfo p, {required bool thenApply}) async {
+  Future<void> download(PackInfo p,
+      {required bool thenApply, bool keepStyle = false}) async {
     final result = await ref.read(packActionsProvider).install(p.packId);
     if (!context.mounted) return;
 
     switch (result.status) {
       case 'installed':
         if (thenApply) {
-          await apply(p);
-          if (context.mounted) _say('themes.msg.applied', p);
+          await apply(p, keepStyle: keepStyle);
+          if (context.mounted && !keepStyle) _say('themes.msg.applied', p);
         } else {
           _say('themes.msg.updated', p);
         }
@@ -154,6 +165,29 @@ class IconPackActions {
         _say('icons.failedVerification', p);
       default:
         _say('icons.couldNotDownload', p);
+    }
+  }
+
+  /// Draw the worn Studio style over each app's own art instead of a line
+  /// pack. The style stays; nothing is fetched.
+  Future<void> useOriginalUnderStyle() =>
+      ref.read(prefsProvider(theme.spec.id).notifier).edit(
+            (prev) => prev.copyWith(iconBrandPackId: kNoIconPack),
+          );
+
+  /// Put the line pack [p] under the worn Studio style, fetching it first if
+  /// it is not on disk. Silent: the try-on redrawing is the confirmation.
+  Future<void> chooseUnderStyle(PackInfo p) async {
+    if (appliedLine == p.packId) return;
+    switch (statusOf(p)) {
+      case CardStatus.bundled ||
+            CardStatus.installed ||
+            CardStatus.updateAvailable:
+        await apply(p, keepStyle: true);
+      case CardStatus.available:
+        await download(p, thenApply: true, keepStyle: true);
+      case CardStatus.locked || CardStatus.requiresAppUpdate:
+        break;
     }
   }
 

@@ -17,7 +17,12 @@ import android.os.Looper
 import android.provider.Settings
 import com.mindhunter.g_launcher.WidgetProviderInfo
 import java.io.ByteArrayOutputStream
+import java.io.File
 import java.security.MessageDigest
+import com.mindhunter.g_launcher.cdn.CdnClient
+import com.mindhunter.g_launcher.cdn.CdnConfig
+import com.mindhunter.g_launcher.icons.StudioDrops
+import com.mindhunter.g_launcher.theme.PackKeys
 import com.mindhunter.g_launcher.AppChangeEvent
 import com.mindhunter.g_launcher.AppChangeReason
 import com.mindhunter.g_launcher.AppEntry
@@ -607,6 +612,36 @@ class LauncherHostApiImpl(
         val raw = Settings.Secure.getString(appContext.contentResolver, Settings.Secure.ANDROID_ID).orEmpty()
         val digest = MessageDigest.getInstance("SHA-256").digest("g-launcher-trial|$raw".toByteArray())
         return digest.joinToString("") { "%02x".format(it) }
+    }
+
+    /** Where verified packs and the drop file live, beside each other. */
+    private val packsRoot: File get() = File(appContext.filesDir, "packs")
+
+    @Suppress("DEPRECATION")
+    private val versionCode: Int by lazy {
+        try {
+            appContext.packageManager.getPackageInfo(appContext.packageName, 0).versionCode
+        } catch (_: Exception) {
+            0
+        }
+    }
+
+    override fun studioDrops(refresh: Boolean, callback: (Result<String>) -> Unit) {
+        io.execute {
+            StudioDrops.loadCached(packsRoot, PackKeys.accepted, versionCode)
+            if (refresh) {
+                StudioDrops.refresh(CdnClient(CdnConfig.baseUrl(packsRoot)), packsRoot, PackKeys.accepted, versionCode)
+            }
+            val json = StudioDrops.toJson()
+            main.post { callback(Result.success(json)) }
+        }
+    }
+
+    init {
+        // Declared after [versionCode] so its delegate exists. Drops from the
+        // last sync load before the first icon renders, so a phone wearing one
+        // does not flash the distro's own look on a cold start.
+        io.execute { StudioDrops.loadCached(packsRoot, PackKeys.accepted, versionCode) }
     }
 
     override fun previewIconChoice(

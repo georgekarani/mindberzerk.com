@@ -2147,6 +2147,13 @@ interface LauncherHostApi {
    * leaves the phone.
    */
   fun trialDeviceId(): String
+  /**
+   * STYLE DROPS. The Studio styles this phone has verified from the CDN, as
+   * a JSON array of `{id, from, names}`. With [refresh], fetches the signed
+   * drop file first (a 304 when nothing changed). Never fails: offline gives
+   * the cached drops.
+   */
+  fun studioDrops(refresh: Boolean, callback: (Result<String>) -> Unit)
 
   companion object {
     /** The codec used by LauncherHostApi. */
@@ -3355,6 +3362,26 @@ interface LauncherHostApi {
               LauncherApiPigeonUtils.wrapError(exception)
             }
             reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.g_launcher.LauncherHostApi.studioDrops$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val refreshArg = args[0] as Boolean
+            api.studioDrops(refreshArg) { result: Result<String> ->
+              val error = result.exceptionOrNull()
+              if (error != null) {
+                reply.reply(LauncherApiPigeonUtils.wrapError(error))
+              } else {
+                val data = result.getOrNull()
+                reply.reply(LauncherApiPigeonUtils.wrapResult(data))
+              }
+            }
           }
         } else {
           channel.setMessageHandler(null)

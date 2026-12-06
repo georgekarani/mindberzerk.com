@@ -336,7 +336,8 @@ Future<void> startDistroTrial(
   }
   // The catalogue was re-read with the trial pack unlocked; download and
   // wear it from the card as it is now.
-  await _download(context, ref, card.withStatus(CardStatus.available), thenApply: true);
+  await _download(context, ref, card.withStatus(CardStatus.available),
+      thenApply: true);
 }
 
 /// "Back to Ubuntu": end the distro trial now. The trial is not given back;
@@ -370,7 +371,8 @@ void watchDistroTrialEnd(BuildContext context, WidgetRef ref) {
       context.t('themes.trial.endedToast', {'name': lock.name}),
       actionLabel: context.t('themes.trial.unlock', {'name': lock.name}),
       onAction: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => ThemeDetailScreen(packId: lock.packId)),
+        MaterialPageRoute<void>(
+            builder: (_) => ThemeDetailScreen(packId: lock.packId)),
       ),
       duration: const Duration(seconds: 6),
     );

@@ -234,7 +234,7 @@ class _FamilyCard extends ConsumerWidget {
   /// own colour, else the first.
   PackInfo _lead() {
     for (final p in family.variants) {
-      if (actions.isApplied(p)) return p;
+      if (actions.isApplied(p) || actions.isUnderStyle(p)) return p;
     }
     for (final p in family.variants) {
       if (p.packId == actions.distroPack) return p;
@@ -251,14 +251,21 @@ class _FamilyCard extends ConsumerWidget {
     final progress = ref.watch(packProgressProvider)[lead.packId];
     final coverage = ref.watch(packCoverageProvider(lead.packId)).value;
 
-    final subtitle = family.kind == IconSetKind.line
-        ? context.t('icons.colourCount', {'n': '${family.variants.length}'})
-        : coverage != null && coverage.total > 0
-            ? context.t('icons.coveredOfTotalApps', {
-                'covered': '${coverage.covered.clamp(0, coverage.total)}',
-                'total': '${coverage.total}',
-              })
-            : lead.summary;
+    final worn = ref.watch(effectiveThemeProvider).value?.prefs.iconStudioStyle;
+    final underStyle = actions.isUnderStyle(lead)
+        ? studioStyleIn(ref.watch(studioStylesProvider), worn)?.label(ref)
+        : null;
+
+    final subtitle = underStyle != null
+        ? context.t('icons.underStyle', {'name': underStyle})
+        : family.kind == IconSetKind.line
+            ? context.t('icons.colourCount', {'n': '${family.variants.length}'})
+            : coverage != null && coverage.total > 0
+                ? context.t('icons.coveredOfTotalApps', {
+                    'covered': '${coverage.covered.clamp(0, coverage.total)}',
+                    'total': '${coverage.total}',
+                  })
+                : lead.summary;
 
     return Material(
       color: c.surface,
@@ -492,8 +499,14 @@ class _StudioCard extends ConsumerWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          context.t('icons.studio.count',
-                              {'n': '${studioStyles.length}'}),
+                          // Worn: the look as one name, "Glass · Bold", so
+                          // the line family under it is part of the design.
+                          worn
+                              ? ref.watch(studioLookLabelProvider) ?? ''
+                              : context.t('icons.studio.count', {
+                                  'n':
+                                      '${ref.watch(studioStylesProvider).length}'
+                                }),
                           style: TextStyle(fontSize: 12, color: c.textMuted),
                         ),
                       ],
