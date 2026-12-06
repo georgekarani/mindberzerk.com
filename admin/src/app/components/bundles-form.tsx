@@ -176,7 +176,7 @@ export function BundlesForm({
 
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start">
         <div className="min-w-0 flex-1">
-          <div className="overflow-hidden rounded-[18px] border border-site-line bg-site-card shadow-site-soft">
+          <div className="overflow-hidden border-y border-site-line">
             {bundles.map((b, i) => {
               const problem = b.grants.length === 0 || !b.sku.trim();
               return (

@@ -233,7 +233,7 @@ export function ArchitectureMap({
       </div>
 
       <div className="grid items-start gap-4 lg:grid-cols-[1fr_320px]">
-      <section className="overflow-hidden rounded-[18px] border border-site-line bg-site-card shadow-site-soft">
+      <section className="overflow-hidden border-y border-site-line">
         <header className="flex items-center gap-2.5 border-b border-site-line px-[18px] py-3.5">
           <h2 className="font-site-display text-[15px] font-bold text-site-ink">{current.label}</h2>
           <span className="text-[11.5px] text-site-ink-3">{current.blurb}</span>
@@ -364,7 +364,7 @@ export function ArchitectureMap({
       </section>
 
       {node && (
-        <aside className="overflow-hidden rounded-[18px] border border-site-line bg-site-card shadow-site-soft lg:sticky lg:top-4">
+        <aside className="overflow-hidden rounded-[28px] bg-site-card lg:sticky lg:top-24">
           <header className="flex flex-wrap items-center gap-2.5 border-b border-site-line px-[18px] py-3.5">
             <span className={`grid size-7 shrink-0 place-items-center rounded-lg ${TILE[st.state]}`}>
               <Glyph name={node.icon} />

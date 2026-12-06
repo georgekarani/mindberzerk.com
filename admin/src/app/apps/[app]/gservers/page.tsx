@@ -38,7 +38,7 @@ function ServerCard({ s }: { s: GServerHealth }) {
   const mem = s.memTotal ? ((s.memTotal - (s.memAvailable ?? 0)) / s.memTotal) * 100 : 0;
   const disk = s.diskTotal ? ((s.diskTotal - (s.diskFree ?? 0)) / s.diskTotal) * 100 : 0;
   return (
-    <section className="overflow-hidden rounded-[18px] border border-site-line bg-site-card shadow-site-soft">
+    <section className="overflow-hidden border-y border-site-line">
       <header className="flex items-center gap-3 border-b border-site-line px-5 py-4">
         <StatusDot online={s.online} />
         <div className="min-w-0">

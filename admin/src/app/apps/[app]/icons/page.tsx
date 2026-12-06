@@ -571,7 +571,7 @@ export default async function IconsPage({
       />
 
       <div className="grid items-start gap-4 lg:grid-cols-[1fr_306px]">
-        <section className="overflow-hidden rounded-[18px] border border-site-line bg-site-card shadow-site-soft">
+        <section className="overflow-hidden border-y border-site-line">
           {shown.length === 0 ? (
             <div className="px-[18px] py-10 text-center">
               <p className="text-[13px] text-site-ink-3">
@@ -669,7 +669,7 @@ export default async function IconsPage({
         {selected && (
           <aside
             id="detail"
-            className="overflow-hidden rounded-[18px] border border-site-line bg-site-card shadow-site-soft lg:sticky lg:top-4"
+            className="overflow-hidden rounded-[28px] bg-site-card lg:sticky lg:top-24"
           >
             <div className="border-b border-site-line bg-site-sunk p-3.5">
               {selected.art.length === 0 ? (

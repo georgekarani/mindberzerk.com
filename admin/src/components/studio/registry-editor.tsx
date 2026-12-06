@@ -183,7 +183,7 @@ export function RegistryEditor({
       <div className="grid items-start gap-4 lg:grid-cols-[1fr_320px]">
         <div className="flex flex-col gap-4">
           {/* ── the list ── */}
-          <section className="overflow-hidden rounded-[18px] border border-site-line bg-site-card shadow-site-soft">
+          <section className="overflow-hidden border-y border-site-line">
             {apps.map((a, i) => (
               <button
                 key={`${a.id}-${i}`}
@@ -241,7 +241,7 @@ export function RegistryEditor({
 
           {/* ── the editor ── */}
           {current && (
-            <section className="overflow-hidden rounded-[18px] border border-site-line bg-site-card shadow-site-soft">
+            <section className="overflow-hidden border-y border-site-line">
               <header className="flex items-center gap-3 px-[18px] py-4">
                 <span className="grid size-[30px] place-items-center rounded-[9px] bg-site-accent-soft text-site-accent-deep">
                   <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden>
@@ -381,7 +381,7 @@ export function RegistryEditor({
 
         {/* ── the preview: the site's own rendering ── */}
         {current && (
-          <aside className="overflow-hidden rounded-[18px] border border-site-line bg-site-card shadow-site-soft lg:sticky lg:top-4">
+          <aside className="overflow-hidden rounded-[28px] bg-site-card lg:sticky lg:top-24">
             <header className="flex items-center gap-3 px-[18px] py-4">
               <span className="grid size-[30px] place-items-center rounded-[9px] bg-site-ok-soft text-site-ok">
                 <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden>

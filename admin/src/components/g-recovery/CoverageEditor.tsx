@@ -205,7 +205,7 @@ export function CoverageEditor({
         placeholder="tecno"
       />
 
-      <section className="overflow-hidden rounded-[18px] border border-site-line bg-site-card shadow-site-soft">
+      <section className="overflow-hidden border-y border-site-line">
         <header className="flex items-center gap-2.5 px-[18px] py-3.5">
           <h2 className="font-site-display text-[15px] font-bold tracking-[-0.015em] text-site-ink">
             Thumbnail cache
@@ -271,7 +271,7 @@ function Section({
   placeholder: string;
 }) {
   return (
-    <section className="overflow-hidden rounded-[18px] border border-site-line bg-site-card shadow-site-soft">
+    <section className="overflow-hidden border-y border-site-line">
       <header className="flex flex-wrap items-center gap-2.5 px-[18px] py-3.5">
         <h2 className="font-site-display text-[15px] font-bold tracking-[-0.015em] text-site-ink">
           {title}

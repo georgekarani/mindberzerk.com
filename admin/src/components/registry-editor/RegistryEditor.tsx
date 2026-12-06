@@ -144,7 +144,7 @@ export function RegistryEditor({
             )}
           </div>
 
-          <div className="overflow-hidden rounded-[18px] border border-site-line bg-site-card shadow-site-soft">
+          <div className="overflow-hidden border-y border-site-line">
             {apps.length === 0 ? (
               <p className="px-3 py-10 text-center text-[13px] leading-relaxed text-site-ink-3">
                 {readOnly
@@ -205,7 +205,7 @@ export function RegistryEditor({
         </div>
 
         {current && (
-          <aside className="w-full shrink-0 overflow-hidden rounded-[18px] border border-site-line bg-site-card p-4 shadow-site-soft lg:sticky lg:top-4 lg:w-[306px]">
+          <aside className="w-full shrink-0 overflow-hidden rounded-[28px] bg-site-card p-5 lg:sticky lg:top-24 lg:w-[320px]">
             <div className="font-mono text-[11.5px] text-site-ink-3">editing</div>
 
             <div className="mt-2 space-y-2">

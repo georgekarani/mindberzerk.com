@@ -133,7 +133,7 @@ export default async function ConfigPage({ params }: { params: Promise<{ app: st
               )}
             </div>
 
-            <aside className="overflow-hidden rounded-[18px] border border-site-line bg-site-card shadow-site-soft lg:sticky lg:top-4">
+            <aside className="overflow-hidden rounded-[28px] bg-site-card lg:sticky lg:top-24">
               <header className="flex items-center gap-3 px-[18px] py-4">
                 <span className="grid size-[30px] place-items-center rounded-[9px] bg-site-info-soft text-site-info">
                   <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden>
