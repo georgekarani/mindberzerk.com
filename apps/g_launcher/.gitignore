@@ -49,3 +49,10 @@ secrets.txt
 
 # icon tools venv (tools/icons/py.sh)
 tools/icons/.venv/
+
+# Local profiling output (scripts/drawer_ab.sh, perfetto, simpleperf)
+perf_ab/
+*.pftrace
+perf_*.txt
+threads*.txt
+stack_*.txt

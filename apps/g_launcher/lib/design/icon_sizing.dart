@@ -70,7 +70,7 @@ abstract final class IconSizing {
   /// ─── THE ART FILLS THIS, SO IT IS THE ICON ─────────────────────────────
   ///
   /// On a phone home `AppIcon` draws each icon's artwork edge to edge in its
-  /// box (see `iconFillProvider`), so this number is the icon you see, not a
+  /// box (see `AppIconImage.fillOf`), so this number is the icon you see, not a
   /// canvas with margins. An iPhone's icon is about three quarters of its
   /// column: 60pt in a 393pt screen's 4 columns. The dock asks for the same
   /// number, so home and dock icons match.

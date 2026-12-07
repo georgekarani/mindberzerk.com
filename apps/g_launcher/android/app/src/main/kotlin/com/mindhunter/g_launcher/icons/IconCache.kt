@@ -5,13 +5,16 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.drawable.BitmapDrawable
+import android.os.Process
 import android.util.LruCache
 import com.mindhunter.g_launcher.apps.AppRepository
 import com.mindhunter.g_launcher.apps.ComponentKey
 import com.mindhunter.g_launcher.cdn.PackChangeNotifier
 import java.io.File
 import java.security.MessageDigest
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.locks.ReentrantReadWriteLock
 import kotlin.concurrent.read
 import kotlin.concurrent.write
@@ -55,6 +58,9 @@ class IconCache(
          * several hundred — more than any drawer shows at once.
          */
         val MEMORY_BUDGET_BYTES: Int = (Runtime.getRuntime().maxMemory() / 8).toInt()
+
+        /** Sizes a warm pass covers: drawer, home grid and dock in practice. */
+        const val WARM_SIZES = 3
     }
 
     // Held because the picker queries the package manager on demand, long after
@@ -81,6 +87,33 @@ class IconCache(
      * rendering is allocation-heavy and more threads just means more GC.
      */
     private val io = Executors.newFixedThreadPool(2)
+
+    /**
+     * One background-priority thread that renders EVERY app after a style or
+     * pack switch, so the drawer is ready before the user pages to it.
+     *
+     * Without it a switch only re-rendered what was on screen, and each page
+     * changed over only when visited: the "icon pack takes ages to apply" the
+     * user saw. On-demand requests still go to [io] and are not queued behind
+     * this; the two meet at the disk tier, whose temp-and-rename write makes a
+     * duplicate render harmless.
+     */
+    private val warm = Executors.newSingleThreadExecutor { task ->
+        Thread({
+            Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
+            task.run()
+        }, "g_launcher-icon-warm")
+    }
+
+    /** Bumped per switch; a running warm pass stops once it is stale. */
+    private val warmGeneration = AtomicInteger()
+
+    /**
+     * How often each pixel size has been asked for. A warm pass renders the
+     * busiest sizes first (the drawer and home grid) and skips the rare ones
+     * (setup and settings previews), which render on demand as before.
+     */
+    private val sizeHits = ConcurrentHashMap<Int, Int>()
 
     /**
      * Renders READ, switches WRITE.
@@ -176,6 +209,7 @@ class IconCache(
         heroes.load(style.heroPack)
         brands.load(style.brandPack)
         memory.evictAll()
+        prewarm()
     }
 
     /**
@@ -206,13 +240,17 @@ class IconCache(
         // happened to be on screen at the moment of the switch, which is as
         // close to unreproducible as this codebase gets.
         //
-        // Loading first closes it: `load` and `resolve` are both @Synchronized,
-        // so a request arriving mid-load blocks until the pack is ready, and
-        // until the field flips it is still keying against the old pack it is
-        // correctly using.
-        iconPacks.load(packageName)
-        systemIconPack = packageName
-        memory.evictAll()
+        // Loading first, under the switch lock, closes it. Renders hold the
+        // read side and take their key again inside it, so none can start
+        // between the load and the flip, and none can straddle them.
+        // [IconPackResolver.resolve] no longer holds its own monitor, which
+        // is what lets both icon threads decode pack drawables at once.
+        switchLock.write {
+            iconPacks.load(packageName)
+            systemIconPack = packageName
+            memory.evictAll()
+        }
+        prewarm()
     }
 
     /**
@@ -270,6 +308,8 @@ class IconCache(
 
     /** Callback fires on an IO thread. Marshal to main yourself. */
     fun get(componentKey: String, sizePx: Int, callback: (ByteArray?) -> Unit) {
+        sizeHits.merge(sizePx, 1, Int::plus)
+
         // O(1) lookup: this runs on the main thread once per icon requested.
         val token = repository.updateToken(componentKey)
 
@@ -485,7 +525,49 @@ class IconCache(
         if (full) memory.evictAll() else memory.trimToSize(MEMORY_BUDGET_BYTES / 2)
     }
 
-    fun shutdown() = io.shutdown()
+    /**
+     * Render every installed app, at every size the UI has used, in the
+     * background. Disk hits are only read into memory, so a pass after a
+     * no-op switch costs file reads, not renders. A newer switch stops it.
+     */
+    fun prewarm() {
+        val generation = warmGeneration.incrementAndGet()
+        val sizes = sizeHits.entries
+            .sortedByDescending { it.value }
+            .take(WARM_SIZES)
+            .map { it.key }
+        val keys = repository.cached().map { it.componentKey }
+        if (sizes.isEmpty() || keys.isEmpty()) return
+
+        warm.execute {
+            val started = android.os.SystemClock.elapsedRealtime()
+            for (sizePx in sizes) {
+                for (componentKey in keys) {
+                    if (warmGeneration.get() != generation) return@execute
+                    val token = repository.updateToken(componentKey)
+                    runCatching {
+                        switchLock.read {
+                            val key = cacheKey(componentKey, token, sizePx)
+                            if (memory.get(key) == null) {
+                                loadOrRender(componentKey, key, sizePx)
+                                    ?.let { memory.put(key, it) }
+                            }
+                        }
+                    }
+                }
+            }
+            android.util.Log.i(
+                "GLauncherIcons",
+                "warm: ${keys.size} apps x ${sizes.size} sizes in " +
+                    "${android.os.SystemClock.elapsedRealtime() - started} ms",
+            )
+        }
+    }
+
+    fun shutdown() {
+        io.shutdown()
+        warm.shutdown()
+    }
 
     // ---- internals -------------------------------------------------------
 

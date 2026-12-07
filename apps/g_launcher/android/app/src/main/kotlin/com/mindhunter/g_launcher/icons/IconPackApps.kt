@@ -164,9 +164,24 @@ class IconPackResolver(context: Context) {
          */
         val icons: Map<String, String>,
         val fallback: IconPackFallback,
+        /**
+         * Drawable name to resource id, filled as icons are drawn.
+         * `getIdentifier` walks the pack's string pool by name and showed up
+         * in the S22 profile for every render; a pack switch asks once per app.
+         */
+        val ids: java.util.concurrent.ConcurrentHashMap<String, Int> =
+            java.util.concurrent.ConcurrentHashMap(),
     )
 
     private var loadedId: String? = null
+
+    /**
+     * Volatile so [resolve] can read it WITHOUT the monitor. Decoding a pack
+     * drawable is the slow part of a render, and holding the lock across it
+     * serialised both icon threads into one. Load-versus-render ordering is
+     * guaranteed by `IconCache.switchLock`, which a pack switch now holds.
+     */
+    @Volatile
     private var pack: Pack? = null
 
     /**
@@ -262,7 +277,6 @@ class IconPackResolver(context: Context) {
      * activity should still answer for Chrome when the drawer happens to hold a
      * different launchable activity of it.
      */
-    @Synchronized
     fun resolve(componentKey: String): Drawable? {
         val p = pack ?: return null
         val key = ComponentKey.parse(componentKey) ?: return null
@@ -277,8 +291,10 @@ class IconPackResolver(context: Context) {
     // ---- pack loading ----------------------------------------------------
 
     private fun drawable(p: Pack, name: String): Drawable? {
-        val id = runCatching { p.res.getIdentifier(name, "drawable", p.packageName) }
-            .getOrDefault(0)
+        val id = p.ids.getOrPut(name) {
+            runCatching { p.res.getIdentifier(name, "drawable", p.packageName) }
+                .getOrDefault(0)
+        }
         if (id == 0) return null
         // An appfilter entry naming a drawable the APK does not contain is
         // common in packs assembled from a template. Null, not an exception.

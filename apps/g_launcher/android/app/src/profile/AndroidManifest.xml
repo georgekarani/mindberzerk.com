@@ -4,4 +4,10 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+
+    <!-- Profile builds only: lets simpleperf and the Android Studio profiler
+         sample this app without root. Never present in release. -->
+    <application>
+        <profileable android:shell="true"/>
+    </application>
 </manifest>

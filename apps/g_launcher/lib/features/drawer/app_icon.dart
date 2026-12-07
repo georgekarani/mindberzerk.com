@@ -1,6 +1,6 @@
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -15,12 +15,21 @@ import '../../system/notification_badges.dart';
 import 'new_app_dot.dart';
 import '../../design/held_app.dart';
 
-/// Dart-side icon access.
+/// Dart-side icon access, through Flutter's own [ImageCache].
 ///
-/// Native already has a memory LRU + disk cache, so this layer exists only to
-/// stop the SAME widget re-crossing the platform channel on every rebuild. It
-/// caches the in-flight Future, not the bytes — the bytes live natively, where
-/// they are shared across every widget that wants them.
+/// ─── WHY AN ImageProvider AND NOT A FutureProvider ──────────────────────────
+///
+/// This used to be an auto-disposing `FutureProvider.family` of PNG bytes fed
+/// to `Image.memory`. Closing the drawer unwatched every icon, so every open
+/// paid for it again: one Pigeon round trip per app, a SHA-1 cache key on the
+/// Android main thread, and a fresh PNG decode, because `Image.memory` keys the
+/// image cache on the identity of a new `Uint8List`. Until each one landed the
+/// tile drew nothing, which is the grid filling in over a second or two.
+///
+/// [AppIconImage] is keyed by [IconRequest], so the DECODED image stays in
+/// Flutter's [ImageCache] between opens. A reopened drawer resolves every icon
+/// synchronously, with no channel traffic and no decode. Native keeps its own
+/// tiers for the first open after a process start.
 ///
 /// ─── THIS FILE HAD A TWIN AT `features/icons/app_icon.dart` ─────────────────
 ///
@@ -34,13 +43,74 @@ import '../../design/held_app.dart';
 /// instance of it: written, right, unwired. `IconPackPage`, `ThemeSource` and
 /// this. When something here looks finished, check that something imports it.
 
-final iconProvider = FutureProvider.family<Uint8List?, IconRequest>((
-  ref,
-  request,
-) async {
-  final api = ref.read(launcherHostApiProvider);
-  return api.getIcon(request.componentKey, request.sizePx);
-});
+class AppIconImage extends ImageProvider<IconRequest> {
+  const AppIconImage(this.request, this.api, {this.measureFill = false});
+
+  final IconRequest request;
+  final LauncherHostApi api;
+
+  /// Measure the artwork margin while decoding (see [fillOf]). Phone homes only.
+  final bool measureFill;
+
+  /// Fill scales measured at decode time, keyed like the image itself.
+  ///
+  /// Kept beside the image cache rather than in it because [ImageInfo] has no
+  /// room for it. Bounded: the oldest entry goes first, and an icon whose
+  /// scale was dropped while its image stayed cached draws at 1.0, which is
+  /// the correct size, only with its margin.
+  static final Map<IconRequest, double> _fill = <IconRequest, double>{};
+  static const int _fillCap = 4096;
+
+  /// The measured fill scale for [request], or null before its first decode.
+  static double? fillOf(IconRequest request) => _fill[request];
+
+  @override
+  Future<IconRequest> obtainKey(ImageConfiguration configuration) =>
+      SynchronousFuture<IconRequest>(request);
+
+  @override
+  ImageStreamCompleter loadImage(IconRequest key, ImageDecoderCallback decode) =>
+      OneFrameImageStreamCompleter(_load(key, decode));
+
+  Future<ImageInfo> _load(IconRequest key, ImageDecoderCallback decode) async {
+    final bytes = await api.getIcon(key.componentKey, key.sizePx);
+    // A failed load is not cached by ImageCache, so the next build asks again.
+    if (bytes == null) throw StateError('No icon for ${key.componentKey}');
+
+    final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
+    final codec = await decode(buffer);
+    final frame = await codec.getNextFrame();
+    codec.dispose();
+
+    // Measured once per decoded icon, before the frame is published, so the
+    // first frame the tile sees already has its scale.
+    if (measureFill && !_fill.containsKey(key)) {
+      final scale = await _measureFill(frame.image);
+      if (_fill.length >= _fillCap) _fill.remove(_fill.keys.first);
+      _fill[key] = scale;
+    }
+    return ImageInfo(image: frame.image);
+  }
+
+  static Future<double> _measureFill(ui.Image image) async {
+    final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+    if (data == null) return 1.0;
+    return fillScaleFor(
+      data.buffer.asUint8List(),
+      width: image.width,
+      height: image.height,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is AppIconImage &&
+      other.request == request &&
+      other.measureFill == measureFill;
+
+  @override
+  int get hashCode => Object.hash(request, measureFill);
+}
 
 @immutable
 class IconRequest {
@@ -80,8 +150,8 @@ class IconRequest {
   /// preview pane, a drawer already on screen — served the old bitmap.
   ///
   /// Including it here makes the Dart key say the same thing the native key
-  /// says, which is the only arrangement that cannot drift. The orphaned
-  /// entries under the old id are unwatched immediately and auto-disposed.
+  /// says, which is the only arrangement that cannot drift. Images under an
+  /// old id are no longer asked for and age out of the [ImageCache].
   final String cacheId;
 
   @override
@@ -95,10 +165,6 @@ class IconRequest {
   int get hashCode => Object.hash(componentKey, sizePx, cacheId);
 }
 
-/// Applies the active theme's icon style natively and drops the memory cache.
-///
-/// Call this on theme switch. Bump [themeId] whenever the style changes — it is
-/// part of every cache key, and a stale id means stale icons.
 /// How far to enlarge an icon so its ARTWORK fills its box, for a phone home.
 ///
 /// ─── WHY THE ART, NOT THE BOX ───────────────────────────────────────────────
@@ -111,35 +177,11 @@ class IconRequest {
 /// makes the dock and the tiles bigger while the icons stay small.
 ///
 /// So the margin is measured, once per icon, from the alpha of the bitmap the
-/// platform returned, and the icon is drawn enlarged by exactly enough to bring
-/// its artwork to the edge of its box. Clamped: never shrinks, and never more
+/// platform returned (in [AppIconImage], at decode time), and the icon is
+/// drawn enlarged by exactly enough to bring its artwork to the edge of its
+/// box. Clamped: never shrinks, and never more
 /// than 1.6x, so an icon that is genuinely small artwork on a large canvas does
 /// not turn into a blur.
-final iconFillProvider = FutureProvider.family<double, IconRequest>((
-  ref,
-  request,
-) async {
-  final bytes = await ref.watch(iconProvider(request).future);
-  if (bytes == null) return 1.0;
-  final codec = await ui.instantiateImageCodec(bytes);
-  final frame = await codec.getNextFrame();
-  final image = frame.image;
-  try {
-    final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
-    if (data == null) return 1.0;
-    return fillScaleFor(
-      data.buffer.asUint8List(),
-      width: image.width,
-      height: image.height,
-    );
-  } finally {
-    image.dispose();
-    codec.dispose();
-  }
-});
-
-/// The enlargement that brings visible pixels in [rgba] to the canvas edge,
-/// measured from the centre so the icon stays centred. Pure, for tests.
 double fillScaleFor(Uint8List rgba, {required int width, required int height}) {
   if (width <= 0 || height <= 0) return 1.0;
   // A faint shadow or anti-aliased rim is not artwork.
@@ -170,6 +212,10 @@ double fillScaleFor(Uint8List rgba, {required int width, required int height}) {
   return (1 / reach).clamp(1.0, 1.6);
 }
 
+/// Applies the active theme's icon style natively and drops the memory cache.
+///
+/// Call this on theme switch. Bump [themeId] whenever the style changes: it is
+/// part of every cache key, and a stale id means stale icons.
 final setIconThemeProvider = Provider<Future<void> Function(String, IconStyle)>(
   (ref) {
     return (themeId, style) =>
@@ -221,7 +267,7 @@ class AppIcon extends ConsumerWidget {
     final dpr = MediaQuery.devicePixelRatioOf(context);
 
     // A phone home draws each icon's artwork edge to edge (see
-    // [iconFillProvider]), so it asks for a bitmap big enough to enlarge
+    // [AppIconImage.fillOf]), so it asks for a bitmap big enough to enlarge
     // without blurring.
     final fill = ref.watch(
       effectiveThemeProvider.select(
@@ -313,36 +359,38 @@ class AppIcon extends ConsumerWidget {
       // something else happened to move the key.
       '$styleId|$systemPack|$packGeneration|${entry.updateToken}|$override',
     );
-    final icon = ref.watch(iconProvider(request));
-    final scale =
-        fill ? (ref.watch(iconFillProvider(request)).value ?? 1.0) : 1.0;
+    final image = AppIconImage(
+      request,
+      ref.read(launcherHostApiProvider),
+      measureFill: fill,
+    );
 
     final drawn = SizedBox(
       width: size,
       height: size,
-      child: icon.when(
-        data: (bytes) {
-          if (bytes == null) return const SizedBox.shrink();
-          return Opacity(
-            // Suspended apps grey out rather than disappear — hiding them makes
-            // people think the app was uninstalled.
-            opacity: entry.isSuspended ? 0.4 : 1.0,
+      child: Opacity(
+        // Suspended apps grey out rather than disappear — hiding them makes
+        // people think the app was uninstalled.
+        opacity: entry.isSuspended ? 0.4 : 1.0,
+        child: Image(
+          image: image,
+          width: size,
+          height: size,
+          gaplessPlayback: true,
+          filterQuality: FilterQuality.medium,
+          // Nothing until the first frame, as before. A cached icon has its
+          // frame synchronously, so a reopened drawer never shows this.
+          frameBuilder: (context, child, frame, _) {
+            if (frame == null) return const SizedBox.shrink();
+            final scale = fill ? (AppIconImage.fillOf(request) ?? 1.0) : 1.0;
             // Enlarged in paint only: the box, and every badge anchored to
             // it, stay exactly [size].
-            child: Transform.scale(
-              scale: scale,
-              child: Image.memory(
-                bytes,
-                width: size,
-                height: size,
-                gaplessPlayback: true,
-                filterQuality: FilterQuality.medium,
-              ),
-            ),
-          );
-        },
-        loading: () => const SizedBox.shrink(),
-        error: (_, __) => const SizedBox.shrink(),
+            return scale == 1.0
+                ? child
+                : Transform.scale(scale: scale, child: child);
+          },
+          errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+        ),
       ),
     );
 

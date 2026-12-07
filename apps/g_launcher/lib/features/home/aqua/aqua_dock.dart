@@ -328,7 +328,7 @@ class _AquaDockState extends State<AquaDock> with TickerProviderStateMixin {
   /// Its icons sit at the home grid's column pitch ([AquaDock.restSpacing]),
   /// whatever their number, centred. Spreading three apps across the plate
   /// read as a big dock with small icons far apart; the icons themselves are
-  /// what grow (see `iconFillProvider`), not the gaps.
+  /// what grow (see `AppIconImage.fillOf`), not the gaps.
   double _spacingFor(int count) => _phone
       ? (widget.restSpacing ?? AquaDockMetrics.gap)
       : AquaDockMetrics.gap;
@@ -643,7 +643,7 @@ class _AquaDockState extends State<AquaDock> with TickerProviderStateMixin {
         }
 
         // A phone plate: the icon, with a phone's band of glass above and
-        // below. The icon's art fills its box (`iconFillProvider`), so this
+        // below. The icon's art fills its box (`AppIconImage.fillOf`), so this
         // is real glass, not a margin inside the icon.
         final vPad = phone ? 12.0 : _padding;
 
