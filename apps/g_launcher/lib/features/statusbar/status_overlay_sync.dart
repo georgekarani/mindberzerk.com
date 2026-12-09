@@ -24,6 +24,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../core/perf_probe.dart';
 import '../../engine/effective_theme.dart';
 import '../../system/notification_badges.dart';
 import '../permissions/permission_guide.dart' show guideDeviceProvider;
@@ -121,7 +122,8 @@ class _StatusOverlaySyncState extends ConsumerState<StatusOverlaySync> {
 
     if (enabled && folder != null) {
       config.addAll(_resolve(prefs, pack!, family));
-      config['files'] = await _rasterise(pack!, folder);
+      config['files'] =
+          await PerfProbe.time('stickers.rasterise', () => _rasterise(pack!, folder));
     } else if (enabled) {
       // Files still downloading: wait for the folder rather than show a bar
       // without its stickers.
@@ -200,7 +202,21 @@ class _StatusOverlaySyncState extends ConsumerState<StatusOverlaySync> {
   }
 
   /// The pack's stickers as PNGs, made once per pack version.
-  Future<Map<String, String>> _rasterise(StickerPack pack, String folder) async {
+  /// Rasterised files per pack version. Measured at about 100 ms a push on
+  /// the S22, and every choice in Settings pushes, so it is done once.
+  /// Holds the Future, so pushes that arrive together share one run.
+  static final Map<String, Future<Map<String, String>>> _rasterised = {};
+
+  Future<Map<String, String>> _rasterise(StickerPack pack, String folder) {
+    final key = '${pack.id}-v${pack.version}';
+    return _rasterised[key] ??= _rasteriseNow(pack, folder).then((files) {
+      // An empty result (files still landing) is not kept, so it retries.
+      if (files.isEmpty) _rasterised.remove(key);
+      return files;
+    });
+  }
+
+  Future<Map<String, String>> _rasteriseNow(StickerPack pack, String folder) async {
     final base = await getApplicationSupportDirectory();
     final dir = Directory('${base.path}/status_overlay/${pack.id}-v${pack.version}');
     await dir.create(recursive: true);

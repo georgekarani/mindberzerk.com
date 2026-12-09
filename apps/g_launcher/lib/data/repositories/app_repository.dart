@@ -3,6 +3,7 @@ import 'dart:ui' show Rect;
 import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/perf_probe.dart';
 import '../../engine/effective_theme.dart';
 import '../../i18n/i18n.dart';
 import '../../platform/launcher_api.g.dart';
@@ -61,7 +62,10 @@ class AppList extends AsyncNotifier<List<AppEntry>> {
     _labels = ref.read(globalPrefsProvider).value?.appLabels ??
         const <String, String>{};
 
-    _raw = await ref.read(launcherHostApiProvider).getInstalledApps();
+    _raw = await PerfProbe.time(
+      'apps.list',
+      () => ref.read(launcherHostApiProvider).getInstalledApps(),
+    );
     return _labelled(_raw);
   }
 

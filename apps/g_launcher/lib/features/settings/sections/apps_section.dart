@@ -1205,12 +1205,19 @@ class _BadgeStyleRow extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 10),
-                Text(
-                  context.t(o.labelKey),
-                  maxLines: 1,
-                  style: d.text.caption.copyWith(
-                    color: on ? c.text : c.textMuted,
-                    fontSize: 11.5,
+                // Shrinks rather than clips a long translation.
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      context.t(o.labelKey),
+                      maxLines: 1,
+                      style: d.text.caption.copyWith(
+                        color: on ? c.text : c.textMuted,
+                        fontSize: 11.5,
+                      ),
+                    ),
                   ),
                 ),
               ],

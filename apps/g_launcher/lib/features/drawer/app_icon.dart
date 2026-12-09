@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/perf_probe.dart';
 import '../../data/cdn/pack_repository.dart';
 import '../../data/prefs/new_apps.dart';
 import '../../data/prefs/prefs_repository.dart';
@@ -74,19 +75,26 @@ class AppIconImage extends ImageProvider<IconRequest> {
       OneFrameImageStreamCompleter(_load(key, decode));
 
   Future<ImageInfo> _load(IconRequest key, ImageDecoderCallback decode) async {
-    final bytes = await api.getIcon(key.componentKey, key.sizePx);
+    final bytes = await PerfProbe.time(
+      'icon.native',
+      () => api.getIcon(key.componentKey, key.sizePx),
+    );
     // A failed load is not cached by ImageCache, so the next build asks again.
     if (bytes == null) throw StateError('No icon for ${key.componentKey}');
 
-    final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
-    final codec = await decode(buffer);
-    final frame = await codec.getNextFrame();
-    codec.dispose();
+    final frame = await PerfProbe.time('icon.decode', () async {
+      final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
+      final codec = await decode(buffer);
+      final f = await codec.getNextFrame();
+      codec.dispose();
+      return f;
+    });
 
     // Measured once per decoded icon, before the frame is published, so the
     // first frame the tile sees already has its scale.
     if (measureFill && !_fill.containsKey(key)) {
-      final scale = await _measureFill(frame.image);
+      final scale =
+          await PerfProbe.time('icon.fill', () => _measureFill(frame.image));
       if (_fill.length >= _fillCap) _fill.remove(_fill.keys.first);
       _fill[key] = scale;
     }

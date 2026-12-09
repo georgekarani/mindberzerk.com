@@ -20,6 +20,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:g_launcher/i18n/i18n.dart';
 
+import '../../core/perf_probe.dart';
 import '../../data/prefs/prefs_repository.dart';
 import '../../design/branded_message.dart';
 import '../../design/components/components.dart';
@@ -124,8 +125,6 @@ class _StatusBarPageState extends ConsumerState<StatusBarPage> {
                   children: [
                     _OverAppsRow(prefs: prefs),
                     if (kDebugMode) const _OverlayDebugLine(),
-                    const SizedBox(height: 12),
-                    _BarStyleRow(prefs: prefs),
                   ],
                 ),
               ),
@@ -286,11 +285,23 @@ class _Hero extends StatelessWidget {
                       pack: current, prefs: prefs, onScreen: false),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(4, 8, 16, 0),
-              child: IconButton(
-                icon: const Icon(Icons.arrow_back, color: _ink),
-                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                onPressed: () => Navigator.of(context).maybePop(),
+              padding: const EdgeInsets.fromLTRB(4, 8, 8, 0),
+              child: Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.arrow_back, color: _ink),
+                    tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                    onPressed: () => Navigator.of(context).maybePop(),
+                  ),
+                  const Spacer(),
+                  IconButton(
+                    icon: const Icon(Icons.tune_rounded, color: _ink),
+                    tooltip: context.t('statusBar.style.title'),
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(builder: (_) => const _BarStylePage()),
+                    ),
+                  ),
+                ],
               ),
             ),
             Padding(
@@ -512,7 +523,11 @@ class Segmented<T> extends StatelessWidget {
         color: c.surfaceAlt,
         borderRadius: BorderRadius.circular(14),
       ),
-      child: Row(
+      // Long translations wrap to two lines rather than cut off; every
+      // segment takes the tallest one's height.
+      child: IntrinsicHeight(
+        child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final e in options.entries)
             Expanded(
@@ -524,7 +539,7 @@ class Segmented<T> extends StatelessWidget {
                   onTap: () => onChanged(e.key),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 160),
-                    padding: const EdgeInsets.symmetric(vertical: 9),
+                    padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 6),
                     decoration: BoxDecoration(
                       color: e.key == value ? c.accent : null,
                       borderRadius: BorderRadius.circular(11),
@@ -532,9 +547,11 @@ class Segmented<T> extends StatelessWidget {
                     alignment: Alignment.center,
                     child: Text(
                       e.value,
-                      maxLines: 1,
+                      maxLines: 2,
+                      textAlign: TextAlign.center,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
+                        height: 1.15,
                         color: e.key == value ? c.onAccent : c.text,
                         fontWeight: FontWeight.w600,
                         fontSize: 13,
@@ -545,6 +562,7 @@ class Segmented<T> extends StatelessWidget {
               ),
             ),
         ],
+        ),
       ),
     );
   }
@@ -914,7 +932,8 @@ class _OverlayDebugLineState extends State<_OverlayDebugLine> {
   }
 
   Future<void> _read() async {
-    final s = await StatusBarMode.debugState() ?? 'no native answer';
+    final native = await StatusBarMode.debugState() ?? 'no native answer';
+    final s = '$native\n${PerfProbe.summary()}';
     if (mounted && s != _state) setState(() => _state = s);
   }
 
@@ -940,67 +959,6 @@ class _OverlayDebugLineState extends State<_OverlayDebugLine> {
 /// Settings › Status bar › Look: the bar's own customization, global like
 /// the rest of [StickerPrefs] and drawn the same on the desktop and in every
 /// app. Sticker-specific choices stay in each pack's sheet.
-/// The way into the bar's look, on the stickers page: one line saying what
-/// is set now, opening [_BarStylePage].
-class _BarStyleRow extends StatelessWidget {
-  const _BarStyleRow({required this.prefs});
-
-  final StickerPrefs prefs;
-
-  @override
-  Widget build(BuildContext context) {
-    final d = ChromeScope.of(context);
-    final c = d.colors;
-    final summary = [
-      context.t('statusBar.iconSet.${prefs.iconSet}'),
-      context.t('statusBar.background.${prefs.background}'),
-      context.t('statusBar.noteStyle.${prefs.notifications ? prefs.noteStyle : NoteStyle.none}'),
-    ].join(' · ');
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => const _BarStylePage()),
-      ),
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
-        decoration: BoxDecoration(
-          color: c.surfaceAlt,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: c.accent.withValues(alpha: 0.14),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(Icons.tune_rounded, size: 20, color: c.accent),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(context.t('statusBar.style.title'),
-                      style: TextStyle(color: c.text, fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 2),
-                  Text(summary,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: c.textMuted, fontSize: 12.5)),
-                ],
-              ),
-            ),
-            Icon(Icons.chevron_right_rounded, color: c.textMuted),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 /// Settings › Status bar › Bar style: how the bar itself looks, apart from
 /// the sticker packs. The real bar at the top of the screen is the preview;
 /// every choice reaches it as it is made.
