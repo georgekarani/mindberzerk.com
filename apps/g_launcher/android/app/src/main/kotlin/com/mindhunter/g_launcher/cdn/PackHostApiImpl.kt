@@ -312,7 +312,7 @@ class PackHostApiImpl(
 
     override fun bundles(callback: (Result<List<BundleInfo>>) -> Unit) = onIo(callback) {
         val index = downloader.cachedIndex() ?: return@onIo emptyList()
-        index.entitlements.map { e ->
+        index.effectiveEntitlements.map { e ->
             val all = com.mindhunter.g_launcher.cdn.CdnIndex.WILDCARD in e.grants
             BundleInfo(
                 sku = e.sku,

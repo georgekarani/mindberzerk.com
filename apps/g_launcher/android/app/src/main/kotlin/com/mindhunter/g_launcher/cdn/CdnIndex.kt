@@ -1,5 +1,6 @@
 package com.mindhunter.g_launcher.cdn
 
+import com.mindhunter.g_launcher.billing.ProductConfig
 import com.mindhunter.g_launcher.crypto.Ed25519
 import com.mindhunter.g_launcher.theme.PackFormatException
 import com.mindhunter.g_launcher.theme.PackManifest
@@ -47,6 +48,7 @@ data class CdnIndex(
      *   1. free packs (no sku) are always unlocked
      *   2. owning the pack's own sku unlocks it
      *   3. owning ANY entitlement whose grants cover it unlocks it
+     *   4. owning the all-distros bundle unlocks it (see [ProductConfig])
      *
      * Rule 3 is the load-bearing one and it is why bundle membership lives in
      * the signed index rather than in Play. Play owns the SKU IDs, which are
@@ -100,14 +102,41 @@ data class CdnIndex(
         val pack = pack(packId) ?: return false
         if (pack.sku == null) return true
         if (pack.sku in ownedSkus) return true
+        // 4. The all-distros bundle unlocks every paid pack, whatever the index
+        //    says about it. See [ProductConfig.ALL_DISTROS_BUNDLE_ID].
+        if (ProductConfig.ALL_DISTROS_BUNDLE_ID in ownedSkus) return true
         return entitlements.any { it.sku in ownedSkus && it.covers(packId) }
+    }
+
+    /**
+     * The bundles this build sells: the signed list, with the all-distros
+     * bundle always present and always granting everything.
+     *
+     * An index that names the bundle keeps its own title and summary, only its
+     * grants are forced to the wildcard. An index that does not name it gets a
+     * plain entry, so the storefront can still price and sell it, and a
+     * restore still has something to show it against.
+     */
+    val effectiveEntitlements: List<EntitlementSet> by lazy {
+        val all = ProductConfig.ALL_DISTROS_BUNDLE_ID
+        val signed = entitlements.firstOrNull { it.sku == all }
+        if (signed != null) {
+            entitlements.map { if (it.sku == all) it.copy(grants = setOf(WILDCARD)) else it }
+        } else {
+            entitlements + EntitlementSet(
+                sku = all,
+                title = "Every distro",
+                summary = "Every paid distro and icon pack, including ones released later.",
+                grants = setOf(WILDCARD),
+            )
+        }
     }
 
     /** Every SKU that would unlock [packId]. For "how do I get this?" in the UI. */
     fun offersFor(packId: String): List<String> {
         val pack = pack(packId) ?: return emptyList()
         val own = pack.sku ?: return emptyList()
-        return listOf(own) + entitlements.filter { it.covers(packId) }.map { it.sku }
+        return listOf(own) + effectiveEntitlements.filter { it.covers(packId) }.map { it.sku }
     }
 
     companion object {

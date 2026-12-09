@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/env.dart';
 import '../../platform/pack_api.g.dart';
 import '../cdn/pack_repository.dart';
 import 'entitlements.dart';
@@ -10,7 +11,11 @@ import 'entitlements.dart';
 /// its own. The per-distro bundles in the index (`distro_kali` granting the
 /// theme and its icons) are how a single purchase covers two packs; they are
 /// not offers and must never be shown as one.
-const kAllDistrosSku = 'bundle_all_distros';
+///
+/// The id lives in config ([Env.allDistrosBundleId], ALL_DISTROS_BUNDLE_ID).
+/// Native lists this bundle even when the signed index omits it, and treats
+/// owning it as owning every paid pack (`CdnIndex.isUnlocked`, rule 4).
+const kAllDistrosSku = Env.allDistrosBundleId;
 
 /// What the paywall needs to show the all-distros bundle.
 ///

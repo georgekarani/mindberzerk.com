@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All distros bundle</title>
+<style>
+  :root { --bg:#0f1115; --surface:#1a1d24; --text:#eef0f4; --muted:#9aa1ad; --accent:#e95420; --line:#2a2e37; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#e9e9ec; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:#222; }
+  main { max-width:1100px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  .note { font-size:14px; color:#555; max-width:720px; line-height:1.45; }
+  .row { display:flex; flex-wrap:wrap; gap:28px; margin-top:24px; }
+  .col { flex:0 1 360px; }
+  .col h2 { font-size:14px; margin:0 0 8px; color:#333; }
+  .col p { font-size:13px; color:#555; line-height:1.4; margin:8px 0 0; }
+  .phone { width:100%; max-width:360px; background:var(--bg); color:var(--text); border-radius:28px; padding:20px 0 24px; min-height:520px; border:6px solid #111; }
+  .title { font-size:26px; font-weight:700; padding:8px 18px 16px; }
+  .banner { margin:0 16px 22px; background:var(--surface); border-radius:14px; padding:12px 12px 12px 14px; display:flex; align-items:center; gap:12px; }
+  .banner .t { font-size:14px; font-weight:600; }
+  .banner .s { font-size:12px; color:var(--muted); margin-top:2px; }
+  .grow { flex:1; min-width:0; }
+  .price { background:var(--accent); color:#fff; font-size:12px; font-weight:600; border-radius:999px; padding:6px 12px; white-space:nowrap; }
+  .owned { margin:0 18px 18px; font-size:12.5px; font-weight:600; color:var(--accent); }
+  .card { margin:0 16px 12px; height:96px; border-radius:14px; background:linear-gradient(135deg,#25324a,#141821); display:flex; align-items:flex-end; padding:10px 12px; font-size:13px; font-weight:600; }
+  .card span { margin-left:auto; font-size:11px; color:var(--muted); font-weight:500; }
+  .group { margin:0 16px; background:var(--surface); border-radius:14px; overflow:hidden; }
+  .item { padding:14px; border-top:1px solid var(--line); }
+  .item:first-child { border-top:0; }
+  .item .t { font-size:14px; }
+  .item .s { font-size:12px; color:var(--muted); margin-top:2px; }
+  .skeleton { height:10px; width:60%; border-radius:6px; background:linear-gradient(90deg,#2a2e37,#353a45,#2a2e37); margin-top:6px; }
+  .tag { display:inline-block; font-size:11px; padding:2px 8px; border-radius:6px; background:#ffe9b3; color:#5a4300; margin-left:6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>All distros bundle: store tile and Restore purchases</h1>
+  <p class="note">Logic is wired (ALL_DISTROS_BUNDLE_ID in config, native treats owning it as owning every paid pack, always priced, restored on start). The store banner already ships in themes_screen.dart and is drawn here as it is. The two items marked <span class="tag">needs approval</span> are new or changed UI and were not built.</p>
+
+  <div class="row">
+    <div class="col">
+      <h2>1. Store, not owned (as shipped)</h2>
+      <div class="phone">
+        <div class="title">Distros</div>
+        <div class="banner">
+          <div class="grow">
+            <div class="t">Every distro</div>
+            <div class="s">7 distros, 7 icon packs, pay once</div>
+          </div>
+          <div class="price">KES 1,200</div>
+        </div>
+        <div class="card">Kali Linux <span>KES 150</span></div>
+        <div class="card">Garuda Dr460nized <span>KES 150</span></div>
+        <div class="card">Pop!_OS COSMIC <span>KES 150</span></div>
+      </div>
+      <p>Tap anywhere on the banner starts the one-time Play purchase. Title comes from the signed index, or "Every distro" when the index does not carry the bundle.</p>
+    </div>
+
+    <div class="col">
+      <h2>2. Store, owned <span class="tag">needs approval</span></h2>
+      <div class="phone">
+        <div class="title">Distros</div>
+        <div class="owned">Everything unlocked</div>
+        <div class="card">Kali Linux <span>Get</span></div>
+        <div class="card">Garuda Dr460nized <span>Get</span></div>
+        <div class="card">Pop!_OS COSMIC <span>Get</span></div>
+      </div>
+      <p>Today this line has a check icon in front of it, which breaks the no-tick rule. Proposal: text only, as drawn.</p>
+    </div>
+
+    <div class="col">
+      <h2>3. Settings, Restore purchases <span class="tag">needs approval</span></h2>
+      <div class="phone">
+        <div class="title">Settings</div>
+        <div class="group">
+          <div class="item"><div class="t">Default home app</div><div class="s">G Launcher</div></div>
+          <div class="item"><div class="t">Restore purchases</div><div class="s">Brings back distros, the All distros bundle and Pro features bought on this Google account</div></div>
+          <div class="item"><div class="t">Restore purchases, while running</div><div class="skeleton"></div></div>
+        </div>
+      </div>
+      <p>restorePurchasesProvider exists but no screen calls it. Restore still runs once on every start, so buyers are covered; this row is for a user who wants to force it. Running state is a skeleton line, no spinner, no dialog. The third row shows that state.</p>
+    </div>
+  </div>
+</main>
+</body>
+</html>

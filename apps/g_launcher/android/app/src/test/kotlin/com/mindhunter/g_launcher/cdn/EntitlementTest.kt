@@ -1,5 +1,6 @@
 package com.mindhunter.g_launcher.cdn
 
+import com.mindhunter.g_launcher.billing.ProductConfig
 import com.mindhunter.g_launcher.theme.PackFormatException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -101,7 +102,12 @@ class EntitlementTest {
     fun `offersFor lists every route to a pack, own sku first`() {
         val i = index(catalogue)
         assertEquals(
-            listOf("distro_pack_kali", "distro_pack_gnome", "distro_pack_all"),
+            listOf(
+                "distro_pack_kali",
+                "distro_pack_gnome",
+                "distro_pack_all",
+                ProductConfig.ALL_DISTROS_BUNDLE_ID,
+            ),
             i.offersFor("kali-2026"),
         )
         // A free pack has nothing to sell.
@@ -149,5 +155,44 @@ class EntitlementTest {
         val i = index(catalogue.replace("""["fedora-41", "kali-2026"]""", """["fedora-41", "not-yet-built"]"""))
         assertTrue(i.isUnlocked("fedora-41", setOf("distro_pack_gnome")))
         assertFalse(i.isUnlocked("not-yet-built", setOf("distro_pack_gnome")))
+    }
+
+    // ── the all-distros bundle (ALL_DISTROS_BUNDLE_ID) ───────────────────────
+
+    @Test
+    fun `the all-distros bundle unlocks every paid pack even when the index omits it`() {
+        val i = index(catalogue)
+        val owned = setOf(ProductConfig.ALL_DISTROS_BUNDLE_ID)
+        assertTrue(i.isUnlocked("fedora-41", owned))
+        assertTrue(i.isUnlocked("kali-2026", owned))
+        assertTrue(i.isUnlocked("garuda-dr460nized", owned))
+        // Still nothing for a pack the index does not list.
+        assertFalse(i.isUnlocked("does-not-exist", owned))
+    }
+
+    @Test
+    fun `the all-distros bundle beats a narrower grant in the index`() {
+        // An index that names the bundle with a short grants list must not be
+        // able to shrink what the buyer paid for.
+        val narrow = catalogue
+            .replace(
+                "\"distro_pack_all\", \"title\": \"Every distro, forever\"",
+                "\"${ProductConfig.ALL_DISTROS_BUNDLE_ID}\", \"title\": \"All\"",
+            )
+            .replace("[\"*\"]", "[\"fedora-41\"]")
+        val i = index(narrow)
+        val owned = setOf(ProductConfig.ALL_DISTROS_BUNDLE_ID)
+        assertTrue(i.isUnlocked("garuda-dr460nized", owned))
+        val listed = i.effectiveEntitlements.single { it.sku == ProductConfig.ALL_DISTROS_BUNDLE_ID }
+        assertEquals("All", listed.title)
+        assertEquals(setOf(CdnIndex.WILDCARD), listed.grants)
+    }
+
+    @Test
+    fun `the all-distros bundle is always listed, exactly once`() {
+        val i = index(catalogue)
+        assertEquals(1, i.effectiveEntitlements.count { it.sku == ProductConfig.ALL_DISTROS_BUNDLE_ID })
+        // The signed list itself is untouched.
+        assertFalse(i.entitlements.any { it.sku == ProductConfig.ALL_DISTROS_BUNDLE_ID })
     }
 }

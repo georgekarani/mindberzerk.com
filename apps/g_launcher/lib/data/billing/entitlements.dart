@@ -13,6 +13,7 @@ import '../../features/terminal/terminal_entitlement.dart';
 import '../../platform/pack_api.g.dart';
 import '../cdn/pack_repository.dart';
 import '../prefs/prefs_repository.dart';
+import 'bundle_offer.dart' show kAllDistrosSku;
 import 'debug_unlocks.dart';
 import 'pending_apply.dart';
 import 'trials.dart';
@@ -101,6 +102,11 @@ final productSkusProvider = Provider<String>((ref) {
     // Studio styles: a feature product like Terminal Pro, drawn natively from
     // recipes rather than downloaded, so the index cannot name it either.
     kIconsStudioSku,
+    // The all-distros bundle, ALWAYS asked about. Native lists it even when
+    // the index omits it, so without this line the banner would show a bundle
+    // Play was never asked to price. Restore needs nothing extra: it replays
+    // every purchase on the account whatever was queried.
+    kAllDistrosSku,
   };
 
   final sorted = skus.toList()..sort();
