@@ -25,6 +25,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../engine/effective_theme.dart';
+import '../../system/notification_badges.dart';
 import '../permissions/permission_guide.dart' show guideDeviceProvider;
 import 'status_stickers.dart';
 
@@ -184,6 +185,17 @@ class _StatusOverlaySyncState extends ConsumerState<StatusOverlaySync> {
       'showWifi': prefs.showWifi,
       'showSignal': prefs.showSignal,
       'showSound': prefs.showSound,
+      // -1 follows the pack; otherwise the desktop bar at this strength.
+      'bgAlpha': prefs.barOpacity ?? -1,
+      // The launcher's badge look, for the Badge notification style.
+      'badgeStyle': badgeStyleFor(widget.theme) == BadgeStyle.none
+          ? BadgeStyle.count.name
+          : badgeStyleFor(widget.theme).name,
+      'badgeColor': badgeFill(
+        badgeColorFor(widget.theme),
+        widget.theme.palette.accent,
+      ).toARGB32(),
+      'badgeAlpha': badgeOpacityFor(widget.theme),
     };
   }
 

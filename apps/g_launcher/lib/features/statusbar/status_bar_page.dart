@@ -971,6 +971,37 @@ class _LookSection extends ConsumerWidget {
             },
             onChanged: (v) => put(prefs.copyWith(background: v)),
           ),
+          // How see-through the bar is on the desktop. Null follows the pack.
+          Padding(
+            padding: const EdgeInsets.only(top: 14),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(context.t('statusBar.transparency'),
+                      style: TextStyle(color: c.text, fontWeight: FontWeight.w600)),
+                ),
+                if (prefs.barOpacity != null)
+                  GestureDetector(
+                    onTap: () => put(prefs.copyWith(clearBarOpacity: true)),
+                    child: Text(context.t('statusBar.transparency.reset'),
+                        style: TextStyle(color: c.accent, fontSize: 12.5)),
+                  )
+                else
+                  Text(context.t('statusBar.transparency.pack'),
+                      style: TextStyle(color: c.textMuted, fontSize: 12.5)),
+              ],
+            ),
+          ),
+          ThemedSlider(
+            // Shown as transparency: left is solid, right is see-through.
+            value: 1 - (prefs.barOpacity ?? 1),
+            divisions: 10,
+            onChanged: (v) => unawaited(
+              ref.read(stickerPrefsProvider.notifier).set(prefs.copyWith(barOpacity: 1 - v)),
+            ),
+          ),
+          Text(context.t('statusBar.transparency.sub'),
+              style: TextStyle(color: c.textMuted, fontSize: 12)),
           _Choice<String>(
             label: context.t('statusBar.iconSet'),
             value: prefs.iconSet,

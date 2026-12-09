@@ -86,7 +86,13 @@ class SetupPermissions extends ConsumerWidget {
     final bottom = MediaQuery.paddingOf(context).bottom;
     final granted =
         ref.watch(notificationAccessProvider).asData?.value ?? false;
-    final style = badgeStyleFor(theme);
+    // Setup offers the three basic answers; a richer style chosen later in
+    // Settings shows here as the basic one it is closest to.
+    final style = switch (badgeStyleFor(theme)) {
+      BadgeStyle.none => BadgeStyle.none,
+      BadgeStyle.dot || BadgeStyle.glow || BadgeStyle.underline => BadgeStyle.dot,
+      _ => BadgeStyle.count,
+    };
 
     final homeStatus = isDefault
         ? ref.t('setup.perm.homeSet')
@@ -162,11 +168,7 @@ class SetupPermissions extends ConsumerWidget {
                                 .read(prefsProvider(theme.spec.id).notifier)
                                 .edit(
                                   (p) => p.copyWith(
-                                    badgeStyle: switch (v) {
-                                      BadgeStyle.none => 'off',
-                                      BadgeStyle.dot => 'dot',
-                                      BadgeStyle.count => 'count',
-                                    },
+                                    badgeStyle: v == BadgeStyle.none ? 'off' : v.name,
                                   ),
                                 ),
                           ),

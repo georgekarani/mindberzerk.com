@@ -128,6 +128,8 @@ abstract final class RiceCode {
     'panelTint',
     'panelRadius',
     'badgeStyle',
+    'badgeColor',
+    'badgeOpacity',
     'workspaceCount',
     'iconSizeDp',
     'iconTreatment',

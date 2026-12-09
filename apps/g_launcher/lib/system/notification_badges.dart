@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show Color;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../engine/effective_theme.dart';
@@ -141,7 +142,42 @@ enum BadgeStyle {
 
   /// A number, capped for display.
   count,
+
+  /// A number in a wide pill, low on the corner.
+  pill,
+
+  /// A number in a thin ring, see-through inside.
+  ring,
+
+  /// A dot with a soft halo. No number.
+  glow,
+
+  /// A rounded tab folded over the top-right corner, with the number.
+  corner,
+
+  /// A short bar under the icon, like a dock's running indicator. No number.
+  underline,
 }
+
+/// The badge's colour for the active distro: the person's choice, else the
+/// distro's accent. One of `accent`, `red`, `white`.
+/// How solid badges are drawn, 0.3 to 1.
+double badgeOpacityFor(EffectiveTheme theme) =>
+    (theme.prefs.badgeOpacity ?? 1).clamp(0.3, 1.0);
+
+/// The badge fill for a colour choice: the distro's accent, a notification
+/// red, or white. Shared by the icons and the status bar.
+Color badgeFill(String name, Color accent) => switch (name) {
+      'red' => const Color(0xFFE5484D), // theme-exempt: the universal unread red
+      'white' => const Color(0xFFFFFFFF), // theme-exempt: a plain white badge
+      _ => accent,
+    };
+
+String badgeColorFor(EffectiveTheme theme) => switch (theme.prefs.badgeColor) {
+      'red' => 'red',
+      'white' => 'white',
+      _ => 'accent',
+    };
 
 /// The badge style for the active distro, with the user's override on top.
 ///
@@ -171,18 +207,26 @@ BadgeStyle badgeStyleFor(EffectiveTheme theme) {
     'off' => BadgeStyle.none,
     'dot' => BadgeStyle.dot,
     'count' => BadgeStyle.count,
+    'pill' => BadgeStyle.pill,
+    'ring' => BadgeStyle.ring,
+    'glow' => BadgeStyle.glow,
+    'corner' => BadgeStyle.corner,
+    'underline' => BadgeStyle.underline,
     // 'auto', null, or a value written by a newer build. Falling through to the
     // distro's own answer rather than to a fixed one means an unknown string
     // degrades to sensible rather than to wrong.
-    _ => switch (theme.shell) {
-        ShellKind.gnome => BadgeStyle.dot,
-        ShellKind.aqua => BadgeStyle.count,
-        ShellKind.plasma => BadgeStyle.count,
-        ShellKind.tiling => BadgeStyle.none,
-        ShellKind.tui => BadgeStyle.none,
-      },
+    _ => shellBadgeStyle(theme),
   };
 }
+
+/// What the distro's own desktop draws, ignoring the person's override.
+BadgeStyle shellBadgeStyle(EffectiveTheme theme) => switch (theme.shell) {
+      ShellKind.gnome => BadgeStyle.dot,
+      ShellKind.aqua => BadgeStyle.count,
+      ShellKind.plasma => BadgeStyle.count,
+      ShellKind.tiling => BadgeStyle.none,
+      ShellKind.tui => BadgeStyle.none,
+    };
 
 /// The count for one app, or 0.
 int badgeFor(Map<String, int> counts, String packageName, int userSerial) =>

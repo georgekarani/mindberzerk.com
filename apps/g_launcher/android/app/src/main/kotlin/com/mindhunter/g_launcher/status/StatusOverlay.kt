@@ -556,6 +556,12 @@ internal class OverlayConfig(
     val showWifi: Boolean,
     val showSignal: Boolean,
     val showSound: Boolean,
+    /** Desktop bar strength, 0 to 1; negative follows the pack. */
+    val bgAlpha: Float,
+    /** The launcher's badge style, for the "badge" notification style. */
+    val badgeStyle: String,
+    val badgeColor: Int,
+    val badgeAlpha: Float,
 ) {
     val ios: Boolean get() = iconSet == "ios"
 
@@ -596,6 +602,10 @@ internal class OverlayConfig(
         showWifi = showWifi,
         showSignal = showSignal,
         showSound = showSound,
+        bgAlpha = bgAlpha,
+        badgeStyle = badgeStyle,
+        badgeColor = badgeColor,
+        badgeAlpha = badgeAlpha,
     )
 
     companion object {
@@ -635,6 +645,10 @@ internal class OverlayConfig(
                 showWifi = j.optBoolean("showWifi", true),
                 showSignal = j.optBoolean("showSignal", true),
                 showSound = j.optBoolean("showSound", true),
+                bgAlpha = j.optDouble("bgAlpha", -1.0).toFloat().coerceAtMost(1f),
+                badgeStyle = j.optString("badgeStyle", "count"),
+                badgeColor = j.optLong("badgeColor", 0xFFE5484D).toInt(),
+                badgeAlpha = j.optDouble("badgeAlpha", 1.0).toFloat().coerceIn(0.3f, 1f),
             )
         } catch (_: Exception) {
             null
@@ -769,8 +783,17 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
             return
         }
 
-        val seeThrough = onHome && !c.packBackground && !androidBarVisible
-        if (seeThrough) {
+        val desktop = onHome && !androidBarVisible
+        val seeThrough = desktop && !c.packBackground
+        if (desktop && c.bgAlpha >= 0f) {
+            // The person's own strength. Android's bar is hidden here, so
+            // whatever is see-through shows only the wallpaper.
+            shade(c.bgAlpha < 0.5f)
+            val base = if (c.packBackground) c.background else Color.BLACK
+            canvas.drawColor(
+                (base and 0x00FFFFFF) or ((c.bgAlpha * 255).toInt() shl 24),
+            )
+        } else if (seeThrough) {
             // Android's own bar is hidden on the desktop (StatusRow), so
             // nothing shows through but the wallpaper.
             shade(true)
@@ -830,7 +853,9 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
         }
 
         // ── Notification icons, clipped before the right side ──
-        if (c.notifications && c.noteStyle == "dot") {
+        if (c.notifications && c.noteStyle == "badge") {
+            if (apps > 0) drawBadge(canvas, c, x, mid, textSize, apps)
+        } else if (c.notifications && c.noteStyle == "dot") {
             if (apps > 0) {
                 paint.style = Paint.Style.FILL
                 paint.color = c.ink
@@ -1224,6 +1249,76 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
     }
 
     private fun faint(color: Int) = (color and 0x00FFFFFF) or 0x4D000000
+
+    /**
+     * The launcher's badge, drawn after the clock with the number of apps
+     * waiting. Same shapes as the icon badges (BadgeMark in app_icon.dart).
+     */
+    private fun drawBadge(canvas: Canvas, c: OverlayConfig, left: Float, mid: Float, textSize: Float, count: Int) {
+        val alpha = (c.badgeAlpha * 255).toInt()
+        val fill = c.badgeColor or 0xFF000000.toInt()
+        val lum = Color.luminance(fill)
+        val ink = if (lum > 0.5f) 0xFF12080D.toInt() else Color.WHITE
+        val label = if (count > 99) "99+" else count.toString()
+        val h = textSize * 1.15f
+        paint.clearShadowLayer()
+        paint.style = Paint.Style.FILL
+        textPaint.typeface = Typeface.DEFAULT_BOLD
+        textPaint.textSize = h * 0.62f
+        textPaint.clearShadowLayer()
+        val tw = textPaint.measureText(label)
+        val base = mid - (textPaint.descent() + textPaint.ascent()) / 2
+        fun number(color: Int, cx: Float) {
+            textPaint.color = color
+            textPaint.alpha = alpha
+            canvas.drawText(label, cx - tw / 2, base, textPaint)
+        }
+        paint.color = fill
+        paint.alpha = alpha
+        when (c.badgeStyle) {
+            "dot" -> canvas.drawCircle(left + h * 0.3f, mid, h * 0.3f, paint)
+            "glow" -> {
+                paint.setShadowLayer(h * 0.35f, 0f, 0f, fill)
+                canvas.drawCircle(left + h * 0.3f, mid, h * 0.26f, paint)
+                paint.clearShadowLayer()
+            }
+            "underline" -> {
+                val w = h * (0.7f + 0.3f * count.coerceIn(1, 3))
+                rect.set(left, mid - h * 0.1f, left + w, mid + h * 0.1f)
+                canvas.drawRoundRect(rect, h, h, paint)
+            }
+            "ring" -> {
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = h * 0.11f
+                val r = maxOf(h / 2, tw / 2 + h * 0.22f)
+                canvas.drawCircle(left + r, mid, r - paint.strokeWidth / 2, paint)
+                number(fill, left + r)
+            }
+            "corner" -> {
+                val w = maxOf(h, tw + h * 0.5f)
+                rect.set(left, mid - h / 2, left + w, mid + h / 2)
+                val rr = h * 0.5f
+                path.reset()
+                path.addRoundRect(rect, floatArrayOf(rr * 0.3f, rr * 0.3f, rr, rr, rr * 0.3f, rr * 0.3f, rr, rr), Path.Direction.CW)
+                canvas.drawPath(path, paint)
+                number(ink, left + w / 2)
+            }
+            "pill" -> {
+                val w = maxOf(h * 1.6f, tw + h * 0.8f)
+                rect.set(left, mid - h * 0.42f, left + w, mid + h * 0.42f)
+                canvas.drawRoundRect(rect, h, h, paint)
+                number(ink, left + w / 2)
+            }
+            else -> {
+                val w = maxOf(h, tw + h * 0.45f)
+                rect.set(left, mid - h / 2, left + w, mid + h / 2)
+                canvas.drawRoundRect(rect, h, h, paint)
+                number(ink, left + w / 2)
+            }
+        }
+        paint.alpha = 255
+        textPaint.alpha = 255
+    }
 
     /** The Flutter bar's wallpaper shadow, so both drawings read the same. */
     private fun shade(on: Boolean) {

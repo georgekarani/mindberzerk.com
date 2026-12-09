@@ -103,6 +103,8 @@ class LauncherPrefs {
     this.panelTint,
     this.panelRadius,
     this.badgeStyle,
+    this.badgeColor,
+    this.badgeOpacity,
     this.workspaceCount,
     this.verboseBoot,
     this.workspaceDots,
@@ -649,6 +651,13 @@ class LauncherPrefs {
   /// Auto is the distro's own answer: a dot under GNOME, a number under Plasma,
   /// nothing on a tiling or terminal shell. See `badgeStyleFor`.
   final String? badgeStyle;
+
+  /// The badge's colour: `accent` (the distro's, the default), `red` or
+  /// `white`. Null means accent. See `badgeColorFor`.
+  final String? badgeColor;
+
+  /// How solid the badge is, 0.3 to 1. Null means fully solid.
+  final double? badgeOpacity;
 
   /// How many vertical workspaces the desktop has, 1–5. null = default (3).
   ///
@@ -1244,6 +1253,8 @@ class LauncherPrefs {
     double? panelTint,
     double? panelRadius,
     String? badgeStyle,
+    String? badgeColor,
+    double? badgeOpacity,
     int? workspaceCount,
     bool? verboseBoot,
     bool? workspaceDots,
@@ -1348,6 +1359,8 @@ class LauncherPrefs {
       panelTint: panelTint ?? this.panelTint,
       panelRadius: panelRadius ?? this.panelRadius,
       badgeStyle: badgeStyle ?? this.badgeStyle,
+      badgeColor: badgeColor ?? this.badgeColor,
+      badgeOpacity: badgeOpacity ?? this.badgeOpacity,
       workspaceCount: workspaceCount ?? this.workspaceCount,
       verboseBoot: verboseBoot ?? this.verboseBoot,
       workspaceDots: workspaceDots ?? this.workspaceDots,
@@ -1454,6 +1467,8 @@ class LauncherPrefs {
     bool panelTint = false,
     bool panelRadius = false,
     bool badgeStyle = false,
+    bool badgeColor = false,
+    bool badgeOpacity = false,
 
     /// Clearable, because removing the wallpaper you had chosen has to
     /// leave NO choice rather than a path pointing at a picture that is no
@@ -1556,6 +1571,8 @@ class LauncherPrefs {
       panelTint: panelTint ? null : this.panelTint,
       panelRadius: panelRadius ? null : this.panelRadius,
       badgeStyle: badgeStyle ? null : this.badgeStyle,
+      badgeColor: badgeColor ? null : this.badgeColor,
+      badgeOpacity: badgeOpacity ? null : this.badgeOpacity,
       workspaceCount: workspaceCount ? null : this.workspaceCount,
       verboseBoot: verboseBoot ? null : this.verboseBoot,
       workspaceDots: workspaceDots ? null : this.workspaceDots,
@@ -1691,6 +1708,8 @@ class LauncherPrefs {
         if (panelTint != null) 'panelTint': panelTint,
         if (panelRadius != null) 'panelRadius': panelRadius,
         if (badgeStyle != null) 'badgeStyle': badgeStyle,
+        if (badgeColor != null) 'badgeColor': badgeColor,
+        if (badgeOpacity != null) 'badgeOpacity': badgeOpacity,
         if (drawerSearchPosition != null)
           'drawerSearchPosition': drawerSearchPosition,
         if (workspaceCount != null) 'workspaceCount': workspaceCount,
@@ -1822,6 +1841,8 @@ class LauncherPrefs {
       panelTint: (j['panelTint'] as num?)?.toDouble(),
       panelRadius: (j['panelRadius'] as num?)?.toDouble(),
       badgeStyle: j['badgeStyle'] as String?,
+      badgeColor: j['badgeColor'] as String?,
+      badgeOpacity: (j['badgeOpacity'] as num?)?.toDouble(),
       workspaceCount: (j['workspaceCount'] as num?)?.toInt(),
       verboseBoot: j['verboseBoot'] as bool?,
       workspaceDots: j['workspaceDots'] as bool?,
@@ -1992,6 +2013,8 @@ class LauncherPrefs {
         other.panelTint == panelTint &&
         other.panelRadius == panelRadius &&
         other.badgeStyle == badgeStyle &&
+        other.badgeColor == badgeColor &&
+        other.badgeOpacity == badgeOpacity &&
         other.workspaceCount == workspaceCount &&
         other.verboseBoot == verboseBoot &&
         other.workspaceDots == workspaceDots &&
@@ -2137,6 +2160,8 @@ class LauncherPrefs {
         panelTint,
         panelRadius,
         badgeStyle,
+        badgeColor,
+        badgeOpacity,
         workspaceCount,
         verboseBoot,
         workspaceDots,

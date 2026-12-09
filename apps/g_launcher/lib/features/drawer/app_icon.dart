@@ -530,36 +530,17 @@ class _Badged extends ConsumerWidget {
     if (!theme.hasValue) return art;
     final p = theme.requireValue.palette;
 
-    final dot = style == BadgeStyle.dot;
-
-    // ─── DERIVED HERE, NOT READ FROM ChromeScope ─────────────────────────
-    //
-    // `onAccent` lives on ChromeColors, not on ThemePalette, and AppIcon is
-    // deliberately scope-free: it is built from the dock, the home grid, the
-    // drawer, folder tiles, settings previews and the setup wizard, and
-    // requiring a ChromeScope ancestor would make it throw on whichever of
-    // those turns out not to have one.
-    //
-    // Same rule as ChromeColors.fromPalette, kept identical on purpose: relative
-    // luminance picks the ink, so Ubuntu orange takes white and a pastel accent
-    // flips to dark. If that rule ever changes, it changes in both places.
-    final onAccent = p.accent.computeLuminance() > 0.5
-        ? const Color(
-            0xFF12080D,
-          ) // theme-exempt: mirrors ChromeColors.onAccent, which is the one place this pair is authored
-        : const Color(
-            0xFFFFFFFF,
-          ); // theme-exempt: mirrors ChromeColors.onAccent
-
-    // Proportional to the icon, not a fixed dp. The same badge has to sit on a
-    // 32dp dock icon and a 64dp drawer icon, and a fixed size is conspicuous on
-    // one of them whichever number is chosen.
-    final d = dot ? size * 0.28 : size * 0.42;
-
-    // 99+ rather than a four-digit number that would not fit and would shrink
-    // the type until it is unreadable. Nobody distinguishes 214 from 217 unread.
-    final label = count > 99 ? '99+' : '$count';
-
+    final colorName = ref.watch(
+      effectiveThemeProvider.select(
+        (t) => t.hasValue ? badgeColorFor(t.requireValue) : 'accent',
+      ),
+    );
+    final opacity = ref.watch(
+      effectiveThemeProvider.select(
+        (t) => t.hasValue ? badgeOpacityFor(t.requireValue) : 1.0,
+      ),
+    );
+    final fill = badgeFill(colorName, p.accent);
     return SizedBox(
       width: size,
       height: size,
@@ -567,51 +548,182 @@ class _Badged extends ConsumerWidget {
         clipBehavior: Clip.none,
         children: [
           Positioned.fill(child: art),
-          Positioned(
-            // Top-right, and slightly OUTSIDE the artwork on both axes. A badge
-            // inset into the icon covers the corner of the artwork, which on a
-            // square-ish icon is where a lot of logos put something.
-            right: -d * 0.18,
-            top: -d * 0.18,
-            child: Container(
-              constraints: BoxConstraints(minWidth: d),
-              height: d,
-              padding: dot
-                  ? EdgeInsets.zero
-                  : EdgeInsets.symmetric(horizontal: d * 0.22),
-              decoration: BoxDecoration(
-                color: p.accent,
-                borderRadius: BorderRadius.circular(d),
-                // The ring is what separates the badge from whatever it lands
-                // on. Without it an accent-coloured dot on an accent-coloured
-                // icon disappears entirely, and the distros most likely to hit
-                // that are the ones whose icon packs are built from the palette.
-                border: Border.all(
-                  color: p.bgBottom.withValues(alpha: 0.85),
-                  width: d * 0.10,
-                ),
-              ),
-              alignment: Alignment.center,
-              child: dot
-                  ? null
-                  : FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        label,
-                        maxLines: 1,
-                        style: TextStyle(
-                          color: onAccent,
-                          fontSize: d * 0.58,
-                          height: 1,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-            ),
+          BadgeMark.positioned(
+            style: style,
+            iconSize: size,
+            count: count,
+            fill: fill,
+            rim: p.bgBottom.withValues(alpha: 0.85),
+            opacity: opacity,
           ),
         ],
       ),
     );
+  }
+}
+
+/// One badge, drawn the same on an icon and in the Settings preview.
+///
+/// Proportional to the icon, not a fixed dp: the same badge sits on a 32dp
+/// dock icon and a 64dp drawer icon. 99+ rather than a number that would
+/// not fit; nobody distinguishes 214 from 217 unread.
+class BadgeMark extends StatelessWidget {
+  const BadgeMark({
+    super.key,
+    required this.style,
+    required this.iconSize,
+    required this.count,
+    required this.fill,
+    required this.rim,
+    this.opacity = 1,
+  });
+
+  final BadgeStyle style;
+  final double iconSize;
+  final int count;
+  final Color fill;
+
+  /// Separates the badge from whatever it lands on; without it an accent dot
+  /// on an accent icon disappears.
+  final Color rim;
+
+  /// How solid the whole badge is, 0.3 to 1.
+  final double opacity;
+
+  /// [BadgeMark] placed where its style belongs on an icon of [iconSize].
+  static Widget positioned({
+    required BadgeStyle style,
+    required double iconSize,
+    required int count,
+    required Color fill,
+    required Color rim,
+    double opacity = 1,
+  }) {
+    final mark = BadgeMark(
+      opacity: opacity,style: style, iconSize: iconSize, count: count, fill: fill, rim: rim);
+    final d = iconSize * 0.42;
+    return switch (style) {
+      // Low on the corner, so the icon's top stays clear.
+      BadgeStyle.pill => Positioned(right: -d * 0.3, bottom: -d * 0.15, child: mark),
+      // Folded over the corner, inside the artwork.
+      BadgeStyle.corner => Positioned(right: 0, top: 0, child: mark),
+      // Under the icon, centred, like a dock's running indicator.
+      BadgeStyle.underline => Positioned(left: 0, right: 0, bottom: -iconSize * 0.14, child: Center(child: mark)),
+      // Top-right and slightly outside: a badge inset into the icon covers
+      // the corner, where many logos put something.
+      _ => Positioned(right: -d * 0.18, top: -d * 0.18, child: mark),
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      opacity >= 1 ? _shape() : Opacity(opacity: opacity, child: _shape());
+
+  Widget _shape() {
+    final ink = fill.computeLuminance() > 0.5
+        ? const Color(0xFF12080D) // theme-exempt: mirrors ChromeColors.onAccent
+        : const Color(0xFFFFFFFF); // theme-exempt: mirrors ChromeColors.onAccent
+    final label = count > 99 ? '99+' : '$count';
+    final d = iconSize * 0.42;
+
+    Widget number(Color color, double font) => FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            label,
+            maxLines: 1,
+            style: TextStyle(color: color, fontSize: font, height: 1, fontWeight: FontWeight.w700),
+          ),
+        );
+
+    switch (style) {
+      case BadgeStyle.none:
+        return const SizedBox.shrink();
+      case BadgeStyle.dot:
+        final s = iconSize * 0.28;
+        return Container(
+          width: s,
+          height: s,
+          decoration: BoxDecoration(
+            color: fill,
+            shape: BoxShape.circle,
+            border: Border.all(color: rim, width: s * 0.12),
+          ),
+        );
+      case BadgeStyle.glow:
+        final s = iconSize * 0.24;
+        return Container(
+          width: s,
+          height: s,
+          decoration: BoxDecoration(
+            color: fill,
+            shape: BoxShape.circle,
+            boxShadow: [BoxShadow(color: fill.withValues(alpha: 0.7), blurRadius: s * 0.9, spreadRadius: s * 0.15)],
+          ),
+        );
+      case BadgeStyle.count:
+        return Container(
+          constraints: BoxConstraints(minWidth: d),
+          height: d,
+          padding: EdgeInsets.symmetric(horizontal: d * 0.22),
+          decoration: BoxDecoration(
+            color: fill,
+            borderRadius: BorderRadius.circular(d),
+            border: Border.all(color: rim, width: d * 0.10),
+          ),
+          alignment: Alignment.center,
+          child: number(ink, d * 0.58),
+        );
+      case BadgeStyle.pill:
+        final h = d * 0.78;
+        return Container(
+          constraints: BoxConstraints(minWidth: h * 1.7),
+          height: h,
+          padding: EdgeInsets.symmetric(horizontal: h * 0.35),
+          decoration: BoxDecoration(
+            color: fill,
+            borderRadius: BorderRadius.circular(h),
+            boxShadow: [BoxShadow(color: const Color(0x55000000), blurRadius: h * 0.4, offset: Offset(0, h * 0.1))], // theme-exempt: lift
+          ),
+          alignment: Alignment.center,
+          child: number(ink, h * 0.62),
+        );
+      case BadgeStyle.ring:
+        return Container(
+          width: d,
+          height: d,
+          decoration: BoxDecoration(
+            color: rim,
+            shape: BoxShape.circle,
+            border: Border.all(color: fill, width: d * 0.12),
+          ),
+          alignment: Alignment.center,
+          child: number(fill, d * 0.5),
+        );
+      case BadgeStyle.corner:
+        final s = iconSize * 0.4;
+        return Container(
+          width: s,
+          height: s,
+          decoration: BoxDecoration(
+            color: fill,
+            borderRadius: BorderRadius.only(
+              topRight: Radius.circular(iconSize * 0.22),
+              bottomLeft: Radius.circular(s * 0.6),
+            ),
+          ),
+          alignment: Alignment.center,
+          padding: EdgeInsets.only(left: s * 0.18, bottom: s * 0.18),
+          child: number(ink, s * 0.5),
+        );
+      case BadgeStyle.underline:
+        // Wider with more waiting, up to three steps.
+        final steps = count.clamp(1, 3);
+        return Container(
+          width: iconSize * (0.16 + 0.1 * steps),
+          height: iconSize * 0.07,
+          decoration: BoxDecoration(color: fill, borderRadius: BorderRadius.circular(iconSize)),
+        );
+    }
   }
 }
 

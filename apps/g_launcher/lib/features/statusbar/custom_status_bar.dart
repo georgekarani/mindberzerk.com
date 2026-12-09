@@ -294,11 +294,16 @@ class CustomStatusBar extends ConsumerWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        if (bg.kind == BarBackgroundKind.color && bg.color != null)
+        if (prefs.barOpacity != null && bgImage == null)
+          ColoredBox(
+            color: (bg.color ?? const Color(0xFF000000)) // theme-exempt: the bar's own black when the pack sets none
+                .withValues(alpha: prefs.barOpacity),
+          )
+        else if (bg.kind == BarBackgroundKind.color && bg.color != null)
           ColoredBox(color: bg.color!.withValues(alpha: bg.alpha)),
         if (bgImage != null)
           Opacity(
-            opacity: bg.alpha,
+            opacity: prefs.barOpacity ?? bg.alpha,
             child: bgImage.endsWith('.svg')
                 ? SvgPicture.file(File(bgImage), fit: BoxFit.cover)
                 : DecoratedBox(

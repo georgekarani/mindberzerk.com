@@ -395,6 +395,7 @@ class StickerPrefs {
     this.showSignal = true,
     this.showSound = true,
     this.background = BarColourChoice.app,
+    this.barOpacity,
   });
 
   static const defaultSize = 26.0;
@@ -461,6 +462,11 @@ class StickerPrefs {
   /// [NoteStyle]. `none` hides them whatever [notifications] says.
   final String noteStyle;
 
+  /// How solid the bar's background is on the desktop, 0 (see-through) to
+  /// 1. Null follows the pack. In apps the bar stays solid so Android's own
+  /// icons underneath never show through.
+  final double? barOpacity;
+
   /// Per indicator, as Android's own "Status bar icons" lets you hide them.
   final bool showWifi;
   final bool showSignal;
@@ -504,6 +510,8 @@ class StickerPrefs {
     bool? showSignal,
     bool? showSound,
     String? background,
+    double? barOpacity,
+    bool clearBarOpacity = false,
   }) =>
       StickerPrefs(
         enabled: enabled ?? this.enabled,
@@ -525,6 +533,7 @@ class StickerPrefs {
         showSignal: showSignal ?? this.showSignal,
         showSound: showSound ?? this.showSound,
         background: background ?? this.background,
+        barOpacity: clearBarOpacity ? null : (barOpacity ?? this.barOpacity),
       );
 
   Map<String, dynamic> toJson() => {
@@ -547,6 +556,7 @@ class StickerPrefs {
         'showSignal': showSignal,
         'showSound': showSound,
         'background': background,
+        if (barOpacity != null) 'barOpacity': barOpacity,
       };
 
   static StickerPrefs fromJson(Map<String, dynamic> j) => StickerPrefs(
@@ -583,6 +593,7 @@ class StickerPrefs {
         background: BarColourChoice.all.contains(j['background'])
             ? j['background'] as String
             : BarColourChoice.app,
+        barOpacity: (j['barOpacity'] as num?)?.toDouble().clamp(0.0, 1.0),
       );
 }
 
@@ -747,8 +758,12 @@ abstract final class IconSet {
 abstract final class NoteStyle {
   static const icons = 'icons';
   static const dot = 'dot';
+
+  /// The launcher's own badge style, colour and transparency, with the
+  /// number of apps waiting.
+  static const badge = 'badge';
   static const none = 'none';
-  static const all = [icons, dot, none];
+  static const all = [icons, dot, badge, none];
 }
 
 /// The choices for [StickerPrefs.background]. Not [BarBackground], which is

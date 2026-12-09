@@ -17,6 +17,7 @@ import '../../../design/components/components.dart';
 import '../../../design/device_preview.dart';
 import '../../../design/drawer_transition.dart';
 import '../../../design/setting_previews.dart';
+import '../../drawer/app_icon.dart' show BadgeMark;
 import '../../drawer/az_rail.dart';
 import '../../../engine/capabilities.dart';
 import '../../../engine/effective_theme.dart';
@@ -839,6 +840,10 @@ List<Widget> applicationsSection(
             onPick: (v) => v == null
                 ? notifier.edit((p) => p.clearing(badgeStyle: true))
                 : notifier.edit((p) => p.copyWith(badgeStyle: v)),
+            onColor: (v) => v == null
+                ? notifier.edit((p) => p.clearing(badgeColor: true))
+                : notifier.edit((p) => p.copyWith(badgeColor: v)),
+            onOpacity: (v) => notifier.edit((p) => p.copyWith(badgeOpacity: v)),
           ),
         ),
         // PHASE 9. Off by default, kept on the phone, deleted when off.
@@ -1073,99 +1078,258 @@ class _BadgeAccessRow extends ConsumerWidget {
 /// today's resolved answer. A user on auto who switches from Ubuntu to Plasma
 /// should get Plasma's numbers, not the dot they were silently frozen into.
 class _BadgeStyleRow extends StatelessWidget {
-  const _BadgeStyleRow({required this.theme, required this.onPick});
+  const _BadgeStyleRow({
+    required this.theme,
+    required this.onPick,
+    required this.onColor,
+    required this.onOpacity,
+  });
 
   final EffectiveTheme theme;
 
-  /// Null means auto, which clears the preference.
+  /// Null means auto, which clears the preference; `off` hides badges.
   final ValueChanged<String?> onPick;
 
-  /// KEYS, not sentences. A top-level `const` list is built before any widget
-  /// exists, so it cannot call `context.t` at all; the labels resolve where they
-  /// are drawn. Same shape `_cornerChoices` takes in desklet_settings and for
-  /// the same reason.
-  static const _options = <({String? value, String labelKey})>[
-    (value: null, labelKey: 'settings.badges.auto'),
-    (value: 'dot', labelKey: 'settings.badges.dot'),
-    (value: 'count', labelKey: 'settings.badges.count'),
-    (value: 'off', labelKey: 'settings.badges.off'),
+  /// Null means the distro's accent, which clears the preference.
+  final ValueChanged<String?> onColor;
+
+  final ValueChanged<double> onOpacity;
+
+  /// Styles that carry the number, then the quiet ones. KEYS, not sentences:
+  /// a `const` list cannot call `context.t`.
+  static const _numbered = <({BadgeStyle style, String labelKey})>[
+    (style: BadgeStyle.count, labelKey: 'settings.badges.count'),
+    (style: BadgeStyle.pill, labelKey: 'settings.badges.pill'),
+    (style: BadgeStyle.ring, labelKey: 'settings.badges.ring'),
+    (style: BadgeStyle.corner, labelKey: 'settings.badges.corner'),
+  ];
+  static const _quiet = <({BadgeStyle style, String labelKey})>[
+    (style: BadgeStyle.dot, labelKey: 'settings.badges.dot'),
+    (style: BadgeStyle.glow, labelKey: 'settings.badges.glow'),
+    (style: BadgeStyle.underline, labelKey: 'settings.badges.underline'),
+  ];
+  static const _colors = <({String? value, String labelKey})>[
+    (value: null, labelKey: 'settings.badges.colorAccent'),
+    (value: 'red', labelKey: 'settings.badges.colorRed'),
+    (value: 'white', labelKey: 'settings.badges.colorWhite'),
+  ];
+
+  /// Sample counts for the preview: a few, a lot, one, none.
+  static const _sampleCounts = [3, 12, 1, 0];
+  /// Stand-in app colours, deliberately not the accent, so a badge in the
+  /// theme's own colour still reads against them as it would on real icons.
+  static const _sampleTints = [
+    Color(0xFF25A35A), // theme-exempt: a stand-in chat app
+    Color(0xFF3B7CF0), // theme-exempt: a stand-in mail app
+    Color(0xFF8E5BD8), // theme-exempt: a stand-in camera app
+    Color(0xFF2F3A4A), // theme-exempt: a stand-in music app
+  ];
+  static const _sampleGlyphs = [
+    Icons.chat_bubble_outline_rounded,
+    Icons.mail_outline_rounded,
+    Icons.photo_camera_outlined,
+    Icons.music_note_rounded,
   ];
 
   @override
   Widget build(BuildContext context) {
     final d = ChromeScope.of(context);
     final c = d.colors;
+    final p = theme.palette;
 
     final stored = theme.prefs.badgeStyle;
-    // An unknown string from a newer build reads as auto here, which is the
-    // same way badgeStyleFor resolves it. Two places, one answer.
-    final selected = _options.indexWhere((o) => o.value == stored);
-    final index = selected < 0 ? 0 : selected;
+    final mode = switch (stored) {
+      null => 'auto',
+      'off' => 'off',
+      _ => 'custom',
+    };
+    final style = badgeStyleFor(theme);
+    final fill = badgeFill(badgeColorFor(theme), p.accent);
+    final opacity = badgeOpacityFor(theme);
+    final rim = p.bgBottom.withValues(alpha: 0.85);
 
-    // What auto currently resolves to, named rather than left implicit. "Auto"
-    // on its own tells the user nothing about what they are about to see.
-    //
-    // Only ever READ on the auto branch below, where the stored value is null
-    // and badgeStyleFor therefore returns the distro's own answer. That is why
-    // it can be computed straight from the theme without stripping anything.
-    //
-    // WHOLE SENTENCES behind the switch, rather than a fragment interpolated
-    // into a stem. "This distro shows" plus "a dot" composes in English and
-    // falls apart in a language that inflects the noun or moves the verb, and a
-    // translator handed "a dot" alone cannot see which sentence it lands in.
-    final resolved = context.t(switch (badgeStyleFor(theme)) {
-      BadgeStyle.dot => 'settings.badges.showsDot',
-      BadgeStyle.count => 'settings.badges.showsCount',
-      BadgeStyle.none => 'settings.badges.showsNone',
-    });
+    final caption = switch (mode) {
+      'off' => context.t('settings.badges.offSub'),
+      'custom' => context.t('settings.badges.everyDistro'),
+      _ => context.t(switch (shellBadgeStyle(theme)) {
+          BadgeStyle.dot || BadgeStyle.glow || BadgeStyle.underline =>
+            'settings.badges.showsDot',
+          BadgeStyle.none => 'settings.badges.showsNone',
+          _ => 'settings.badges.showsCount',
+        }),
+    };
+
+    Widget label(String key) => Padding(
+          padding: const EdgeInsets.fromLTRB(2, 20, 2, 10),
+          child: Text(
+            context.t(key).toUpperCase(),
+            style: d.text.caption.copyWith(
+              color: c.textMuted,
+              letterSpacing: 0.8,
+              fontSize: 11,
+            ),
+          ),
+        );
+
+    Widget tile(({BadgeStyle style, String labelKey}) o) {
+      final on = mode == 'custom' && style == o.style;
+      return Expanded(
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => onPick(o.style.name),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 160),
+            padding: const EdgeInsets.only(top: 14, bottom: 10),
+            decoration: BoxDecoration(
+              color: on ? c.accent.withValues(alpha: 0.12) : c.surfaceAlt,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: on ? c.accent : Colors.transparent,
+                width: 1.5,
+              ),
+            ),
+            child: Column(
+              children: [
+                SizedBox(
+                  width: 30,
+                  height: 30,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Positioned.fill(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: c.lineStrong,
+                            borderRadius: BorderRadius.circular(9),
+                          ),
+                        ),
+                      ),
+                      BadgeMark.positioned(
+                        style: o.style,
+                        iconSize: 30,
+                        count: 3,
+                        fill: fill,
+                        rim: rim,
+                        opacity: opacity,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  context.t(o.labelKey),
+                  maxLines: 1,
+                  style: d.text.caption.copyWith(
+                    color: on ? c.text : c.textMuted,
+                    fontSize: 11.5,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    Row grid(List<({BadgeStyle style, String labelKey})> items) => Row(
+          children: [
+            for (var i = 0; i < 4; i++) ...[
+              if (i > 0) const SizedBox(width: 8),
+              if (i < items.length) tile(items[i]) else const Spacer(),
+            ],
+          ],
+        );
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Icon(
-                Icons.circle_notifications_outlined,
-                size: 20,
-                color: c.textMuted,
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Text(
-                  context.t('settings.badges.style'),
-                  style: d.text.body,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          DecoratedBox(
+          // ── Preview: what the drawer will show, with sample counts ──
+          Container(
+            padding: const EdgeInsets.fromLTRB(12, 24, 12, 28),
             decoration: BoxDecoration(
-              border: Border.all(color: c.line),
-              borderRadius: BorderRadius.circular(9),
+              color: p.bgBottom,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                for (var i = 0; i < _sampleCounts.length; i++)
+                  SizedBox(
+                    width: 46,
+                    height: 46,
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Positioned.fill(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: _sampleTints[i],
+                              borderRadius: BorderRadius.circular(13),
+                            ),
+                            child: Icon(
+                              _sampleGlyphs[i],
+                              size: 22,
+                              color: const Color(0xFFFFFFFF), // theme-exempt: glyph on a stand-in app colour
+                            ),
+                          ),
+                        ),
+                        if (style != BadgeStyle.none && _sampleCounts[i] > 0)
+                          BadgeMark.positioned(
+                            style: style,
+                            iconSize: 46,
+                            count: _sampleCounts[i],
+                            fill: fill,
+                            rim: rim,
+                            opacity: opacity,
+                          ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+
+          // ── Show: the first decision ──
+          label('settings.badges.show'),
+          Container(
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              color: c.surfaceAlt,
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Row(
               children: [
-                for (var i = 0; i < _options.length; i++)
+                for (final m in const ['auto', 'custom', 'off'])
                   Expanded(
                     child: GestureDetector(
                       behavior: HitTestBehavior.opaque,
-                      onTap: () => onPick(_options[i].value),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 10),
+                      onTap: () {
+                        if (m == 'auto') return onPick(null);
+                        if (m == 'off') return onPick('off');
+                        // Custom starts from what is on screen now, or a
+                        // count when the distro shows nothing.
+                        if (mode != 'custom') {
+                          onPick(
+                            style == BadgeStyle.none
+                                ? BadgeStyle.count.name
+                                : style.name,
+                          );
+                        }
+                      },
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 160),
+                        padding: const EdgeInsets.symmetric(vertical: 9),
                         decoration: BoxDecoration(
-                          color: i == index ? c.accent : null,
-                          borderRadius: BorderRadius.circular(8),
+                          color: mode == m ? c.accent : null,
+                          borderRadius: BorderRadius.circular(9),
                         ),
                         child: Text(
-                          context.t(_options[i].labelKey),
+                          context.t('settings.badges.mode.$m'),
                           textAlign: TextAlign.center,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: d.text.caption.copyWith(
-                            color: i == index ? c.onAccent : c.text,
+                            color: mode == m ? c.onAccent : c.text,
                           ),
                         ),
                       ),
@@ -1174,12 +1338,67 @@ class _BadgeStyleRow extends StatelessWidget {
               ],
             ),
           ),
+
+          // ── Style, colour and strength: only while badges show ──
+          if (mode != 'off') ...[
+            label('settings.badges.numbered'),
+            grid(_numbered),
+            label('settings.badges.quiet'),
+            grid(_quiet),
+            label('settings.badges.color'),
+            Row(
+              children: [
+                for (final o in _colors) ...[
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => onColor(o.value),
+                    child: Column(
+                      children: [
+                        Container(
+                          width: 32,
+                          height: 32,
+                          decoration: BoxDecoration(
+                            color: badgeFill(o.value ?? 'accent', p.accent),
+                            shape: BoxShape.circle,
+                            border: Border.all(color: c.line),
+                            boxShadow: o.value == theme.prefs.badgeColor
+                                ? [
+                                    BoxShadow(color: c.bg, spreadRadius: 2),
+                                    BoxShadow(color: c.text, spreadRadius: 4),
+                                  ]
+                                : null,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          context.t(o.labelKey),
+                          style: d.text.caption.copyWith(
+                            color: o.value == theme.prefs.badgeColor
+                                ? c.text
+                                : c.textMuted,
+                            fontSize: 11.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 22),
+                ],
+              ],
+            ),
+            label('settings.badges.strength'),
+            // Shown as transparency: left is solid, right is see-through.
+            ThemedSlider(
+              value: 1 - opacity,
+              max: 0.7,
+              divisions: 7,
+              onChanged: (v) => onOpacity(1 - v),
+            ),
+          ],
           Padding(
-            padding: const EdgeInsets.only(left: 34, top: 8),
+            padding: const EdgeInsets.only(top: 10, left: 2),
             child: Text(
-              stored == null
-                  ? resolved
-                  : context.t('settings.badges.everyDistro'),
+              caption,
               style: d.text.caption.copyWith(color: c.textMuted),
             ),
           ),
