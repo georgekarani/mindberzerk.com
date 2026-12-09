@@ -183,7 +183,11 @@ object StatusOverlay {
         view?.let(::show)
     }
 
-    private fun shown() = !launcherOnTop && screenOn && !locked && appShowsBar && !systemUiOnTop
+    private fun shown() = !launcherOnTop && screenOn && !locked && appShowsBar &&
+        (STAY_OVER_SHADE || !systemUiOnTop)
+
+    /** Experiment: keep the bar over Android's shade's top row. */
+    private const val STAY_OVER_SHADE = false
 
     // ── The app in front ────────────────────────────────────────────────────
 
