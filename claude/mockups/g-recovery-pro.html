@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G Recovery Pro</title>
+<style>
+  :root { --bg:#0e1013; --surface:#181b20; --text:#eef0f3; --muted:#98a0ab; --accent:#3ddc97; --line:#262a31; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#e9e9ec; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:#222; }
+  main { max-width:1100px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  .note { font-size:14px; color:#555; max-width:760px; line-height:1.45; }
+  .row { display:flex; flex-wrap:wrap; gap:28px; margin-top:24px; }
+  .col { flex:0 1 360px; }
+  .col h2 { font-size:14px; margin:0 0 8px; color:#333; }
+  .col p { font-size:13px; color:#555; line-height:1.4; margin:8px 0 0; }
+  .phone { width:100%; max-width:360px; background:var(--bg); color:var(--text); border-radius:28px; border:6px solid #111; min-height:600px; position:relative; overflow:hidden; }
+  .page { padding:20px 18px 24px; }
+  .big { font-size:28px; font-weight:700; margin:24px 0 6px; }
+  .lead { font-size:14px; color:var(--muted); line-height:1.45; margin:0 0 18px; }
+  .group { background:var(--surface); border-radius:16px; overflow:hidden; margin-bottom:14px; }
+  .item { padding:13px 14px; border-top:1px solid var(--line); }
+  .item:first-child { border-top:0; }
+  .item .t { font-size:14px; }
+  .item .s { font-size:12px; color:var(--muted); margin-top:2px; line-height:1.35; }
+  .label { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; margin:18px 4px 8px; }
+  .cta { display:block; width:100%; border:0; border-radius:14px; padding:15px; font-size:15px; font-weight:600; background:var(--accent); color:#06281a; margin-top:10px; }
+  .link { display:block; text-align:center; font-size:13px; color:var(--muted); margin-top:14px; }
+  .sheet { position:absolute; left:0; right:0; bottom:0; background:var(--surface); border-radius:22px 22px 0 0; padding:18px 18px 22px; }
+  .grab { width:40px; height:4px; border-radius:2px; background:#3a3f48; margin:0 auto 14px; }
+  .skel { height:12px; border-radius:6px; background:linear-gradient(90deg,#262a31,#323741,#262a31); margin:8px 0; }
+  .dim { position:absolute; inset:0; background:rgba(0,0,0,.45); }
+  .tag { display:inline-block; font-size:11px; padding:2px 8px; border-radius:6px; background:#ffe9b3; color:#5a4300; }
+</style>
+</head>
+<body>
+<main>
+  <h1>G Recovery Pro: one-time unlock</h1>
+  <p class="note">Logic is built (features/pro: buy, restore on start, refund revokes, price from Play, product id PRO_UNLOCK_ID placeholder). Nothing is gated and no screen is built. <span class="tag">needs decision</span> The feature list below is the 2.x list from STORE.md history (sell labour, not capability). Gating any of these takes away something free today, so George picks what Pro covers, or Pro adds only new features.</p>
+
+  <div class="row">
+    <div class="col">
+      <h2>1. Pro page (from More)</h2>
+      <div class="phone"><div class="page">
+        <div class="big">G Recovery Pro</div>
+        <p class="lead">Every recovery, scan and device feature stays free. Pro does the batch work for you. Pay once, no subscription, no ads, no account.</p>
+        <div class="group">
+          <div class="item"><div class="t">Compress a whole selection</div><div class="s">Free compresses one file at a time</div></div>
+          <div class="item"><div class="t">Scheduled backups to your server</div><div class="s">Free backs up when you tap</div></div>
+          <div class="item"><div class="t">Export a storage or device report as PDF</div></div>
+        </div>
+        <div class="label">Always free</div>
+        <div class="group">
+          <div class="item"><div class="t">All recovery, every source</div></div>
+          <div class="item"><div class="t">Storage, duplicates, benchmark, device tests</div></div>
+        </div>
+        <button class="cta">Unlock for KES 300</button>
+        <span class="link">Restore purchase</span>
+      </div></div>
+      <p>Price is Play's own localised string. Button reads "Unlock" with no price until Play answers.</p>
+    </div>
+
+    <div class="col">
+      <h2>2. Purchase in progress</h2>
+      <div class="phone"><div class="page">
+        <div class="big">G Recovery Pro</div>
+        <p class="lead">Every recovery, scan and device feature stays free. Pro does the batch work for you.</p>
+        <div class="group"><div class="item"><div class="skel" style="width:70%"></div><div class="skel" style="width:45%"></div></div></div>
+      </div>
+        <div class="dim"></div>
+        <div class="sheet"><div class="grab"></div>
+          <div style="font-size:15px;font-weight:600">Waiting for Google Play</div>
+          <div class="skel" style="width:80%;margin-top:12px"></div>
+          <div style="font-size:12px;color:var(--muted);margin-top:10px">A pending payment unlocks Pro as soon as Play confirms it, even after you close the app.</div>
+        </div>
+      </div>
+      <p>No spinner and no dialog: a bottom sheet with a skeleton line while Play is open or a payment is pending.</p>
+    </div>
+
+    <div class="col">
+      <h2>3. Owned</h2>
+      <div class="phone"><div class="page">
+        <div class="big">G Recovery Pro</div>
+        <p class="lead">Pro is yours on this Google account. Thank you for supporting an app with no ads.</p>
+        <div class="group">
+          <div class="item"><div class="t">Compress a whole selection</div><div class="s">On</div></div>
+          <div class="item"><div class="t">Scheduled backups to your server</div><div class="s">On</div></div>
+          <div class="item"><div class="t">Export a storage or device report as PDF</div><div class="s">On</div></div>
+        </div>
+      </div></div>
+      <p>No tick icons; state is written as a word. If a purchase fails, the reason shows as one line under the button.</p>
+    </div>
+  </div>
+</main>
+</body>
+</html>

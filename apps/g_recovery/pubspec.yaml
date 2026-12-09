@@ -50,6 +50,9 @@ dependencies:
 
   video_player: ^2.13.0
   google_fonts: ^8.2.1
+  # Play Billing for the one-time Pro unlock (features/pro). Same constraint
+  # as G Launcher. One-time product only, never a subscription.
+  in_app_purchase: ^3.3.0
   in_app_update: ^5.0.0
   package_info_plus: ^10.2.1
   g_family:
