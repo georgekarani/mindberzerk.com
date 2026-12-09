@@ -4,6 +4,7 @@ import com.mindhunter.g_launcher.status.StatusOverlay
 import android.app.Notification
 import android.content.ComponentName
 import android.content.Context
+import android.os.Build
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -413,6 +414,25 @@ object BadgeBridge {
     /** Debug readout: whether Android has the listener bound right now. */
     val bound: Boolean get() = service != null
 
+    /**
+     * Access granted but no listener bound: ask Android to bind it.
+     *
+     * Android drops the binding when the app is force-stopped or updated and
+     * does not always restore it, which left badges and bar icons empty with
+     * notification access plainly on. Called each time the launcher comes to
+     * the front; a no-op while bound or while access is off.
+     */
+    fun ensureBound(context: Context) {
+        if (service != null || !isEnabled(context)) return
+        try {
+            NotificationListenerService.requestRebind(
+                ComponentName(context, NotificationBadgeService::class.java),
+            )
+        } catch (_: Exception) {
+            // Not permitted this instant; the next start asks again.
+        }
+    }
+
     fun attachService(s: NotificationBadgeService) {
         service = s
     }
@@ -504,6 +524,12 @@ object BadgeBridge {
      */
     fun isEnabled(context: Context): Boolean {
         val me = ComponentName(context, NotificationBadgeService::class.java)
+        // Android's own record (8.1+). The secure setting below is only a
+        // mirror of it and can claim access that the system does not grant.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            val nm = context.getSystemService(android.app.NotificationManager::class.java)
+            if (nm != null) return nm.isNotificationListenerAccessGranted(me)
+        }
         val raw = Settings.Secure.getString(
             context.contentResolver,
             "enabled_notification_listeners",

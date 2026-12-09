@@ -51,6 +51,40 @@ object DevPermissions {
         }
     }
 
+    /**
+     * Debug builds with the grant: if notification access is on but Android
+     * has not bound the listener a moment after start (Samsung after a force
+     * stop ignores requestRebind), toggle it off and on, as a person would in
+     * Settings, which makes Android bind it fresh.
+     */
+    fun rebindListenerIfStuck(context: Context) {
+        val debuggable = (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        if (!debuggable) return
+        if (context.checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+        val main = android.os.Handler(android.os.Looper.getMainLooper())
+        main.postDelayed({
+            if (BadgeBridge.bound || !BadgeBridge.isEnabled(context)) return@postDelayed
+            try {
+                val cr = context.contentResolver
+                val key = "enabled_notification_listeners"
+                val me = ComponentName(context, NotificationBadgeService::class.java)
+                val others = Settings.Secure.getString(cr, key).orEmpty().split(':')
+                    .filter { it.isNotBlank() && ComponentName.unflattenFromString(it) != me }
+                Settings.Secure.putString(cr, key, others.joinToString(":"))
+                main.postDelayed({
+                    add(context, key, me)
+                    Log.i(TAG, "toggled notification access to rebind the listener")
+                }, 600)
+            } catch (e: SecurityException) {
+                Log.w(TAG, "could not toggle notification access", e)
+            }
+        }, 2500)
+    }
+
     /** Adds [component] to a colon-separated secure list; true when it changed. */
     private fun add(context: Context, key: String, component: ComponentName): Boolean {
         val cr = context.contentResolver

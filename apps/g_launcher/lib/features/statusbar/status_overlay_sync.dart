@@ -162,7 +162,7 @@ class _StatusOverlaySyncState extends ConsumerState<StatusOverlaySync> {
           : (bar.clock.color?.toARGB32() ?? _white),
       'clockBold': bar.clock.bold,
       'clockMono': bar.clock.mono,
-      'battery': style.name,
+      'battery': prefs.batteryShape == BatteryShape.ios ? 'ios' : style.name,
       'frame': skin.frame?.toARGB32() ?? ink,
       'fill': skin.fill?.toARGB32() ?? pack.accent.toARGB32(),
       'low': skin.low?.toARGB32() ?? _lowRed,
@@ -180,6 +180,11 @@ class _StatusOverlaySyncState extends ConsumerState<StatusOverlaySync> {
       // green); native keeps the path for a later, sampled version.
       'appColour': false,
       'packBackground': bg.kind == BarBackgroundKind.color && bg.color != null,
+      'iconSet': prefs.iconSet,
+      'noteStyle': prefs.noteStyle,
+      'showWifi': prefs.showWifi,
+      'showSignal': prefs.showSignal,
+      'showSound': prefs.showSound,
     };
   }
 

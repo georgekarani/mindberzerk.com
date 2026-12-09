@@ -170,6 +170,8 @@ class LauncherActivity : FlutterActivity() {
         }
         super.onStart()
         widgetHost.startListening()
+        com.mindhunter.g_launcher.system.BadgeBridge.ensureBound(applicationContext)
+        com.mindhunter.g_launcher.system.DevPermissions.rebindListenerIfStuck(applicationContext)
         // The desktop draws its own bar; the one over other apps steps aside.
         StatusOverlay.setLauncherOnTop(true)
     }

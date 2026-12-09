@@ -48,7 +48,9 @@ object StatusRow {
                     if (a == null) {
                         result.success(false)
                     } else {
-                        apply(a, hidden = call.argument<Boolean>("hidden") == true)
+                        val hidden = call.argument<Boolean>("hidden") == true
+                        apply(a, hidden = hidden)
+                        StatusOverlay.setLauncherHidesBar(hidden)
                         result.success(true)
                     }
                 }
@@ -70,7 +72,8 @@ object StatusRow {
                 "drawsHome" -> result.success(StatusOverlay.drawsHome)
                 // Debug readout on the Status bar page.
                 "debugState" -> result.success(
-                    StatusOverlay.debugState() + " listener=${BadgeBridge.bound}",
+                    StatusOverlay.debugState() + " listener=${BadgeBridge.bound}" +
+                        " access=${activity()?.let { BadgeBridge.isEnabled(it) }}",
                 )
                 // The admin's phone guides, verified; off the main thread.
                 "guides" -> {

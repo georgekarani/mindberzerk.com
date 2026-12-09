@@ -387,8 +387,13 @@ class StickerPrefs {
     this.maxIcons = 3,
     this.overAppsMode = OverAppsMode.off,
     this.riderNudge = 0,
-    this.phoneBattery = false,
+    this.batteryShape = BatteryShape.pack,
     this.motion = false,
+    this.iconSet = IconSet.android,
+    this.noteStyle = NoteStyle.icons,
+    this.showWifi = true,
+    this.showSignal = true,
+    this.showSound = true,
   });
 
   static const defaultSize = 26.0;
@@ -442,9 +447,23 @@ class StickerPrefs {
 
   static const riderNudgeRange = 16.0;
 
-  /// Phase 5, Match my phone: the battery drawn like this phone's own skin,
-  /// with the pack's rider still on it.
-  final bool phoneBattery;
+  /// The battery's shape: the pack's, this phone's own skin (Match my
+  /// phone), or iOS. One of [BatteryShape].
+  final String batteryShape;
+
+  bool get phoneBattery => batteryShape == BatteryShape.phone;
+
+  /// The Wi-Fi, signal and clock style. One of [IconSet].
+  final String iconSet;
+
+  /// Notifications after the clock, as Samsung's own setting offers: one of
+  /// [NoteStyle]. `none` hides them whatever [notifications] says.
+  final String noteStyle;
+
+  /// Per indicator, as Android's own "Status bar icons" lets you hide them.
+  final bool showWifi;
+  final bool showSignal;
+  final bool showSound;
 
   /// Phase 5, opt in: the rider bobs gently. Never drawn with the screen off.
   final bool motion;
@@ -472,8 +491,13 @@ class StickerPrefs {
     int? maxIcons,
     String? overAppsMode,
     double? riderNudge,
-    bool? phoneBattery,
+    String? batteryShape,
     bool? motion,
+    String? iconSet,
+    String? noteStyle,
+    bool? showWifi,
+    bool? showSignal,
+    bool? showSound,
   }) =>
       StickerPrefs(
         enabled: enabled ?? this.enabled,
@@ -487,8 +511,13 @@ class StickerPrefs {
         maxIcons: maxIcons ?? this.maxIcons,
         overAppsMode: overAppsMode ?? this.overAppsMode,
         riderNudge: riderNudge ?? this.riderNudge,
-        phoneBattery: phoneBattery ?? this.phoneBattery,
+        batteryShape: batteryShape ?? this.batteryShape,
         motion: motion ?? this.motion,
+        iconSet: iconSet ?? this.iconSet,
+        noteStyle: noteStyle ?? this.noteStyle,
+        showWifi: showWifi ?? this.showWifi,
+        showSignal: showSignal ?? this.showSignal,
+        showSound: showSound ?? this.showSound,
       );
 
   Map<String, dynamic> toJson() => {
@@ -503,8 +532,13 @@ class StickerPrefs {
         'maxIcons': maxIcons,
         'overAppsMode': overAppsMode,
         'riderNudge': riderNudge,
-        'phoneBattery': phoneBattery,
+        'batteryShape': batteryShape,
         'motion': motion,
+        'iconSet': iconSet,
+        'noteStyle': noteStyle,
+        'showWifi': showWifi,
+        'showSignal': showSignal,
+        'showSound': showSound,
       };
 
   static StickerPrefs fromJson(Map<String, dynamic> j) => StickerPrefs(
@@ -528,8 +562,16 @@ class StickerPrefs {
             ((j['overApps'] as bool? ?? false) ? OverAppsMode.stickers : OverAppsMode.off),
         riderNudge: ((j['riderNudge'] as num?)?.toDouble() ?? 0)
             .clamp(-StickerPrefs.riderNudgeRange, StickerPrefs.riderNudgeRange),
-        phoneBattery: j['phoneBattery'] as bool? ?? false,
+        // Older builds stored Match my phone as a switch.
+        batteryShape: BatteryShape.all.contains(j['batteryShape'])
+            ? j['batteryShape'] as String
+            : ((j['phoneBattery'] as bool? ?? false) ? BatteryShape.phone : BatteryShape.pack),
         motion: j['motion'] as bool? ?? false,
+        iconSet: IconSet.all.contains(j['iconSet']) ? j['iconSet'] as String : IconSet.android,
+        noteStyle: NoteStyle.all.contains(j['noteStyle']) ? j['noteStyle'] as String : NoteStyle.icons,
+        showWifi: j['showWifi'] as bool? ?? true,
+        showSignal: j['showSignal'] as bool? ?? true,
+        showSound: j['showSound'] as bool? ?? true,
       );
 }
 
@@ -647,7 +689,14 @@ BatterySkin? phoneBatterySkin(String family) => switch (family) {
 /// The battery the bar draws: the pack's or this phone's, then the person's
 /// own choice of where the number goes.
 BatterySkin resolveBatterySkin(StickerPack pack, StickerPrefs prefs, String family) {
-  final base = (prefs.phoneBattery ? phoneBatterySkin(family) : null) ?? pack.bar.battery;
+  final base = switch (prefs.batteryShape) {
+        BatteryShape.phone => phoneBatterySkin(family),
+        // The native bar draws the real iOS battery; Flutter's fallback and
+        // the previews show the nearest shape it has.
+        BatteryShape.ios => const BatterySkin(style: BatteryStyle.capsule),
+        _ => null,
+      } ??
+      pack.bar.battery;
   final place = prefs.percent;
   return place == null ? base : base.withPercent(PercentPlace.values.byName(place));
 }
@@ -666,4 +715,27 @@ abstract final class OverAppsMode {
   static const all = [off, stickers, full];
 
   static String? parse(String? v) => all.contains(v) ? v : null;
+}
+
+/// The choices for [StickerPrefs.batteryShape].
+abstract final class BatteryShape {
+  static const pack = 'pack';
+  static const phone = 'phone';
+  static const ios = 'ios';
+  static const all = [pack, phone, ios];
+}
+
+/// The choices for [StickerPrefs.iconSet]. HyperOS follows (spec, 9 Dec).
+abstract final class IconSet {
+  static const android = 'android';
+  static const ios = 'ios';
+  static const all = [android, ios];
+}
+
+/// The choices for [StickerPrefs.noteStyle], as Samsung's own setting.
+abstract final class NoteStyle {
+  static const icons = 'icons';
+  static const dot = 'dot';
+  static const none = 'none';
+  static const all = [icons, dot, none];
 }

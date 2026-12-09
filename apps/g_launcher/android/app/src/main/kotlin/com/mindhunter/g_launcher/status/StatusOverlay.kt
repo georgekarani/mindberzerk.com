@@ -141,6 +141,21 @@ object StatusOverlay {
         }
     }
 
+    /**
+     * From StatusRow: whether the launcher has hidden Android's bar right
+     * now. The desktop does; its own pages (Settings) leave it showing, and
+     * the bar must then be opaque or every icon is drawn twice.
+     */
+    fun setLauncherHidesBar(hidden: Boolean) {
+        main.post {
+            launcherHidesBar = hidden
+            view?.androidBarVisible = !hidden
+            view?.invalidate()
+        }
+    }
+
+    private var launcherHidesBar = true
+
     /** From the launcher Activity: the desktop draws its own bar while in front. */
     fun setLauncherOnTop(onTop: Boolean) {
         main.post {
@@ -294,6 +309,7 @@ object StatusOverlay {
         val v = OverlayView(s, c)
         // The launcher may have come to the front before this window existed.
         v.onHome = launcherOnTop
+        v.androidBarVisible = !launcherHidesBar
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
             statusBarHeight(s),
@@ -506,7 +522,16 @@ internal class OverlayConfig(
     val appColour: Boolean,
     /** The pack paints its own bar background; otherwise home is see-through. */
     val packBackground: Boolean,
+    /** "android" or "ios": the Wi-Fi, signal and clock style. */
+    val iconSet: String,
+    /** "icons", "dot" or "none", as Samsung's own notification style. */
+    val noteStyle: String,
+    val showWifi: Boolean,
+    val showSignal: Boolean,
+    val showSound: Boolean,
 ) {
+    val ios: Boolean get() = iconSet == "ios"
+
     val stickersOnly: Boolean get() = mode != "full"
 
     /**
@@ -539,6 +564,11 @@ internal class OverlayConfig(
         family = family,
         appColour = appColour,
         packBackground = packBackground,
+        iconSet = iconSet,
+        noteStyle = noteStyle,
+        showWifi = showWifi,
+        showSignal = showSignal,
+        showSound = showSound,
     )
 
     companion object {
@@ -573,6 +603,11 @@ internal class OverlayConfig(
                 family = j.optString("family", "android"),
                 appColour = j.optBoolean("appColour"),
                 packBackground = j.optBoolean("packBackground"),
+                iconSet = j.optString("iconSet", "android"),
+                noteStyle = j.optString("noteStyle", "icons"),
+                showWifi = j.optBoolean("showWifi", true),
+                showSignal = j.optBoolean("showSignal", true),
+                showSound = j.optBoolean("showSound", true),
             )
         } catch (_: Exception) {
             null
@@ -605,6 +640,13 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
      * the wallpaper shows as it always has; a soft shadow keeps icons legible.
      */
     var onHome = false
+
+    /**
+     * Android's own bar is showing under this one. The desktop hides it, but
+     * the launcher's own pages (Settings) show it, and a see-through bar
+     * there drew every icon twice.
+     */
+    var androidBarVisible = false
     var apps = 0
     var transport = Transport.WIFI
 
@@ -700,7 +742,7 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
             return
         }
 
-        val seeThrough = onHome && !c.packBackground
+        val seeThrough = onHome && !c.packBackground && !androidBarVisible
         if (seeThrough) {
             // Android's own bar is hidden on the desktop (StatusRow), so
             // nothing shows through but the wallpaper.
@@ -720,7 +762,7 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
         textPaint.textSize = textSize
         textPaint.typeface = Typeface.create(
             if (c.clockMono) Typeface.MONOSPACE else Typeface.DEFAULT,
-            if (c.clockBold) Typeface.BOLD else Typeface.NORMAL,
+            if (c.clockBold || c.ios) Typeface.BOLD else Typeface.NORMAL,
         )
         val time = DateFormat.format(
             if (DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm",
@@ -735,18 +777,23 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
         var right = w - dp(14f)
         val iconSize = (h * 0.55f).coerceAtMost(dp(15f))
         right = drawBattery(canvas, right, mid, h)
-        if (cellLevel >= 0) {
+        if (c.showSignal && cellLevel >= 0) {
             right -= dp(5f)
-            right = drawSignal(canvas, right, mid, iconSize, cellLevel)
+            right = if (c.ios) {
+                drawSignalIos(canvas, right, mid, iconSize, cellLevel)
+            } else {
+                drawSignal(canvas, right, mid, iconSize, cellLevel)
+            }
         }
-        if (transport == Transport.WIFI) {
+        if (c.showWifi && transport == Transport.WIFI) {
             right -= dp(5f)
-            right = drawWifi(canvas, right, mid, iconSize, wifiLevel.coerceAtLeast(0))
-        } else if (transport == Transport.NONE && cellLevel < 0) {
+            val lvl = wifiLevel.coerceAtLeast(0)
+            right = if (c.ios) drawWifiIos(canvas, right, mid, iconSize, lvl) else drawWifi(canvas, right, mid, iconSize, lvl)
+        } else if (c.showWifi && transport == Transport.NONE && cellLevel < 0) {
             right -= dp(5f)
             right = drawOffline(canvas, right, mid, iconSize)
         }
-        if (ringer != AudioManager.RINGER_MODE_NORMAL) {
+        if (c.showSound && ringer != AudioManager.RINGER_MODE_NORMAL) {
             right -= dp(5f)
             right = if (ringer == AudioManager.RINGER_MODE_VIBRATE) {
                 drawVibrate(canvas, right, mid, iconSize)
@@ -756,7 +803,13 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
         }
 
         // ── Notification icons, clipped before the right side ──
-        if (c.notifications) {
+        if (c.notifications && c.noteStyle == "dot") {
+            if (apps > 0) {
+                paint.style = Paint.Style.FILL
+                paint.color = c.ink
+                canvas.drawCircle(x + dp(3f), mid, dp(2.6f), paint)
+            }
+        } else if (c.notifications && c.noteStyle != "none") {
             val size = iconSize
             val shown = notes.take(c.maxIcons)
             for (n in shown) {
@@ -855,6 +908,8 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
             return start
         }
 
+        if (c.battery == "ios") return drawBatteryIos(canvas, right, mid, h, fraction, low, label)
+
         val bh = (h * 0.5f).coerceAtMost(dp(14f))
         val bw = bh * 2.1f
         val nub = dp(2.5f)
@@ -928,6 +983,55 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
         return start
     }
 
+    /** The iOS battery: a faint rim and nub, a solid level, the number inside. */
+    private fun drawBatteryIos(
+        canvas: Canvas,
+        right: Float,
+        mid: Float,
+        h: Float,
+        fraction: Float,
+        low: Boolean,
+        label: String,
+    ): Float {
+        val c = cfg
+        val bh = (h * 0.46f).coerceAtMost(dp(13f))
+        val bw = bh * 2.05f
+        val nub = dp(2f)
+        val left = right - bw - nub
+        val top = mid - bh / 2
+        val radius = bh * 0.32f
+        paint.style = Paint.Style.FILL
+        paint.color = faint(c.ink)
+        rect.set(left, top, left + bw, top + bh)
+        canvas.drawRoundRect(rect, radius, radius, paint)
+        rect.set(left + bw + dp(0.8f), mid - bh * 0.18f, left + bw + nub, mid + bh * 0.18f)
+        canvas.drawRoundRect(rect, nub, nub, paint)
+        paint.color = when {
+            low -> c.low
+            charging -> c.fill
+            else -> c.ink
+        }
+        rect.set(left, top, left + bw * fraction.coerceIn(0f, 1f), top + bh)
+        canvas.save()
+        canvas.clipRect(rect)
+        rect.set(left, top, left + bw, top + bh)
+        canvas.drawRoundRect(rect, radius, radius, paint)
+        canvas.restore()
+
+        val riderOn = c.showRider && riderBitmap() != null
+        if (label.isNotEmpty() && c.percent != "none" && !riderOn) {
+            textPaint.typeface = Typeface.DEFAULT_BOLD
+            textPaint.textSize = bh * 0.74f
+            // Dark on the level like iOS, light on an empty rim.
+            textPaint.color = if (fraction > 0.45f) 0xFF000000.toInt() else c.ink
+            val tw = textPaint.measureText(label)
+            canvas.drawText(label, left + (bw - tw) / 2,
+                mid - (textPaint.descent() + textPaint.ascent()) / 2, textPaint)
+        }
+        if (riderOn) drawRider(canvas, left + bw / 2, h)
+        return left
+    }
+
     /** The rider, centred on [centerX] and standing on the bar's foot. */
     private fun drawRider(canvas: Canvas, centerX: Float, h: Float) {
         if (!cfg.showRider) return
@@ -992,6 +1096,48 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
         }
         wedge(right, faint(cfg.ink))
         if (level > 0) wedge(left + size * level / 4f, cfg.ink)
+        return left
+    }
+
+    /** iOS Wi-Fi: three stroked arcs over a dot, unreached arcs faint. */
+    private fun drawWifiIos(canvas: Canvas, right: Float, mid: Float, size: Float, level: Int): Float {
+        val w = size * 1.2f
+        val left = right - w
+        val cx = left + w / 2
+        val bottom = mid + size * 0.42f
+        val stroke = size * 0.15f
+        paint.style = Paint.Style.FILL
+        paint.color = if (level > 0) cfg.ink else faint(cfg.ink)
+        canvas.drawCircle(cx, bottom - stroke / 2, stroke * 0.75f, paint)
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = stroke
+        paint.strokeCap = Paint.Cap.ROUND
+        for (i in 1..3) {
+            val r = size * (0.32f + 0.28f * (i - 1))
+            // Levels 0 to 4 over three arcs: 2 lights the first, 3 two, 4 all.
+            paint.color = if (level >= i + 1) cfg.ink else faint(cfg.ink)
+            rect.set(cx - r, bottom - r, cx + r, bottom + r)
+            canvas.drawArc(rect, 225f, 90f, false, paint)
+        }
+        paint.strokeCap = Paint.Cap.BUTT
+        return left
+    }
+
+    /** iOS signal: four rounded bars, rising, unreached ones faint. */
+    private fun drawSignalIos(canvas: Canvas, right: Float, mid: Float, size: Float, level: Int): Float {
+        val w = size * 1.1f
+        val left = right - w
+        val bar = w / 5.5f
+        val gap = (w - bar * 4) / 3
+        val bottom = mid + size * 0.42f
+        paint.style = Paint.Style.FILL
+        for (i in 0 until 4) {
+            val bh = size * (0.3f + 0.2f * i)
+            val l = left + i * (bar + gap)
+            paint.color = if (level > i) cfg.ink else faint(cfg.ink)
+            rect.set(l, bottom - bh, l + bar, bottom)
+            canvas.drawRoundRect(rect, bar / 2, bar / 2, paint)
+        }
         return left
     }
 

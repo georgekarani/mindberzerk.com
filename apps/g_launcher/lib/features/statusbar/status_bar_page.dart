@@ -627,14 +627,15 @@ class _PackSheetState extends ConsumerState<PackSheet> {
             const SizedBox(height: 8),
             ...switch (_tab) {
               'battery' => [
-                  _Choice<bool>(
+                  _Choice<String>(
                     label: context.t('statusBar.batteryLook'),
-                    value: prefs.phoneBattery,
+                    value: prefs.batteryShape,
                     options: {
-                      false: context.t('statusBar.asPack'),
-                      true: context.t('statusBar.matchPhone'),
+                      BatteryShape.pack: context.t('statusBar.asPack'),
+                      BatteryShape.phone: context.t('statusBar.matchPhone'),
+                      BatteryShape.ios: context.t('statusBar.iconSet.ios'),
                     },
-                    onChanged: (v) => put(prefs.copyWith(phoneBattery: v)),
+                    onChanged: (v) => put(prefs.copyWith(batteryShape: v)),
                   ),
                   if (prefs.overAppsMode == OverAppsMode.stickers) ...[
                     Padding(
@@ -674,16 +675,43 @@ class _PackSheetState extends ConsumerState<PackSheet> {
                     },
                     onChanged: (v) => put(prefs.copyWith(whiteIcons: v)),
                   ),
+                  _Choice<String>(
+                    label: context.t('statusBar.iconSet'),
+                    value: prefs.iconSet,
+                    options: {
+                      for (final k in IconSet.all) k: context.t('statusBar.iconSet.$k'),
+                    },
+                    onChanged: (v) => put(prefs.copyWith(iconSet: v)),
+                  ),
+                  _SwitchLine(
+                    label: context.t('statusBar.show.wifi'),
+                    value: prefs.showWifi,
+                    onChanged: (v) => put(prefs.copyWith(showWifi: v)),
+                  ),
+                  _SwitchLine(
+                    label: context.t('statusBar.show.signal'),
+                    value: prefs.showSignal,
+                    onChanged: (v) => put(prefs.copyWith(showSignal: v)),
+                  ),
+                  _SwitchLine(
+                    label: context.t('statusBar.show.sound'),
+                    value: prefs.showSound,
+                    onChanged: (v) => put(prefs.copyWith(showSound: v)),
+                  ),
                 ],
               'alerts' => [
-                  _SwitchLine(
+                  _Choice<String>(
                     label: context.t('statusBar.notifications'),
-                    value: prefs.notifications,
+                    value: prefs.notifications ? prefs.noteStyle : NoteStyle.none,
+                    options: {
+                      for (final k in NoteStyle.all) k: context.t('statusBar.noteStyle.$k'),
+                    },
                     onChanged: (v) {
-                      put(prefs.copyWith(notifications: v));
+                      final on = v != NoteStyle.none;
+                      put(prefs.copyWith(notifications: on, noteStyle: v));
                       // The desktop asks for icons when it builds, and it may
                       // not rebuild while this page covers it.
-                      ref.read(statusIconsProvider.notifier).want(v);
+                      ref.read(statusIconsProvider.notifier).want(on);
                     },
                   ),
                   // Access granted but not connected by Android: say so, since
@@ -696,7 +724,7 @@ class _PackSheetState extends ConsumerState<PackSheet> {
                         style: TextStyle(color: c.textMuted, fontSize: 12.5),
                       ),
                     ),
-                  if (prefs.notifications) ...[
+                  if (prefs.notifications && prefs.noteStyle == NoteStyle.icons) ...[
                     _Choice<bool>(
                       label: context.t('statusBar.look'),
                       value: prefs.appColours,
