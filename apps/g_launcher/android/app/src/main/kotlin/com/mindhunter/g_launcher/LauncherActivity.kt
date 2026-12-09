@@ -163,6 +163,12 @@ class LauncherActivity : FlutterActivity() {
      * Tied to start/stop so a backgrounded launcher stops updating hosted
      * widgets, which is the whole reason AppWidgetHost has this pair.
      */
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        // Back from Android's shade: the bar over the desktop returns.
+        if (hasFocus) com.mindhunter.g_launcher.status.StatusOverlay.onLauncherFocus()
+    }
+
     override fun onStart() {
         if (!installComplete) {
             super.onStart()
@@ -243,6 +249,11 @@ class LauncherActivity : FlutterActivity() {
      * when the user means to press the widget.
      */
     override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+        // The desktop's first touch after the shade closes brings the bar
+        // back: Samsung's shade neither announces closing nor takes focus.
+        if (ev.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
+            com.mindhunter.g_launcher.status.StatusOverlay.onLauncherFocus()
+        }
         when (ev.actionMasked) {
             android.view.MotionEvent.ACTION_DOWN ->
                 stageOwnsGesture = WidgetStage.hitTest(ev.x, ev.y)

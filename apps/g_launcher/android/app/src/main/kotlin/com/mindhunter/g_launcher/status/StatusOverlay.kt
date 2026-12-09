@@ -251,6 +251,23 @@ object StatusOverlay {
      * redraw, scroll or get tapped within moments, though; the first such
      * event from anything but System UI means the shade is gone.
      */
+    /**
+     * The launcher's window got focus back. The desktop sends no accessibility
+     * events of its own (its semantics are off), so after Android's shade
+     * closes over the home screen this is the only sign it is gone.
+     */
+    fun onLauncherFocus() {
+        main.post {
+            if (!systemUiOnTop) return@post
+            systemUiOnTop = false
+            service?.let { subscribe(it, true) }
+            view?.let {
+                show(it)
+                it.invalidate()
+            }
+        }
+    }
+
     fun onAppActivity(pkg: String) {
         main.post {
             val s = service ?: return@post
