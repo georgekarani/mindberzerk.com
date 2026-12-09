@@ -34,7 +34,6 @@ import 'quick_settings.dart';
 import '../drawer/library_view.dart' show librarySearchingProvider;
 import 'workspaces/workspace_controller.dart';
 import 'workspaces/workspace_overview.dart';
-import '../statusbar/status_overlay_sync.dart';
 
 /// Resolves the effective theme (distro defaults + user overrides), then hands
 /// off to the shell it names.
@@ -303,9 +302,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 // Renders nothing. Mounted inside the shell's own subtree so it
                 // lives and dies with the desktop.
                 const WidgetStageSync(),
-                // Renders nothing: hands the worn pack to the bar that draws
-                // over other apps. Same always-mounted reasoning as above.
-                StatusOverlaySync(theme: t),
               ],
             ),
           );

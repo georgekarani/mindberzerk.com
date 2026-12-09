@@ -125,7 +125,7 @@ class _StatusBarPageState extends ConsumerState<StatusBarPage> {
                     _OverAppsRow(prefs: prefs),
                     if (kDebugMode) const _OverlayDebugLine(),
                     const SizedBox(height: 12),
-                    _LookSection(prefs: prefs),
+                    _BarStyleRow(prefs: prefs),
                   ],
                 ),
               ),
@@ -938,13 +938,76 @@ class _OverlayDebugLineState extends State<_OverlayDebugLine> {
 /// Settings › Status bar › Look: the bar's own customization, global like
 /// the rest of [StickerPrefs] and drawn the same on the desktop and in every
 /// app. Sticker-specific choices stay in each pack's sheet.
-class _LookSection extends ConsumerWidget {
-  const _LookSection({required this.prefs});
+/// The way into the bar's look, on the stickers page: one line saying what
+/// is set now, opening [_BarStylePage].
+class _BarStyleRow extends StatelessWidget {
+  const _BarStyleRow({required this.prefs});
 
   final StickerPrefs prefs;
 
   @override
+  Widget build(BuildContext context) {
+    final d = ChromeScope.of(context);
+    final c = d.colors;
+    final summary = [
+      context.t('statusBar.iconSet.${prefs.iconSet}'),
+      context.t('statusBar.background.${prefs.background}'),
+      context.t('statusBar.noteStyle.${prefs.notifications ? prefs.noteStyle : NoteStyle.none}'),
+    ].join(' · ');
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const _BarStylePage()),
+      ),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+        decoration: BoxDecoration(
+          color: c.surfaceAlt,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: c.accent.withValues(alpha: 0.14),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(Icons.tune_rounded, size: 20, color: c.accent),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(context.t('statusBar.style.title'),
+                      style: TextStyle(color: c.text, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 2),
+                  Text(summary,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: c.textMuted, fontSize: 12.5)),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right_rounded, color: c.textMuted),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Settings › Status bar › Bar style: how the bar itself looks, apart from
+/// the sticker packs. The real bar at the top of the screen is the preview;
+/// every choice reaches it as it is made.
+class _BarStylePage extends ConsumerWidget {
+  const _BarStylePage();
+
+  @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final prefs = ref.watch(stickerPrefsProvider).value ?? const StickerPrefs();
     final c = ChromeScope.of(context).colors;
 
     void put(StickerPrefs next) {
@@ -952,106 +1015,145 @@ class _LookSection extends ConsumerWidget {
       unawaited(ref.read(stickerPrefsProvider.notifier).set(next));
     }
 
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-      decoration: BoxDecoration(
-        color: c.surfaceAlt,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    Widget label(String key) => Padding(
+          padding: const EdgeInsets.fromLTRB(4, 24, 4, 8),
+          child: Text(
+            context.t(key).toUpperCase(),
+            style: TextStyle(color: c.textMuted, fontSize: 11, letterSpacing: 0.8),
+          ),
+        );
+
+    Widget card(List<Widget> children) => Container(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+          decoration: BoxDecoration(
+            color: c.surfaceAlt,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: children,
+          ),
+        );
+
+    return ThemedScaffold(
+      title: context.t('statusBar.style.title'),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
         children: [
-          Text(context.t('statusBar.look.title'),
-              style: TextStyle(color: c.text, fontWeight: FontWeight.w700)),
-          _Choice<String>(
-            label: context.t('statusBar.background'),
-            value: prefs.background,
-            options: {
-              for (final k in BarColourChoice.all) k: context.t('statusBar.background.$k'),
-            },
-            onChanged: (v) => put(prefs.copyWith(background: v)),
-          ),
-          // How see-through the bar is on the desktop. Null follows the pack.
           Padding(
-            padding: const EdgeInsets.only(top: 14),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(context.t('statusBar.transparency'),
-                      style: TextStyle(color: c.text, fontWeight: FontWeight.w600)),
-                ),
-                if (prefs.barOpacity != null)
-                  GestureDetector(
-                    onTap: () => put(prefs.copyWith(clearBarOpacity: true)),
-                    child: Text(context.t('statusBar.transparency.reset'),
-                        style: TextStyle(color: c.accent, fontSize: 12.5)),
-                  )
-                else
-                  Text(context.t('statusBar.transparency.pack'),
-                      style: TextStyle(color: c.textMuted, fontSize: 12.5)),
-              ],
-            ),
-          ),
-          ThemedSlider(
-            // Shown as transparency: left is solid, right is see-through.
-            value: 1 - (prefs.barOpacity ?? 1),
-            divisions: 10,
-            onChanged: (v) => unawaited(
-              ref.read(stickerPrefsProvider.notifier).set(prefs.copyWith(barOpacity: 1 - v)),
-            ),
-          ),
-          Text(context.t('statusBar.transparency.sub'),
-              style: TextStyle(color: c.textMuted, fontSize: 12)),
-          _Choice<String>(
-            label: context.t('statusBar.iconSet'),
-            value: prefs.iconSet,
-            options: {
-              for (final k in IconSet.all) k: context.t('statusBar.iconSet.$k'),
-            },
-            onChanged: (v) => put(prefs.copyWith(iconSet: v)),
-          ),
-          _Choice<String>(
-            label: context.t('statusBar.batteryLook'),
-            value: prefs.batteryShape,
-            options: {
-              BatteryShape.pack: context.t('statusBar.asPack'),
-              BatteryShape.phone: context.t('statusBar.matchPhone'),
-              BatteryShape.ios: context.t('statusBar.iconSet.ios'),
-            },
-            onChanged: (v) => put(prefs.copyWith(batteryShape: v)),
-          ),
-          _Choice<String>(
-            label: context.t('statusBar.notifications'),
-            value: prefs.notifications ? prefs.noteStyle : NoteStyle.none,
-            options: {
-              for (final k in NoteStyle.all) k: context.t('statusBar.noteStyle.$k'),
-            },
-            onChanged: (v) {
-              final on = v != NoteStyle.none;
-              put(prefs.copyWith(notifications: on, noteStyle: v));
-              ref.read(statusIconsProvider.notifier).want(on);
-            },
-          ),
-          Padding(
-            padding: const EdgeInsets.only(top: 14),
-            child: Text(context.t('statusBar.showInBar'),
+            padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+            child: Text(context.t('statusBar.style.sub'),
                 style: TextStyle(color: c.textMuted, fontSize: 12.5)),
           ),
-          _SwitchLine(
-            label: context.t('statusBar.show.wifi'),
-            value: prefs.showWifi,
-            onChanged: (v) => put(prefs.copyWith(showWifi: v)),
-          ),
-          _SwitchLine(
-            label: context.t('statusBar.show.signal'),
-            value: prefs.showSignal,
-            onChanged: (v) => put(prefs.copyWith(showSignal: v)),
-          ),
-          _SwitchLine(
-            label: context.t('statusBar.show.sound'),
-            value: prefs.showSound,
-            onChanged: (v) => put(prefs.copyWith(showSound: v)),
-          ),
+
+          // ── Background ──
+          label('statusBar.background'),
+          card([
+            _Choice<String>(
+              label: context.t('statusBar.style.inApps'),
+              value: prefs.background,
+              options: {
+                for (final k in BarColourChoice.all) k: context.t('statusBar.background.$k'),
+              },
+              onChanged: (v) => put(prefs.copyWith(background: v)),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 16),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(context.t('statusBar.transparency'),
+                        style: TextStyle(color: c.text, fontWeight: FontWeight.w600)),
+                  ),
+                  if (prefs.barOpacity != null)
+                    GestureDetector(
+                      onTap: () => put(prefs.copyWith(clearBarOpacity: true)),
+                      child: Text(context.t('statusBar.transparency.reset'),
+                          style: TextStyle(color: c.accent, fontSize: 12.5)),
+                    )
+                  else
+                    Text(context.t('statusBar.transparency.pack'),
+                        style: TextStyle(color: c.textMuted, fontSize: 12.5)),
+                ],
+              ),
+            ),
+            // Shown as transparency: left is solid, right is see-through.
+            ThemedSlider(
+              value: 1 - (prefs.barOpacity ?? 1),
+              divisions: 10,
+              onChanged: (v) => unawaited(
+                ref.read(stickerPrefsProvider.notifier).set(prefs.copyWith(barOpacity: 1 - v)),
+              ),
+            ),
+            Text(context.t('statusBar.transparency.sub'),
+                style: TextStyle(color: c.textMuted, fontSize: 12)),
+          ]),
+
+          // ── Icons ──
+          label('statusBar.style.icons'),
+          card([
+            _Choice<String>(
+              label: context.t('statusBar.iconSet'),
+              value: prefs.iconSet,
+              options: {
+                for (final k in IconSet.all) k: context.t('statusBar.iconSet.$k'),
+              },
+              onChanged: (v) => put(prefs.copyWith(iconSet: v)),
+            ),
+            _Choice<String>(
+              label: context.t('statusBar.batteryLook'),
+              value: prefs.batteryShape,
+              options: {
+                BatteryShape.pack: context.t('statusBar.asPack'),
+                BatteryShape.phone: context.t('statusBar.matchPhone'),
+                BatteryShape.ios: context.t('statusBar.iconSet.ios'),
+              },
+              onChanged: (v) => put(prefs.copyWith(batteryShape: v)),
+            ),
+          ]),
+
+          // ── Notifications ──
+          label('statusBar.notifications'),
+          card([
+            _Choice<String>(
+              label: context.t('statusBar.style.afterClock'),
+              value: prefs.notifications ? prefs.noteStyle : NoteStyle.none,
+              options: {
+                for (final k in NoteStyle.all) k: context.t('statusBar.noteStyle.$k'),
+              },
+              onChanged: (v) {
+                final on = v != NoteStyle.none;
+                put(prefs.copyWith(notifications: on, noteStyle: v));
+                ref.read(statusIconsProvider.notifier).want(on);
+              },
+            ),
+            if (prefs.notifications && prefs.noteStyle == NoteStyle.badge)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Text(context.t('statusBar.style.badgeSub'),
+                    style: TextStyle(color: c.textMuted, fontSize: 12)),
+              ),
+          ]),
+
+          // ── Show in the bar ──
+          label('statusBar.showInBar'),
+          card([
+            _SwitchLine(
+              label: context.t('statusBar.show.wifi'),
+              value: prefs.showWifi,
+              onChanged: (v) => put(prefs.copyWith(showWifi: v)),
+            ),
+            _SwitchLine(
+              label: context.t('statusBar.show.signal'),
+              value: prefs.showSignal,
+              onChanged: (v) => put(prefs.copyWith(showSignal: v)),
+            ),
+            _SwitchLine(
+              label: context.t('statusBar.show.sound'),
+              value: prefs.showSound,
+              onChanged: (v) => put(prefs.copyWith(showSound: v)),
+            ),
+          ]),
         ],
       ),
     );

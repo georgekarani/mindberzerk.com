@@ -11,7 +11,9 @@ import 'data/update/update_repository.dart';
 import 'design/theme.dart';
 import 'features/desklets/widget_stage.dart';
 import 'features/home/home_intent.dart';
+import 'engine/effective_theme.dart';
 import 'features/home/home_screen.dart';
+import 'features/statusbar/status_overlay_sync.dart';
 import 'features/themes/theme_actions.dart' show watchDistroTrialEnd;
 import 'features/settings/backup_schedule_host.dart';
 import 'features/setup/setup_screen.dart';
@@ -89,11 +91,33 @@ class GLauncherApp extends ConsumerWidget {
       // finger. Nothing reads that tree except screen readers, which Android
       // reports as accessible navigation (touch exploration), so the tree is
       // built only then. TalkBack users keep everything.
-      builder: (context, child) => ExcludeSemantics(
-        excluding: !MediaQuery.accessibleNavigationOf(context),
-        child: child ?? const SizedBox.shrink(),
+      builder: (context, child) => Stack(
+        fit: StackFit.expand,
+        children: [
+          ExcludeSemantics(
+            excluding: !MediaQuery.accessibleNavigationOf(context),
+            child: child ?? const SizedBox.shrink(),
+          ),
+          const _StatusBarBridge(),
+        ],
       ),
     );
+  }
+}
+
+/// Hands the bar look to the native status bar.
+///
+/// Above the Navigator on purpose. Riverpod pauses the watchers of a widget
+/// whose route is covered, so mounted inside the desktop it only pushed a
+/// change once Settings closed; here it pushes the moment a choice changes.
+class _StatusBarBridge extends ConsumerWidget {
+  const _StatusBarBridge();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = ref.watch(effectiveThemeProvider);
+    if (!theme.hasValue) return const SizedBox.shrink();
+    return StatusOverlaySync(theme: theme.requireValue);
   }
 }
 
