@@ -124,6 +124,8 @@ class _StatusBarPageState extends ConsumerState<StatusBarPage> {
                   children: [
                     _OverAppsRow(prefs: prefs),
                     if (kDebugMode) const _OverlayDebugLine(),
+                    const SizedBox(height: 12),
+                    _LookSection(prefs: prefs),
                   ],
                 ),
               ),
@@ -627,16 +629,6 @@ class _PackSheetState extends ConsumerState<PackSheet> {
             const SizedBox(height: 8),
             ...switch (_tab) {
               'battery' => [
-                  _Choice<String>(
-                    label: context.t('statusBar.batteryLook'),
-                    value: prefs.batteryShape,
-                    options: {
-                      BatteryShape.pack: context.t('statusBar.asPack'),
-                      BatteryShape.phone: context.t('statusBar.matchPhone'),
-                      BatteryShape.ios: context.t('statusBar.iconSet.ios'),
-                    },
-                    onChanged: (v) => put(prefs.copyWith(batteryShape: v)),
-                  ),
                   if (prefs.overAppsMode == OverAppsMode.stickers) ...[
                     Padding(
                       padding: const EdgeInsets.only(top: 12),
@@ -674,29 +666,6 @@ class _PackSheetState extends ConsumerState<PackSheet> {
                       true: context.t('statusBar.ink.white'),
                     },
                     onChanged: (v) => put(prefs.copyWith(whiteIcons: v)),
-                  ),
-                  _Choice<String>(
-                    label: context.t('statusBar.iconSet'),
-                    value: prefs.iconSet,
-                    options: {
-                      for (final k in IconSet.all) k: context.t('statusBar.iconSet.$k'),
-                    },
-                    onChanged: (v) => put(prefs.copyWith(iconSet: v)),
-                  ),
-                  _SwitchLine(
-                    label: context.t('statusBar.show.wifi'),
-                    value: prefs.showWifi,
-                    onChanged: (v) => put(prefs.copyWith(showWifi: v)),
-                  ),
-                  _SwitchLine(
-                    label: context.t('statusBar.show.signal'),
-                    value: prefs.showSignal,
-                    onChanged: (v) => put(prefs.copyWith(showSignal: v)),
-                  ),
-                  _SwitchLine(
-                    label: context.t('statusBar.show.sound'),
-                    value: prefs.showSound,
-                    onChanged: (v) => put(prefs.copyWith(showSound: v)),
                   ),
                 ],
               'alerts' => [
@@ -961,6 +930,98 @@ class _OverlayDebugLineState extends State<_OverlayDebugLine> {
       child: Text(
         _state,
         style: TextStyle(color: c.textMuted, fontSize: 11, fontFamily: 'monospace'),
+      ),
+    );
+  }
+}
+
+/// Settings › Status bar › Look: the bar's own customization, global like
+/// the rest of [StickerPrefs] and drawn the same on the desktop and in every
+/// app. Sticker-specific choices stay in each pack's sheet.
+class _LookSection extends ConsumerWidget {
+  const _LookSection({required this.prefs});
+
+  final StickerPrefs prefs;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = ChromeScope.of(context).colors;
+
+    void put(StickerPrefs next) {
+      HapticFeedback.selectionClick();
+      unawaited(ref.read(stickerPrefsProvider.notifier).set(next));
+    }
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+      decoration: BoxDecoration(
+        color: c.surfaceAlt,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(context.t('statusBar.look.title'),
+              style: TextStyle(color: c.text, fontWeight: FontWeight.w700)),
+          _Choice<String>(
+            label: context.t('statusBar.background'),
+            value: prefs.background,
+            options: {
+              for (final k in BarColourChoice.all) k: context.t('statusBar.background.$k'),
+            },
+            onChanged: (v) => put(prefs.copyWith(background: v)),
+          ),
+          _Choice<String>(
+            label: context.t('statusBar.iconSet'),
+            value: prefs.iconSet,
+            options: {
+              for (final k in IconSet.all) k: context.t('statusBar.iconSet.$k'),
+            },
+            onChanged: (v) => put(prefs.copyWith(iconSet: v)),
+          ),
+          _Choice<String>(
+            label: context.t('statusBar.batteryLook'),
+            value: prefs.batteryShape,
+            options: {
+              BatteryShape.pack: context.t('statusBar.asPack'),
+              BatteryShape.phone: context.t('statusBar.matchPhone'),
+              BatteryShape.ios: context.t('statusBar.iconSet.ios'),
+            },
+            onChanged: (v) => put(prefs.copyWith(batteryShape: v)),
+          ),
+          _Choice<String>(
+            label: context.t('statusBar.notifications'),
+            value: prefs.notifications ? prefs.noteStyle : NoteStyle.none,
+            options: {
+              for (final k in NoteStyle.all) k: context.t('statusBar.noteStyle.$k'),
+            },
+            onChanged: (v) {
+              final on = v != NoteStyle.none;
+              put(prefs.copyWith(notifications: on, noteStyle: v));
+              ref.read(statusIconsProvider.notifier).want(on);
+            },
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 14),
+            child: Text(context.t('statusBar.showInBar'),
+                style: TextStyle(color: c.textMuted, fontSize: 12.5)),
+          ),
+          _SwitchLine(
+            label: context.t('statusBar.show.wifi'),
+            value: prefs.showWifi,
+            onChanged: (v) => put(prefs.copyWith(showWifi: v)),
+          ),
+          _SwitchLine(
+            label: context.t('statusBar.show.signal'),
+            value: prefs.showSignal,
+            onChanged: (v) => put(prefs.copyWith(showSignal: v)),
+          ),
+          _SwitchLine(
+            label: context.t('statusBar.show.sound'),
+            value: prefs.showSound,
+            onChanged: (v) => put(prefs.copyWith(showSound: v)),
+          ),
+        ],
       ),
     );
   }

@@ -92,6 +92,7 @@ object StatusOverlay {
         main.post {
             config = OverlayConfig.parse(json)
             sync()
+            service?.let { if (!launcherOnTop) resample(it) }
         }
     }
 
@@ -234,9 +235,7 @@ object StatusOverlay {
             if (pkg == s.packageName) return@post // the desktop draws its own bar
             systemUiOnTop = pkg == SYSTEM_UI
             subscribe(s, true)
-            if (!systemUiOnTop) {
-                view?.appBar = if (config?.appColour == true) AppBarColors.resolve(s, pkg, cls) else null
-            }
+            if (!systemUiOnTop) resample(s)
             view?.let {
                 show(it)
                 it.invalidate()
@@ -258,12 +257,40 @@ object StatusOverlay {
             if (!systemUiOnTop || pkg == SYSTEM_UI) return@post
             systemUiOnTop = false
             subscribe(s, true)
+            resample(s)
             view?.let {
                 show(it)
                 it.invalidate()
             }
         }
     }
+
+    /**
+     * App colour: read the colour just under the bar a moment after an app
+     * comes up (it may still be drawing), and paint the bar to match. Off
+     * when the person chose the pack's colour.
+     */
+    private fun resample(s: AccessibilityService) {
+        main.removeCallbacks(sampleRunnable)
+        if (config?.appColour != true) {
+            view?.appBar = null
+            return
+        }
+        main.postDelayed(sampleRunnable, SAMPLE_DELAY_MS)
+    }
+
+    private val sampleRunnable = Runnable {
+        val s = service ?: return@Runnable
+        if (launcherOnTop || systemUiOnTop) return@Runnable
+        BarColorSampler.sample(s, statusBarHeight(s) + (6 * s.resources.displayMetrics.density).toInt()) { color ->
+            view?.let {
+                it.appBar = color
+                it.invalidate()
+            }
+        }
+    }
+
+    private const val SAMPLE_DELAY_MS = 350L
 
     /**
      * Window events are subscribed only while something is drawn over other
@@ -979,7 +1006,7 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
                 }
             }
         }
-        if (riderOn) drawRider(canvas, left + bw / 2, h)
+        if (riderOn) perchRider(canvas, left + bw / 2, top, bh)
         return start
     }
 
@@ -1019,17 +1046,43 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
         canvas.restore()
 
         val riderOn = c.showRider && riderBitmap() != null
-        if (label.isNotEmpty() && c.percent != "none" && !riderOn) {
+        var start = left
+        if (label.isNotEmpty() && c.percent != "none") {
             textPaint.typeface = Typeface.DEFAULT_BOLD
-            textPaint.textSize = bh * 0.74f
-            // Dark on the level like iOS, light on an empty rim.
-            textPaint.color = if (fraction > 0.45f) 0xFF000000.toInt() else c.ink
-            val tw = textPaint.measureText(label)
-            canvas.drawText(label, left + (bw - tw) / 2,
-                mid - (textPaint.descent() + textPaint.ascent()) / 2, textPaint)
+            if (riderOn) {
+                // The rider sits on top, so the number goes beside, as iOS
+                // does on phones that show it outside.
+                textPaint.textSize = bh * 0.9f
+                textPaint.color = c.ink
+                val t = "$label%"
+                start = left - dp(4f) - textPaint.measureText(t)
+                canvas.drawText(t, start, mid - (textPaint.descent() + textPaint.ascent()) / 2, textPaint)
+            } else {
+                textPaint.textSize = bh * 0.74f
+                // Dark on the level like iOS, light on an empty rim.
+                textPaint.color = if (fraction > 0.45f) 0xFF000000.toInt() else c.ink
+                val tw = textPaint.measureText(label)
+                canvas.drawText(label, left + (bw - tw) / 2,
+                    mid - (textPaint.descent() + textPaint.ascent()) / 2, textPaint)
+            }
         }
-        if (riderOn) drawRider(canvas, left + bw / 2, h)
-        return left
+        if (riderOn) perchRider(canvas, left + bw / 2, top, bh)
+        return start
+    }
+
+    /**
+     * The rider perched on a battery whose top edge is [batteryTop]: its feet
+     * overlap the top third of the battery, so the level and the shape stay
+     * visible below it, and it never runs above the bar.
+     */
+    private fun perchRider(canvas: Canvas, centerX: Float, batteryTop: Float, bh: Float) {
+        val b = riderBitmap() ?: return
+        val bottom = batteryTop + bh * 0.35f
+        val size = bottom.coerceAtMost(dp(18f))
+        val bob = if (cfg.motion) bobOffset() else 0f
+        rect.set(centerX - size / 2, bottom - size + bob, centerX + size / 2, bottom + bob)
+        canvas.drawBitmap(b, null, rect, bitmapPaint)
+        if (cfg.motion) postInvalidateDelayed(BOB_FRAME_MS)
     }
 
     /** The rider, centred on [centerX] and standing on the bar's foot. */

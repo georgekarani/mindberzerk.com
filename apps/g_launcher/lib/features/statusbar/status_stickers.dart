@@ -394,6 +394,7 @@ class StickerPrefs {
     this.showWifi = true,
     this.showSignal = true,
     this.showSound = true,
+    this.background = BarColourChoice.app,
   });
 
   static const defaultSize = 26.0;
@@ -465,6 +466,10 @@ class StickerPrefs {
   final bool showSignal;
   final bool showSound;
 
+  /// The bar's background in other apps: the app's own colour (sampled, so
+  /// the bar looks transparent) or the pack's. One of [BarColourChoice].
+  final String background;
+
   /// Phase 5, opt in: the rider bobs gently. Never drawn with the screen off.
   final bool motion;
 
@@ -498,6 +503,7 @@ class StickerPrefs {
     bool? showWifi,
     bool? showSignal,
     bool? showSound,
+    String? background,
   }) =>
       StickerPrefs(
         enabled: enabled ?? this.enabled,
@@ -518,6 +524,7 @@ class StickerPrefs {
         showWifi: showWifi ?? this.showWifi,
         showSignal: showSignal ?? this.showSignal,
         showSound: showSound ?? this.showSound,
+        background: background ?? this.background,
       );
 
   Map<String, dynamic> toJson() => {
@@ -539,6 +546,7 @@ class StickerPrefs {
         'showWifi': showWifi,
         'showSignal': showSignal,
         'showSound': showSound,
+        'background': background,
       };
 
   static StickerPrefs fromJson(Map<String, dynamic> j) => StickerPrefs(
@@ -572,6 +580,9 @@ class StickerPrefs {
         showWifi: j['showWifi'] as bool? ?? true,
         showSignal: j['showSignal'] as bool? ?? true,
         showSound: j['showSound'] as bool? ?? true,
+        background: BarColourChoice.all.contains(j['background'])
+            ? j['background'] as String
+            : BarColourChoice.app,
       );
 }
 
@@ -738,4 +749,12 @@ abstract final class NoteStyle {
   static const dot = 'dot';
   static const none = 'none';
   static const all = [icons, dot, none];
+}
+
+/// The choices for [StickerPrefs.background]. Not [BarBackground], which is
+/// a pack's own background.
+abstract final class BarColourChoice {
+  static const app = 'app';
+  static const pack = 'pack';
+  static const all = [app, pack];
 }

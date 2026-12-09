@@ -175,10 +175,9 @@ class _StatusOverlaySyncState extends ConsumerState<StatusOverlaySync> {
       'appColours': prefs.appColours,
       'maxIcons': prefs.maxIcons,
       'motion': prefs.motion,
-      // The pack's own colour everywhere. Reading each app's colour from its
-      // theme proved wrong too often (WhatsApp dark declares its brand
-      // green); native keeps the path for a later, sampled version.
-      'appColour': false,
+      // App colour: native samples the row under the bar in each app, so the
+      // bar looks transparent everywhere; Pack: the pack's own colour.
+      'appColour': prefs.background == BarColourChoice.app,
       'packBackground': bg.kind == BarBackgroundKind.color && bg.color != null,
       'iconSet': prefs.iconSet,
       'noteStyle': prefs.noteStyle,
