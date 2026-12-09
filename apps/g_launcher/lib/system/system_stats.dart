@@ -213,7 +213,9 @@ const _interval = Duration(seconds: 3);
 ///
 /// Still a `StreamProvider<SystemStats>` with the same name and type it has
 /// always had, deliberately: every existing consumer keeps compiling untouched.
-final systemStatsProvider = StreamProvider<SystemStats>((ref) {
+// autoDispose: the poller wakes every few seconds, so it runs only while
+// something on screen shows a reading, not for the life of the app.
+final systemStatsProvider = StreamProvider.autoDispose<SystemStats>((ref) {
   final poller = _StatsPoller();
   ref.onDispose(poller.dispose);
   poller.start();

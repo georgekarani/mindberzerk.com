@@ -121,6 +121,6 @@ class StatsHistory extends Notifier<StatsSeries> {
   }
 }
 
-final statsHistoryProvider = NotifierProvider<StatsHistory, StatsSeries>(
+final statsHistoryProvider = NotifierProvider.autoDispose<StatsHistory, StatsSeries>(
   StatsHistory.new,
 );
