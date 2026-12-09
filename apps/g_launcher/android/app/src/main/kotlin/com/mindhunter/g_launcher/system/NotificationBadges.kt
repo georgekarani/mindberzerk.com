@@ -410,6 +410,9 @@ object BadgeBridge {
         service?.recountSoon()
     }
 
+    /** Debug readout: whether Android has the listener bound right now. */
+    val bound: Boolean get() = service != null
+
     fun attachService(s: NotificationBadgeService) {
         service = s
     }

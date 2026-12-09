@@ -74,6 +74,9 @@ class LauncherActivity : FlutterActivity() {
         get() = (application as LauncherApplication).installComplete
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Debug builds only: undo Android Studio's force stop, which switches
+        // the gestures service off. Inert in release (see DevPermissions).
+        com.mindhunter.g_launcher.system.DevPermissions.restore(this)
         // ─── AN INCOMPLETE INSTALL GOES SOMEWHERE USEFUL ────────────────────
         //
         // With no Flutter library the Application built no engine, and

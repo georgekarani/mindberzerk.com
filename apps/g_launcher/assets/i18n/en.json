@@ -267,7 +267,7 @@
   "gestures.needsPermission": "Needs permission",
   "gestures.openAccessibilitySettings": "Show me how",
   "gestures.privacyNoData": "Collects, stores and sends nothing",
-  "gestures.privacyNoRead": "Does not read your screen or what you type",
+  "gestures.privacyNoRead": "Does not read your screen or what you type. With the bar over apps on, it notes only which app is open, to match its colour",
   "gestures.privacyOnlyGestures": "Acts only when you use a gesture or turn on status bar stickers",
   "gestures.turnOnToUse": "Turn on to use",
   "gestures.usedForTheseFour": "Used for these 5 things only",

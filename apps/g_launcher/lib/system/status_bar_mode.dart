@@ -67,6 +67,17 @@ class StatusBarMode {
   static void invalidate() => _applied = null;
 
   /// Opens the notification shade, for a swipe down on the custom bar.
+  /// Debug readout: the native overlay and listener state, one line.
+  static Future<String?> debugState() async {
+    try {
+      return await _channel.invokeMethod<String>('debugState');
+    } on PlatformException {
+      return null;
+    } on MissingPluginException {
+      return null;
+    }
+  }
+
   static Future<bool> expandShade() async {
     try {
       return await _channel.invokeMethod<bool>('expandShade') ?? false;

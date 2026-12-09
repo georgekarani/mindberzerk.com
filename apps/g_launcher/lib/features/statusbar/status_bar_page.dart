@@ -14,6 +14,7 @@ library;
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,6 +25,7 @@ import '../../design/branded_message.dart';
 import '../../design/components/components.dart';
 import '../../engine/effective_theme.dart';
 import '../../system/notification_badges.dart' show statusIconsProvider;
+import '../../system/status_bar_mode.dart';
 import '../gestures/accessibility_disclosure.dart';
 import '../icons/studio_styles.dart' show studioUnlockedProvider;
 import 'custom_status_bar.dart';
@@ -117,7 +119,13 @@ class _StatusBarPageState extends ConsumerState<StatusBarPage> {
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
               sliver: SliverToBoxAdapter(
-                child: _OverAppsRow(prefs: prefs),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _OverAppsRow(prefs: prefs),
+                    if (kDebugMode) const _OverlayDebugLine(),
+                  ],
+                ),
               ),
             ),
           SliverToBoxAdapter(
@@ -880,6 +888,51 @@ class _OverAppsRow extends ConsumerWidget {
             onChanged: (m) => unawaited(set(m)),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Debug builds only: what the native overlay and listener report, refreshed
+/// every two seconds while the page is open, so a device test can read why
+/// the bar is or is not drawn without a log.
+class _OverlayDebugLine extends StatefulWidget {
+  const _OverlayDebugLine();
+
+  @override
+  State<_OverlayDebugLine> createState() => _OverlayDebugLineState();
+}
+
+class _OverlayDebugLineState extends State<_OverlayDebugLine> {
+  Timer? _timer;
+  String _state = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _read();
+    _timer = Timer.periodic(const Duration(seconds: 2), (_) => _read());
+  }
+
+  Future<void> _read() async {
+    final s = await StatusBarMode.debugState() ?? 'no native answer';
+    if (mounted && s != _state) setState(() => _state = s);
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ChromeScope.of(context).colors;
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Text(
+        _state,
+        style: TextStyle(color: c.textMuted, fontSize: 11, fontFamily: 'monospace'),
       ),
     );
   }

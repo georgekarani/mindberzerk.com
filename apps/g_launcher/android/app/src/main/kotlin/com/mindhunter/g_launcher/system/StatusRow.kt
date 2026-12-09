@@ -65,6 +65,10 @@ object StatusRow {
                         result.success(StatusOverlay.available)
                     }
                 }
+                // Debug readout on the Status bar page.
+                "debugState" -> result.success(
+                    StatusOverlay.debugState() + " listener=${BadgeBridge.bound}",
+                )
                 // The admin's phone guides, verified; off the main thread.
                 "guides" -> {
                     val a = activity()

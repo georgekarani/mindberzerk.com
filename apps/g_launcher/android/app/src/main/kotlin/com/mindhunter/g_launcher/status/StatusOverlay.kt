@@ -66,6 +66,14 @@ object StatusOverlay {
 
     private val main = Handler(Looper.getMainLooper())
 
+    /** Debug builds only: why the bar is or is not on screen, tag GStatusWin. */
+    private fun trace(msg: String) {
+        val s = service ?: return
+        if ((s.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+            android.util.Log.d("GStatusWin", msg)
+        }
+    }
+
     private var service: AccessibilityService? = null
     private var view: OverlayView? = null
     private var config: OverlayConfig? = null
@@ -85,6 +93,25 @@ object StatusOverlay {
             config = OverlayConfig.parse(json)
             sync()
         }
+    }
+
+    /** Debug builds: the last few window events, newest first. */
+    private val recent = ArrayDeque<String>()
+
+    fun noteEvent(e: String) {
+        main.post {
+            recent.addFirst(e)
+            while (recent.size > 4) recent.removeLast()
+        }
+    }
+
+    /** One line on why the bar is or is not shown, for the debug readout. */
+    fun debugState(): String {
+        val c = config
+        return "service=${service != null} mode=${c?.mode ?: "none"} enabled=${c?.enabled} " +
+            "window=${view != null} shown=${shown()} launcherOnTop=$launcherOnTop " +
+            "screenOn=$screenOn locked=$locked appShowsBar=$appShowsBar systemUi=$systemUiOnTop\n" +
+            recent.joinToString("\n")
     }
 
     /** True when the overlay has a service to draw through. */
@@ -142,6 +169,12 @@ object StatusOverlay {
     private fun sync() {
         val s = service
         val c = config
+        if (s != null) subscribe(s, c?.enabled == true)
+        trace(
+            "sync service=${s != null} config=${c != null} enabled=${c?.enabled} mode=${c?.mode} " +
+                "launcherOnTop=$launcherOnTop screenOn=$screenOn locked=$locked " +
+                "appShowsBar=$appShowsBar systemUi=$systemUiOnTop view=${view != null}",
+        )
         if (s == null || c == null || !c.enabled) {
             remove()
             return
@@ -150,7 +183,82 @@ object StatusOverlay {
         view?.let(::show)
     }
 
-    private fun shown() = !launcherOnTop && screenOn && !locked && appShowsBar
+    private fun shown() = !launcherOnTop && screenOn && !locked && appShowsBar && !systemUiOnTop
+
+    // ── The app in front ────────────────────────────────────────────────────
+
+    /** Android's shade, recents or another System UI window is up. */
+    private var systemUiOnTop = false
+
+    /**
+     * From the gestures service: a window came to the front. Used for two
+     * things only, both decided from the package and class names, never the
+     * window's content: hide over System UI (the shade and friends), and take
+     * the app's own bar colour in the full bar.
+     */
+    fun onWindow(pkg: String, cls: String?) {
+        main.post {
+            val s = service ?: return@post
+            if (pkg == s.packageName) return@post // the desktop draws its own bar
+            systemUiOnTop = pkg == SYSTEM_UI
+            subscribe(s, true)
+            if (!systemUiOnTop) {
+                view?.appBar = if (config?.appColour == true) AppBarColors.resolve(s, pkg, cls) else null
+            }
+            view?.let {
+                show(it)
+                it.invalidate()
+            }
+        }
+    }
+
+    /**
+     * Any sign of life from an app while the bar is hidden for System UI.
+     *
+     * Samsung sends one window event when the shade opens and NOTHING when it
+     * closes, so the app underneath never announces it is back. It does
+     * redraw, scroll or get tapped within moments, though; the first such
+     * event from anything but System UI means the shade is gone.
+     */
+    fun onAppActivity(pkg: String) {
+        main.post {
+            val s = service ?: return@post
+            if (!systemUiOnTop || pkg == SYSTEM_UI) return@post
+            systemUiOnTop = false
+            subscribe(s, true)
+            view?.let {
+                show(it)
+                it.invalidate()
+            }
+        }
+    }
+
+    /**
+     * Window events are subscribed only while something is drawn over other
+     * apps, so the service costs nothing extra when the feature is off. The
+     * XML config keeps declaring none. While hidden for System UI, the app
+     * activity events above are added, and dropped again once the bar is back,
+     * so the chattier types never run for long.
+     */
+    private fun subscribe(s: AccessibilityService, on: Boolean) {
+        val info = s.serviceInfo ?: return
+        val base = android.view.accessibility.AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
+        val waiting = android.view.accessibility.AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED or
+            android.view.accessibility.AccessibilityEvent.TYPE_VIEW_SCROLLED or
+            android.view.accessibility.AccessibilityEvent.TYPE_VIEW_CLICKED
+        val want = when {
+            !on -> 0
+            systemUiOnTop -> base or waiting
+            else -> base
+        }
+        if (!on) systemUiOnTop = false
+        if (info.eventTypes == want) return
+        info.eventTypes = want
+        info.notificationTimeout = if (on) 100L else 0L
+        s.serviceInfo = info
+    }
+
+    private const val SYSTEM_UI = "com.android.systemui"
 
     /**
      * Hidden by alpha rather than GONE: a window whose only view is gone may
@@ -197,6 +305,7 @@ object StatusOverlay {
                 val type = WindowInsets.Type.statusBars()
                 val hasSource = insets.getInsetsIgnoringVisibility(type).top > 0
                 appShowsBar = !hasSource || insets.isVisible(type)
+                trace("insets hasSource=$hasSource visible=${insets.isVisible(type)}")
                 show(view)
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -209,9 +318,11 @@ object StatusOverlay {
         }
         try {
             wm.addView(v, params)
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            trace("addView failed: $e")
             return
         }
+        trace("overlay window added")
         view = v
         register(s)
     }
@@ -250,7 +361,10 @@ object StatusOverlay {
                         ?.isKeyguardLocked == true
                 }
                 Intent.ACTION_USER_PRESENT -> locked = false
-                Intent.ACTION_BATTERY_CHANGED -> v.readBattery(intent)
+                Intent.ACTION_BATTERY_CHANGED -> {
+                    v.readBattery(intent)
+                    v.readCell()
+                }
                 AudioManager.RINGER_MODE_CHANGED_ACTION -> v.readRinger()
             }
             show(v)
@@ -283,11 +397,32 @@ object StatusOverlay {
                     caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> Transport.CELL
                     else -> Transport.NONE
                 }
-                main.post { view?.transport = transport; view?.invalidate() }
+                // RSSI rides on the capabilities (API 29+); no permission.
+                val level = if (transport == Transport.WIFI && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    @Suppress("DEPRECATION")
+                    android.net.wifi.WifiManager.calculateSignalLevel(caps.signalStrength, 5)
+                } else {
+                    4
+                }
+                main.post {
+                    view?.let {
+                        it.transport = transport
+                        it.wifiLevel = if (transport == Transport.WIFI) level else -1
+                        it.readCell()
+                        it.invalidate()
+                    }
+                }
             }
 
             override fun onLost(network: Network) {
-                main.post { view?.transport = Transport.NONE; view?.invalidate() }
+                main.post {
+                    view?.let {
+                        it.transport = Transport.NONE
+                        it.wifiLevel = -1
+                        it.readCell()
+                        it.invalidate()
+                    }
+                }
             }
         }
         try {
@@ -348,8 +483,41 @@ internal class OverlayConfig(
     val riderNudge: Float,
     /** Phone family, for where Android puts its battery. */
     val family: String,
+    /** The pack sets no background: take each app's own bar colour. */
+    val appColour: Boolean,
 ) {
     val stickersOnly: Boolean get() = mode != "full"
+
+    /**
+     * This look with every icon and the clock in [tone], for an app whose
+     * own bar is light and wants dark icons, as Android would draw them.
+     */
+    fun toned(tone: Int) = OverlayConfig(
+        enabled = enabled,
+        background = background,
+        ink = tone,
+        clock = tone,
+        clockBold = clockBold,
+        clockMono = clockMono,
+        battery = battery,
+        frame = tone,
+        fill = fill,
+        low = low,
+        text = tone,
+        percent = percent,
+        segments = segments,
+        files = files,
+        showBuddy = showBuddy,
+        showRider = showRider,
+        notifications = notifications,
+        appColours = appColours,
+        maxIcons = maxIcons,
+        motion = motion,
+        mode = mode,
+        riderNudge = riderNudge,
+        family = family,
+        appColour = appColour,
+    )
 
     companion object {
         fun parse(json: String): OverlayConfig? = try {
@@ -381,6 +549,7 @@ internal class OverlayConfig(
                 mode = j.optString("mode", "stickers"),
                 riderNudge = j.optDouble("riderNudge", 0.0).toFloat().coerceIn(-16f, 16f),
                 family = j.optString("family", "android"),
+                appColour = j.optBoolean("appColour"),
             )
         } catch (_: Exception) {
             null
@@ -393,6 +562,7 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
 
     private companion object {
         const val BOB_FRAME_MS = 66L
+        const val DARK_INK = 0xFF1F1F1F.toInt() // theme-exempt: Android's dark status icons
         const val BOB_PERIOD_MS = 2800L
     }
 
@@ -403,13 +573,22 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
     private val stickers = HashMap<String, Bitmap>()
 
     var notes: List<NoteIcon> = emptyList()
+
+    /** The app in front's own bar colour, when the pack takes it. */
+    var appBar: AppBarColors.BarColor? = null
     var apps = 0
     var transport = Transport.WIFI
+
+    /** 0 to 4, as Android counts them; -1 while not on Wi-Fi. */
+    var wifiLevel = -1
+
+    /** 0 to 4; -1 when there is no ready SIM. */
+    var cellLevel = -1
     var cutoutRight: Float? = null
 
     private var level = -1
     private var charging = false
-    private var muted = false
+    private var ringer = AudioManager.RINGER_MODE_NORMAL
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -446,8 +625,28 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
     }
 
     fun readRinger() {
-        val am = context.getSystemService(AudioManager::class.java)
-        muted = am != null && am.ringerMode != AudioManager.RINGER_MODE_NORMAL
+        ringer = context.getSystemService(AudioManager::class.java)?.ringerMode
+            ?: AudioManager.RINGER_MODE_NORMAL
+    }
+
+    /**
+     * The SIM's bars, as Android counts them (0 to 4), or -1 with no ready
+     * SIM. Read on the events the bar already receives (battery, network,
+     * ringer), never on a timer. Neither call needs a permission.
+     */
+    fun readCell() {
+        cellLevel = try {
+            val tm = context.getSystemService(android.telephony.TelephonyManager::class.java)
+            if (tm == null || tm.simState != android.telephony.TelephonyManager.SIM_STATE_READY) {
+                -1
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                tm.signalStrength?.level ?: 0
+            } else {
+                4
+            }
+        } catch (_: Exception) {
+            -1
+        }
     }
 
     /** The rider's picture for the battery state, as the desktop picks it. */
@@ -465,7 +664,8 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
         if (alpha == 0f) return
         val w = width.toFloat()
         val h = height.toFloat()
-        val c = cfg
+        // An app with a light bar of its own gets dark icons, like Android's.
+        val c = if (appBar?.lightBar == true) cfg.toned(DARK_INK) else cfg
         if (c.stickersOnly) {
             drawStickersOnly(canvas, w, h)
             return
@@ -473,7 +673,7 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
 
         // Opaque, so Android's own icons underneath never show through.
         canvas.drawColor(Color.BLACK)
-        canvas.drawColor(c.background)
+        canvas.drawColor(appBar?.color ?: c.background)
 
         val mid = h / 2
         val textSize = (h * 0.5f).coerceAtMost(dp(14f))
@@ -498,11 +698,24 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
         var right = w - dp(14f)
         val iconSize = (h * 0.55f).coerceAtMost(dp(15f))
         right = drawBattery(canvas, right, mid, h)
-        right -= dp(6f)
-        right = drawTransport(canvas, right, mid, iconSize)
-        if (muted) {
-            right -= dp(6f)
-            right = drawMute(canvas, right, mid, iconSize)
+        if (cellLevel >= 0) {
+            right -= dp(5f)
+            right = drawSignal(canvas, right, mid, iconSize, cellLevel)
+        }
+        if (transport == Transport.WIFI) {
+            right -= dp(5f)
+            right = drawWifi(canvas, right, mid, iconSize, wifiLevel.coerceAtLeast(0))
+        } else if (transport == Transport.NONE && cellLevel < 0) {
+            right -= dp(5f)
+            right = drawOffline(canvas, right, mid, iconSize)
+        }
+        if (ringer != AudioManager.RINGER_MODE_NORMAL) {
+            right -= dp(5f)
+            right = if (ringer == AudioManager.RINGER_MODE_VIBRATE) {
+                drawVibrate(canvas, right, mid, iconSize)
+            } else {
+                drawMute(canvas, right, mid, iconSize)
+            }
         }
 
         // ── Notification icons, clipped before the right side ──
@@ -699,40 +912,82 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
         return dp(-1.5f + 3f * wave)
     }
 
-    private fun drawTransport(canvas: Canvas, right: Float, mid: Float, size: Float): Float {
+    /**
+     * Android's Wi-Fi fan: the whole fan faint, the reached level solid, so
+     * strength reads at a glance exactly as in the system bar.
+     */
+    private fun drawWifi(canvas: Canvas, right: Float, mid: Float, size: Float, level: Int): Float {
+        val w = size * 1.15f
+        val left = right - w
+        val cx = left + w / 2
+        val bottom = mid + size * 0.45f
+        val radius = size * 0.95f
+        paint.style = Paint.Style.FILL
+        fun fan(r: Float, color: Int) {
+            paint.color = color
+            path.reset()
+            path.moveTo(cx, bottom)
+            rect.set(cx - r, bottom - r, cx + r, bottom + r)
+            path.arcTo(rect, 225f, 90f)
+            path.close()
+            canvas.drawPath(path, paint)
+        }
+        fan(radius, faint(cfg.ink))
+        // Level 4 is the whole fan; each step down trims a band off the top.
+        if (level > 0) fan(radius * (0.35f + 0.65f * level / 4f), cfg.ink)
+        return left
+    }
+
+    /** Android's SIM signal: a rising wedge, faint behind, solid to the level. */
+    private fun drawSignal(canvas: Canvas, right: Float, mid: Float, size: Float, level: Int): Float {
+        val left = right - size
+        val bottom = mid + size / 2
+        val top = mid - size / 2
+        paint.style = Paint.Style.FILL
+        fun wedge(toX: Float, color: Int) {
+            paint.color = color
+            path.reset()
+            path.moveTo(left, bottom)
+            path.lineTo(toX, bottom)
+            path.lineTo(toX, bottom - (bottom - top) * (toX - left) / size)
+            path.close()
+            canvas.drawPath(path, paint)
+        }
+        wedge(right, faint(cfg.ink))
+        if (level > 0) wedge(left + size * level / 4f, cfg.ink)
+        return left
+    }
+
+    /** No network at all: a small crossed circle, as Android shows offline. */
+    private fun drawOffline(canvas: Canvas, right: Float, mid: Float, size: Float): Float {
         val left = right - size
         paint.color = cfg.ink
-        when (transport) {
-            Transport.CELL -> {
-                paint.style = Paint.Style.FILL
-                val bar = size / 5
-                for (i in 0 until 4) {
-                    val bh = size * (i + 1) / 4
-                    val l = left + i * (bar + bar / 3)
-                    rect.set(l, mid + size / 2 - bh, l + bar, mid + size / 2)
-                    canvas.drawRoundRect(rect, bar / 3, bar / 3, paint)
-                }
-            }
-            Transport.WIFI -> {
-                // A quarter fan: the familiar wedge, filled.
-                paint.style = Paint.Style.FILL
-                path.reset()
-                val cx = left + size / 2
-                val bottom = mid + size * 0.42f
-                path.moveTo(cx, bottom)
-                rect.set(cx - size / 2, bottom - size * 0.95f, cx + size / 2, bottom + size * 0.05f)
-                path.arcTo(rect, 225f, 90f)
-                path.close()
-                canvas.drawPath(path, paint)
-            }
-            Transport.NONE -> {
-                paint.style = Paint.Style.STROKE
-                paint.strokeWidth = dp(1.4f)
-                canvas.drawLine(left, mid - size / 3, right, mid + size / 3, paint)
-            }
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = dp(1.4f)
+        canvas.drawCircle(left + size / 2, mid, size * 0.4f, paint)
+        canvas.drawLine(left + size * 0.2f, mid + size * 0.3f, right - size * 0.2f, mid - size * 0.3f, paint)
+        return left
+    }
+
+    /** Vibrate mode: the phone with a buzz either side. */
+    private fun drawVibrate(canvas: Canvas, right: Float, mid: Float, size: Float): Float {
+        val left = right - size
+        val cx = left + size / 2
+        paint.color = cfg.ink
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = dp(1.3f)
+        rect.set(cx - size * 0.2f, mid - size * 0.4f, cx + size * 0.2f, mid + size * 0.4f)
+        canvas.drawRoundRect(rect, dp(1.5f), dp(1.5f), paint)
+        for (side in intArrayOf(-1, 1)) {
+            val x1 = cx + side * size * 0.34f
+            val x2 = cx + side * size * 0.48f
+            canvas.drawLine(x1, mid - size * 0.25f, x1, mid + size * 0.25f, paint)
+            canvas.drawLine(x2, mid - size * 0.15f, x2, mid + size * 0.15f, paint)
         }
         return left
     }
+
+    private fun faint(color: Int) = (color and 0x00FFFFFF) or 0x4D000000
 
     private fun drawMute(canvas: Canvas, right: Float, mid: Float, size: Float): Float {
         val left = right - size

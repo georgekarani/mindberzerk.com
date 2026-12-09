@@ -9,9 +9,9 @@ import android.view.accessibility.AccessibilityEvent
  * The ONLY way a launcher can pull down the notification shade or lock the
  * screen. Android provides no other API — not for third parties.
  *
- * This service reads no screen content and receives no events (see
- * accessibility_service_config.xml: no event types, no packages, no
- * canRetrieveWindowContent). It exists purely as a handle for
+ * This service reads no screen content (no canRetrieveWindowContent). It
+ * receives window-change events only while the status bar is drawn over
+ * other apps, and reads only which app's window is in front. It exists purely as a handle for
  * performGlobalAction. That restraint is not cosmetic: the config file is what
  * the OS shows the user, and it is what makes the permission prompt honest.
  *
@@ -71,7 +71,34 @@ class GestureAccessibilityService : AccessibilityService() {
         else -> false
     }
 
-    // We subscribe to nothing, so these never fire. Required overrides.
-    override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit
+    /**
+     * Window changes only, and only while the status bar is drawn over other
+     * apps (StatusOverlay subscribes and unsubscribes at run time; the XML
+     * config declares no events). Only the package and class names are read,
+     * never the window's content.
+     */
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        event ?: return
+        val pkg = event.packageName?.toString() ?: return
+        if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
+            // Only subscribed while the bar waits out System UI.
+            StatusOverlay.onAppActivity(pkg)
+            return
+        }
+        val cls = event.className?.toString()
+        if (debuggable) {
+            val title = event.text?.joinToString(" ")?.take(40)
+            android.util.Log.d("GStatusWin", "window pkg=$pkg cls=$cls title=$title")
+            StatusOverlay.noteEvent("${pkg.substringAfterLast('.')}/${cls?.substringAfterLast('.')} '$title'")
+        }
+        StatusOverlay.onWindow(pkg, cls)
+    }
+
+    /** Debug builds log window changes, to map each phone's System UI. */
+    private val debuggable by lazy {
+        (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+    }
+
+    // Required override.
     override fun onInterrupt() = Unit
 }
