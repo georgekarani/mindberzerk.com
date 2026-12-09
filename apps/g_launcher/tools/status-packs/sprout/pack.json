@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "from": "2026-12-09",
+  "tier": "studio",
+  "accent": "#7CC36E",
+  "names": {
+    "en": "Sprout"
+  },
+  "defaultFor": [],
+  "minAppVersion": 63,
+  "bar": {
+    "battery": {
+      "style": "segments",
+      "fill": "#7CC36E",
+      "frame": "#E6F2D9",
+      "segments": 5
+    },
+    "icons": {
+      "style": "rounded",
+      "color": "#E6F2D9"
+    },
+    "clock": {
+      "bold": true,
+      "color": "#E6F2D9"
+    },
+    "background": {
+      "kind": "color",
+      "color": "#151C12",
+      "alpha": 0.85
+    }
+  },
+  "category": "cute"
+}

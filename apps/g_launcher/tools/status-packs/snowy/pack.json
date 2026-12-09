@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "from": "2026-12-09",
+  "tier": "free",
+  "accent": "#E2483D",
+  "names": {
+    "en": "Snowy"
+  },
+  "defaultFor": [],
+  "minAppVersion": 63,
+  "bar": {
+    "battery": {
+      "style": "capsule",
+      "fill": "#8FC1FF",
+      "frame": "#E3F0FF"
+    },
+    "icons": {
+      "style": "rounded",
+      "color": "#E3F0FF"
+    },
+    "clock": {
+      "bold": true,
+      "color": "#E3F0FF"
+    },
+    "background": {
+      "kind": "color",
+      "color": "#0D1626",
+      "alpha": 0.85
+    }
+  },
+  "category": "seasonal"
+}

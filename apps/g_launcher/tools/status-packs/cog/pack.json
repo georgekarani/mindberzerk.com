@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "from": "2026-12-09",
+  "tier": "studio",
+  "accent": "#F2A541",
+  "names": {
+    "en": "Cog"
+  },
+  "defaultFor": [],
+  "minAppVersion": 63,
+  "bar": {
+    "battery": {
+      "style": "outline",
+      "fill": "#F2A541",
+      "frame": "#FFD9A8"
+    },
+    "icons": {
+      "style": "rounded",
+      "color": "#FFD9A8"
+    },
+    "clock": {
+      "bold": true,
+      "color": "#FFD9A8"
+    },
+    "background": {
+      "kind": "color",
+      "color": "#191512",
+      "alpha": 0.85
+    }
+  },
+  "category": "linux"
+}

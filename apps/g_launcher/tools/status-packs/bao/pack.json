@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "from": "2026-12-09",
+  "tier": "free",
+  "accent": "#F2B27A",
+  "names": {
+    "en": "Bao"
+  },
+  "defaultFor": [],
+  "minAppVersion": 63,
+  "bar": {
+    "battery": {
+      "style": "capsule",
+      "fill": "#F2B27A",
+      "frame": "#F4E9D8"
+    },
+    "icons": {
+      "style": "rounded",
+      "color": "#F4E9D8"
+    },
+    "clock": {
+      "bold": true,
+      "color": "#F4E9D8"
+    },
+    "background": {
+      "kind": "color",
+      "color": "#1D1A16",
+      "alpha": 0.85
+    }
+  },
+  "category": "cute"
+}

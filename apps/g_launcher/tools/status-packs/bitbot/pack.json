@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "from": "2026-12-09",
+  "tier": "free",
+  "accent": "#5B8CFF",
+  "names": {
+    "en": "Bitbot"
+  },
+  "defaultFor": [],
+  "minAppVersion": 63,
+  "bar": {
+    "battery": {
+      "style": "segments",
+      "fill": "#5B8CFF",
+      "frame": "#BFE0FF",
+      "segments": 5
+    },
+    "icons": {
+      "style": "rounded",
+      "color": "#BFE0FF"
+    },
+    "clock": {
+      "bold": true,
+      "color": "#BFE0FF"
+    },
+    "background": {
+      "kind": "color",
+      "color": "#0B1220",
+      "alpha": 0.85
+    }
+  },
+  "category": "linux"
+}

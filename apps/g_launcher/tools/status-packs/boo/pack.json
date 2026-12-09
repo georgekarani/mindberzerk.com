@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "from": "2026-12-09",
+  "tier": "free",
+  "accent": "#B9B2FF",
+  "names": {
+    "en": "Boo"
+  },
+  "defaultFor": [],
+  "minAppVersion": 63,
+  "bar": {
+    "battery": {
+      "style": "outline",
+      "fill": "#B9B2FF",
+      "frame": "#E7E4FF"
+    },
+    "icons": {
+      "style": "rounded",
+      "color": "#E7E4FF"
+    },
+    "clock": {
+      "bold": true,
+      "color": "#E7E4FF"
+    },
+    "background": {
+      "kind": "color",
+      "color": "#17152A",
+      "alpha": 0.85
+    }
+  },
+  "category": "cute"
+}

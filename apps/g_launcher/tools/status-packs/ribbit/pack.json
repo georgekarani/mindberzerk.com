@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "from": "2026-12-09",
+  "tier": "free",
+  "accent": "#6CC96B",
+  "names": {
+    "en": "Ribbit"
+  },
+  "defaultFor": [],
+  "minAppVersion": 63,
+  "bar": {
+    "battery": {
+      "style": "pill",
+      "fill": "#6CC96B",
+      "frame": "#D7F5DD"
+    },
+    "icons": {
+      "style": "rounded",
+      "color": "#D7F5DD"
+    },
+    "clock": {
+      "bold": true,
+      "color": "#D7F5DD"
+    },
+    "background": {
+      "kind": "color",
+      "color": "#0F1D14",
+      "alpha": 0.85
+    }
+  },
+  "category": "cute"
+}

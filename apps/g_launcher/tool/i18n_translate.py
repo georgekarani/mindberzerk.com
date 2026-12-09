@@ -127,16 +127,27 @@ def make_translator(target):
     return GoogleTranslator(source="en", target=target)
 
 
+# Google allows about 5 requests a second. Spacing every call keeps the run
+# well under that, and a "too many requests" answer backs off for longer.
+MIN_GAP = 0.4
+_last_call = [0.0]
+
+
 def call(translator, text):
-    """One network call with retries."""
+    """One network call, paced, with retries that wait out rate limits."""
     last = None
-    for attempt in range(3):
+    for attempt in range(6):
+        wait = MIN_GAP - (time.monotonic() - _last_call[0])
+        if wait > 0:
+            time.sleep(wait)
+        _last_call[0] = time.monotonic()
         try:
             return translator.translate(text) or ""
         except Exception as e:
             last = e
-            time.sleep(1.5 * (attempt + 1))
-    raise RuntimeError("translate failed after 3 tries: %s" % last)
+            limited = "too many requests" in str(e).lower()
+            time.sleep((20 if limited else 1.5) * (attempt + 1))
+    raise RuntimeError("translate failed after 6 tries: %s" % last)
 
 
 def translate_single(translator, english):

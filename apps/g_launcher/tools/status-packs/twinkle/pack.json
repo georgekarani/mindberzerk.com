@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "from": "2026-12-09",
+  "tier": "studio",
+  "accent": "#FFD95A",
+  "names": {
+    "en": "Twinkle"
+  },
+  "defaultFor": [],
+  "minAppVersion": 63,
+  "bar": {
+    "battery": {
+      "style": "pill",
+      "fill": "#FFD95A",
+      "frame": "#FFE7B0"
+    },
+    "icons": {
+      "style": "rounded",
+      "color": "#FFE7B0"
+    },
+    "clock": {
+      "bold": true,
+      "color": "#FFE7B0"
+    },
+    "background": {
+      "kind": "image",
+      "fit": "repeat",
+      "alpha": 1
+    }
+  },
+  "category": "seasonal"
+}
