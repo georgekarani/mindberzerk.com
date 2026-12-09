@@ -69,6 +69,12 @@
     -->
     <uses-permission android:name="android.permission.EXPAND_STATUS_BAR" />
 
+    <!-- Status bar indicators. Bluetooth on/off needs this normal permission
+         up to Android 11 only; 4G/5G needs READ_PHONE_STATE, asked at run time
+         only when the person turns that indicator on. -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+
     <!--
       API 33+. Needed the moment the launcher posts a notification of its own
       (a backup finished, a theme downloaded). Runtime-prompted, so nothing is

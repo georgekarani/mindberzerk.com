@@ -27,6 +27,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../engine/effective_theme.dart';
+import '../drawer/app_icon.dart' show BadgeMark;
 import '../../system/notification_badges.dart';
 import '../../system/status_bar_mode.dart';
 import '../../system/system_stats.dart';
@@ -197,8 +198,20 @@ class CustomStatusBar extends ConsumerWidget {
     final clockStyle = TextStyle(
       color: clockInk ?? ink,
       fontSize: 14,
-      fontWeight: bar.clock.bold ? FontWeight.w800 : FontWeight.w600,
-      fontFamily: bar.clock.mono ? 'UbuntuMono' : null,
+      // The person's weight and font win over the pack's, as on the native bar.
+      fontWeight: switch (prefs.clockWeight) {
+        ClockWeight.light => FontWeight.w300,
+        ClockWeight.regular => FontWeight.w400,
+        ClockWeight.bold => FontWeight.w700,
+        _ => bar.clock.bold ? FontWeight.w800 : FontWeight.w600,
+      },
+      fontFamily: switch (prefs.clockFont) {
+        ClockFont.mono => 'UbuntuMono',
+        ClockFont.condensed => 'sans-serif-condensed',
+        ClockFont.serif => 'serif',
+        ClockFont.system => null,
+        _ => bar.clock.mono ? 'UbuntuMono' : null,
+      },
       height: 1,
       shadows: clockInk == null ? shadow : null,
     );
@@ -222,6 +235,21 @@ class CustomStatusBar extends ConsumerWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
+                  if (prefs.noteStyle == NoteStyle.dot && notes.apps > 0)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 6, bottom: 5),
+                      child: Container(
+                        width: 5,
+                        height: 5,
+                        decoration: BoxDecoration(color: iconInk, shape: BoxShape.circle),
+                      ),
+                    ),
+                  if (prefs.noteStyle == NoteStyle.badge && notes.apps > 0)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 6, bottom: 1),
+                      child: _NoteBadge(count: notes.apps),
+                    ),
+                  if (prefs.noteStyle == NoteStyle.icons)
                   for (final n in shownNotes)
                     Padding(
                       padding: const EdgeInsets.only(left: 6, bottom: 1),
@@ -238,7 +266,7 @@ class CustomStatusBar extends ConsumerWidget {
                         colorBlendMode: BlendMode.srcIn,
                       ),
                     ),
-                  if (moreNotes > 0)
+                  if (prefs.noteStyle == NoteStyle.icons && moreNotes > 0)
                     Padding(
                       padding: const EdgeInsets.only(left: 4, bottom: 2),
                       child: Text(
@@ -255,21 +283,24 @@ class CustomStatusBar extends ConsumerWidget {
               ),
             ),
           ),
-          if (stats?.muted ?? false)
+          if (prefs.showSound && (stats?.muted ?? false))
             _BarIcon(
               image: file(StickerRole.mute),
               icon: _muteGlyph(bar.icons.style),
               color: iconInk,
               shadows: iconShadow,
             ),
-          _BarIcon(
-            image: file(stats?.transport == 'cellular'
-                ? StickerRole.cell
-                : StickerRole.wifi),
-            icon: _transportGlyph(stats?.transport, bar.icons.style),
-            color: iconInk,
-            shadows: iconShadow,
-          ),
+          if (stats?.transport == 'cellular' ? prefs.showSignal : prefs.showWifi)
+            _TransportIcon(
+              image: file(stats?.transport == 'cellular'
+                  ? StickerRole.cell
+                  : StickerRole.wifi),
+              set: prefs.iconSet,
+              cellular: stats?.transport == 'cellular',
+              fallback: _transportGlyph(stats?.transport, bar.icons.style),
+              color: iconInk,
+              shadows: iconShadow,
+            ),
           BatteryWithRider(
             skin: skin,
             percent: percent,
@@ -460,6 +491,10 @@ class BatteryWithRider extends StatelessWidget {
             ],
           ),
         ),
+      BatteryStyle.ring => CustomPaint(
+          painter: _RingPainter(level: level, fill: fill, track: frame.withValues(alpha: 0.3)),
+          child: Center(child: Text(label, style: textStyle.copyWith(fontSize: 8))),
+        ),
       BatteryStyle.image => _ImageFrame(
           path: frameImage!,
           inset: skin.inset,
@@ -489,8 +524,9 @@ class BatteryWithRider extends StatelessWidget {
     };
 
     final ascii = style == BatteryStyle.ascii;
-    final inside = !ascii && skin.percent == PercentPlace.inside;
-    final beside = !ascii && skin.percent == PercentPlace.beside;
+    final ring = style == BatteryStyle.ring;
+    final inside = !ascii && !ring && skin.percent == PercentPlace.inside;
+    final beside = !ascii && !ring && skin.percent == PercentPlace.beside;
 
     final battery = SizedBox(
       width: ascii ? null : batteryWidth + 3,
@@ -504,8 +540,10 @@ class BatteryWithRider extends StatelessWidget {
             Row(
               children: [
                 SizedBox(
-                    width: batteryWidth, height: batteryHeight, child: body),
-                if (style != BatteryStyle.image)
+                    width: ring ? batteryHeight + 2 : batteryWidth,
+                    height: ring ? batteryHeight + 2 : batteryHeight,
+                    child: body),
+                if (style != BatteryStyle.image && !ring)
                   Container(
                     width: 3,
                     height: 6,
@@ -773,6 +811,154 @@ class _BobState extends State<_Bob> with SingleTickerProviderStateMixin {
         child: child,
       ),
       child: widget.child,
+    );
+  }
+}
+
+/// Wi-Fi or signal in the person's icon set, matching the native bar. A
+/// pack's own picture still wins. Drawn at full strength: Flutter has no
+/// level to read.
+class _TransportIcon extends StatelessWidget {
+  const _TransportIcon({
+    required this.image,
+    required this.set,
+    required this.cellular,
+    required this.fallback,
+    required this.color,
+    required this.shadows,
+  });
+
+  final String? image;
+  final String set;
+  final bool cellular;
+  final IconData fallback;
+  final Color color;
+  final List<Shadow>? shadows;
+
+  @override
+  Widget build(BuildContext context) {
+    final path = image;
+    if (path != null || set == IconSet.android) {
+      return _BarIcon(image: path, icon: fallback, color: color, shadows: shadows);
+    }
+    return Padding(
+      padding: const EdgeInsets.only(right: 6, bottom: 1),
+      child: CustomPaint(
+        size: const Size(16, 15),
+        painter: _SetPainter(set: set, cellular: cellular, color: color),
+      ),
+    );
+  }
+}
+
+/// iOS and HyperOS Wi-Fi and signal, the same shapes StatusOverlay.kt draws.
+class _SetPainter extends CustomPainter {
+  _SetPainter({required this.set, required this.cellular, required this.color});
+
+  final String set;
+  final bool cellular;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()..color = color..isAntiAlias = true;
+    final h = size.height;
+    if (cellular) {
+      final hyper = set == IconSet.hyperos;
+      final bar = size.width / (hyper ? 6.2 : 5.5);
+      final gap = (size.width - bar * 4) / 3;
+      for (var i = 0; i < 4; i++) {
+        final bh = h * (hyper ? 0.25 + 0.25 * i : 0.3 + 0.2 * i) * 0.9;
+        final l = i * (bar + gap);
+        canvas.drawRRect(
+          RRect.fromLTRBR(l, h - bh, l + bar, h, Radius.circular(hyper ? bar * 0.25 : bar / 2)),
+          p,
+        );
+      }
+      return;
+    }
+    final cx = size.width / 2;
+    final bottom = h * 0.95;
+    if (set == IconSet.hyperos) {
+      final band = h * 0.2;
+      final wedge = Path()
+        ..moveTo(cx, bottom)
+        ..arcTo(Rect.fromCircle(center: Offset(cx, bottom), radius: band * 1.3), 3.927, 1.571, false)
+        ..close();
+      canvas.drawPath(wedge, p);
+      p
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = band;
+      for (var i = 1; i <= 2; i++) {
+        final r = band * 1.3 + band * (0.4 + 1.4 * i) - band / 2;
+        canvas.drawArc(Rect.fromCircle(center: Offset(cx, bottom), radius: r), 3.927, 1.571, false, p);
+      }
+      return;
+    }
+    final stroke = h * 0.15;
+    canvas.drawCircle(Offset(cx, bottom - stroke / 2), stroke * 0.75, p);
+    p
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.round;
+    for (var i = 1; i <= 3; i++) {
+      final r = h * (0.32 + 0.28 * (i - 1));
+      canvas.drawArc(Rect.fromCircle(center: Offset(cx, bottom), radius: r), 3.927, 1.571, false, p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_SetPainter old) =>
+      old.set != set || old.cellular != cellular || old.color != color;
+}
+
+/// The ring battery: a faint track and the level clockwise from the top.
+class _RingPainter extends CustomPainter {
+  _RingPainter({required this.level, required this.fill, required this.track});
+
+  final double level;
+  final Color fill;
+  final Color track;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final stroke = size.shortestSide * 0.13;
+    final rect = Rect.fromCircle(
+      center: size.center(Offset.zero),
+      radius: size.shortestSide / 2 - stroke / 2,
+    );
+    final p = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.round
+      ..isAntiAlias = true;
+    canvas.drawArc(rect, 0, 6.2832, false, p..color = track);
+    canvas.drawArc(rect, -1.5708, 6.2832 * level, false, p..color = fill);
+  }
+
+  @override
+  bool shouldRepaint(_RingPainter old) =>
+      old.level != level || old.fill != fill || old.track != track;
+}
+
+/// The Badge notification style: the launcher's own badge with the count.
+class _NoteBadge extends ConsumerWidget {
+  const _NoteBadge({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = ref.watch(effectiveThemeProvider).value;
+    if (theme == null) return const SizedBox.shrink();
+    final style = badgeStyleFor(theme);
+    return BadgeMark(
+      style: style == BadgeStyle.none ? BadgeStyle.count : style,
+      iconSize: 30,
+      count: count,
+      fill: badgeFill(badgeColorFor(theme), theme.palette.accent),
+      rim: const Color(0x00000000), // theme-exempt: no rim on the bar
+      opacity: badgeOpacityFor(theme),
     );
   }
 }

@@ -24,7 +24,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:path_provider/path_provider.dart';
 
-import '../../core/perf_probe.dart';
 import '../../engine/effective_theme.dart';
 import '../../system/notification_badges.dart';
 import '../permissions/permission_guide.dart' show guideDeviceProvider;
@@ -122,8 +121,7 @@ class _StatusOverlaySyncState extends ConsumerState<StatusOverlaySync> {
 
     if (enabled && folder != null) {
       config.addAll(_resolve(prefs, pack!, family));
-      config['files'] =
-          await PerfProbe.time('stickers.rasterise', () => _rasterise(pack!, folder));
+      config['files'] = await _rasterise(pack!, folder);
     } else if (enabled) {
       // Files still downloading: wait for the folder rather than show a bar
       // without its stickers.
@@ -165,7 +163,12 @@ class _StatusOverlaySyncState extends ConsumerState<StatusOverlaySync> {
           : (bar.clock.color?.toARGB32() ?? _white),
       'clockBold': bar.clock.bold,
       'clockMono': bar.clock.mono,
-      'battery': prefs.batteryShape == BatteryShape.ios ? 'ios' : style.name,
+      'battery': switch (prefs.batteryShape) {
+        BatteryShape.ios => 'ios',
+        BatteryShape.ring => 'ring',
+        // A pack's battery picture travels as the `battery` file.
+        _ => skin.style == BatteryStyle.image ? 'image' : style.name,
+      },
       'frame': skin.frame?.toARGB32() ?? ink,
       'fill': skin.fill?.toARGB32() ?? pack.accent.toARGB32(),
       'low': skin.low?.toARGB32() ?? _lowRed,
@@ -189,6 +192,16 @@ class _StatusOverlaySyncState extends ConsumerState<StatusOverlaySync> {
       'showSound': prefs.showSound,
       // -1 follows the pack; otherwise the desktop bar at this strength.
       'bgAlpha': prefs.barOpacity ?? -1,
+      'showBluetooth': prefs.showBluetooth,
+      'showDnd': prefs.showDnd,
+      'showAlarm': prefs.showAlarm,
+      'showVpn': prefs.showVpn,
+      'showAirplane': prefs.showAirplane,
+      'showHotspot': prefs.showHotspot,
+      'showLocation': prefs.showLocation,
+      'showNetworkType': prefs.showNetworkType,
+      'clockWeight': prefs.clockWeight,
+      'clockFont': prefs.clockFont,
       // The launcher's badge look, for the Badge notification style.
       'badgeStyle': badgeStyleFor(widget.theme) == BadgeStyle.none
           ? BadgeStyle.count.name
@@ -227,6 +240,7 @@ class _StatusOverlaySyncState extends ConsumerState<StatusOverlaySync> {
       StickerRole.happy,
       StickerRole.sleepy,
       StickerRole.charging,
+      StickerRole.battery,
     ]) {
       final src = pack.fileIn(folder, role);
       if (src == null) continue;

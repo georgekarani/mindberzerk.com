@@ -14,13 +14,11 @@ library;
 
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:g_launcher/i18n/i18n.dart';
 
-import '../../core/perf_probe.dart';
 import '../../data/prefs/prefs_repository.dart';
 import '../../design/branded_message.dart';
 import '../../design/components/components.dart';
@@ -28,7 +26,8 @@ import '../../engine/effective_theme.dart';
 import '../../system/notification_badges.dart' show statusIconsProvider;
 import '../../system/status_bar_mode.dart';
 import '../gestures/accessibility_disclosure.dart';
-import '../icons/studio_styles.dart' show studioUnlockedProvider;
+import '../../data/billing/entitlements.dart' show buyProvider;
+import '../icons/studio_styles.dart' show kIconsStudioSku, studioUnlockedProvider;
 import 'custom_status_bar.dart';
 import 'status_stickers.dart';
 
@@ -124,7 +123,6 @@ class _StatusBarPageState extends ConsumerState<StatusBarPage> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     _OverAppsRow(prefs: prefs),
-                    if (kDebugMode) const _OverlayDebugLine(),
                   ],
                 ),
               ),
@@ -508,11 +506,15 @@ class Segmented<T> extends StatelessWidget {
     required this.value,
     required this.options,
     required this.onChanged,
+    this.locked = const {},
   });
 
   final T value;
   final Map<T, String> options;
   final ValueChanged<T> onChanged;
+
+  /// Options that need Studio: drawn with a small lock.
+  final Set<T> locked;
 
   @override
   Widget build(BuildContext context) {
@@ -545,8 +547,19 @@ class Segmented<T> extends StatelessWidget {
                       borderRadius: BorderRadius.circular(11),
                     ),
                     alignment: Alignment.center,
-                    child: Text(
-                      e.value,
+                    child: Text.rich(
+                      TextSpan(children: [
+                        if (locked.contains(e.key))
+                          WidgetSpan(
+                            alignment: PlaceholderAlignment.middle,
+                            child: Padding(
+                              padding: const EdgeInsets.only(right: 3),
+                              child: Icon(Icons.lock_outline_rounded, size: 12,
+                                  color: e.key == value ? c.onAccent : c.textMuted),
+                            ),
+                          ),
+                        TextSpan(text: e.value),
+                      ]),
                       maxLines: 2,
                       textAlign: TextAlign.center,
                       overflow: TextOverflow.ellipsis,
@@ -804,12 +817,14 @@ class _Choice<T> extends StatelessWidget {
     required this.value,
     required this.options,
     required this.onChanged,
+    this.locked = const {},
   });
 
   final String label;
   final T value;
   final Map<T, String> options;
   final ValueChanged<T> onChanged;
+  final Set<T> locked;
 
   @override
   Widget build(BuildContext context) {
@@ -821,7 +836,7 @@ class _Choice<T> extends StatelessWidget {
         children: [
           Text(label, style: TextStyle(color: c.textMuted, fontSize: 12.5)),
           const SizedBox(height: 6),
-          Segmented<T>(value: value, options: options, onChanged: onChanged),
+          Segmented<T>(value: value, options: options, onChanged: onChanged, locked: locked),
         ],
       ),
     );
@@ -910,58 +925,6 @@ class _OverAppsRow extends ConsumerWidget {
   }
 }
 
-/// Debug builds only: what the native overlay and listener report, refreshed
-/// every two seconds while the page is open, so a device test can read why
-/// the bar is or is not drawn without a log.
-class _OverlayDebugLine extends StatefulWidget {
-  const _OverlayDebugLine();
-
-  @override
-  State<_OverlayDebugLine> createState() => _OverlayDebugLineState();
-}
-
-class _OverlayDebugLineState extends State<_OverlayDebugLine> {
-  Timer? _timer;
-  String _state = '';
-
-  @override
-  void initState() {
-    super.initState();
-    _read();
-    _timer = Timer.periodic(const Duration(seconds: 2), (_) => _read());
-  }
-
-  Future<void> _read() async {
-    final native = await StatusBarMode.debugState() ?? 'no native answer';
-    final s = '$native\n${PerfProbe.summary()}';
-    if (mounted && s != _state) setState(() => _state = s);
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final c = ChromeScope.of(context).colors;
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: Text(
-        _state,
-        style: TextStyle(color: c.textMuted, fontSize: 11, fontFamily: 'monospace'),
-      ),
-    );
-  }
-}
-
-/// Settings › Status bar › Look: the bar's own customization, global like
-/// the rest of [StickerPrefs] and drawn the same on the desktop and in every
-/// app. Sticker-specific choices stay in each pack's sheet.
-/// Settings › Status bar › Bar style: how the bar itself looks, apart from
-/// the sticker packs. The real bar at the top of the screen is the preview;
-/// every choice reaches it as it is made.
 class _BarStylePage extends ConsumerWidget {
   const _BarStylePage();
 
@@ -969,10 +932,21 @@ class _BarStylePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final prefs = ref.watch(stickerPrefsProvider).value ?? const StickerPrefs();
     final c = ChromeScope.of(context).colors;
+    final catalogue = ref.watch(stickerCatalogueProvider).value ?? StickerCatalogue.empty;
+    final unlocked = ref.watch(studioUnlockedProvider);
+    final lockedSets = unlocked ? const <String>{} : catalogue.studioIconSets;
+    final lockedShapes = unlocked ? const <String>{} : catalogue.studioBatteryShapes;
 
     void put(StickerPrefs next) {
       HapticFeedback.selectionClick();
       unawaited(ref.read(stickerPrefsProvider.notifier).set(next));
+    }
+
+    /// A Studio choice opens Google Play's purchase instead of applying.
+    bool gate(Set<String> locked, String v) {
+      if (!locked.contains(v)) return true;
+      unawaited(ref.read(buyProvider)(kIconsStudioSku));
+      return false;
     }
 
     Widget label(String key) => Padding(
@@ -1050,7 +1024,10 @@ class _BarStylePage extends ConsumerWidget {
               options: {
                 for (final k in IconSet.all) k: context.t('statusBar.iconSet.$k'),
               },
-              onChanged: (v) => put(prefs.copyWith(iconSet: v)),
+              locked: lockedSets,
+              onChanged: (v) {
+                if (gate(lockedSets, v)) put(prefs.copyWith(iconSet: v));
+              },
             ),
             _Choice<String>(
               label: context.t('statusBar.batteryLook'),
@@ -1059,8 +1036,33 @@ class _BarStylePage extends ConsumerWidget {
                 BatteryShape.pack: context.t('statusBar.asPack'),
                 BatteryShape.phone: context.t('statusBar.matchPhone'),
                 BatteryShape.ios: context.t('statusBar.iconSet.ios'),
+                BatteryShape.ring: context.t('statusBar.battery.ring'),
               },
-              onChanged: (v) => put(prefs.copyWith(batteryShape: v)),
+              locked: lockedShapes,
+              onChanged: (v) {
+                if (gate(lockedShapes, v)) put(prefs.copyWith(batteryShape: v));
+              },
+            ),
+          ]),
+
+          // ── Clock ──
+          label('statusBar.clock'),
+          card([
+            _Choice<String>(
+              label: context.t('statusBar.clock.font'),
+              value: prefs.clockFont,
+              options: {
+                for (final k in ClockFont.all) k: context.t('statusBar.clock.font.$k'),
+              },
+              onChanged: (v) => put(prefs.copyWith(clockFont: v)),
+            ),
+            _Choice<String>(
+              label: context.t('statusBar.clock.weight'),
+              value: prefs.clockWeight,
+              options: {
+                for (final k in ClockWeight.all) k: context.t('statusBar.clock.weight.$k'),
+              },
+              onChanged: (v) => put(prefs.copyWith(clockWeight: v)),
             ),
           ]),
 
@@ -1095,9 +1097,54 @@ class _BarStylePage extends ConsumerWidget {
               onChanged: (v) => put(prefs.copyWith(showSignal: v)),
             ),
             _SwitchLine(
+              label: context.t('statusBar.show.networkType'),
+              value: prefs.showNetworkType,
+              onChanged: (v) async {
+                put(prefs.copyWith(showNetworkType: v));
+                if (v && !await StatusBarMode.phoneStateGranted()) {
+                  await StatusBarMode.requestPhoneState();
+                }
+              },
+            ),
+            _SwitchLine(
               label: context.t('statusBar.show.sound'),
               value: prefs.showSound,
               onChanged: (v) => put(prefs.copyWith(showSound: v)),
+            ),
+            _SwitchLine(
+              label: context.t('statusBar.show.bluetooth'),
+              value: prefs.showBluetooth,
+              onChanged: (v) => put(prefs.copyWith(showBluetooth: v)),
+            ),
+            _SwitchLine(
+              label: context.t('statusBar.show.dnd'),
+              value: prefs.showDnd,
+              onChanged: (v) => put(prefs.copyWith(showDnd: v)),
+            ),
+            _SwitchLine(
+              label: context.t('statusBar.show.alarm'),
+              value: prefs.showAlarm,
+              onChanged: (v) => put(prefs.copyWith(showAlarm: v)),
+            ),
+            _SwitchLine(
+              label: context.t('statusBar.show.vpn'),
+              value: prefs.showVpn,
+              onChanged: (v) => put(prefs.copyWith(showVpn: v)),
+            ),
+            _SwitchLine(
+              label: context.t('statusBar.show.airplane'),
+              value: prefs.showAirplane,
+              onChanged: (v) => put(prefs.copyWith(showAirplane: v)),
+            ),
+            _SwitchLine(
+              label: context.t('statusBar.show.hotspot'),
+              value: prefs.showHotspot,
+              onChanged: (v) => put(prefs.copyWith(showHotspot: v)),
+            ),
+            _SwitchLine(
+              label: context.t('statusBar.show.location'),
+              value: prefs.showLocation,
+              onChanged: (v) => put(prefs.copyWith(showLocation: v)),
             ),
           ]),
         ],

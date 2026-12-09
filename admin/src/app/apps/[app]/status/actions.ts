@@ -3,11 +3,12 @@
 import { revalidatePath } from 'next/cache';
 
 import { NotAuthorised, requireAdmin } from '@/lib/core/auth';
-import type { StatusFileRef, StatusPackDraft, StatusRole } from '@/lib/g-launcher/status-pack-types';
+import type { StatusFileRef, StatusPackDraft, StatusRole, StudioStyles } from '@/lib/g-launcher/status-pack-types';
 import {
   deleteStatusDraft,
   publishStatusPack,
   saveStatusDraft,
+  setStudioStyles,
   uploadStatusFile,
   withdrawStatusPack,
 } from '@/lib/g-launcher/status-packs';
@@ -45,6 +46,13 @@ export async function publishStatusPackAction(pack: StatusPackDraft): Promise<St
   return run(async () => {
     await publishStatusPack(pack);
     return 'Published. Phones pick it up the next time the Status bar page opens.';
+  });
+}
+
+export async function setStudioStylesAction(next: StudioStyles): Promise<StatusResult> {
+  return run(async () => {
+    await setStudioStyles(next);
+    return 'Saved. Phones pick it up the next time the Status bar page opens.';
   });
 }
 

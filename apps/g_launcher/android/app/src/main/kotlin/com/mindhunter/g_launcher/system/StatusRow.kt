@@ -56,6 +56,23 @@ object StatusRow {
                 }
                 // The bar over other apps: the resolved pack and choices, as
                 // JSON. Kept natively so it survives a reboot without Flutter.
+                // 4G/5G beside the signal needs READ_PHONE_STATE, asked only
+                // when the person turns that indicator on.
+                "phoneState" -> result.success(
+                    activity()?.let {
+                        android.content.pm.PackageManager.PERMISSION_GRANTED ==
+                            it.checkSelfPermission(android.Manifest.permission.READ_PHONE_STATE)
+                    } == true,
+                )
+                "requestPhoneState" -> {
+                    val a = activity()
+                    if (a == null) {
+                        result.success(false)
+                    } else {
+                        a.requestPermissions(arrayOf(android.Manifest.permission.READ_PHONE_STATE), 41)
+                        result.success(true)
+                    }
+                }
                 "overlay" -> {
                     val a = activity()
                     val json = call.argument<String>("config")

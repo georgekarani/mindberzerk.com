@@ -428,6 +428,9 @@ object StatusOverlay {
                     v.readCell()
                 }
                 AudioManager.RINGER_MODE_CHANGED_ACTION -> v.readRinger()
+                HOTSPOT_CHANGED -> v.hotspot = intent.getIntExtra("wifi_state", 0) == HOTSPOT_ON
+                Intent.ACTION_TIME_TICK, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED -> Unit
+                else -> v.readToggles()
             }
             show(v)
             if (v.alpha > 0f) v.invalidate()
@@ -444,12 +447,24 @@ object StatusOverlay {
             addAction(Intent.ACTION_USER_PRESENT)
             addAction(Intent.ACTION_BATTERY_CHANGED)
             addAction(AudioManager.RINGER_MODE_CHANGED_ACTION)
+            // The indicators: each is Android's own broadcast, no permission.
+            addAction(android.bluetooth.BluetoothAdapter.ACTION_STATE_CHANGED)
+            addAction(android.app.NotificationManager.ACTION_INTERRUPTION_FILTER_CHANGED)
+            addAction(android.app.AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED)
+            addAction(Intent.ACTION_AIRPLANE_MODE_CHANGED)
+            addAction(android.location.LocationManager.MODE_CHANGED_ACTION)
+            addAction(HOTSPOT_CHANGED)
         }
         // The battery broadcast is sticky, so registering returns the level now.
         ContextCompat.registerReceiver(
             context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED,
         )?.let { view?.readBattery(it) }
         view?.readRinger()
+        view?.readToggles()
+        // The hotspot broadcast is sticky: a null receiver returns its last value.
+        ContextCompat.registerReceiver(
+            context, null, IntentFilter(HOTSPOT_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED,
+        )?.let { view?.hotspot = it.getIntExtra("wifi_state", 0) == HOTSPOT_ON }
 
         val cm = context.getSystemService(ConnectivityManager::class.java) ?: return
         val cb = object : ConnectivityManager.NetworkCallback() {
@@ -466,8 +481,10 @@ object StatusOverlay {
                 } else {
                     4
                 }
+                val vpn = caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
                 main.post {
                     view?.let {
+                        it.vpn = vpn
                         it.transport = transport
                         it.wifiLevel = if (transport == Transport.WIFI) level else -1
                         it.readCell()
@@ -480,6 +497,7 @@ object StatusOverlay {
                 main.post {
                     view?.let {
                         it.transport = Transport.NONE
+                        it.vpn = false
                         it.wifiLevel = -1
                         it.readCell()
                         it.invalidate()
@@ -514,10 +532,14 @@ object StatusOverlay {
 
 internal enum class Transport { WIFI, CELL, NONE }
 
+/** Android's hotspot broadcast; hidden in the SDK but sent on every version. */
+private const val HOTSPOT_CHANGED = "android.net.wifi.WIFI_AP_STATE_CHANGED"
+private const val HOTSPOT_ON = 13
+
 internal class NoteIcon(val bitmap: Bitmap, val color: Int)
 
 /** What the Dart side resolved from the worn pack and the person's choices. */
-internal class OverlayConfig(
+internal data class OverlayConfig(
     val enabled: Boolean,
     val background: Int,
     val ink: Int,
@@ -562,8 +584,22 @@ internal class OverlayConfig(
     val badgeStyle: String,
     val badgeColor: Int,
     val badgeAlpha: Float,
+    val showBluetooth: Boolean,
+    val showDnd: Boolean,
+    val showAlarm: Boolean,
+    val showVpn: Boolean,
+    val showAirplane: Boolean,
+    val showHotspot: Boolean,
+    val showLocation: Boolean,
+    /** 4G/5G beside the signal; needs the phone-state permission. */
+    val showNetworkType: Boolean,
+    /** "pack", "light", "regular" or "bold". */
+    val clockWeight: String,
+    /** "pack", "system", "mono", "condensed" or "serif". */
+    val clockFont: String,
 ) {
     val ios: Boolean get() = iconSet == "ios"
+    val hyperos: Boolean get() = iconSet == "hyperos"
 
     val stickersOnly: Boolean get() = mode != "full"
 
@@ -571,42 +607,7 @@ internal class OverlayConfig(
      * This look with every icon and the clock in [tone], for an app whose
      * own bar is light and wants dark icons, as Android would draw them.
      */
-    fun toned(tone: Int) = OverlayConfig(
-        enabled = enabled,
-        background = background,
-        ink = tone,
-        clock = tone,
-        clockBold = clockBold,
-        clockMono = clockMono,
-        battery = battery,
-        frame = tone,
-        fill = fill,
-        low = low,
-        text = tone,
-        percent = percent,
-        segments = segments,
-        files = files,
-        showBuddy = showBuddy,
-        showRider = showRider,
-        notifications = notifications,
-        appColours = appColours,
-        maxIcons = maxIcons,
-        motion = motion,
-        mode = mode,
-        riderNudge = riderNudge,
-        family = family,
-        appColour = appColour,
-        packBackground = packBackground,
-        iconSet = iconSet,
-        noteStyle = noteStyle,
-        showWifi = showWifi,
-        showSignal = showSignal,
-        showSound = showSound,
-        bgAlpha = bgAlpha,
-        badgeStyle = badgeStyle,
-        badgeColor = badgeColor,
-        badgeAlpha = badgeAlpha,
-    )
+    fun toned(tone: Int) = copy(ink = tone, clock = tone, frame = tone, text = tone)
 
     companion object {
         fun parse(json: String): OverlayConfig? = try {
@@ -649,6 +650,16 @@ internal class OverlayConfig(
                 badgeStyle = j.optString("badgeStyle", "count"),
                 badgeColor = j.optLong("badgeColor", 0xFFE5484D).toInt(),
                 badgeAlpha = j.optDouble("badgeAlpha", 1.0).toFloat().coerceIn(0.3f, 1f),
+                showBluetooth = j.optBoolean("showBluetooth", true),
+                showDnd = j.optBoolean("showDnd", true),
+                showAlarm = j.optBoolean("showAlarm", true),
+                showVpn = j.optBoolean("showVpn", true),
+                showAirplane = j.optBoolean("showAirplane", true),
+                showHotspot = j.optBoolean("showHotspot", true),
+                showLocation = j.optBoolean("showLocation"),
+                showNetworkType = j.optBoolean("showNetworkType"),
+                clockWeight = j.optString("clockWeight", "pack"),
+                clockFont = j.optString("clockFont", "pack"),
             )
         } catch (_: Exception) {
             null
@@ -696,6 +707,17 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
 
     /** 0 to 4; -1 when there is no ready SIM. */
     var cellLevel = -1
+
+    var bluetooth = false
+    var dnd = false
+    var alarm = false
+    var vpn = false
+    var airplane = false
+    var hotspot = false
+    var location = false
+
+    /** "5G", "4G", "3G" and so on; empty without the phone-state permission. */
+    var networkType = ""
     var cutoutRight: Float? = null
 
     private var level = -1
@@ -736,6 +758,50 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
             status == BatteryManager.BATTERY_STATUS_FULL
     }
 
+    /** Every on/off indicator, read when its broadcast arrives. */
+    fun readToggles() {
+        bluetooth = try {
+            context.getSystemService(android.bluetooth.BluetoothManager::class.java)
+                ?.adapter?.isEnabled == true
+        } catch (_: SecurityException) {
+            false
+        }
+        val filter = context.getSystemService(android.app.NotificationManager::class.java)
+            ?.currentInterruptionFilter
+        dnd = filter != null && filter != android.app.NotificationManager.INTERRUPTION_FILTER_ALL &&
+            filter != android.app.NotificationManager.INTERRUPTION_FILTER_UNKNOWN
+        alarm = context.getSystemService(android.app.AlarmManager::class.java)?.nextAlarmClock != null
+        airplane = android.provider.Settings.Global.getInt(
+            context.contentResolver, android.provider.Settings.Global.AIRPLANE_MODE_ON, 0,
+        ) == 1
+        location = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
+            context.getSystemService(android.location.LocationManager::class.java)?.isLocationEnabled == true
+    }
+
+    /** The mobile data generation, only with READ_PHONE_STATE granted. */
+    @Suppress("DEPRECATION")
+    private fun readNetworkType(tm: android.telephony.TelephonyManager) {
+        networkType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N &&
+            ContextCompat.checkSelfPermission(context, android.Manifest.permission.READ_PHONE_STATE) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            when (tm.dataNetworkType) {
+                android.telephony.TelephonyManager.NETWORK_TYPE_NR -> "5G"
+                android.telephony.TelephonyManager.NETWORK_TYPE_LTE -> "4G"
+                android.telephony.TelephonyManager.NETWORK_TYPE_HSPAP,
+                android.telephony.TelephonyManager.NETWORK_TYPE_HSPA,
+                android.telephony.TelephonyManager.NETWORK_TYPE_HSDPA,
+                android.telephony.TelephonyManager.NETWORK_TYPE_HSUPA -> "H+"
+                android.telephony.TelephonyManager.NETWORK_TYPE_UMTS -> "3G"
+                android.telephony.TelephonyManager.NETWORK_TYPE_EDGE -> "E"
+                android.telephony.TelephonyManager.NETWORK_TYPE_GPRS -> "G"
+                else -> ""
+            }
+        } else {
+            ""
+        }
+    }
+
     fun readRinger() {
         ringer = context.getSystemService(AudioManager::class.java)?.ringerMode
             ?: AudioManager.RINGER_MODE_NORMAL
@@ -749,6 +815,7 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
     fun readCell() {
         cellLevel = try {
             val tm = context.getSystemService(android.telephony.TelephonyManager::class.java)
+            if (tm != null) readNetworkType(tm)
             if (tm == null || tm.simState != android.telephony.TelephonyManager.SIM_STATE_READY) {
                 -1
             } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -810,10 +877,7 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
         // ── Clock ──
         textPaint.color = c.clock
         textPaint.textSize = textSize
-        textPaint.typeface = Typeface.create(
-            if (c.clockMono) Typeface.MONOSPACE else Typeface.DEFAULT,
-            if (c.clockBold || c.ios) Typeface.BOLD else Typeface.NORMAL,
-        )
+        textPaint.typeface = clockTypeface(c)
         val time = DateFormat.format(
             if (DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm",
             Calendar.getInstance(),
@@ -827,22 +891,38 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
         var right = w - dp(14f)
         val iconSize = (h * 0.55f).coerceAtMost(dp(15f))
         right = drawBattery(canvas, right, mid, h)
-        if (c.showSignal && cellLevel >= 0) {
+        if (c.showSignal && cellLevel >= 0 && !airplane) {
             right -= dp(5f)
-            right = if (c.ios) {
-                drawSignalIos(canvas, right, mid, iconSize, cellLevel)
-            } else {
-                drawSignal(canvas, right, mid, iconSize, cellLevel)
+            right = when {
+                c.ios -> drawSignalIos(canvas, right, mid, iconSize, cellLevel)
+                c.hyperos -> drawSignalHyper(canvas, right, mid, iconSize, cellLevel)
+                else -> drawSignal(canvas, right, mid, iconSize, cellLevel)
+            }
+            if (c.showNetworkType && networkType.isNotEmpty() && transport == Transport.CELL) {
+                right = drawLabel(canvas, right - dp(2f), mid, textSize * 0.72f, networkType)
             }
         }
         if (c.showWifi && transport == Transport.WIFI) {
             right -= dp(5f)
             val lvl = wifiLevel.coerceAtLeast(0)
-            right = if (c.ios) drawWifiIos(canvas, right, mid, iconSize, lvl) else drawWifi(canvas, right, mid, iconSize, lvl)
+            right = when {
+                c.ios -> drawWifiIos(canvas, right, mid, iconSize, lvl)
+                c.hyperos -> drawWifiHyper(canvas, right, mid, iconSize, lvl)
+                else -> drawWifi(canvas, right, mid, iconSize, lvl)
+            }
         } else if (c.showWifi && transport == Transport.NONE && cellLevel < 0) {
             right -= dp(5f)
             right = drawOffline(canvas, right, mid, iconSize)
         }
+        // Indicators, in Android's order from the Wi-Fi inwards.
+        val glyph = iconSize * 0.92f
+        if (c.showHotspot && hotspot) right = drawHotspot(canvas, right - dp(5f), mid, glyph)
+        if (c.showVpn && vpn) right = drawVpn(canvas, right - dp(5f), mid, glyph)
+        if (c.showAirplane && airplane) right = drawAirplane(canvas, right - dp(5f), mid, glyph)
+        if (c.showBluetooth && bluetooth) right = drawBluetooth(canvas, right - dp(5f), mid, glyph)
+        if (c.showLocation && location) right = drawLocation(canvas, right - dp(5f), mid, glyph)
+        if (c.showAlarm && alarm) right = drawAlarm(canvas, right - dp(5f), mid, glyph)
+        if (c.showDnd && dnd) right = drawDnd(canvas, right - dp(5f), mid, glyph)
         if (c.showSound && ringer != AudioManager.RINGER_MODE_NORMAL) {
             right -= dp(5f)
             right = if (ringer == AudioManager.RINGER_MODE_VIBRATE) {
@@ -961,6 +1041,10 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
         }
 
         if (c.battery == "ios") return drawBatteryIos(canvas, right, mid, h, fraction, low, label)
+        if (c.battery == "ring") return drawBatteryRing(canvas, right, mid, h, fraction, fill, label)
+        if (c.battery == "image") {
+            stickers["battery"]?.let { return drawBatteryImage(canvas, it, right, mid, h, fraction, fill, label) }
+        }
 
         val bh = (h * 0.5f).coerceAtMost(dp(14f))
         val bw = bh * 2.1f
@@ -1318,6 +1402,267 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
         }
         paint.alpha = 255
         textPaint.alpha = 255
+    }
+
+    /** The clock's typeface from the person's font and weight, else the pack's. */
+    private fun clockTypeface(c: OverlayConfig): Typeface {
+        val family = when (c.clockFont) {
+            "mono" -> Typeface.MONOSPACE
+            "condensed" -> Typeface.create("sans-serif-condensed", Typeface.NORMAL)
+            "serif" -> Typeface.SERIF
+            "system" -> Typeface.DEFAULT
+            else -> if (c.clockMono) Typeface.MONOSPACE else Typeface.DEFAULT
+        }
+        val weight = when (c.clockWeight) {
+            "light" -> 300
+            "regular" -> 400
+            "bold" -> 700
+            else -> if (c.clockBold || c.ios) 700 else if (c.hyperos) 500 else 400
+        }
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            Typeface.create(family, weight, false)
+        } else {
+            Typeface.create(family, if (weight >= 600) Typeface.BOLD else Typeface.NORMAL)
+        }
+    }
+
+    /** A short bold label such as 5G, ending at [right]. */
+    private fun drawLabel(canvas: Canvas, right: Float, mid: Float, size: Float, text: String): Float {
+        textPaint.typeface = Typeface.DEFAULT_BOLD
+        textPaint.textSize = size
+        textPaint.color = cfg.ink
+        val w = textPaint.measureText(text)
+        canvas.drawText(text, right - w, mid - (textPaint.descent() + textPaint.ascent()) / 2, textPaint)
+        return right - w
+    }
+
+    /** HyperOS Wi-Fi: a solid wedge and two solid bands, unreached ones faint. */
+    private fun drawWifiHyper(canvas: Canvas, right: Float, mid: Float, size: Float, level: Int): Float {
+        val w = size * 1.2f
+        val left = right - w
+        val cx = left + w / 2
+        val bottom = mid + size * 0.45f
+        val band = size * 0.2f
+        paint.style = Paint.Style.FILL
+        paint.color = if (level > 0) cfg.ink else faint(cfg.ink)
+        path.reset()
+        path.moveTo(cx, bottom)
+        rect.set(cx - band * 1.3f, bottom - band * 1.3f, cx + band * 1.3f, bottom + band * 1.3f)
+        path.arcTo(rect, 225f, 90f)
+        path.close()
+        canvas.drawPath(path, paint)
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = band
+        paint.strokeCap = Paint.Cap.BUTT
+        for (i in 1..2) {
+            val r = band * 1.3f + band * (0.4f + 1.4f * i) - band / 2
+            paint.color = if (level >= i + 2) cfg.ink else faint(cfg.ink)
+            rect.set(cx - r, bottom - r, cx + r, bottom + r)
+            canvas.drawArc(rect, 225f, 90f, false, paint)
+        }
+        paint.style = Paint.Style.FILL
+        return left
+    }
+
+    /** HyperOS signal: four slim square-topped bars, unreached ones faint. */
+    private fun drawSignalHyper(canvas: Canvas, right: Float, mid: Float, size: Float, level: Int): Float {
+        val w = size * 1.05f
+        val left = right - w
+        val bar = w / 6.2f
+        val gap = (w - bar * 4) / 3
+        val bottom = mid + size * 0.45f
+        paint.style = Paint.Style.FILL
+        for (i in 0 until 4) {
+            val bh = size * (0.25f + 0.25f * i)
+            val l = left + i * (bar + gap)
+            paint.color = if (level > i) cfg.ink else faint(cfg.ink)
+            rect.set(l, bottom - bh, l + bar, bottom)
+            canvas.drawRoundRect(rect, bar * 0.25f, bar * 0.25f, paint)
+        }
+        return left
+    }
+
+    /** A ring that fills clockwise, the number inside. */
+    private fun drawBatteryRing(
+        canvas: Canvas, right: Float, mid: Float, h: Float, fraction: Float, fill: Int, label: String,
+    ): Float {
+        val d = (h * 0.66f).coerceAtMost(dp(18f))
+        val left = right - d
+        val stroke = d * 0.13f
+        rect.set(left + stroke / 2, mid - d / 2 + stroke / 2, right - stroke / 2, mid + d / 2 - stroke / 2)
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = stroke
+        paint.strokeCap = Paint.Cap.ROUND
+        paint.color = faint(cfg.frame)
+        canvas.drawArc(rect, 0f, 360f, false, paint)
+        paint.color = fill
+        canvas.drawArc(rect, -90f, 360f * fraction.coerceIn(0f, 1f), false, paint)
+        paint.strokeCap = Paint.Cap.BUTT
+        paint.style = Paint.Style.FILL
+        if (label.isNotEmpty() && cfg.percent != "none") {
+            textPaint.typeface = Typeface.DEFAULT_BOLD
+            textPaint.textSize = d * 0.42f
+            textPaint.color = cfg.text
+            val tw = textPaint.measureText(label)
+            canvas.drawText(label, left + (d - tw) / 2, mid - (textPaint.descent() + textPaint.ascent()) / 2, textPaint)
+        }
+        if (cfg.showRider && riderBitmap() != null) perchRider(canvas, left + d / 2, mid - d / 2, d)
+        return left
+    }
+
+    /** The pack's own battery picture, with the level drawn inside its frame. */
+    private fun drawBatteryImage(
+        canvas: Canvas, frame: Bitmap, right: Float, mid: Float, h: Float, fraction: Float, fill: Int, label: String,
+    ): Float {
+        val bh = (h * 0.6f).coerceAtMost(dp(16f))
+        val bw = bh * frame.width / frame.height.coerceAtLeast(1)
+        val left = right - bw
+        val top = mid - bh / 2
+        // Level first, inset so the frame's own outline covers its edges.
+        val inset = bh * 0.2f
+        paint.style = Paint.Style.FILL
+        paint.color = fill
+        rect.set(left + inset, top + inset, left + inset + (bw - inset * 2.6f) * fraction.coerceIn(0f, 1f), top + bh - inset)
+        canvas.drawRoundRect(rect, inset * 0.5f, inset * 0.5f, paint)
+        rect.set(left, top, right, top + bh)
+        canvas.drawBitmap(frame, null, rect, bitmapPaint)
+        var start = left
+        if (label.isNotEmpty() && cfg.percent != "none") {
+            textPaint.typeface = Typeface.DEFAULT_BOLD
+            textPaint.textSize = bh * 0.8f
+            textPaint.color = cfg.text
+            val t = "$label%"
+            start = left - dp(4f) - textPaint.measureText(t)
+            canvas.drawText(t, start, mid - (textPaint.descent() + textPaint.ascent()) / 2, textPaint)
+        }
+        if (cfg.showRider && riderBitmap() != null) perchRider(canvas, left + bw / 2, top, bh)
+        return start
+    }
+
+    // ── Indicators: glyphs in the bar's ink, [size] tall, ending at [right]. ──
+
+    private fun strokeInk(width: Float) {
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = width
+        paint.strokeCap = Paint.Cap.ROUND
+        paint.strokeJoin = Paint.Join.ROUND
+        paint.color = cfg.ink
+    }
+
+    private fun drawBluetooth(canvas: Canvas, right: Float, mid: Float, size: Float): Float {
+        val w = size * 0.6f
+        val left = right - w
+        val top = mid - size / 2
+        strokeInk(size * 0.1f)
+        path.reset()
+        path.moveTo(left, top + size * 0.28f)
+        path.lineTo(right, top + size * 0.68f)
+        path.lineTo(left + w / 2, top + size * 0.95f)
+        path.lineTo(left + w / 2, top + size * 0.05f)
+        path.lineTo(right, top + size * 0.32f)
+        path.lineTo(left, top + size * 0.72f)
+        canvas.drawPath(path, paint)
+        paint.style = Paint.Style.FILL
+        return left
+    }
+
+    private fun drawDnd(canvas: Canvas, right: Float, mid: Float, size: Float): Float {
+        val r = size * 0.45f
+        val cx = right - r
+        strokeInk(size * 0.1f)
+        canvas.drawCircle(cx, mid, r - paint.strokeWidth / 2, paint)
+        canvas.drawLine(cx - r * 0.45f, mid, cx + r * 0.45f, mid, paint)
+        paint.style = Paint.Style.FILL
+        return right - r * 2
+    }
+
+    private fun drawAlarm(canvas: Canvas, right: Float, mid: Float, size: Float): Float {
+        val r = size * 0.38f
+        val cx = right - size * 0.5f
+        val cy = mid + size * 0.05f
+        strokeInk(size * 0.1f)
+        canvas.drawCircle(cx, cy, r, paint)
+        canvas.drawLine(cx, cy, cx, cy - r * 0.55f, paint)
+        canvas.drawLine(cx, cy, cx + r * 0.45f, cy + r * 0.2f, paint)
+        canvas.drawLine(cx - r * 1.05f, cy - r * 0.85f, cx - r * 0.55f, cy - r * 1.25f, paint)
+        canvas.drawLine(cx + r * 1.05f, cy - r * 0.85f, cx + r * 0.55f, cy - r * 1.25f, paint)
+        paint.style = Paint.Style.FILL
+        return right - size
+    }
+
+    private fun drawVpn(canvas: Canvas, right: Float, mid: Float, size: Float): Float {
+        val w = size * 1.05f
+        val left = right - w
+        val r = size * 0.24f
+        strokeInk(size * 0.11f)
+        canvas.drawCircle(left + r + paint.strokeWidth, mid, r, paint)
+        canvas.drawLine(left + r * 2 + paint.strokeWidth, mid, right, mid, paint)
+        canvas.drawLine(right - size * 0.12f, mid, right - size * 0.12f, mid + size * 0.24f, paint)
+        canvas.drawLine(right - size * 0.34f, mid, right - size * 0.34f, mid + size * 0.18f, paint)
+        paint.style = Paint.Style.FILL
+        return left
+    }
+
+    private fun drawAirplane(canvas: Canvas, right: Float, mid: Float, size: Float): Float {
+        val left = right - size
+        val cx = left + size / 2
+        val top = mid - size / 2
+        paint.style = Paint.Style.FILL
+        paint.color = cfg.ink
+        path.reset()
+        path.moveTo(cx, top)
+        path.lineTo(cx + size * 0.07f, top + size * 0.35f)
+        path.lineTo(right, top + size * 0.58f)
+        path.lineTo(right, top + size * 0.68f)
+        path.lineTo(cx + size * 0.07f, top + size * 0.56f)
+        path.lineTo(cx + size * 0.06f, top + size * 0.82f)
+        path.lineTo(cx + size * 0.2f, top + size * 0.93f)
+        path.lineTo(cx + size * 0.2f, top + size)
+        path.lineTo(cx, top + size * 0.95f)
+        path.lineTo(cx - size * 0.2f, top + size)
+        path.lineTo(cx - size * 0.2f, top + size * 0.93f)
+        path.lineTo(cx - size * 0.06f, top + size * 0.82f)
+        path.lineTo(cx - size * 0.07f, top + size * 0.56f)
+        path.lineTo(left, top + size * 0.68f)
+        path.lineTo(left, top + size * 0.58f)
+        path.lineTo(cx - size * 0.07f, top + size * 0.35f)
+        path.close()
+        canvas.drawPath(path, paint)
+        return left
+    }
+
+    private fun drawHotspot(canvas: Canvas, right: Float, mid: Float, size: Float): Float {
+        val left = right - size
+        val cx = left + size / 2
+        val cy = mid + size * 0.05f
+        paint.style = Paint.Style.FILL
+        paint.color = cfg.ink
+        canvas.drawCircle(cx, cy, size * 0.1f, paint)
+        strokeInk(size * 0.09f)
+        for (r in floatArrayOf(size * 0.26f, size * 0.44f)) {
+            rect.set(cx - r, cy - r, cx + r, cy + r)
+            canvas.drawArc(rect, 200f, 140f, false, paint)
+        }
+        paint.style = Paint.Style.FILL
+        return left
+    }
+
+    private fun drawLocation(canvas: Canvas, right: Float, mid: Float, size: Float): Float {
+        val w = size * 0.7f
+        val left = right - w
+        val cx = left + w / 2
+        val r = w / 2
+        val top = mid - size / 2
+        strokeInk(size * 0.1f)
+        path.reset()
+        rect.set(cx - r, top, cx + r, top + r * 2)
+        path.arcTo(rect, 150f, 240f)
+        path.lineTo(cx, top + size)
+        path.close()
+        canvas.drawPath(path, paint)
+        paint.style = Paint.Style.FILL
+        canvas.drawCircle(cx, top + r, r * 0.3f, paint)
+        return left
     }
 
     /** The Flutter bar's wallpaper shadow, so both drawings read the same. */

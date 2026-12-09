@@ -78,6 +78,28 @@ class StatusBarMode {
     }
   }
 
+  /// Whether 4G/5G can be read (READ_PHONE_STATE granted).
+  static Future<bool> phoneStateGranted() async {
+    try {
+      return await _channel.invokeMethod<bool>('phoneState') ?? false;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
+  /// Opens Android's own permission dialog for READ_PHONE_STATE.
+  static Future<void> requestPhoneState() async {
+    try {
+      await _channel.invokeMethod<bool>('requestPhoneState');
+    } on PlatformException {
+      // No Activity this instant.
+    } on MissingPluginException {
+      // Native half not in this build.
+    }
+  }
+
   static Future<bool> expandShade() async {
     try {
       return await _channel.invokeMethod<bool>('expandShade') ?? false;

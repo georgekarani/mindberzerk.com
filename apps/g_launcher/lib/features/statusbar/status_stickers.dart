@@ -210,7 +210,7 @@ class BarBackground {
       );
 }
 
-enum BatteryStyle { pill, outline, segments, capsule, ascii, image }
+enum BatteryStyle { pill, outline, segments, capsule, ascii, image, ring }
 
 enum PercentPlace { inside, beside, none }
 
@@ -305,19 +305,39 @@ class ClockSkin {
 
 /// The verified list plus the one device fact the bar needs.
 class StickerCatalogue {
-  const StickerCatalogue({required this.barHeightPx, required this.packs});
+  const StickerCatalogue({
+    required this.barHeightPx,
+    required this.packs,
+    this.studioIconSets = defaultStudioIconSets,
+    this.studioBatteryShapes = const {},
+  });
 
   static const empty = StickerCatalogue(barHeightPx: 0, packs: []);
+
+  /// Studio until the admin says otherwise.
+  static const defaultStudioIconSets = {IconSet.hyperos};
+
+  /// Icon sets and battery shapes that need Studio, as set in the admin.
+  final Set<String> studioIconSets;
+  final Set<String> studioBatteryShapes;
 
   /// Android's status bar height in physical pixels; 0 when unknown.
   final int barHeightPx;
   final List<StickerPack> packs;
+
+  static Set<String>? _names(Object? studio, String key) {
+    if (studio is! Map) return null;
+    final list = studio[key];
+    return list is List ? {for (final v in list) if (v is String) v} : null;
+  }
 
   static StickerCatalogue parse(String raw) {
     try {
       final j = jsonDecode(raw) as Map<String, dynamic>;
       return StickerCatalogue(
         barHeightPx: (j['barHeightPx'] as num?)?.toInt() ?? 0,
+        studioIconSets: _names(j['studio'], 'iconSets') ?? defaultStudioIconSets,
+        studioBatteryShapes: _names(j['studio'], 'batteryShapes') ?? const {},
         packs: [
           for (final p in (j['packs'] as List? ?? const []))
             if (p is Map<String, dynamic>) StickerPack.fromJson(p),
@@ -394,6 +414,16 @@ class StickerPrefs {
     this.showWifi = true,
     this.showSignal = true,
     this.showSound = true,
+    this.showBluetooth = true,
+    this.showDnd = true,
+    this.showAlarm = true,
+    this.showVpn = true,
+    this.showAirplane = true,
+    this.showHotspot = true,
+    this.showLocation = false,
+    this.showNetworkType = false,
+    this.clockWeight = ClockWeight.pack,
+    this.clockFont = ClockFont.pack,
     this.background = BarColourChoice.app,
     this.barOpacity,
   });
@@ -471,6 +501,22 @@ class StickerPrefs {
   final bool showWifi;
   final bool showSignal;
   final bool showSound;
+  final bool showBluetooth;
+  final bool showDnd;
+  final bool showAlarm;
+  final bool showVpn;
+  final bool showAirplane;
+  final bool showHotspot;
+  final bool showLocation;
+
+  /// 4G/5G beside the signal. Needs the phone-state permission.
+  final bool showNetworkType;
+
+  /// One of [ClockWeight]; `pack` keeps the pack's own.
+  final String clockWeight;
+
+  /// One of [ClockFont]; `pack` keeps the pack's own.
+  final String clockFont;
 
   /// The bar's background in other apps: the app's own colour (sampled, so
   /// the bar looks transparent) or the pack's. One of [BarColourChoice].
@@ -509,6 +555,16 @@ class StickerPrefs {
     bool? showWifi,
     bool? showSignal,
     bool? showSound,
+    bool? showBluetooth,
+    bool? showDnd,
+    bool? showAlarm,
+    bool? showVpn,
+    bool? showAirplane,
+    bool? showHotspot,
+    bool? showLocation,
+    bool? showNetworkType,
+    String? clockWeight,
+    String? clockFont,
     String? background,
     double? barOpacity,
     bool clearBarOpacity = false,
@@ -532,6 +588,16 @@ class StickerPrefs {
         showWifi: showWifi ?? this.showWifi,
         showSignal: showSignal ?? this.showSignal,
         showSound: showSound ?? this.showSound,
+        showBluetooth: showBluetooth ?? this.showBluetooth,
+        showDnd: showDnd ?? this.showDnd,
+        showAlarm: showAlarm ?? this.showAlarm,
+        showVpn: showVpn ?? this.showVpn,
+        showAirplane: showAirplane ?? this.showAirplane,
+        showHotspot: showHotspot ?? this.showHotspot,
+        showLocation: showLocation ?? this.showLocation,
+        showNetworkType: showNetworkType ?? this.showNetworkType,
+        clockWeight: clockWeight ?? this.clockWeight,
+        clockFont: clockFont ?? this.clockFont,
         background: background ?? this.background,
         barOpacity: clearBarOpacity ? null : (barOpacity ?? this.barOpacity),
       );
@@ -555,6 +621,16 @@ class StickerPrefs {
         'showWifi': showWifi,
         'showSignal': showSignal,
         'showSound': showSound,
+        'showBluetooth': showBluetooth,
+        'showDnd': showDnd,
+        'showAlarm': showAlarm,
+        'showVpn': showVpn,
+        'showAirplane': showAirplane,
+        'showHotspot': showHotspot,
+        'showLocation': showLocation,
+        'showNetworkType': showNetworkType,
+        'clockWeight': clockWeight,
+        'clockFont': clockFont,
         'background': background,
         if (barOpacity != null) 'barOpacity': barOpacity,
       };
@@ -590,6 +666,16 @@ class StickerPrefs {
         showWifi: j['showWifi'] as bool? ?? true,
         showSignal: j['showSignal'] as bool? ?? true,
         showSound: j['showSound'] as bool? ?? true,
+        showBluetooth: j['showBluetooth'] as bool? ?? true,
+        showDnd: j['showDnd'] as bool? ?? true,
+        showAlarm: j['showAlarm'] as bool? ?? true,
+        showVpn: j['showVpn'] as bool? ?? true,
+        showAirplane: j['showAirplane'] as bool? ?? true,
+        showHotspot: j['showHotspot'] as bool? ?? true,
+        showLocation: j['showLocation'] as bool? ?? false,
+        showNetworkType: j['showNetworkType'] as bool? ?? false,
+        clockWeight: ClockWeight.all.contains(j['clockWeight']) ? j['clockWeight'] as String : ClockWeight.pack,
+        clockFont: ClockFont.all.contains(j['clockFont']) ? j['clockFont'] as String : ClockFont.pack,
         background: BarColourChoice.all.contains(j['background'])
             ? j['background'] as String
             : BarColourChoice.app,
@@ -716,6 +802,7 @@ BatterySkin resolveBatterySkin(StickerPack pack, StickerPrefs prefs, String fami
         // The native bar draws the real iOS battery; Flutter's fallback and
         // the previews show the nearest shape it has.
         BatteryShape.ios => const BatterySkin(style: BatteryStyle.capsule),
+        BatteryShape.ring => const BatterySkin(style: BatteryStyle.ring),
         _ => null,
       } ??
       pack.bar.battery;
@@ -744,14 +831,35 @@ abstract final class BatteryShape {
   static const pack = 'pack';
   static const phone = 'phone';
   static const ios = 'ios';
-  static const all = [pack, phone, ios];
+  static const ring = 'ring';
+  static const all = [pack, phone, ios, ring];
+}
+
+/// The choices for [StickerPrefs.clockWeight].
+abstract final class ClockWeight {
+  static const pack = 'pack';
+  static const light = 'light';
+  static const regular = 'regular';
+  static const bold = 'bold';
+  static const all = [pack, light, regular, bold];
+}
+
+/// The choices for [StickerPrefs.clockFont].
+abstract final class ClockFont {
+  static const pack = 'pack';
+  static const system = 'system';
+  static const mono = 'mono';
+  static const condensed = 'condensed';
+  static const serif = 'serif';
+  static const all = [pack, system, mono, condensed, serif];
 }
 
 /// The choices for [StickerPrefs.iconSet]. HyperOS follows (spec, 9 Dec).
 abstract final class IconSet {
   static const android = 'android';
   static const ios = 'ios';
-  static const all = [android, ios];
+  static const hyperos = 'hyperos';
+  static const all = [android, ios, hyperos];
 }
 
 /// The choices for [StickerPrefs.noteStyle], as Samsung's own setting.

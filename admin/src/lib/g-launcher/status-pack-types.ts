@@ -139,3 +139,25 @@ export function liveToDraft(p: StatusPackLive): StatusPackDraft {
     version: p.version,
   };
 }
+
+/** Every icon set and battery shape the phone draws, for the Studio switches. */
+export const STATUS_ICON_SETS = [
+  { id: 'android', label: 'Android' },
+  { id: 'ios', label: 'iOS' },
+  { id: 'hyperos', label: 'HyperOS' },
+] as const;
+
+export const STATUS_BATTERY_SHAPES = [
+  { id: 'phone', label: 'Match my phone' },
+  { id: 'ios', label: 'iOS' },
+  { id: 'ring', label: 'Ring' },
+] as const;
+
+/** Which of them need Studio. Carried in the signed list as `studio`. */
+export interface StudioStyles {
+  iconSets: string[];
+  batteryShapes: string[];
+}
+
+/** What phones assume while the list carries no `studio` block. */
+export const DEFAULT_STUDIO_STYLES: StudioStyles = { iconSets: ['hyperos'], batteryShapes: [] };

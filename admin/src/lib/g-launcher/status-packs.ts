@@ -10,8 +10,12 @@ import {
   STATUS_MIN_APP_VERSION,
   STATUS_PACK_ID,
   STATUS_ROLES,
+  DEFAULT_STUDIO_STYLES,
+  STATUS_BATTERY_SHAPES,
+  STATUS_ICON_SETS,
   liveToDraft,
   packBytes,
+  type StudioStyles,
   type BarStyle,
   type StatusFileExt,
   type StatusFileRef,
@@ -53,12 +57,14 @@ interface LiveDoc {
   generatedAt: number;
   keyId: string;
   packs: StatusPackLive[];
+  studio?: StudioStyles;
 }
 
 export interface StatusPacksState {
   published: StatusPackLive[];
   drafts: StatusPackDraft[];
   generatedAt: number | null;
+  studio: StudioStyles;
   /** Set when the live file exists but could not be read: publishing is refused. */
   error: string | null;
 }
@@ -80,6 +86,7 @@ export async function readStatusPacks(): Promise<StatusPacksState> {
     published: live.value?.packs ?? [],
     drafts: Array.isArray(drafts.value) ? drafts.value : [],
     generatedAt: live.value?.generatedAt ?? null,
+    studio: live.value?.studio ?? DEFAULT_STUDIO_STYLES,
     error: live.error ?? drafts.error,
   };
 }
@@ -203,7 +210,7 @@ export async function publishStatusPack(pack: StatusPackDraft): Promise<number> 
     files,
   };
   const packs = [...state.published.filter((p) => p.id !== pack.id), live].sort((a, b) => a.from.localeCompare(b.from));
-  const generatedAt = await writeSigned(packs, state.generatedAt);
+  const generatedAt = await writeSigned(packs, state.generatedAt, state.studio);
   await writeDrafts(state.drafts.filter((d) => d.id !== pack.id));
   return generatedAt;
 }
@@ -218,16 +225,29 @@ export async function withdrawStatusPack(id: string): Promise<void> {
   const pack = state.published.find((p) => p.id === id);
   if (!pack) return;
   if (pack.from <= today()) throw new Error('This pack is live; phones may be wearing it.');
-  await writeSigned(state.published.filter((p) => p.id !== id), state.generatedAt);
+  await writeSigned(state.published.filter((p) => p.id !== id), state.generatedAt, state.studio);
   await writeDrafts([...state.drafts.filter((d) => d.id !== id), liveToDraft(pack)]);
 }
 
-async function writeSigned(packs: StatusPackLive[], previous: number | null): Promise<number> {
+/** Mark icon sets and battery shapes Studio or free, and re-sign the list. */
+export async function setStudioStyles(next: StudioStyles): Promise<number> {
+  const state = await readStatusPacks();
+  if (state.error) throw new Error(`Refusing to publish: ${state.error}`);
+  const sets = new Set<string>(STATUS_ICON_SETS.map((s) => s.id));
+  const shapes = new Set<string>(STATUS_BATTERY_SHAPES.map((s) => s.id));
+  const studio: StudioStyles = {
+    iconSets: [...new Set(next.iconSets)].filter((id) => sets.has(id)),
+    batteryShapes: [...new Set(next.batteryShapes)].filter((id) => shapes.has(id)),
+  };
+  return writeSigned(state.published, state.generatedAt, studio);
+}
+
+async function writeSigned(packs: StatusPackLive[], previous: number | null, studio: StudioStyles): Promise<number> {
   const keyId = packKeyId();
   assertTrustedKey(keyId);
   // Monotonic: phones refuse a list older than the one they hold.
   const generatedAt = Math.max(Math.floor(Date.now() / 1000), (previous ?? 0) + 1);
-  const doc: LiveDoc = { formatVersion: FORMAT_VERSION, generatedAt, keyId, packs };
+  const doc: LiveDoc = { formatVersion: FORMAT_VERSION, generatedAt, keyId, packs, studio };
   const bytes = Buffer.from(JSON.stringify(doc));
   // Sign exactly the bytes that are uploaded; the list goes first so a phone
   // never pairs a new signature with an old body for long.

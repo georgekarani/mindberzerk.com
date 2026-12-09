@@ -12,7 +12,6 @@ import 'bootstrap.dart';
 import 'core/asset_index.dart';
 import 'core/crash.dart';
 import 'core/exit_info.dart';
-import 'core/frame_probe.dart';
 import 'core/freeze_watchdog.dart';
 import 'data/prefs/prefs_repository.dart';
 import 'engine/font_catalogue.dart';
@@ -46,7 +45,6 @@ Future<void> main() async {
 
   runApp(
     ProviderScope(
-      observers: [if (!kReleaseMode) const FrameProbeObserver()],
       overrides: [
         prefsStoreProvider.overrideWithValue(SharedPrefsStore(sharedPrefs)),
         i18nProvider.overrideWith(() => I18nController(initialI18n)),
@@ -102,10 +100,6 @@ Future<void> _initFirebase() async {
     // Only once there is somewhere to send its findings. Started earlier it
     // would just buffer reports about a startup that has not finished.
     FreezeWatchdog.start();
-
-    // TEMPORARY, debug and profile only. Counts idle frames while bisecting the
-    // on-screen battery cost. Remove with frame_probe.dart.
-    FrameProbe.start();
   } catch (e) {
     debugPrint('Firebase init failed; analytics disabled for this run ($e)');
   }

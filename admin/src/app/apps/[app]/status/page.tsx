@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 
 import { adminGate } from '@/app/components/admin-gate';
 import { StatusPacks } from '@/components/g-launcher/StatusPacks';
+import { StudioStyles } from '@/components/g-launcher/StudioStyles';
 import { StudioShell } from '@/components/studio/shell';
 import { AppSlab, SlabCell } from '@/components/studio/ui';
 import { appMeta, appName, isAppId } from '@/lib/core/registry';
@@ -48,6 +49,7 @@ export default async function StatusPage({ params }: { params: Promise<{ app: st
           </>
         }
       />
+      <StudioStyles studio={state.studio} blocked={state.error} />
       <StatusPacks
         published={state.published}
         drafts={state.drafts}

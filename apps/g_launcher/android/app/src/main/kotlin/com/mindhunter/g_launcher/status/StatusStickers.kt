@@ -86,7 +86,11 @@ object StatusStickers {
         val category: String,
     )
 
-    private class Loaded(val generatedAt: Long, val packs: List<Pack>) {
+    /**
+     * Which icon sets and battery shapes need Studio, as the admin set them.
+     * Null when the list carries none, so the app's own defaults apply.
+     */
+    private class Loaded(val generatedAt: Long, val packs: List<Pack>, val studio: JSONObject? = null) {
         val byId: Map<String, Pack> = packs.associateBy { it.id }
     }
 
@@ -207,7 +211,8 @@ object StatusStickers {
                     .put("dir", if (File(dir, READY_MARKER).isFile) dir.absolutePath else JSONObject.NULL),
             )
         }
-        return JSONObject().put("barHeightPx", barHeightPx).put("packs", arr).toString()
+        return JSONObject().put("barHeightPx", barHeightPx).put("packs", arr)
+            .put("studio", loaded?.studio ?: JSONObject.NULL).toString()
     }
 
     // ─── internals ─────────────────────────────────────────────────────────
@@ -243,14 +248,31 @@ object StatusStickers {
         val generatedAt = root.optLong("generatedAt", -1L)
         if (generatedAt <= 0L) return null
 
-        val arr = root.optJSONArray("packs") ?: return Loaded(generatedAt, emptyList())
+        val studio = parseStudio(root.optJSONObject("studio"))
+        val arr = root.optJSONArray("packs") ?: return Loaded(generatedAt, emptyList(), studio)
         val seen = HashSet<String>()
         val packs = ArrayList<Pack>(arr.length())
         for (i in 0 until arr.length()) {
             val pack = parsePack(arr.optJSONObject(i) ?: continue, appVersion) ?: continue
             if (seen.add(pack.id)) packs.add(pack)
         }
-        return Loaded(generatedAt, packs)
+        return Loaded(generatedAt, packs, studio)
+    }
+
+    /** Two short lists of style names, capped; anything else is dropped. */
+    private fun parseStudio(o: JSONObject?): JSONObject? {
+        o ?: return null
+        val out = JSONObject()
+        for (key in listOf("iconSets", "batteryShapes")) {
+            val arr = o.optJSONArray(key) ?: continue
+            val kept = JSONArray()
+            for (i in 0 until minOf(arr.length(), 32)) {
+                val v = arr.optString(i, "")
+                if (v.matches(Regex("[a-z0-9_-]{1,24}"))) kept.put(v)
+            }
+            out.put(key, kept)
+        }
+        return out
     }
 
     private fun parsePack(o: JSONObject, appVersion: Int): Pack? {
