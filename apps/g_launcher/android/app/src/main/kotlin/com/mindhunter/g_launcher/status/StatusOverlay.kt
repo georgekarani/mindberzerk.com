@@ -145,7 +145,9 @@ object StatusOverlay {
     fun setLauncherOnTop(onTop: Boolean) {
         main.post {
             launcherOnTop = onTop
+            view?.onHome = onTop
             sync()
+            view?.invalidate()
         }
     }
 
@@ -183,8 +185,19 @@ object StatusOverlay {
         view?.let(::show)
     }
 
-    private fun shown() = !launcherOnTop && screenOn && !locked && appShowsBar &&
+    /**
+     * The full bar is drawn on the desktop too, so home and apps share one
+     * drawing; stickers mode leaves the desktop to Flutter's bar.
+     */
+    private fun shown() = (!launcherOnTop || config?.stickersOnly == false) &&
+        // The desktop hides Android's bar itself (StatusRow), which the
+        // insets read as a full screen app; that signal is for other apps.
+        screenOn && !locked && (appShowsBar || launcherOnTop) &&
         (STAY_OVER_SHADE || !systemUiOnTop)
+
+    /** True while this native bar is the one on the desktop (Flutter steps aside). */
+    val drawsHome: Boolean
+        get() = service != null && config?.let { it.enabled && !it.stickersOnly } == true
 
     /** Experiment: keep the bar over Android's shade's top row. */
     private const val STAY_OVER_SHADE = false
@@ -279,6 +292,8 @@ object StatusOverlay {
     private fun add(s: AccessibilityService, c: OverlayConfig) {
         val wm = s.getSystemService(WindowManager::class.java) ?: return
         val v = OverlayView(s, c)
+        // The launcher may have come to the front before this window existed.
+        v.onHome = launcherOnTop
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
             statusBarHeight(s),
@@ -489,6 +504,8 @@ internal class OverlayConfig(
     val family: String,
     /** The pack sets no background: take each app's own bar colour. */
     val appColour: Boolean,
+    /** The pack paints its own bar background; otherwise home is see-through. */
+    val packBackground: Boolean,
 ) {
     val stickersOnly: Boolean get() = mode != "full"
 
@@ -521,6 +538,7 @@ internal class OverlayConfig(
         riderNudge = riderNudge,
         family = family,
         appColour = appColour,
+        packBackground = packBackground,
     )
 
     companion object {
@@ -554,6 +572,7 @@ internal class OverlayConfig(
                 riderNudge = j.optDouble("riderNudge", 0.0).toFloat().coerceIn(-16f, 16f),
                 family = j.optString("family", "android"),
                 appColour = j.optBoolean("appColour"),
+                packBackground = j.optBoolean("packBackground"),
             )
         } catch (_: Exception) {
             null
@@ -580,6 +599,12 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
 
     /** The app in front's own bar colour, when the pack takes it. */
     var appBar: AppBarColors.BarColor? = null
+
+    /**
+     * On the desktop a pack without its own background is see-through, so
+     * the wallpaper shows as it always has; a soft shadow keeps icons legible.
+     */
+    var onHome = false
     var apps = 0
     var transport = Transport.WIFI
 
@@ -675,9 +700,17 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
             return
         }
 
-        // Opaque, so Android's own icons underneath never show through.
-        canvas.drawColor(Color.BLACK)
-        canvas.drawColor(appBar?.color ?: c.background)
+        val seeThrough = onHome && !c.packBackground
+        if (seeThrough) {
+            // Android's own bar is hidden on the desktop (StatusRow), so
+            // nothing shows through but the wallpaper.
+            shade(true)
+        } else {
+            // Opaque, so Android's own icons underneath never show through.
+            shade(false)
+            canvas.drawColor(Color.BLACK)
+            canvas.drawColor(appBar?.color ?: c.background)
+        }
 
         val mid = h / 2
         val textSize = (h * 0.5f).coerceAtMost(dp(14f))
@@ -992,6 +1025,14 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
     }
 
     private fun faint(color: Int) = (color and 0x00FFFFFF) or 0x4D000000
+
+    /** The Flutter bar's wallpaper shadow, so both drawings read the same. */
+    private fun shade(on: Boolean) {
+        val r = if (on) dp(1.5f) else 0f
+        val col = 0x66000000
+        paint.setShadowLayer(r, 0f, 0f, col)
+        textPaint.setShadowLayer(r, 0f, 0f, col)
+    }
 
     private fun drawMute(canvas: Canvas, right: Float, mid: Float, size: Float): Float {
         val left = right - size

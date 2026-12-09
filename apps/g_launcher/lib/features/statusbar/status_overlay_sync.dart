@@ -28,6 +28,21 @@ import '../../engine/effective_theme.dart';
 import '../permissions/permission_guide.dart' show guideDeviceProvider;
 import 'status_stickers.dart';
 
+/// True while the native bar is drawing the desktop's bar too (Full bar
+/// mode with the gestures service on). The Flutter bar then leaves its strip
+/// empty, so home and every other app show the one same drawing.
+final nativeHomeBarProvider =
+    NotifierProvider<NativeHomeBar, bool>(NativeHomeBar.new);
+
+class NativeHomeBar extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void set(bool v) {
+    if (v != state) state = v;
+  }
+}
+
 class StatusOverlaySync extends ConsumerStatefulWidget {
   const StatusOverlaySync({super.key, required this.theme});
 
@@ -49,6 +64,34 @@ class _StatusOverlaySyncState extends ConsumerState<StatusOverlaySync> {
 
   String? _sent;
   int _generation = 0;
+
+  /// The service can come on while the desktop is covered (the turn on
+  /// guide), so the answer is re-read whenever the desktop returns.
+  late final AppLifecycleListener _lifecycle =
+      AppLifecycleListener(onResume: () => unawaited(_readDrawsHome()));
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle;
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  Future<void> _readDrawsHome() async {
+    try {
+      final on = await _channel.invokeMethod<bool>('drawsHome') ?? false;
+      if (mounted) ref.read(nativeHomeBarProvider.notifier).set(on);
+    } on PlatformException {
+      // No Activity this instant; the next push or resume asks again.
+    } on MissingPluginException {
+      // Native half not in this build.
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -90,6 +133,7 @@ class _StatusOverlaySyncState extends ConsumerState<StatusOverlaySync> {
     try {
       await _channel.invokeMethod<bool>('overlay', {'config': json});
       _sent = json;
+      await _readDrawsHome();
     } on PlatformException {
       // No Activity attached this instant; the next build tries again.
     } on MissingPluginException {
@@ -135,6 +179,7 @@ class _StatusOverlaySyncState extends ConsumerState<StatusOverlaySync> {
       // theme proved wrong too often (WhatsApp dark declares its brand
       // green); native keeps the path for a later, sampled version.
       'appColour': false,
+      'packBackground': bg.kind == BarBackgroundKind.color && bg.color != null,
     };
   }
 

@@ -65,6 +65,9 @@ object StatusRow {
                         result.success(StatusOverlay.available)
                     }
                 }
+                // Whether the native bar is drawing the desktop's bar, so
+                // Flutter leaves its own out and both never show at once.
+                "drawsHome" -> result.success(StatusOverlay.drawsHome)
                 // Debug readout on the Status bar page.
                 "debugState" -> result.success(
                     StatusOverlay.debugState() + " listener=${BadgeBridge.bound}",

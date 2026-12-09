@@ -32,6 +32,7 @@ import '../../system/status_bar_mode.dart';
 import '../../system/system_stats.dart';
 import '../panel/applets/panel_network.dart' show transportGlyph;
 import '../permissions/permission_guide.dart' show guideDeviceProvider;
+import 'status_overlay_sync.dart' show nativeHomeBarProvider;
 import 'status_stickers.dart';
 
 /// Whether the custom bar replaces Android's on this desktop right now.
@@ -55,12 +56,18 @@ class StatusStickerLayer extends ConsumerWidget {
     final prefs = ref.watch(stickerPrefsProvider).value ?? const StickerPrefs();
     final mq = MediaQuery.of(context);
 
+    // The native bar draws the desktop in Full bar mode, at Android's own
+    // height; this layer then only keeps the strip and its swipe.
+    final native = pack != null && ref.watch(nativeHomeBarProvider);
+
     double barHeight = 0;
     if (pack != null) {
       final px = ref.watch(stickerCatalogueProvider).value?.barHeightPx ?? 0;
       final system = px > 0 ? px / mq.devicePixelRatio : 28.0;
-      barHeight = customBarHeight(
-          system: system, sticker: prefs.size, rider: prefs.showRider);
+      barHeight = native
+          ? system
+          : customBarHeight(
+              system: system, sticker: prefs.size, rider: prefs.showRider);
     }
 
     // Native renders notification icons only while a bar shows them.
@@ -96,12 +103,14 @@ class StatusStickerLayer extends ConsumerWidget {
                   unawaited(StatusBarMode.expandShade());
                 }
               },
-              child: ValueListenableBuilder<bool>(
-                valueListenable: StatusBarMode.pulledDown,
-                builder: (context, pulled, bar) =>
-                    Offstage(offstage: pulled, child: bar),
-                child: CustomStatusBar(pack: pack, prefs: prefs),
-              ),
+              child: native
+                  ? const SizedBox.expand()
+                  : ValueListenableBuilder<bool>(
+                      valueListenable: StatusBarMode.pulledDown,
+                      builder: (context, pulled, bar) =>
+                          Offstage(offstage: pulled, child: bar),
+                      child: CustomStatusBar(pack: pack, prefs: prefs),
+                    ),
             ),
           ),
       ],
