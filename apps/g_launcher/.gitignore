@@ -56,3 +56,6 @@ perf_ab/
 perf_*.txt
 threads*.txt
 stack_*.txt
+
+# Signed status pack output from tools/sign-status.mjs, uploaded by hand
+/out/
