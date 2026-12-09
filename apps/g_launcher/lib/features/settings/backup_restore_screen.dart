@@ -81,7 +81,8 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
 
   Future<void> _load() async {
     final bytes = await ref.read(backupsProvider.notifier).read(widget.record);
-    final summary = bytes == null ? null : PrefsBackup.inspect(bytes);
+    final summary =
+        bytes == null ? null : await PrefsBackup.inspectInBackground(bytes);
     if (!mounted) return;
     setState(() {
       _summary = summary;

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
@@ -198,32 +199,59 @@ class PrefsBackup {
       installedApps: installedApps,
     );
 
+    // ─── PACKED OFF THE MAIN ISOLATE (ANR) ─────────────────────────────
+    //
+    // Reading every wallpaper and zipping them is pure synchronous Dart in
+    // archive 3.x, and the automatic backup runs it on RESUME. On the merged
+    // platform and UI thread that held the home screen for seconds on a
+    // budget phone. `collect` above stays here because it needs the prefs
+    // store; everything after it is plain data and goes to [_packInBackground].
+    return _packInBackground(
+      data,
+      [
+        if (includeWallpapers)
+          for (final c in collections) (c.id, List<String>.of(c.paths)),
+      ],
+    );
+  }
+
+  /// A separate function so the [Isolate.run] closure captures only its
+  /// parameters, never the store or repository of the caller's scope.
+  static Future<Uint8List> _packInBackground(
+    Map<String, dynamic> data,
+    List<(String, List<String>)> wallpapers,
+  ) =>
+      Isolate.run(() => _pack(data, wallpapers));
+
+  static Uint8List _pack(
+    Map<String, dynamic> data,
+    List<(String, List<String>)> wallpapers,
+  ) {
     final archive = Archive();
     final entries = <String, String>{};
 
-    if (includeWallpapers) {
-      for (final c in collections) {
-        for (var i = 0; i < c.paths.length; i++) {
-          final path = c.paths[i];
-          // A file that cannot be read is SKIPPED, not fatal. The picker can
-          // hand back a path the OS has already evicted, and losing the other
-          // nine photos to it would be the worse outcome. The same rule
-          // `WallpaperCollectionsNotifier.addImages` follows.
-          Uint8List bytes;
-          try {
-            bytes = await File(path).readAsBytes();
-          } catch (_) {
-            continue;
-          }
-
-          // Indexed, not named after the original. Collection ids are ours and
-          // safe; a user's file name is not, and a path separator or a
-          // traversal sequence inside one would write outside the target
-          // directory on extract.
-          final name = '$wallpaperDir/${c.id}/$i${_extensionOf(path)}';
-          archive.addFile(ArchiveFile(name, bytes.length, bytes));
-          entries[path] = name;
+    for (final (id, paths) in wallpapers) {
+      for (var i = 0; i < paths.length; i++) {
+        final path = paths[i];
+        // A file that cannot be read is SKIPPED, not fatal. The picker can
+        // hand back a path the OS has already evicted, and losing the other
+        // nine photos to it would be the worse outcome. The same rule
+        // `WallpaperCollectionsNotifier.addImages` follows. Sync is fine
+        // here: this runs on a background isolate.
+        Uint8List bytes;
+        try {
+          bytes = File(path).readAsBytesSync();
+        } catch (_) {
+          continue;
         }
+
+        // Indexed, not named after the original. Collection ids are ours and
+        // safe; a user's file name is not, and a path separator or a
+        // traversal sequence inside one would write outside the target
+        // directory on extract.
+        final name = '$wallpaperDir/$id/$i${_extensionOf(path)}';
+        archive.addFile(ArchiveFile(name, bytes.length, bytes));
+        entries[path] = name;
       }
     }
 
@@ -255,6 +283,13 @@ class PrefsBackup {
   /// Accepts both shapes. Returns null for anything that is not one of ours,
   /// which is the only validation that matters: a restore writes every prefs
   /// key at once and a stray JSON document would fill them with nonsense.
+  /// [inspect] on a background isolate. A backup with wallpapers is many
+  /// megabytes, and unzipping it on the main isolate blocks the frame and, on
+  /// the merged platform and UI thread, Android's main thread (ANR). Use this
+  /// from anything async.
+  static Future<BackupSummary?> inspectInBackground(Uint8List bytes) =>
+      Isolate.run(() => inspect(bytes));
+
   static BackupSummary? inspect(Uint8List bytes) {
     if (bytes.length >= 2 &&
         bytes[0] == _zipMagic[0] &&

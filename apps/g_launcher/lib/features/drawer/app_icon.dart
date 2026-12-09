@@ -187,19 +187,70 @@ double fillScaleFor(Uint8List rgba, {required int width, required int height}) {
   if (width <= 0 || height <= 0) return 1.0;
   // A faint shadow or anti-aliased rim is not artwork.
   const threshold = 24;
-  var minX = width, minY = height, maxX = -1, maxY = -1;
-  for (var y = 0; y < height; y++) {
-    final row = y * width * 4;
+  // ─── EDGES INWARD, NOT EVERY PIXEL (ANR) ──────────────────────────────
+  //
+  // This runs on the main isolate for every icon on a cold drawer, which on
+  // the merged platform and UI thread is Android's main thread. Walking every
+  // pixel cost the whole bitmap per icon. Scanning from each edge and stopping
+  // at the first opaque pixel finds the same box while touching only the
+  // margin plus one line, which for a typical icon is a small share of it.
+  bool opaque(int x, int y) => rgba[(y * width + x) * 4 + 3] > threshold;
+
+  var minY = -1;
+  for (var y = 0; y < height && minY < 0; y++) {
     for (var x = 0; x < width; x++) {
-      if (rgba[row + x * 4 + 3] > threshold) {
-        if (x < minX) minX = x;
-        if (x > maxX) maxX = x;
-        if (y < minY) minY = y;
-        if (y > maxY) maxY = y;
+      if (opaque(x, y)) {
+        minY = y;
+        break;
       }
     }
   }
-  if (maxX < 0) return 1.0;
+  if (minY < 0) return 1.0;
+
+  var maxY = minY;
+  for (var y = height - 1; y > minY; y--) {
+    var hit = false;
+    for (var x = 0; x < width; x++) {
+      if (opaque(x, y)) {
+        hit = true;
+        break;
+      }
+    }
+    if (hit) {
+      maxY = y;
+      break;
+    }
+  }
+
+  var minX = width - 1;
+  for (var x = 0; x < width; x++) {
+    var hit = false;
+    for (var y = minY; y <= maxY; y++) {
+      if (opaque(x, y)) {
+        hit = true;
+        break;
+      }
+    }
+    if (hit) {
+      minX = x;
+      break;
+    }
+  }
+
+  var maxX = minX;
+  for (var x = width - 1; x > minX; x--) {
+    var hit = false;
+    for (var y = minY; y <= maxY; y++) {
+      if (opaque(x, y)) {
+        hit = true;
+        break;
+      }
+    }
+    if (hit) {
+      maxX = x;
+      break;
+    }
+  }
   final cx = width / 2, cy = height / 2;
   // The furthest visible pixel from the centre, on either axis, as a share of
   // the half-canvas: 1.0 means the art already touches the edge.

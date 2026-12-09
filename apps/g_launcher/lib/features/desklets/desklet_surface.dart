@@ -541,8 +541,7 @@ class _Tile extends ConsumerWidget {
                 // Only watched by a tile that follows the wallpaper.
                 wallpaper: desklet.config['bgColor'] == 'wallpaper'
                     ? wallpaperAccentFor(
-                        ref.watch(wallpaperColorsProvider).asData?.value ??
-                            const [],
+                        ref.watch(stableWallpaperColorsProvider),
                         theme.palette.bar,
                       )
                     : null,

@@ -315,7 +315,7 @@ class BackupsNotifier extends AsyncNotifier<List<BackupRecord>> {
         final m = RegExp(r'^g-launcher-(\d+)\.(\w+)$').firstMatch(name);
         if (m == null || named.contains(name)) continue;
         final bytes = await entity.readAsBytes();
-        final summary = PrefsBackup.inspect(bytes);
+        final summary = await PrefsBackup.inspectInBackground(bytes);
         if (summary == null) continue;
         found.add(
           BackupRecord(
@@ -397,7 +397,7 @@ class BackupsNotifier extends AsyncNotifier<List<BackupRecord>> {
     // Inspected rather than counted by hand. The counts on the row then come
     // from the same reader the restore screen uses, so a row can never describe
     // a file differently from the screen that restores it.
-    final summary = PrefsBackup.inspect(bytes);
+    final summary = await PrefsBackup.inspectInBackground(bytes);
     if (summary == null) return null;
 
     final record = await _store(bytes, summary, imported: false);
@@ -683,7 +683,7 @@ class BackupsNotifier extends AsyncNotifier<List<BackupRecord>> {
       taken.add(name);
       final bytes = await api.readBackup(j.uri);
       if (bytes == null) continue;
-      final summary = PrefsBackup.inspect(bytes);
+      final summary = await PrefsBackup.inspectInBackground(bytes);
       if (summary == null || summary.isBlank) continue;
       if (await _alreadyHeld(summary)) continue;
       if (await adopt(bytes, summary) != null) added++;

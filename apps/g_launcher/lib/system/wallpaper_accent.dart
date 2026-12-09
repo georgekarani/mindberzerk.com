@@ -48,6 +48,35 @@ final wallpaperColorsProvider = FutureProvider<List<Color>>((ref) async {
   }
 });
 
+/// [wallpaperColorsProvider], but only when the colours actually change.
+///
+/// ─── WHY THIS EXISTS (ANR) ──────────────────────────────────────────────────
+///
+/// The provider above re-reads on EVERY resume, and a launcher resumes on every
+/// home press. Each read produces a new `List<Color>`, which is never `==` to
+/// the last one, so everything watching it re-ran: the whole of
+/// `effectiveThemeProvider` (resolve, the `setIconTheme` platform call) and
+/// every widget under it, often twice per resume (loading, then data). On the
+/// merged platform and UI thread that is main-thread work on the hottest path
+/// in the app. Colours compare as a string of ARGB values here, and Riverpod
+/// stops a `Provider` re-emitting an equal string, so a resume with the same
+/// wallpaper costs one platform call and nothing downstream.
+///
+/// `.value`, not `.asData`, so the previous colours stand while a re-read is in
+/// flight instead of flickering to empty and back.
+final _wallpaperColorsKeyProvider = Provider<String>((ref) {
+  final colors = ref.watch(wallpaperColorsProvider).value ?? const <Color>[];
+  return colors.map((c) => c.toARGB32()).join(',');
+});
+
+/// The wallpaper's colours, re-emitted only when they change. Watch this
+/// rather than [wallpaperColorsProvider] from anything rebuilt per resume.
+final stableWallpaperColorsProvider = Provider<List<Color>>((ref) {
+  final key = ref.watch(_wallpaperColorsKeyProvider);
+  if (key.isEmpty) return const <Color>[];
+  return [for (final v in key.split(',')) Color(int.parse(v))];
+});
+
 /// Runs [refresh] after a short pause; callers pass
 /// `() => ref.invalidate(wallpaperColorsProvider)` from whichever kind of ref
 /// they hold.

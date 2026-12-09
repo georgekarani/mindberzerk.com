@@ -530,7 +530,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen>
     if (file == null) return null;
 
     final bytes = Uint8List.fromList(await file.readAsBytes());
-    final summary = PrefsBackup.inspect(bytes);
+    final summary = await PrefsBackup.inspectInBackground(bytes);
     if (!mounted) return null;
     if (summary == null) {
       context.showMessage(context.t('settings.thatIsNotA'));

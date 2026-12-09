@@ -1149,8 +1149,9 @@ final effectiveThemeProvider = FutureProvider<EffectiveTheme>((ref) async {
   // Watched, so a new wallpaper re-tints the Wallpaper accent without a
   // restart. Empty while it loads, which leaves the distro's own accent for
   // that first frame rather than holding the whole theme back. PHASE 6.
-  final wallpaperColors =
-      ref.watch(wallpaperColorsProvider).asData?.value ?? const <Color>[];
+  // The STABLE view: re-emits only when the colours change, not on every
+  // resume. See [stableWallpaperColorsProvider] for the ANR this removed.
+  final wallpaperColors = ref.watch(stableWallpaperColorsProvider);
 
   final api_ = ref.read(launcherHostApiProvider);
   final store = ref.read(prefsStoreProvider);

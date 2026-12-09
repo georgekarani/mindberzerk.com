@@ -37,13 +37,21 @@ class Translations {
   static Future<Map<String, String>> _readMap(String code) async {
     try {
       final raw = await rootBundle.loadString('assets/i18n/$code.json');
-      final decoded = json.decode(raw) as Map<String, dynamic>;
-      // Values are coerced to String so a stray number in the JSON does not
-      // blow up at read time.
-      return decoded.map((k, v) => MapEntry(k, '$v'));
+      // OFF THE MAIN ISOLATE (ANR). This runs before `runApp` on every cold
+      // start: en.json is about 100 KB and a locale file up to 160 KB, and
+      // the decode plus the coercion below walk thousands of keys. On the
+      // merged platform and UI thread that time was Android's main thread.
+      return await compute(_decodeStrings, raw);
     } catch (_) {
       return const {};
     }
+  }
+
+  static Map<String, String> _decodeStrings(String raw) {
+    final decoded = json.decode(raw) as Map<String, dynamic>;
+    // Values are coerced to String so a stray number in the JSON does not
+    // blow up at read time.
+    return decoded.map((k, v) => MapEntry(k, '$v'));
   }
 
   /// Resolve [key] for the active language.

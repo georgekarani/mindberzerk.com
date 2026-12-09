@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:isolate';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -212,7 +213,9 @@ class BackupScheduleNotifier extends AsyncNotifier<BackupSchedule> {
         repo: ref.read(prefsRepositoryProvider),
         collections: await ref.read(wallpaperCollectionsProvider.future),
       );
-      final print = fingerprintOf(data);
+      // Off the main isolate: a JSON encode of every theme's prefs and a
+      // byte loop over the result, on the resume path (ANR).
+      final print = await fingerprintInBackground(data);
 
       if (!force && print == schedule.fingerprint) {
         // Checked, nothing to do. `lastRunAt` still moves, so a daily schedule
@@ -248,6 +251,11 @@ class BackupScheduleNotifier extends AsyncNotifier<BackupSchedule> {
 /// call by definition, `device` is a constant that would only matter if the
 /// phone renamed itself, and `wallpaperEntries` is assigned during encoding
 /// and is absent here anyway.
+/// [fingerprintOf] on a background isolate. A top-level function so the
+/// closure captures [data] and nothing else.
+Future<String> fingerprintInBackground(Map<String, dynamic> data) =>
+    Isolate.run(() => fingerprintOf(data));
+
 String fingerprintOf(Map<String, dynamic> data) {
   final copy = Map<String, dynamic>.from(data)
     ..remove('createdAt')

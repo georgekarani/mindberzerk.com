@@ -16,6 +16,7 @@ import android.net.Network
 import android.net.NetworkCapabilities
 import android.os.Build
 import android.os.Handler
+import android.os.HandlerThread
 import android.os.Looper
 import android.provider.Settings
 import android.telephony.PhoneStateListener
@@ -26,6 +27,7 @@ import android.telephony.TelephonyManager
 import androidx.core.content.ContextCompat
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.EventChannel
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * The phone's state for the home screen bar: signal, mobile data and its
@@ -50,6 +52,26 @@ object StatusFeed : EventChannel.StreamHandler {
     private const val HOTSPOT_ON = 13
 
     private val main = Handler(Looper.getMainLooper())
+
+    /**
+     * ─── THE SYSTEM READS GO HERE, NOT ON MAIN (ANR) ────────────────────────
+     *
+     * Bluetooth, do not disturb, the next alarm, airplane mode, location, the
+     * data switch and the generation are each a binder call into another
+     * process. They used to run on the main thread on EVERY event, including
+     * each data-activity flip, which fires many times a second while anything
+     * is downloading. On the merged platform and UI thread that is the thread
+     * drawing the home screen, and a slow system_server turns it into an ANR.
+     * Now they run here, only when something they depend on can have changed,
+     * and the cheap fields (arrows, bars, transport) are sent straight away.
+     */
+    private val bg: Handler by lazy {
+        Handler(HandlerThread("g-status-feed").apply { start() }.looper)
+    }
+
+    /** The binder-backed values, last read. Written on the main thread only. */
+    private var slow: Map<String, Any> = emptyMap()
+    private val slowQueued = AtomicBoolean(false)
 
     private var context: Context? = null
     private var sink: EventChannel.EventSink? = null
@@ -77,7 +99,10 @@ object StatusFeed : EventChannel.StreamHandler {
         sink = events
         last = null
         register()
-        emit()
+        // The first map waits for the system reads, so the bar never shows a
+        // default "off" for a moment before the real state.
+        slow = emptyMap()
+        refreshSlow()
     }
 
     override fun onCancel(arguments: Any?) {
@@ -87,32 +112,65 @@ object StatusFeed : EventChannel.StreamHandler {
 
     // ── Sending ────────────────────────────────────────────────────────────
 
-    /** Reads the on/off values and sends the whole state if anything moved. */
-    private fun emit() {
-        val c = context ?: return
+    /**
+     * Sends the whole state if anything moved. Main thread, no binder calls:
+     * the on/off values come from [slow], refreshed by [refreshSlow].
+     */
+    private fun send() {
+        if (slow.isEmpty()) return // the first system read has not landed yet
         val state = mapOf(
             "transport" to transport,
             "wifiLevel" to wifiLevel,
             "cellLevel" to cellLevel,
-            "mobileData" to (transport == "cellular" || mobileDataOn(c)),
+            "mobileData" to (transport == "cellular" || slow["mobileData"] == true),
             "dataIn" to dataIn,
             "dataOut" to dataOut,
-            "networkType" to networkType(),
+            "networkType" to (slow["networkType"] ?: ""),
             "vpn" to vpn,
-            "bluetooth" to bluetoothOn(c),
-            "dnd" to dndOn(c),
-            "alarm" to (c.getSystemService(AlarmManager::class.java)?.nextAlarmClock != null),
-            "airplane" to (Settings.Global.getInt(c.contentResolver, Settings.Global.AIRPLANE_MODE_ON, 0) == 1),
+            "bluetooth" to (slow["bluetooth"] ?: false),
+            "dnd" to (slow["dnd"] ?: false),
+            "alarm" to (slow["alarm"] ?: false),
+            "airplane" to (slow["airplane"] ?: false),
             "hotspot" to hotspot,
-            "location" to (
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
-                    c.getSystemService(LocationManager::class.java)?.isLocationEnabled == true
-                ),
+            "location" to (slow["location"] ?: false),
         )
         if (state == last) return
         last = state
         sink?.success(state)
     }
+
+    /**
+     * Re-reads the binder-backed values on [bg], then sends. Coalesced: a
+     * burst of broadcasts costs one read, and the flag is cleared when the
+     * read STARTS so a change arriving mid-read queues another.
+     */
+    private fun refreshSlow() {
+        val c = context ?: return
+        if (!slowQueued.compareAndSet(false, true)) return
+        val tm = phone
+        bg.post {
+            slowQueued.set(false)
+            val read = readSlow(c, tm)
+            main.post {
+                slow = read
+                send()
+            }
+        }
+    }
+
+    /** Every binder-backed value. Background thread only. */
+    private fun readSlow(c: Context, tm: TelephonyManager?): Map<String, Any> = mapOf(
+        "mobileData" to mobileDataOn(c, tm),
+        "networkType" to networkType(c, tm),
+        "bluetooth" to bluetoothOn(c),
+        "dnd" to dndOn(c),
+        "alarm" to (c.getSystemService(AlarmManager::class.java)?.nextAlarmClock != null),
+        "airplane" to (Settings.Global.getInt(c.contentResolver, Settings.Global.AIRPLANE_MODE_ON, 0) == 1),
+        "location" to (
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
+                c.getSystemService(LocationManager::class.java)?.isLocationEnabled == true
+            ),
+    )
 
     // ── Registration ───────────────────────────────────────────────────────
 
@@ -120,13 +178,15 @@ object StatusFeed : EventChannel.StreamHandler {
         override fun onReceive(context: Context, intent: Intent) {
             if (intent.action == HOTSPOT_CHANGED) {
                 hotspot = intent.getIntExtra("wifi_state", 0) == HOTSPOT_ON
+                send()
+                return
             }
-            emit()
+            refreshSlow()
         }
     }
 
     private val settingsObserver = object : ContentObserver(main) {
-        override fun onChange(selfChange: Boolean) = emit()
+        override fun onChange(selfChange: Boolean) = refreshSlow()
     }
 
     private fun register() {
@@ -176,7 +236,9 @@ object StatusFeed : EventChannel.StreamHandler {
                     if (t != "none" || !v) transport = t
                     if (t == "wifi") wifiLevel = level
                     vpn = v
-                    emit()
+                    send()
+                    // The generation and the data switch can move with it.
+                    refreshSlow()
                 }
             }
 
@@ -185,7 +247,8 @@ object StatusFeed : EventChannel.StreamHandler {
                     transport = "none"
                     wifiLevel = -1
                     vpn = false
-                    emit()
+                    send()
+                    refreshSlow()
                 }
             }
         }
@@ -202,7 +265,14 @@ object StatusFeed : EventChannel.StreamHandler {
         val base = c.getSystemService(TelephonyManager::class.java) ?: return
         val tm = dataPhone(base)
         phone = tm
-        cellLevel = readCellLevel(base, tm)
+        // The first level is a binder read too: off main, like the rest.
+        bg.post {
+            val level = readCellLevel(base, tm)
+            main.post {
+                cellLevel = level
+                send()
+            }
+        }
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 val cb = object : TelephonyCallback(),
@@ -233,9 +303,13 @@ object StatusFeed : EventChannel.StreamHandler {
     }
 
     private fun onSignal(base: TelephonyManager, level: Int) {
-        main.post {
-            cellLevel = if (simReady(base)) level else -1
-            emit()
+        // simReady asks the radio, so it is answered on [bg], then applied here.
+        bg.post {
+            val ready = simReady(base)
+            main.post {
+                cellLevel = if (ready) level else -1
+                send()
+            }
         }
     }
 
@@ -245,7 +319,8 @@ object StatusFeed : EventChannel.StreamHandler {
                 direction == TelephonyManager.DATA_ACTIVITY_INOUT
             dataOut = direction == TelephonyManager.DATA_ACTIVITY_OUT ||
                 direction == TelephonyManager.DATA_ACTIVITY_INOUT
-            emit()
+            // Fires many times a second under traffic: no system reads here.
+            send()
         }
     }
 
@@ -309,8 +384,8 @@ object StatusFeed : EventChannel.StreamHandler {
     }
 
     /** The switch for the data SIM: the phone's answer, else the settings keys. */
-    private fun mobileDataOn(c: Context): Boolean {
-        phone?.let {
+    private fun mobileDataOn(c: Context, tm: TelephonyManager?): Boolean {
+        tm?.let {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 try {
                     return it.isDataEnabled
@@ -326,8 +401,7 @@ object StatusFeed : EventChannel.StreamHandler {
 
     /** 4G, 5G and so on, only with READ_PHONE_STATE granted; else empty. */
     @Suppress("DEPRECATION")
-    private fun networkType(): String {
-        val c = context ?: return ""
+    private fun networkType(c: Context, phone: TelephonyManager?): String {
         val tm = phone ?: return ""
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N ||
             ContextCompat.checkSelfPermission(c, android.Manifest.permission.READ_PHONE_STATE) !=

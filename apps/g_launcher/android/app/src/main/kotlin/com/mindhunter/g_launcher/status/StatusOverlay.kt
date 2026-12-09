@@ -24,7 +24,9 @@ import android.net.NetworkCapabilities
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Handler
+import android.os.HandlerThread
 import android.os.Looper
+import android.os.SystemClock
 import android.text.format.DateFormat
 import android.view.Gravity
 import android.view.View
@@ -65,6 +67,33 @@ object StatusOverlay {
     private const val KEY = "config"
 
     private val main = Handler(Looper.getMainLooper())
+
+    /**
+     * ─── SYSTEM READS OFF THE MAIN THREAD (ANR) ─────────────────────────────
+     *
+     * The bar is drawn over every app, so its receiver runs for as long as the
+     * accessibility service is on. ACTION_BATTERY_CHANGED alone arrives every
+     * few seconds while charging, and each one asked the radio for the SIM
+     * state, the signal and the generation on the main thread, which is also
+     * the launcher's UI thread. The toggles (Bluetooth, do not disturb, alarm,
+     * data switch, airplane, location) were the same kind of binder call. They
+     * now read on this thread and only the result is applied on main.
+     */
+    private val bg: Handler by lazy {
+        Handler(HandlerThread("g-status-overlay").apply { start() }.looper)
+    }
+
+    /**
+     * Runs [read] on [bg], then [apply] on main. Keyed by [key] so a burst of
+     * broadcasts collapses into the latest read rather than a queue of them.
+     */
+    internal fun <T> offMain(key: Any, read: () -> T, apply: (T) -> Unit) {
+        bg.removeCallbacksAndMessages(key)
+        bg.postAtTime({
+            val value = read()
+            main.post { apply(value) }
+        }, key, SystemClock.uptimeMillis())
+    }
 
     /** Debug builds only: why the bar is or is not on screen, tag GStatusWin. */
     internal fun trace(msg: String) {
@@ -885,9 +914,38 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
             status == BatteryManager.BATTERY_STATUS_FULL
     }
 
-    /** Every on/off indicator, read when its broadcast arrives. */
+    private class Toggles(
+        val bluetooth: Boolean,
+        val dnd: Boolean,
+        val alarm: Boolean,
+        val mobileData: Boolean,
+        val airplane: Boolean,
+        val location: Boolean,
+    )
+
+    private val togglesKey = Any()
+    private val cellKey = Any()
+
+    /**
+     * Every on/off indicator, read when its broadcast arrives. The reads are
+     * binder calls and run off the main thread (see [StatusOverlay.offMain]);
+     * the view updates and redraws itself when they land.
+     */
     fun readToggles() {
-        bluetooth = try {
+        StatusOverlay.offMain(togglesKey, ::togglesNow) { t ->
+            bluetooth = t.bluetooth
+            dnd = t.dnd
+            alarm = t.alarm
+            mobileData = t.mobileData
+            airplane = t.airplane
+            location = t.location
+            invalidate()
+        }
+    }
+
+    /** Background thread only. */
+    private fun togglesNow(): Toggles {
+        val bluetooth = try {
             context.getSystemService(android.bluetooth.BluetoothManager::class.java)
                 ?.adapter?.isEnabled == true
         } catch (_: SecurityException) {
@@ -895,16 +953,17 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
         }
         val filter = context.getSystemService(android.app.NotificationManager::class.java)
             ?.currentInterruptionFilter
-        dnd = filter != null && filter != android.app.NotificationManager.INTERRUPTION_FILTER_ALL &&
+        val dnd = filter != null && filter != android.app.NotificationManager.INTERRUPTION_FILTER_ALL &&
             filter != android.app.NotificationManager.INTERRUPTION_FILTER_UNKNOWN
-        alarm = context.getSystemService(android.app.AlarmManager::class.java)?.nextAlarmClock != null
-        mobileData = readMobileData()
+        val alarm = context.getSystemService(android.app.AlarmManager::class.java)?.nextAlarmClock != null
+        val mobileData = readMobileData()
         StatusOverlay.trace("cell mobileData=$mobileData level=$cellLevel transport=$transport")
-        airplane = android.provider.Settings.Global.getInt(
+        val airplane = android.provider.Settings.Global.getInt(
             context.contentResolver, android.provider.Settings.Global.AIRPLANE_MODE_ON, 0,
         ) == 1
-        location = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
+        val location = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
             context.getSystemService(android.location.LocationManager::class.java)?.isLocationEnabled == true
+        return Toggles(bluetooth, dnd, alarm, mobileData, airplane, location)
     }
 
     /**
@@ -930,8 +989,8 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
 
     /** The mobile data generation, only with READ_PHONE_STATE granted. */
     @Suppress("DEPRECATION")
-    private fun readNetworkType(tm: android.telephony.TelephonyManager) {
-        networkType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N &&
+    private fun readNetworkType(tm: android.telephony.TelephonyManager): String =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N &&
             ContextCompat.checkSelfPermission(context, android.Manifest.permission.READ_PHONE_STATE) ==
             android.content.pm.PackageManager.PERMISSION_GRANTED
         ) {
@@ -950,7 +1009,6 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
         } else {
             ""
         }
-    }
 
     fun readRinger() {
         ringer = context.getSystemService(AudioManager::class.java)?.ringerMode
@@ -963,10 +1021,20 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
      * ringer), never on a timer. Neither call needs a permission.
      */
     fun readCell() {
-        cellLevel = try {
+        StatusOverlay.offMain(cellKey, ::cellNow) { (level, type) ->
+            cellLevel = level
+            if (type != null) networkType = type
+            invalidate()
+        }
+    }
+
+    /** The bars and, when the radio answers, the generation. Background only. */
+    private fun cellNow(): Pair<Int, String?> {
+        var type: String? = null
+        val level = try {
             val tm = context.getSystemService(android.telephony.TelephonyManager::class.java)
             val phone = tm?.let(::dataPhone)
-            if (phone != null) readNetworkType(phone)
+            if (phone != null) type = readNetworkType(phone)
             when {
                 tm == null || !simReady(tm) -> -1
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.P ->
@@ -976,6 +1044,7 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
         } catch (_: Exception) {
             -1
         }
+        return level to type
     }
 
     /**

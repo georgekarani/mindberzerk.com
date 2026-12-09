@@ -118,7 +118,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
         if (file == null) return;
 
         final bytes = Uint8List.fromList(await file.readAsBytes());
-        final summary = PrefsBackup.inspect(bytes);
+        final summary = await PrefsBackup.inspectInBackground(bytes);
         if (summary == null) {
           if (mounted) context.showMessage(context.t('settings.thatIsNotA'));
           return;
