@@ -525,8 +525,7 @@ class Segmented<T> extends StatelessWidget {
         color: c.surfaceAlt,
         borderRadius: BorderRadius.circular(14),
       ),
-      // Long translations wrap to two lines rather than cut off; every
-      // segment takes the tallest one's height.
+      // Every segment takes the tallest one's height.
       child: IntrinsicHeight(
         child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -547,27 +546,30 @@ class Segmented<T> extends StatelessWidget {
                       borderRadius: BorderRadius.circular(11),
                     ),
                     alignment: Alignment.center,
-                    child: Text.rich(
-                      TextSpan(children: [
-                        if (locked.contains(e.key))
-                          WidgetSpan(
-                            alignment: PlaceholderAlignment.middle,
-                            child: Padding(
-                              padding: const EdgeInsets.only(right: 3),
-                              child: Icon(Icons.lock_outline_rounded, size: 12,
-                                  color: e.key == value ? c.onAccent : c.textMuted),
+                    // One line that shrinks to fit: a long translation
+                    // gets smaller rather than broken mid-word.
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text.rich(
+                        TextSpan(children: [
+                          if (locked.contains(e.key))
+                            WidgetSpan(
+                              alignment: PlaceholderAlignment.middle,
+                              child: Padding(
+                                padding: const EdgeInsets.only(right: 3),
+                                child: Icon(Icons.lock_outline_rounded, size: 12,
+                                    color: e.key == value ? c.onAccent : c.textMuted),
+                              ),
                             ),
-                          ),
-                        TextSpan(text: e.value),
-                      ]),
-                      maxLines: 2,
-                      textAlign: TextAlign.center,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        height: 1.15,
-                        color: e.key == value ? c.onAccent : c.text,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 13,
+                          TextSpan(text: e.value),
+                        ]),
+                        maxLines: 1,
+                        style: TextStyle(
+                          height: 1.15,
+                          color: e.key == value ? c.onAccent : c.text,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                        ),
                       ),
                     ),
                   ),
@@ -579,8 +581,8 @@ class Segmented<T> extends StatelessWidget {
       ),
     );
   }
-}
 
+}
 /// One pack: its live bar with the person's choices, four tabs, and Wear.
 class PackSheet extends ConsumerStatefulWidget {
   const PackSheet({super.key, required this.pack, required this.locked});
