@@ -267,7 +267,9 @@ class DevicePreview extends StatelessWidget {
             fit: StackFit.expand,
             children: [
               WallpaperPaint(
-                image: background,
+                // Decoded at preview size, not the photo's own: a full-size
+                // wallpaper is tens of MB of image memory for a thumbnail.
+                image: ResizeImage.resizeIfNeeded(null, 1200, background!),
                 palette: palette,
                 framing: backgroundFraming,
               ),

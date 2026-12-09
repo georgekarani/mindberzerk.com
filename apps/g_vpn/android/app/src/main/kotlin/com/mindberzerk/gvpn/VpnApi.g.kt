@@ -712,6 +712,114 @@ data class WgKeyPair (
     return "WgKeyPair(privateKey=$privateKey, publicKey=$publicKey)"
   }
 }
+
+/**
+ * Onion mode: the phone's traffic through Tor. Appended after the other
+ * classes so their codec ids stay where they are.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class TorOptions (
+  /** Shown in the notification and Quick Settings. */
+  val name: String,
+  /** Apps that skip the tunnel. */
+  val excludedApps: List<String>,
+  /** ISO country code (lower case) the exit relay must be in; null for any. */
+  val exitCountry: String? = null
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): TorOptions {
+      val name = pigeonVar_list[0] as String
+      val excludedApps = pigeonVar_list[1] as List<String>
+      val exitCountry = pigeonVar_list[2] as String?
+      return TorOptions(name, excludedApps, exitCountry)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      name,
+      excludedApps,
+      exitCountry,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as TorOptions
+    return VpnApiPigeonUtils.deepEquals(this.name, other.name) && VpnApiPigeonUtils.deepEquals(this.excludedApps, other.excludedApps) && VpnApiPigeonUtils.deepEquals(this.exitCountry, other.exitCountry)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + VpnApiPigeonUtils.deepHash(this.name)
+    result = 31 * result + VpnApiPigeonUtils.deepHash(this.excludedApps)
+    result = 31 * result + VpnApiPigeonUtils.deepHash(this.exitCountry)
+    return result
+  }
+  override fun toString(): String {
+    return "TorOptions(name=$name, excludedApps=$excludedApps, exitCountry=$exitCountry)"
+  }
+}
+
+/**
+ * Tor's own view while Onion mode runs.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class TorInfo (
+  /** 0 to 100 while tor builds its first circuit; 100 once connected. */
+  val bootstrapPercent: Long,
+  /**
+   * Country codes of the current circuit, guard first, exit last. Empty
+   * until the first circuit is built, and briefly after a new identity.
+   */
+  val circuit: List<String>,
+  /** Why the last start failed; null when it did not. */
+  val error: String? = null
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): TorInfo {
+      val bootstrapPercent = pigeonVar_list[0] as Long
+      val circuit = pigeonVar_list[1] as List<String>
+      val error = pigeonVar_list[2] as String?
+      return TorInfo(bootstrapPercent, circuit, error)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      bootstrapPercent,
+      circuit,
+      error,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as TorInfo
+    return VpnApiPigeonUtils.deepEquals(this.bootstrapPercent, other.bootstrapPercent) && VpnApiPigeonUtils.deepEquals(this.circuit, other.circuit) && VpnApiPigeonUtils.deepEquals(this.error, other.error)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + VpnApiPigeonUtils.deepHash(this.bootstrapPercent)
+    result = 31 * result + VpnApiPigeonUtils.deepHash(this.circuit)
+    result = 31 * result + VpnApiPigeonUtils.deepHash(this.error)
+    return result
+  }
+  override fun toString(): String {
+    return "TorInfo(bootstrapPercent=$bootstrapPercent, circuit=$circuit, error=$error)"
+  }
+}
 private open class VpnApiPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
@@ -770,6 +878,16 @@ private open class VpnApiPigeonCodec : StandardMessageCodec() {
           WgKeyPair.fromList(it)
         }
       }
+      140.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          TorOptions.fromList(it)
+        }
+      }
+      141.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          TorInfo.fromList(it)
+        }
+      }
       else -> super.readValueOfType(type, buffer)
     }
   }
@@ -817,6 +935,14 @@ private open class VpnApiPigeonCodec : StandardMessageCodec() {
       }
       is WgKeyPair -> {
         stream.write(139)
+        writeValue(stream, value.toList())
+      }
+      is TorOptions -> {
+        stream.write(140)
+        writeValue(stream, value.toList())
+      }
+      is TorInfo -> {
+        stream.write(141)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -923,6 +1049,15 @@ interface VpnHostApi {
    * Wi-Fi scans; Android also limits scans to a few per minute.
    */
   fun scanWifi(callback: (Result<List<WifiAccessPoint>>) -> Unit)
+  /**
+   * Starts Onion mode and returns once tor has built its first circuit.
+   * Fails with "timeout" after two minutes, or "tor_failed" with tor's reason.
+   */
+  fun connectTor(options: TorOptions, callback: (Result<Unit>) -> Unit)
+  /** Bootstrap progress, circuit and last error. Cheap: safe to poll. */
+  fun torInfo(): TorInfo
+  /** New circuits (new exit, new IP). False when Onion mode is off. */
+  fun newTorIdentity(): Boolean
 
   companion object {
     /** The codec used by VpnHostApi. */
@@ -1447,6 +1582,55 @@ interface VpnHostApi {
                 reply.reply(VpnApiPigeonUtils.wrapResult(data))
               }
             }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.g_vpn.VpnHostApi.connectTor$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val optionsArg = args[0] as TorOptions
+            api.connectTor(optionsArg) { result: Result<Unit> ->
+              val error = result.exceptionOrNull()
+              if (error != null) {
+                reply.reply(VpnApiPigeonUtils.wrapError(error))
+              } else {
+                reply.reply(VpnApiPigeonUtils.wrapResult(null))
+              }
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.g_vpn.VpnHostApi.torInfo$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.torInfo())
+            } catch (exception: Throwable) {
+              VpnApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.g_vpn.VpnHostApi.newTorIdentity$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.newTorIdentity())
+            } catch (exception: Throwable) {
+              VpnApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
           }
         } else {
           channel.setMessageHandler(null)

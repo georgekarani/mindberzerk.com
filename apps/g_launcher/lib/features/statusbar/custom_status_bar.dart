@@ -33,6 +33,7 @@ import '../../system/status_bar_mode.dart';
 import '../../system/system_stats.dart';
 import '../panel/applets/panel_network.dart' show transportGlyph;
 import '../permissions/permission_guide.dart' show guideDeviceProvider;
+import 'status_feed.dart';
 import 'status_overlay_sync.dart' show nativeHomeBarProvider;
 import 'status_stickers.dart';
 
@@ -166,6 +167,8 @@ class CustomStatusBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final stats = ref.watch(systemStatsProvider).value;
+    // Live radio and indicator state; previews (onScreen false) skip it.
+    final feed = onScreen ? ref.watch(statusFeedProvider).value : null;
     final now = ref.watch(clockProvider).value ?? DateTime.now();
     final folder = ref.watch(stickerFilesProvider(pack.id)).value;
     final use24 = MediaQuery.alwaysUse24HourFormatOf(context);
@@ -290,7 +293,9 @@ class CustomStatusBar extends ConsumerWidget {
               color: iconInk,
               shadows: iconShadow,
             ),
-          if (stats?.transport == 'cellular' ? prefs.showSignal : prefs.showWifi)
+          if (feed != null)
+            ..._radioRow(feed, file, bar.icons.style, iconInk, iconShadow)
+          else if (stats?.transport == 'cellular' ? prefs.showSignal : prefs.showWifi)
             _TransportIcon(
               image: file(stats?.transport == 'cellular'
                   ? StickerRole.cell
@@ -355,6 +360,71 @@ class CustomStatusBar extends ConsumerWidget {
           _Buddy(path: buddyPath, size: s * 1.1, onScreen: onScreen),
       ],
     );
+  }
+
+  /// Indicators, Wi-Fi, then the SIM (generation, arrows, bars), in the
+  /// order Android lays them out towards the battery.
+  List<Widget> _radioRow(
+    StatusFeedState f,
+    String? Function(String role) file,
+    BarIconStyle style,
+    Color ink,
+    List<Shadow>? shadows,
+  ) {
+    Widget glyph(IconData icon) =>
+        _BarIcon(image: null, icon: icon, color: ink, shadows: shadows);
+    final cell = prefs.showSignal && f.cellLevel >= 0 && !f.airplane;
+    return [
+      if (prefs.showVpn && f.vpn) glyph(Icons.vpn_key_rounded),
+      if (prefs.showLocation && f.location) glyph(Icons.location_on_rounded),
+      if (prefs.showAlarm && f.alarm) glyph(Icons.alarm_rounded),
+      if (prefs.showDnd && f.dnd) glyph(Icons.do_not_disturb_on_rounded),
+      if (prefs.showBluetooth && f.bluetooth) glyph(Icons.bluetooth_rounded),
+      if (prefs.showHotspot && f.hotspot) glyph(Icons.wifi_tethering_rounded),
+      if (prefs.showAirplane && f.airplane) glyph(Icons.airplanemode_active_rounded),
+      if (prefs.showWifi && f.transport == 'wifi')
+        _TransportIcon(
+          image: file(StickerRole.wifi),
+          set: prefs.iconSet,
+          cellular: false,
+          level: f.wifiLevel,
+          fallback: _transportGlyph('wifi', style),
+          color: ink,
+          shadows: shadows,
+        ),
+      if (cell && f.mobileData && prefs.showNetworkType && f.networkType.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(right: 2, bottom: 2),
+          child: Text(
+            f.networkType,
+            style: TextStyle(
+                color: ink,
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+                height: 1,
+                shadows: shadows),
+          ),
+        ),
+      if (cell && f.mobileData)
+        Padding(
+          padding: const EdgeInsets.only(right: 2, bottom: 1),
+          child: CustomPaint(
+            size: const Size(8, 15),
+            painter: _ArrowsPainter(
+                up: f.dataOut, down: f.dataIn, color: ink),
+          ),
+        ),
+      if (cell)
+        _TransportIcon(
+          image: file(StickerRole.cell),
+          set: prefs.iconSet,
+          cellular: true,
+          level: f.cellLevel,
+          fallback: _transportGlyph('cellular', style),
+          color: ink,
+          shadows: shadows,
+        ),
+    ];
   }
 
   static IconData _transportGlyph(String? transport, BarIconStyle style) =>
@@ -816,8 +886,8 @@ class _BobState extends State<_Bob> with SingleTickerProviderStateMixin {
 }
 
 /// Wi-Fi or signal in the person's icon set, matching the native bar. A
-/// pack's own picture still wins. Drawn at full strength: Flutter has no
-/// level to read.
+/// pack's own picture still wins. With a [level] (0 to 4) the unreached bars
+/// are drawn faint, as Android does; without one, at full strength.
 class _TransportIcon extends StatelessWidget {
   const _TransportIcon({
     required this.image,
@@ -826,6 +896,7 @@ class _TransportIcon extends StatelessWidget {
     required this.fallback,
     required this.color,
     required this.shadows,
+    this.level = -1,
   });
 
   final String? image;
@@ -834,30 +905,88 @@ class _TransportIcon extends StatelessWidget {
   final IconData fallback;
   final Color color;
   final List<Shadow>? shadows;
+  final int level;
 
   @override
   Widget build(BuildContext context) {
     final path = image;
-    if (path != null || set == IconSet.android) {
+    if (path != null || (set == IconSet.android && level < 0)) {
       return _BarIcon(image: path, icon: fallback, color: color, shadows: shadows);
     }
     return Padding(
       padding: const EdgeInsets.only(right: 6, bottom: 1),
       child: CustomPaint(
         size: const Size(16, 15),
-        painter: _SetPainter(set: set, cellular: cellular, color: color),
+        painter: _SetPainter(
+            set: set, cellular: cellular, color: color, level: level),
       ),
     );
   }
 }
 
+/// Mobile data's arrows: up for sending, down for receiving, each lit while
+/// data moves that way and faint otherwise.
+class _ArrowsPainter extends CustomPainter {
+  _ArrowsPainter({required this.up, required this.down, required this.color});
+
+  final bool up;
+  final bool down;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final mid = h * 0.55;
+    final arm = h * 0.36;
+    void arrow(double x, bool pointsUp, bool lit) {
+      final p = Paint()
+        ..color = lit ? color : color.withValues(alpha: 0.35)
+        ..isAntiAlias = true;
+      final tip = pointsUp ? mid - arm : mid + arm;
+      final base = pointsUp ? mid - arm * 0.35 : mid + arm * 0.35;
+      canvas.drawPath(
+        Path()
+          ..moveTo(x, tip)
+          ..lineTo(x + w * 0.24, base)
+          ..lineTo(x - w * 0.24, base)
+          ..close(),
+        p,
+      );
+      canvas.drawRect(
+        Rect.fromLTRB(x - w * 0.08, pointsUp ? base : mid, x + w * 0.08,
+            pointsUp ? mid : base),
+        p,
+      );
+    }
+
+    arrow(w * 0.27, true, up);
+    arrow(w * 0.73, false, down);
+  }
+
+  @override
+  bool shouldRepaint(_ArrowsPainter old) =>
+      old.up != up || old.down != down || old.color != color;
+}
+
 /// iOS and HyperOS Wi-Fi and signal, the same shapes StatusOverlay.kt draws.
 class _SetPainter extends CustomPainter {
-  _SetPainter({required this.set, required this.cellular, required this.color});
+  _SetPainter(
+      {required this.set,
+      required this.cellular,
+      required this.color,
+      this.level = -1});
 
   final String set;
   final bool cellular;
   final Color color;
+
+  /// 0 to 4, or -1 for full strength (no level known).
+  final int level;
+
+  /// Lit up to the level, faint beyond it.
+  Color _tone(int step) =>
+      level < 0 || step < level ? color : color.withValues(alpha: 0.3);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -872,11 +1001,13 @@ class _SetPainter extends CustomPainter {
         final l = i * (bar + gap);
         canvas.drawRRect(
           RRect.fromLTRBR(l, h - bh, l + bar, h, Radius.circular(hyper ? bar * 0.25 : bar / 2)),
-          p,
+          p..color = _tone(i),
         );
       }
       return;
     }
+    // Wi-Fi reports 0 to 4 over three arcs and a dot.
+    final arcs = level < 0 ? 3 : (level * 3 / 4).ceil();
     final cx = size.width / 2;
     final bottom = h * 0.95;
     if (set == IconSet.hyperos) {
@@ -891,6 +1022,7 @@ class _SetPainter extends CustomPainter {
         ..strokeWidth = band;
       for (var i = 1; i <= 2; i++) {
         final r = band * 1.3 + band * (0.4 + 1.4 * i) - band / 2;
+        p.color = level < 0 || arcs >= i + 1 ? color : color.withValues(alpha: 0.3);
         canvas.drawArc(Rect.fromCircle(center: Offset(cx, bottom), radius: r), 3.927, 1.571, false, p);
       }
       return;
@@ -903,13 +1035,17 @@ class _SetPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
     for (var i = 1; i <= 3; i++) {
       final r = h * (0.32 + 0.28 * (i - 1));
+      p.color = level < 0 || arcs >= i ? color : color.withValues(alpha: 0.3);
       canvas.drawArc(Rect.fromCircle(center: Offset(cx, bottom), radius: r), 3.927, 1.571, false, p);
     }
   }
 
   @override
   bool shouldRepaint(_SetPainter old) =>
-      old.set != set || old.cellular != cellular || old.color != color;
+      old.set != set ||
+      old.cellular != cellular ||
+      old.color != color ||
+      old.level != level;
 }
 
 /// The ring battery: a faint track and the level clockwise from the top.

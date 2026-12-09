@@ -185,6 +185,47 @@ class VpnController extends Notifier<VpnState> {
     }
   }
 
+  /// The exit country of the current Onion session, kept for [reconnect].
+  String? _torExit;
+
+  /// Id of an Onion mode session in [VpnState.tunnelId].
+  static const onionId = 'tor:';
+
+  /// Starts Onion mode: the phone's traffic through Tor. [exitCountry] pins
+  /// the exit relay to one country (ISO code); null lets Tor choose.
+  ///
+  /// Returns once Tor has built its first circuit, which can take a minute
+  /// on a slow network; poll [VpnHostApi.torInfo] meanwhile for progress.
+  Future<void> connectTor({String? exitCountry}) async {
+    if (state.phase == VpnPhase.connecting || state.phase == VpnPhase.disconnecting) {
+      return;
+    }
+    const kind = 'onion';
+    const protocol = 'tor';
+    _override = null;
+    _torExit = exitCountry;
+    state = const VpnState(phase: VpnPhase.connecting, tunnelId: onionId);
+    try {
+      if (!await _api.prepare()) {
+        state = VpnState(error: t.errors.notAuthorized);
+        Events.connectFailed(kind: kind, protocol: protocol, code: 'not_authorized');
+        return;
+      }
+      // App rules apply to Onion mode too. Shield DNS does not: names are
+      // resolved by the exit relay, never by a DNS server of our choosing.
+      final rules = await ref.read(rulesProvider.future);
+      await _api.connectTor(
+        TorOptions(name: 'Onion', excludedApps: rules.excluded.toList(), exitCountry: exitCountry),
+      );
+      state = VpnState(phase: VpnPhase.on, connectedAt: DateTime.now(), tunnelId: onionId);
+      _syncPolling();
+      Events.connected(kind: kind, protocol: protocol, serverCountry: exitCountry);
+    } on PlatformException catch (e) {
+      state = VpnState(error: _describe(e));
+      Events.connectFailed(kind: kind, protocol: protocol, code: e.code);
+    }
+  }
+
   /// Stops the tunnel for [minutes]; it reconnects to the same server after.
   Future<void> pause(int minutes) async {
     if (state.phase != VpnPhase.on) return;
@@ -217,6 +258,12 @@ class VpnController extends Notifier<VpnState> {
   /// server. A second or two without the tunnel, which the rules screen says.
   Future<void> reconnect() async {
     if (state.phase != VpnPhase.on) return;
+    if (state.tunnelId == onionId) {
+      final exit = _torExit;
+      await disconnect();
+      await connectTor(exitCountry: exit);
+      return;
+    }
     final choice = (await ref.read(tunnelsProvider.future)).choice;
     if (choice == null) return;
     final override = _override;

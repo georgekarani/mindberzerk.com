@@ -162,6 +162,36 @@ class WgKeyPair {
   String publicKey;
 }
 
+/// Onion mode: the phone's traffic through Tor. Appended after the other
+/// classes so their codec ids stay where they are.
+class TorOptions {
+  TorOptions({required this.name, required this.excludedApps, this.exitCountry});
+
+  /// Shown in the notification and Quick Settings.
+  String name;
+
+  /// Apps that skip the tunnel.
+  List<String> excludedApps;
+
+  /// ISO country code (lower case) the exit relay must be in; null for any.
+  String? exitCountry;
+}
+
+/// Tor's own view while Onion mode runs.
+class TorInfo {
+  TorInfo({required this.bootstrapPercent, required this.circuit, this.error});
+
+  /// 0 to 100 while tor builds its first circuit; 100 once connected.
+  int bootstrapPercent;
+
+  /// Country codes of the current circuit, guard first, exit last. Empty
+  /// until the first circuit is built, and briefly after a new identity.
+  List<String> circuit;
+
+  /// Why the last start failed; null when it did not.
+  String? error;
+}
+
 @HostApi()
 abstract class VpnHostApi {
   /// Shows the system VPN consent dialog if needed. True when consent exists.
@@ -278,4 +308,15 @@ abstract class VpnHostApi {
   /// Wi-Fi scans; Android also limits scans to a few per minute.
   @async
   List<WifiAccessPoint> scanWifi();
+
+  /// Starts Onion mode and returns once tor has built its first circuit.
+  /// Fails with "timeout" after two minutes, or "tor_failed" with tor's reason.
+  @async
+  void connectTor(TorOptions options);
+
+  /// Bootstrap progress, circuit and last error. Cheap: safe to poll.
+  TorInfo torInfo();
+
+  /// New circuits (new exit, new IP). False when Onion mode is off.
+  bool newTorIdentity();
 }

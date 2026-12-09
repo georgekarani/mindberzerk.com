@@ -6,7 +6,6 @@ import android.content.Context
 import android.database.Cursor
 import android.database.MatrixCursor
 import android.net.Uri
-import com.wireguard.android.backend.Tunnel
 
 /**
  * G VPN's status, readable by the other Mindberzerk apps (G Launcher's
@@ -40,12 +39,11 @@ object GvpnFamily {
     /** off, connecting, on, reconnecting or paused; and the server's name. */
     fun current(ctx: Context): Pair<String, String?> {
         val label = LastSession.load(ctx)?.label
-        val wgUp = runCatching { WireGuard.backend(ctx).getState(GTunnel) == Tunnel.State.UP }.getOrDefault(false)
         val state = when {
             GvpnSessionService.pausedUntil > System.currentTimeMillis() -> "paused"
-            OpenVpnEngine.isConnected || wgUp || SstpEngine.isConnected(ctx) -> "on"
-            OpenVpnEngine.isReconnecting -> "reconnecting"
-            OpenVpnEngine.isActive || SstpEngine.isActive(ctx) -> "connecting"
+            Engines.anyConnected(ctx) -> "on"
+            Engines.anyReconnecting(ctx) -> "reconnecting"
+            Engines.anyActive(ctx) -> "connecting"
             else -> "off"
         }
         return state to (if (state == "off") null else label)

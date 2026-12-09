@@ -10,3 +10,11 @@
 # so R8 full mode strips WorkDatabase_Impl.<init>() and WorkManager crashes
 # at process start (InitializationProvider). Release builds only.
 -keep class * extends androidx.room.RoomDatabase { <init>(); }
+
+# Onion mode. hev-socks5-tunnel registers its natives on TProxy by name in
+# JNI_OnLoad; a renamed or stripped class fails only in release, at connect.
+-keep class com.mindberzerk.gvpn.tor.TProxy { *; }
+# tor-android ships consumer rules for its JNI classes; kept here as well so
+# a library update without them cannot break release builds silently.
+-keep class org.torproject.jni.** { *; }
+-keep class net.freehaven.tor.control.** { *; }

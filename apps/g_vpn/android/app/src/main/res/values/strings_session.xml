@@ -9,4 +9,5 @@
     <string name="gvpn_paused_title">Paused until %1$s</string>
     <string name="gvpn_paused_text">Your internet is not protected</string>
     <string name="gvpn_channel_session">VPN connection</string>
+    <string name="gvpn_onion_starting">Starting Onion mode · %1$d%%</string>
 </resources>

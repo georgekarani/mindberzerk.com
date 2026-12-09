@@ -67,7 +67,7 @@ object StatusOverlay {
     private val main = Handler(Looper.getMainLooper())
 
     /** Debug builds only: why the bar is or is not on screen, tag GStatusWin. */
-    private fun trace(msg: String) {
+    internal fun trace(msg: String) {
         val s = service ?: return
         if ((s.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
             android.util.Log.d("GStatusWin", msg)
@@ -82,7 +82,15 @@ object StatusOverlay {
     // restored after a reboot shows over whatever is in front.
     private var launcherOnTop = false
     private var screenOn = true
-    private var locked = false
+    private var keyguard: KeyguardManager? = null
+
+    /**
+     * Asked live, never cached: Android can deliver SCREEN_ON after a quick
+     * fingerprint unlock, which left a stored flag stuck on "locked" and the
+     * bar hidden until the next lock.
+     */
+    private val locked: Boolean
+        get() = keyguard?.isKeyguardLocked == true
     private var appShowsBar = true
 
     /** From the Dart side whenever the worn pack or the person's choices change. */
@@ -129,8 +137,7 @@ object StatusOverlay {
                     .getString(KEY, null)
                 if (saved != null) config = OverlayConfig.parse(saved)
             }
-            val km = service.getSystemService(KeyguardManager::class.java)
-            locked = km?.isKeyguardLocked == true
+            keyguard = service.getSystemService(KeyguardManager::class.java)
             sync()
         }
     }
@@ -258,13 +265,13 @@ object StatusOverlay {
      */
     fun onLauncherFocus() {
         main.post {
-            if (!systemUiOnTop) return@post
-            systemUiOnTop = false
-            service?.let { subscribe(it, true) }
-            view?.let {
-                show(it)
-                it.invalidate()
+            // Called on every tap of the desktop: show() only touches the
+            // window when its visibility actually changes.
+            if (systemUiOnTop) {
+                systemUiOnTop = false
+                service?.let { subscribe(it, true) }
             }
+            view?.let(::show)
         }
     }
 
@@ -429,17 +436,87 @@ object StatusOverlay {
 
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
 
+    /** Android's "Mobile data" switch changes; no permission needed to read it. */
+    private val mobileDataObserver = object : android.database.ContentObserver(main) {
+        override fun onChange(selfChange: Boolean) {
+            view?.let {
+                it.readToggles()
+                it.invalidate()
+            }
+        }
+    }
+
+    /** Data activity over mobile data (the arrows). Kept to unregister it. */
+    private var activityCallback: Any? = null
+
+    private fun onDataActivity(direction: Int) {
+        main.post {
+            val v = view ?: return@post
+            val inbound = direction == android.telephony.TelephonyManager.DATA_ACTIVITY_IN ||
+                direction == android.telephony.TelephonyManager.DATA_ACTIVITY_INOUT
+            val outbound = direction == android.telephony.TelephonyManager.DATA_ACTIVITY_OUT ||
+                direction == android.telephony.TelephonyManager.DATA_ACTIVITY_INOUT
+            // Redraw only on a change: the arrows flicker with traffic, the bar
+            // should not.
+            if (inbound != v.dataIn || outbound != v.dataOut) {
+                v.dataIn = inbound
+                v.dataOut = outbound
+                if (v.mobileData) v.invalidate()
+            }
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun listenDataActivity(context: Context, on: Boolean) {
+        val tm = context.getSystemService(android.telephony.TelephonyManager::class.java)
+            ?.let(::dataPhone) ?: return
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                if (on) {
+                    val cb = object : android.telephony.TelephonyCallback(),
+                        android.telephony.TelephonyCallback.DataActivityListener {
+                        override fun onDataActivity(direction: Int) = this@StatusOverlay.onDataActivity(direction)
+                    }
+                    tm.registerTelephonyCallback(context.mainExecutor, cb)
+                    activityCallback = cb
+                } else {
+                    (activityCallback as? android.telephony.TelephonyCallback)?.let { tm.unregisterTelephonyCallback(it) }
+                    activityCallback = null
+                }
+            } else {
+                if (on) {
+                    val l = object : android.telephony.PhoneStateListener() {
+                        override fun onDataActivity(direction: Int) = this@StatusOverlay.onDataActivity(direction)
+                    }
+                    tm.listen(l, android.telephony.PhoneStateListener.LISTEN_DATA_ACTIVITY)
+                    activityCallback = l
+                } else {
+                    (activityCallback as? android.telephony.PhoneStateListener)
+                        ?.let { tm.listen(it, android.telephony.PhoneStateListener.LISTEN_NONE) }
+                    activityCallback = null
+                }
+            }
+        } catch (_: Exception) {
+            // A phone that will not tell us: the arrows stay unlit.
+            activityCallback = null
+        }
+    }
+
+    private val recheck = Runnable { view?.let(::show) }
+
+    private const val UNLOCK_RECHECK_MS = 700L
+
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             val v = view ?: return
             when (intent.action) {
                 Intent.ACTION_SCREEN_OFF -> screenOn = false
-                Intent.ACTION_SCREEN_ON -> {
+                Intent.ACTION_SCREEN_ON, Intent.ACTION_USER_PRESENT -> {
                     screenOn = true
-                    locked = context.getSystemService(KeyguardManager::class.java)
-                        ?.isKeyguardLocked == true
+                    // The keyguard may still be animating away; look again.
+                    main.removeCallbacks(recheck)
+                    main.postDelayed(recheck, UNLOCK_RECHECK_MS)
                 }
-                Intent.ACTION_USER_PRESENT -> locked = false
                 Intent.ACTION_BATTERY_CHANGED -> {
                     v.readBattery(intent)
                     v.readCell()
@@ -499,6 +576,7 @@ object StatusOverlay {
                     4
                 }
                 val vpn = caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
+                trace("net transport=$transport vpn=$vpn caps=$caps")
                 main.post {
                     view?.let {
                         it.vpn = vpn
@@ -525,6 +603,13 @@ object StatusOverlay {
         try {
             cm.registerDefaultNetworkCallback(cb)
             networkCallback = cb
+            val sub = android.telephony.SubscriptionManager.getDefaultDataSubscriptionId()
+            for (key in listOf("mobile_data", "mobile_data$sub")) {
+                context.contentResolver.registerContentObserver(
+                    android.provider.Settings.Global.getUriFor(key), false, mobileDataObserver,
+                )
+            }
+            listenDataActivity(context, true)
         } catch (_: Exception) {
             // Too many callbacks registered app-wide; the glyph stays as it was.
         }
@@ -544,10 +629,28 @@ object StatusOverlay {
             }
         }
         networkCallback = null
+        try {
+            context.contentResolver.unregisterContentObserver(mobileDataObserver)
+        } catch (_: Exception) {
+        }
+        listenDataActivity(context, false)
     }
 }
 
 internal enum class Transport { WIFI, CELL, NONE }
+
+/**
+ * The TelephonyManager of the SIM that carries mobile data. On dual SIM
+ * phones the plain one may speak for no SIM at all. No permission needed.
+ */
+internal fun dataPhone(tm: android.telephony.TelephonyManager): android.telephony.TelephonyManager {
+    val sub = android.telephony.SubscriptionManager.getDefaultDataSubscriptionId()
+    return if (sub != android.telephony.SubscriptionManager.INVALID_SUBSCRIPTION_ID) {
+        tm.createForSubscriptionId(sub)
+    } else {
+        tm
+    }
+}
 
 /** Android's hotspot broadcast; hidden in the SDK but sent on every version. */
 private const val HOTSPOT_CHANGED = "android.net.wifi.WIFI_AP_STATE_CHANGED"
@@ -733,6 +836,13 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
     var hotspot = false
     var location = false
 
+    /** Android's own "Mobile data" switch, on or off. */
+    var mobileData = false
+
+    /** Data moving in and out over mobile data right now. */
+    var dataIn = false
+    var dataOut = false
+
     /** "5G", "4G", "3G" and so on; empty without the phone-state permission. */
     var networkType = ""
     var cutoutRight: Float? = null
@@ -788,11 +898,34 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
         dnd = filter != null && filter != android.app.NotificationManager.INTERRUPTION_FILTER_ALL &&
             filter != android.app.NotificationManager.INTERRUPTION_FILTER_UNKNOWN
         alarm = context.getSystemService(android.app.AlarmManager::class.java)?.nextAlarmClock != null
+        mobileData = readMobileData()
+        StatusOverlay.trace("cell mobileData=$mobileData level=$cellLevel transport=$transport")
         airplane = android.provider.Settings.Global.getInt(
             context.contentResolver, android.provider.Settings.Global.AIRPLANE_MODE_ON, 0,
         ) == 1
         location = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
             context.getSystemService(android.location.LocationManager::class.java)?.isLocationEnabled == true
+    }
+
+    /**
+     * Android's "Mobile data" switch for the SIM that carries data. The
+     * phone's own answer first; the settings keys (plain and per SIM, as
+     * dual SIM phones store it) when the phone will not say.
+     */
+    private fun readMobileData(): Boolean {
+        val tm = context.getSystemService(android.telephony.TelephonyManager::class.java)
+        if (tm != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            try {
+                return dataPhone(tm).isDataEnabled
+            } catch (e: Exception) {
+                StatusOverlay.trace("cell isDataEnabled failed: $e")
+                // No permission on this phone: fall through to the settings.
+            }
+        }
+        val cr = context.contentResolver
+        val sub = android.telephony.SubscriptionManager.getDefaultDataSubscriptionId()
+        return android.provider.Settings.Global.getInt(cr, "mobile_data$sub", -1) == 1 ||
+            android.provider.Settings.Global.getInt(cr, "mobile_data", 0) == 1
     }
 
     /** The mobile data generation, only with READ_PHONE_STATE granted. */
@@ -832,16 +965,31 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
     fun readCell() {
         cellLevel = try {
             val tm = context.getSystemService(android.telephony.TelephonyManager::class.java)
-            if (tm != null) readNetworkType(tm)
-            if (tm == null || tm.simState != android.telephony.TelephonyManager.SIM_STATE_READY) {
-                -1
-            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                tm.signalStrength?.level ?: 0
-            } else {
-                4
+            val phone = tm?.let(::dataPhone)
+            if (phone != null) readNetworkType(phone)
+            when {
+                tm == null || !simReady(tm) -> -1
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.P ->
+                    phone?.signalStrength?.level ?: tm.signalStrength?.level ?: 0
+                else -> 4
             }
         } catch (_: Exception) {
             -1
+        }
+    }
+
+    /**
+     * Dual SIM phones may leave the default subscription unset (calls set to
+     * "ask every time"), and the plain TelephonyManager then reports no SIM.
+     * Any ready slot counts; neither call needs a permission.
+     */
+    private fun simReady(tm: android.telephony.TelephonyManager): Boolean {
+        if (tm.simState == android.telephony.TelephonyManager.SIM_STATE_READY) return true
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false
+        @Suppress("DEPRECATION")
+        val slots = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) tm.activeModemCount else tm.phoneCount
+        return (0 until slots).any {
+            tm.getSimState(it) == android.telephony.TelephonyManager.SIM_STATE_READY
         }
     }
 
@@ -915,8 +1063,15 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
                 c.hyperos -> drawSignalHyper(canvas, right, mid, iconSize, cellLevel)
                 else -> drawSignal(canvas, right, mid, iconSize, cellLevel)
             }
-            if (c.showNetworkType && networkType.isNotEmpty() && transport == Transport.CELL) {
-                right = drawLabel(canvas, right - dp(2f), mid, textSize * 0.72f, networkType)
+            // Mobile data on: its arrows, lit while data moves, as Android
+            // shows them. The generation (4G, 5G) joins them when known.
+            // Online over the SIM is the surest sign; the switch covers the
+            // moments before the connection settles.
+            if (transport == Transport.CELL || mobileData) {
+                right = drawDataArrows(canvas, right - dp(2f), mid, iconSize)
+                if (c.showNetworkType && networkType.isNotEmpty()) {
+                    right = drawLabel(canvas, right - dp(1f), mid, textSize * 0.72f, networkType)
+                }
             }
         }
         if (c.showWifi && transport == Transport.WIFI) {
@@ -1554,6 +1709,30 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
         }
         if (cfg.showRider && riderBitmap() != null) perchRider(canvas, left + bw / 2, top, bh)
         return start
+    }
+
+    /** Two small arrows, up and down; each lit while data moves that way. */
+    private fun drawDataArrows(canvas: Canvas, right: Float, mid: Float, size: Float): Float {
+        val w = size * 0.55f
+        val left = right - w
+        val h = size * 0.42f
+        paint.style = Paint.Style.FILL
+        fun arrow(x: Float, up: Boolean, lit: Boolean) {
+            paint.color = if (lit) cfg.ink else faint(cfg.ink)
+            path.reset()
+            if (up) {
+                path.moveTo(x, mid - h); path.lineTo(x + w * 0.22f, mid - h * 0.35f); path.lineTo(x - w * 0.22f, mid - h * 0.35f)
+            } else {
+                path.moveTo(x, mid + h); path.lineTo(x + w * 0.22f, mid + h * 0.35f); path.lineTo(x - w * 0.22f, mid + h * 0.35f)
+            }
+            path.close()
+            canvas.drawPath(path, paint)
+            rect.set(x - w * 0.07f, if (up) mid - h * 0.4f else mid, x + w * 0.07f, if (up) mid else mid + h * 0.4f)
+            canvas.drawRect(rect, paint)
+        }
+        arrow(left + w * 0.28f, true, dataOut)
+        arrow(left + w * 0.72f, false, dataIn)
+        return left
     }
 
     // ── Indicators: glyphs in the bar's ink, [size] tall, ending at [right]. ──

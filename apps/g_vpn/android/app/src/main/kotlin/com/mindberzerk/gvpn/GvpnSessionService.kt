@@ -15,6 +15,7 @@ import android.os.Looper
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
+import com.mindberzerk.gvpn.tor.TorEngine
 import com.wireguard.android.backend.Tunnel
 import com.wireguard.config.Config
 import java.io.BufferedReader
@@ -26,8 +27,8 @@ import java.util.concurrent.Executors
 /**
  * G VPN's own foreground service: the notification and its buttons.
  *
- * - WireGuard connected: this IS the notification, with live speeds and
- *   Pause 15m / Pause 1h / Disconnect.
+ * - WireGuard or Onion connected: this IS the notification, with live
+ *   speeds and Pause 15m / Pause 1h / Disconnect.
  * - OpenVPN connected: the engine shows its own notification, whose buttons
  *   point here; this service runs only during a pause.
  * - Paused (either engine): the tunnel is fully stopped, so the internet
@@ -43,9 +44,14 @@ class GvpnSessionService : Service() {
     private val resumeOnTime = Runnable { resume() }
     private val tick = object : Runnable {
         override fun run() {
-            if (pausedUntil == 0L && isWireGuardUp()) {
+            if (pausedUntil != 0L) return
+            if (liveEngine() != null) {
                 notifyLive()
                 main.postDelayed(this, TICK_MS)
+            } else {
+                // The tunnel ended outside this service (revoked, replaced
+                // by another VPN app, Tor failed): no stale "Protected".
+                finish()
             }
         }
     }
@@ -65,7 +71,7 @@ class GvpnSessionService : Service() {
             ACTION_PAUSE -> pause(intent.getIntExtra(EXTRA_MINUTES, 15))
             ACTION_RESUME -> resume()
             ACTION_STOP -> stopByUser()
-            else -> if (pausedUntil == 0L && !isWireGuardUp()) finish()
+            else -> if (pausedUntil == 0L && liveEngine() == null) finish()
         }
         return START_NOT_STICKY
     }
@@ -90,7 +96,7 @@ class GvpnSessionService : Service() {
         main.removeCallbacks(tick)
         main.removeCallbacks(resumeOnTime)
         pausedUntil = System.currentTimeMillis() + minutes * 60_000L
-        stopEngines(session) {}
+        stopEngines {}
         notify(pausedNotification())
         main.postDelayed(resumeOnTime, minutes * 60_000L)
         GvpnFamily.changed(this)
@@ -121,6 +127,11 @@ class GvpnSessionService : Service() {
                 // The SSTP engine's service shows the notification from here.
                 finish()
             }
+            is LastSession.Tor -> {
+                TorEngine.connect(this, session.options)
+                // Tor bootstraps for a while; the live notification covers it.
+                showLive()
+            }
         }
     }
 
@@ -131,18 +142,14 @@ class GvpnSessionService : Service() {
         userStoppedAt = System.currentTimeMillis()
         // Same as the app's own Stop: auto-connect leaves this Wi-Fi alone.
         AutoConnect.markUserPaused(this)
-        stopEngines(LastSession.load(this)) { main.post { finish() } }
+        stopEngines { main.post { finish() } }
     }
 
-    private fun stopEngines(session: LastSession?, done: () -> Unit) {
+    private fun stopEngines(done: () -> Unit) {
         worker.execute {
-            runCatching { WireGuard.backend(this).setState(GTunnel, Tunnel.State.DOWN, null) }
-            runCatching { SstpEngine.disconnect(this) }
-            if (session is LastSession.OpenVpn || OpenVpnEngine.isActive) {
-                val latch = java.util.concurrent.CountDownLatch(1)
-                OpenVpnEngine.forceStop(this) { latch.countDown() }
-                latch.await(10, java.util.concurrent.TimeUnit.SECONDS)
-            }
+            // Forced: a pause or a stop from the notification should not wait
+            // on a polite goodbye to the server.
+            Engines.stopAll(this, force = true)
             done()
         }
     }
@@ -154,15 +161,17 @@ class GvpnSessionService : Service() {
         stopSelf()
     }
 
-    private fun isWireGuardUp() =
-        runCatching { WireGuard.backend(this).getState(GTunnel) == Tunnel.State.UP }.getOrDefault(false)
+    /**
+     * The engine whose session this service shows live, or null. OpenVPN and
+     * SSTP run their own notifications, so only these two count here.
+     */
+    private fun liveEngine(): TunnelEngine? =
+        listOf(Engines.wireGuard, Engines.tor).firstOrNull { it.isActive(this) }
 
     // ── notifications ──────────────────────────────────────────────────────
 
     private fun notifyLive() {
-        val stats = runCatching { WireGuard.backend(this).getStatistics(GTunnel) }.getOrNull()
-        val rx = stats?.totalRx() ?: 0L
-        val tx = stats?.totalTx() ?: 0L
+        val (rx, tx) = liveEngine()?.traffic(this) ?: (0L to 0L)
         val rates = if (lastRx >= 0) (rx - lastRx) * 1000 / TICK_MS to (tx - lastTx) * 1000 / TICK_MS else null
         lastRx = rx
         lastTx = tx
@@ -171,7 +180,13 @@ class GvpnSessionService : Service() {
 
     private fun liveNotification(rxPerSec: Long?, txPerSec: Long?): Notification {
         val label = LastSession.load(this)?.label ?: "G VPN"
-        val speeds = if (rxPerSec == null || txPerSec == null) "Protected" else "Protected · ↓ ${rate(rxPerSec)}  ↑ ${rate(txPerSec)}"
+        val speeds = when {
+            // Tor builds its circuits before any traffic can pass.
+            TorEngine.isActive(this) && !TorEngine.isConnected(this) ->
+                getString(R.string.gvpn_onion_starting, TorEngine.bootstrapPercent)
+            rxPerSec == null || txPerSec == null -> "Protected"
+            else -> "Protected · ↓ ${rate(rxPerSec)}  ↑ ${rate(txPerSec)}"
+        }
         return base()
             .setContentTitle(label)
             .setContentText(speeds)

@@ -19,6 +19,8 @@ import androidx.core.content.ContextCompat
 import java.util.concurrent.TimeUnit
 import android.provider.OpenableColumns
 import com.google.mlkit.vision.barcode.common.Barcode
+import com.mindberzerk.gvpn.tor.TorEngine
+import com.mindberzerk.gvpn.tor.TorStartException
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import com.wireguard.android.backend.BackendException
@@ -232,7 +234,8 @@ class VpnHost(private var activity: Activity?) : VpnHostApi {
 
     override fun connect(configText: String, label: String, callback: (Result<Unit>) -> Unit) =
         onWorker(callback) {
-            stopOpenVpnAndWait()
+            // One engine at a time: every other engine down first.
+            Engines.stopAll(app, keep = Engines.wireGuard)
             val config = try {
                 Config.parse(BufferedReader(StringReader(configText)))
             } catch (e: BadConfigException) {
@@ -286,16 +289,14 @@ class VpnHost(private var activity: Activity?) : VpnHostApi {
             // choice the moment the tunnel drops.
             AutoConnect.markUserPaused(app)
             GvpnSessionService.end(app)
-            backend().setState(GTunnel, Tunnel.State.DOWN, null)
-            stopOpenVpnAndWait()
-            stopSstpAndWait()
+            Engines.stopAll(app)
             GvpnFamily.changed(app)
         }
 
     override fun connectOpenVpn(configText: String, options: OpenVpnOptions, callback: (Result<Unit>) -> Unit) {
-        // WireGuard down first (on the worker, it blocks), then hand over.
+        // The other engines down first (on the worker, it blocks), then hand over.
         worker.execute {
-            runCatching { backend().setState(GTunnel, Tunnel.State.DOWN, null) }
+            Engines.stopAll(app, keep = Engines.openVpn)
             GvpnSessionService.end(app)
             OpenVpnEngine.connect(app, configText, options.name, options.excludedApps, options.dnsServers) { result ->
                 if (result.isSuccess) {
@@ -310,23 +311,11 @@ class VpnHost(private var activity: Activity?) : VpnHostApi {
         }
     }
 
-    /** Runs on the worker: waits for the OpenVPN engine to confirm it stopped. */
-    private fun stopOpenVpnAndWait() {
-        if (!OpenVpnEngine.isActive) return
-        val latch = java.util.concurrent.CountDownLatch(1)
-        OpenVpnEngine.disconnect(app) { latch.countDown() }
-        latch.await(10, java.util.concurrent.TimeUnit.SECONDS)
-    }
-
-    @Volatile
-    private var sstpConnecting = false
-
     override fun connectSstp(options: SstpOptions, callback: (Result<Unit>) -> Unit) =
         onWorker(callback) {
-            // One engine at a time: the others down first.
-            runCatching { backend().setState(GTunnel, Tunnel.State.DOWN, null) }
-            stopOpenVpnAndWait()
-            stopSstpAndWait()
+            // One engine at a time: all down first, SSTP included, so a
+            // switch between two SSTP servers starts clean.
+            Engines.stopAll(app)
             GvpnSessionService.end(app)
 
             val o = SstpEngine.Options(
@@ -337,7 +326,7 @@ class VpnHost(private var activity: Activity?) : VpnHostApi {
                 app,
                 LastSession.Sstp(options.name, o.host, o.port, o.username, o.password, o.excludedApps, o.dnsServers),
             )
-            sstpConnecting = true
+            Engines.sstp.connecting = true
             try {
                 SstpEngine.connect(app, o)
                 // Up to 30 s for TLS, SSTP, PPP and the tunnel. The engine
@@ -357,17 +346,39 @@ class VpnHost(private var activity: Activity?) : VpnHostApi {
                 AutoConnect.clearUserPause(app)
                 GvpnFamily.changed(app)
             } finally {
-                sstpConnecting = false
+                Engines.sstp.connecting = false
             }
         }
 
-    /** Runs on the worker: stops the SSTP engine and waits until it has. */
-    private fun stopSstpAndWait() {
-        if (!SstpEngine.isActive(app)) return
-        SstpEngine.disconnect(app)
-        val deadline = System.currentTimeMillis() + 5_000
-        while (SstpEngine.isActive(app) && System.currentTimeMillis() < deadline) Thread.sleep(100)
-    }
+    override fun connectTor(options: TorOptions, callback: (Result<Unit>) -> Unit) =
+        onWorker(callback) {
+            Engines.stopAll(app)
+            GvpnSessionService.end(app)
+            val o = TorEngine.Options(options.exitCountry, options.excludedApps)
+            LastSession.save(app, LastSession.Tor(options.name, o))
+            TorEngine.connect(app, o)
+            // The live notification shows bootstrap progress from the start.
+            main.post { GvpnSessionService.send(app, GvpnSessionService.ACTION_CONNECTED) }
+            try {
+                TorEngine.awaitConnected(TOR_TIMEOUT_MS)
+            } catch (e: TorStartException) {
+                Engines.tor.stop(app)
+                GvpnSessionService.end(app)
+                GvpnFamily.changed(app)
+                when (e.reason) {
+                    "timeout" -> throw FlutterError("timeout", "Tor did not finish connecting.", null)
+                    "no_consent" -> throw FlutterError("not_authorized", "VPN permission missing", null)
+                    else -> throw FlutterError("tor_failed", e.reason, null)
+                }
+            }
+            AutoConnect.clearUserPause(app)
+            GvpnFamily.changed(app)
+        }
+
+    override fun torInfo(): TorInfo =
+        TorInfo(TorEngine.bootstrapPercent.toLong(), TorEngine.circuit, TorEngine.lastError)
+
+    override fun newTorIdentity(): Boolean = TorEngine.newIdentity()
 
     /** Pigeon's Kotlin class has no defaults; this supplies them. */
     private fun status(
@@ -383,29 +394,20 @@ class VpnHost(private var activity: Activity?) : VpnHostApi {
         if (pausedUntil > System.currentTimeMillis()) {
             return status(TunnelPhase.PAUSED, 0L, 0L, pausedUntilMs = pausedUntil)
         }
-        if (OpenVpnEngine.isConnected) {
-            return status(TunnelPhase.UP, OpenVpnEngine.rxBytes, OpenVpnEngine.txBytes)
+        Engines.all.firstOrNull { it.isConnected(app) }?.let { engine ->
+            val (rx, tx) = engine.traffic(app) ?: (0L to 0L)
+            return status(TunnelPhase.UP, rx, tx)
         }
-        if (OpenVpnEngine.isReconnecting) {
-            return status(TunnelPhase.RECONNECTING, OpenVpnEngine.rxBytes, OpenVpnEngine.txBytes)
-        }
-        if (SstpEngine.isConnected(app)) return status(TunnelPhase.UP)
         // Running but not passing traffic, and not a connect of ours in
         // flight: the engine is retrying after a drop.
-        if (SstpEngine.isActive(app) && !sstpConnecting) return status(TunnelPhase.RECONNECTING)
-        val backend = backend()
-        if (backend.getState(GTunnel) != Tunnel.State.UP) {
-            // Reported once, so a later drop is judged on its own.
-            val byUser = GvpnSessionService.userStoppedAt > 0
-            GvpnSessionService.userStoppedAt = 0
-            return status(TunnelPhase.DOWN, 0L, 0L, stoppedByUser = byUser)
+        Engines.all.firstOrNull { it.isReconnecting(app) }?.let { engine ->
+            val (rx, tx) = engine.traffic(app) ?: (0L to 0L)
+            return status(TunnelPhase.RECONNECTING, rx, tx)
         }
-        return try {
-            val stats = backend.getStatistics(GTunnel)
-            status(TunnelPhase.UP, stats.totalRx(), stats.totalTx())
-        } catch (e: Exception) {
-            status(TunnelPhase.UP, 0L, 0L)
-        }
+        // Reported once, so a later drop is judged on its own.
+        val byUser = GvpnSessionService.userStoppedAt > 0
+        GvpnSessionService.userStoppedAt = 0
+        return status(TunnelPhase.DOWN, 0L, 0L, stoppedByUser = byUser)
     }
 
     override fun listApps(callback: (Result<List<InstalledApp>>) -> Unit) =
@@ -643,5 +645,8 @@ class VpnHost(private var activity: Activity?) : VpnHostApi {
         const val REQUEST_FILE = 0x6774
         const val REQUEST_IMAGE = 0x6775
         const val MAX_CONFIG_BYTES = 64 * 1024
+
+        /** Tor's first bootstrap can take a while on slow or filtered networks. */
+        const val TOR_TIMEOUT_MS = 120_000L
     }
 }

@@ -97,7 +97,8 @@ object AutoConnect {
     fun configFor(ctx: Context, network: Network): String? {
         val p = prefs(ctx)
         val config = p.getString(KEY_CONFIG, null)?.let(SecretBox::open) ?: return null
-        if (WireGuard.backend(ctx).getState(GTunnel) == Tunnel.State.UP) return null
+        // Any engine already running is the user's choice; never replace it.
+        if (Engines.anyActive(ctx)) return null
         if (p.getLong(KEY_PAUSED, -1L) == network.networkHandle) return null
 
         val caps = cm(ctx).getNetworkCapabilities(network) ?: return null

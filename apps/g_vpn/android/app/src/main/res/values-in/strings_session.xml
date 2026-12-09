@@ -9,4 +9,5 @@
     <string name="gvpn_paused_text">Internet Anda tidak terlindungi</string>
     <string name="gvpn_channel_session">Koneksi VPN</string>
     <string name="notifcation_title_notconnect">Tidak terlindungi</string>
+    <string name="gvpn_onion_starting">Memulai mode Onion · %1$d%%</string>
 </resources>

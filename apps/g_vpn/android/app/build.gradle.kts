@@ -42,6 +42,26 @@ android {
         minSdk = 24
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+
+        // Onion mode's packet-to-SOCKS tunnel (hev-socks5-tunnel, MIT).
+        externalNativeBuild {
+            ndkBuild {
+                // The JNI class the library registers its natives on:
+                // com.mindberzerk.gvpn.tor.TProxy. Must match that file.
+                cFlags += listOf("-DPKGNAME=com/mindberzerk/gvpn/tor", "-DCLSNAME=TProxy", "-O3")
+                arguments += listOf("APP_PLATFORM=android-24", "APP_SUPPORT_FLEXIBLE_PAGE_SIZES=true")
+                // The shared library only; upstream also defines a CLI binary.
+                targets += "hev-socks5-tunnel"
+                // The ABIs Flutter ships. 32-bit x86 is not one of them.
+                abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
+            }
+        }
+    }
+
+    externalNativeBuild {
+        ndkBuild {
+            path = file("src/main/jni/Android.mk")
+        }
     }
 
     signingConfigs {
@@ -128,6 +148,10 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     implementation("androidx.preference:preference-ktx:1.2.1")
     implementation("androidx.documentfile:documentfile:1.1.0")
+
+    // Onion mode: tor itself (Guardian Project, BSD), with its control
+    // library and GeoIP files. Runs inside G VPN's process as TorService.
+    implementation("info.guardianproject:tor-android:0.4.9.18.1")
 
     // Alerts' background checks (ChecksWorker.kt): Android's own scheduler,
     // which batches work with the rest of the phone to spare the battery.

@@ -9,4 +9,5 @@
     <string name="gvpn_paused_text">Ваш интернет не защищён</string>
     <string name="gvpn_channel_session">VPN-подключение</string>
     <string name="notifcation_title_notconnect">Не защищено</string>
+    <string name="gvpn_onion_starting">Запуск режима Onion · %1$d%%</string>
 </resources>

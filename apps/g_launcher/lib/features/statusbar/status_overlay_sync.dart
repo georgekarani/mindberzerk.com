@@ -29,6 +29,11 @@ import '../../system/notification_badges.dart';
 import '../permissions/permission_guide.dart' show guideDeviceProvider;
 import 'status_stickers.dart';
 
+/// The bar over other apps, drawn natively through the gestures service.
+/// Off for now: the home screen's Flutter bar is the one bar, and other apps
+/// keep Android's. The native side stays in place for a later release.
+const kBarOverApps = false;
+
 /// True while the native bar is drawing the desktop's bar too (Full bar
 /// mode with the gestures service on). The Flutter bar then leaves its strip
 /// empty, so home and every other app show the one same drawing.
@@ -111,7 +116,7 @@ class _StatusOverlaySyncState extends ConsumerState<StatusOverlaySync> {
   Future<void> _push(
       StickerPrefs prefs, StickerPack? pack, String? folder, String family) async {
     final generation = ++_generation;
-    final enabled = prefs.enabled && prefs.overApps && pack != null;
+    final enabled = kBarOverApps && prefs.enabled && prefs.overApps && pack != null;
     final config = <String, Object?>{
       'enabled': enabled,
       'mode': prefs.overAppsMode,

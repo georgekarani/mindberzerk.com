@@ -674,6 +674,126 @@ class WgKeyPair {
   }
 }
 
+/// Onion mode: the phone's traffic through Tor. Appended after the other
+/// classes so their codec ids stay where they are.
+class TorOptions {
+  TorOptions({
+    required this.name,
+    required this.excludedApps,
+    this.exitCountry,
+  });
+
+  /// Shown in the notification and Quick Settings.
+  String name;
+
+  /// Apps that skip the tunnel.
+  List<String> excludedApps;
+
+  /// ISO country code (lower case) the exit relay must be in; null for any.
+  String? exitCountry;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      name,
+      excludedApps,
+      exitCountry,
+    ];
+  }
+
+  Object encode() {
+    return _toList();  }
+
+  static TorOptions decode(Object result) {
+    result as List<Object?>;
+    return TorOptions(
+      name: result[0]! as String,
+      excludedApps: (result[1]! as List<Object?>).cast<String>(),
+      exitCountry: result[2] as String?,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! TorOptions || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(name, other.name) && _deepEquals(excludedApps, other.excludedApps) && _deepEquals(exitCountry, other.exitCountry);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'TorOptions(name: $name, excludedApps: $excludedApps, exitCountry: $exitCountry)';
+  }
+}
+
+/// Tor's own view while Onion mode runs.
+class TorInfo {
+  TorInfo({
+    required this.bootstrapPercent,
+    required this.circuit,
+    this.error,
+  });
+
+  /// 0 to 100 while tor builds its first circuit; 100 once connected.
+  int bootstrapPercent;
+
+  /// Country codes of the current circuit, guard first, exit last. Empty
+  /// until the first circuit is built, and briefly after a new identity.
+  List<String> circuit;
+
+  /// Why the last start failed; null when it did not.
+  String? error;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      bootstrapPercent,
+      circuit,
+      error,
+    ];
+  }
+
+  Object encode() {
+    return _toList();  }
+
+  static TorInfo decode(Object result) {
+    result as List<Object?>;
+    return TorInfo(
+      bootstrapPercent: result[0]! as int,
+      circuit: (result[1]! as List<Object?>).cast<String>(),
+      error: result[2] as String?,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! TorInfo || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(bootstrapPercent, other.bootstrapPercent) && _deepEquals(circuit, other.circuit) && _deepEquals(error, other.error);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'TorInfo(bootstrapPercent: $bootstrapPercent, circuit: $circuit, error: $error)';
+  }
+}
+
 
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
@@ -715,6 +835,12 @@ class _PigeonCodec extends StandardMessageCodec {
     }    else if (value is WgKeyPair) {
       buffer.putUint8(139);
       writeValue(buffer, value.encode());
+    }    else if (value is TorOptions) {
+      buffer.putUint8(140);
+      writeValue(buffer, value.encode());
+    }    else if (value is TorInfo) {
+      buffer.putUint8(141);
+      writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
     }
@@ -747,6 +873,10 @@ class _PigeonCodec extends StandardMessageCodec {
         return SstpOptions.decode(readValue(buffer)!);
       case 139:
         return WgKeyPair.decode(readValue(buffer)!);
+      case 140:
+        return TorOptions.decode(readValue(buffer)!);
+      case 141:
+        return TorInfo.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -1364,5 +1494,65 @@ class VpnHostApi {
     )
     ;
     return (pigeonVar_replyValue! as List<Object?>).cast<WifiAccessPoint>();
+  }
+
+  /// Starts Onion mode and returns once tor has built its first circuit.
+  /// Fails with "timeout" after two minutes, or "tor_failed" with tor's reason.
+  Future<void> connectTor(TorOptions options) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.g_vpn.VpnHostApi.connectTor$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[options]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+    _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
+  }
+
+  /// Bootstrap progress, circuit and last error. Cheap: safe to poll.
+  Future<TorInfo> torInfo() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.g_vpn.VpnHostApi.torInfo$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: false,
+    )
+    ;
+    return pigeonVar_replyValue! as TorInfo;
+  }
+
+  /// New circuits (new exit, new IP). False when Onion mode is off.
+  Future<bool> newTorIdentity() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.g_vpn.VpnHostApi.newTorIdentity$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: false,
+    )
+    ;
+    return pigeonVar_replyValue! as bool;
   }
 }

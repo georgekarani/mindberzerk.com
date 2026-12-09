@@ -7,7 +7,6 @@ import android.net.VpnService
 import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
-import com.wireguard.android.backend.Tunnel
 
 /**
  * Quick Settings tile: one tap connects to the last server or disconnects.
@@ -39,10 +38,7 @@ class GvpnTileService : TileService() {
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
 
     private fun active(): Boolean =
-        GvpnSessionService.pausedUntil > 0 ||
-            OpenVpnEngine.isActive ||
-            SstpEngine.isActive(this) ||
-            runCatching { WireGuard.backend(this).getState(GTunnel) == Tunnel.State.UP }.getOrDefault(false)
+        GvpnSessionService.pausedUntil > 0 || Engines.anyActive(this)
 
     private fun render() {
         val tile = qsTile ?: return

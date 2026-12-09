@@ -29,6 +29,7 @@ import '../gestures/accessibility_disclosure.dart';
 import '../../data/billing/entitlements.dart' show buyProvider;
 import '../icons/studio_styles.dart' show kIconsStudioSku, studioUnlockedProvider;
 import 'custom_status_bar.dart';
+import 'status_overlay_sync.dart' show kBarOverApps;
 import 'status_stickers.dart';
 
 /// Who draws the top row.
@@ -115,7 +116,7 @@ class _StatusBarPageState extends ConsumerState<StatusBarPage> {
               ),
             ),
           ),
-          if (mode == BarMode.stickers)
+          if (mode == BarMode.stickers && kBarOverApps)
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
               sliver: SliverToBoxAdapter(
@@ -979,6 +980,7 @@ class _BarStylePage extends ConsumerWidget {
           // ── Background ──
           label('statusBar.background'),
           card([
+            if (kBarOverApps)
             _Choice<String>(
               label: context.t('statusBar.style.inApps'),
               value: prefs.background,
@@ -988,7 +990,7 @@ class _BarStylePage extends ConsumerWidget {
               onChanged: (v) => put(prefs.copyWith(background: v)),
             ),
             Padding(
-              padding: const EdgeInsets.only(top: 16),
+              padding: const EdgeInsets.only(top: kBarOverApps ? 16 : 0),
               child: Row(
                 children: [
                   Expanded(

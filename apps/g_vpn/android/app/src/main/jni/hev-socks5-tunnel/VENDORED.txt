@@ -1,0 +1,5 @@
+third-part/hev-task-system 9d9ecae
+third-part/lwip 8115cd6
+third-part/wintun 74a76b9
+third-part/yaml 0c82efd
+hev-socks5-tunnel 74a76b9 (2026-12-08) https://github.com/heiher/hev-socks5-tunnel

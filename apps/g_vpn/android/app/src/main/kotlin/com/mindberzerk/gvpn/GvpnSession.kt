@@ -1,6 +1,7 @@
 package com.mindberzerk.gvpn
 
 import android.content.Context
+import com.mindberzerk.gvpn.tor.TorEngine
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -33,6 +34,8 @@ sealed class LastSession {
         val dnsServers: List<String>,
     ) : LastSession()
 
+    data class Tor(override val label: String, val options: TorEngine.Options) : LastSession()
+
     companion object {
         private const val PREFS = "gvpn_session"
         private const val KEY = "last.v1"
@@ -55,6 +58,11 @@ sealed class LastSession {
                     .put("config", session.config)
                     .put("excluded", JSONArray(session.excludedApps))
                     .put("dns", JSONArray(session.dnsServers))
+                is Tor -> JSONObject()
+                    .put("engine", "tor")
+                    .put("label", session.label)
+                    .put("exit", session.options.exitCountry ?: "")
+                    .put("excluded", JSONArray(session.options.excludedApps))
             }
             ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, SecretBox.seal(json.toString())).apply()
         }
@@ -70,6 +78,10 @@ sealed class LastSession {
                 }
                 when (j.getString("engine")) {
                     "wg" -> WireGuard(j.getString("label"), j.getString("config"))
+                    "tor" -> Tor(
+                        j.getString("label"),
+                        TorEngine.Options(j.optString("exit").ifEmpty { null }, list("excluded")),
+                    )
                     "sstp" -> Sstp(
                         j.getString("label"), j.getString("host"), j.getInt("port"),
                         j.getString("user"), j.getString("pass"), list("excluded"), list("dns"),

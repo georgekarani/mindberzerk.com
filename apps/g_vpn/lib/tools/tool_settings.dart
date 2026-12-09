@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -5,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../design/meridian.dart';
 import '../design/meridian_widgets.dart';
 import '../i18n/strings.g.dart';
+import '../onion/onion_debug_card.dart';
 import 'device_memory.dart';
 import 'recent_hosts.dart';
 import 'tools_providers.dart' show shareResultsProvider;
@@ -166,6 +168,8 @@ class ToolSettingsScreen extends ConsumerWidget {
               },
             ),
           ),
+          // Debug builds only: Onion mode test panel until its real UI ships.
+          if (kDebugMode) ...[const SizedBox(height: 12), OnionDebugCard.maybe()],
         ],
       ),
     );

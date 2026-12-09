@@ -1,5 +1,6 @@
 package com.mindhunter.g_launcher
 
+import com.mindhunter.g_launcher.status.StatusFeed
 import com.mindhunter.g_launcher.status.StatusOverlay
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -355,6 +356,8 @@ class LauncherActivity : FlutterActivity() {
         StatusRow.setUp(flutterEngine.dartExecutor.binaryMessenger) {
             if (isFinishing || isDestroyed) null else this
         }
+        // The home bar's live phone state, only while the bar listens.
+        StatusFeed.setUp(flutterEngine.dartExecutor.binaryMessenger, applicationContext)
     }
 
     /**

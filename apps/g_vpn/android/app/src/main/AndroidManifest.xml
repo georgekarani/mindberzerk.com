@@ -181,6 +181,18 @@
                 android:value="VPN connection to the server the user chose." />
         </service>
 
+        <!-- Onion mode: the VPN interface that hands traffic to Tor. Tor
+             itself runs as tor-android's TorService, declared by that
+             library and bound only by this service. -->
+        <service
+            android:name=".tor.TorVpnService"
+            android:exported="false"
+            android:permission="android.permission.BIND_VPN_SERVICE">
+            <intent-filter>
+                <action android:name="android.net.VpnService" />
+            </intent-filter>
+        </service>
+
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />

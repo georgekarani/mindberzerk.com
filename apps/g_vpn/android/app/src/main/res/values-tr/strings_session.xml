@@ -9,4 +9,5 @@
     <string name="gvpn_paused_text">İnternetiniz korunmuyor</string>
     <string name="gvpn_channel_session">VPN bağlantısı</string>
     <string name="notifcation_title_notconnect">Korunmuyor</string>
+    <string name="gvpn_onion_starting">Onion modu başlatılıyor · %1$d%%</string>
 </resources>
