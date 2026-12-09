@@ -1148,17 +1148,6 @@ class _BadgeStyleRow extends StatelessWidget {
     final opacity = badgeOpacityFor(theme);
     final rim = p.bgBottom.withValues(alpha: 0.85);
 
-    final caption = switch (mode) {
-      'off' => context.t('settings.badges.offSub'),
-      'custom' => context.t('settings.badges.everyDistro'),
-      _ => context.t(switch (shellBadgeStyle(theme)) {
-          BadgeStyle.dot || BadgeStyle.glow || BadgeStyle.underline =>
-            'settings.badges.showsDot',
-          BadgeStyle.none => 'settings.badges.showsNone',
-          _ => 'settings.badges.showsCount',
-        }),
-    };
-
     Widget label(String key) => Padding(
           padding: const EdgeInsets.fromLTRB(2, 20, 2, 10),
           child: Text(
@@ -1395,13 +1384,6 @@ class _BadgeStyleRow extends StatelessWidget {
               onChanged: (v) => onOpacity(1 - v),
             ),
           ],
-          Padding(
-            padding: const EdgeInsets.only(top: 10, left: 2),
-            child: Text(
-              caption,
-              style: d.text.caption.copyWith(color: c.textMuted),
-            ),
-          ),
         ],
       ),
     );

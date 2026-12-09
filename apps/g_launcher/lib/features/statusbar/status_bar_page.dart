@@ -860,9 +860,8 @@ class _OverAppsRow extends ConsumerWidget {
       }
     }
 
-    final subtitle = prefs.overApps && !serviceOn
-        ? 'statusBar.overAppsNeedsService'
-        : 'statusBar.overApps.${prefs.overAppsMode}Sub';
+    // Said only when something needs doing.
+    final needsService = prefs.overApps && !serviceOn;
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
       decoration: BoxDecoration(
@@ -874,8 +873,11 @@ class _OverAppsRow extends ConsumerWidget {
         children: [
           Text(context.t('statusBar.overApps'),
               style: TextStyle(color: c.text, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 2),
-          Text(context.t(subtitle), style: TextStyle(color: c.textMuted, fontSize: 12.5)),
+          if (needsService) ...[
+            const SizedBox(height: 2),
+            Text(context.t('statusBar.overAppsNeedsService'),
+                style: TextStyle(color: c.textMuted, fontSize: 12.5)),
+          ],
           const SizedBox(height: 10),
           Segmented<String>(
             value: prefs.overAppsMode,
@@ -1040,12 +1042,6 @@ class _BarStylePage extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
-            child: Text(context.t('statusBar.style.sub'),
-                style: TextStyle(color: c.textMuted, fontSize: 12.5)),
-          ),
-
           // ── Background ──
           label('statusBar.background'),
           card([
@@ -1085,8 +1081,6 @@ class _BarStylePage extends ConsumerWidget {
                 ref.read(stickerPrefsProvider.notifier).set(prefs.copyWith(barOpacity: 1 - v)),
               ),
             ),
-            Text(context.t('statusBar.transparency.sub'),
-                style: TextStyle(color: c.textMuted, fontSize: 12)),
           ]),
 
           // ── Icons ──
@@ -1127,12 +1121,6 @@ class _BarStylePage extends ConsumerWidget {
                 ref.read(statusIconsProvider.notifier).want(on);
               },
             ),
-            if (prefs.notifications && prefs.noteStyle == NoteStyle.badge)
-              Padding(
-                padding: const EdgeInsets.only(top: 10),
-                child: Text(context.t('statusBar.style.badgeSub'),
-                    style: TextStyle(color: c.textMuted, fontSize: 12)),
-              ),
           ]),
 
           // ── Show in the bar ──
