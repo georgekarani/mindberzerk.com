@@ -8,6 +8,7 @@ import '../../design/components/themed_button.dart';
 import '../../design/components/themed_scaffold.dart';
 import '../../design/tokens/radii.dart';
 import '../../design/tokens/spacing.dart';
+import '../permissions/permission_guide.dart';
 
 /// THE ONLY DOOR TO THE ACCESSIBILITY SETTINGS INTENT.
 ///
@@ -48,15 +49,13 @@ final gestureServiceEnabledProvider = FutureProvider.autoDispose<bool>((ref) {
   return ref.read(launcherHostApiProvider).isGestureServiceEnabled();
 });
 
-/// Shows the disclosure, then opens Android's accessibility settings if and
-/// only if the user affirmatively accepts.
+/// Shows the disclosure, then, if and only if the user affirmatively accepts,
+/// the permission guide that walks them to the switch on this phone.
 ///
-/// Returns true when the service is ALREADY on, in which case no disclosure is
-/// shown because there is no permission left to request. It returns false in
-/// every other case, including a successful accept: at that moment the user is
-/// looking at Android's own settings page and has not switched anything on yet.
-/// Callers must not read the return value as "the gesture will work now";
-/// [gestureServiceEnabledProvider] picks up the real answer on resume.
+/// Returns true when the service is on: already, or switched on through the
+/// guide (which waits for it). False on a decline or when the guide is left
+/// without turning it on. [gestureServiceEnabledProvider] still picks up the
+/// real answer on resume for every other watcher.
 Future<bool> requestGestureService(BuildContext context, WidgetRef ref) async {
   final api = ref.read(launcherHostApiProvider);
 
@@ -78,11 +77,13 @@ Future<bool> requestGestureService(BuildContext context, WidgetRef ref) async {
   // result. Only an explicit true here is consent.
   if (accepted != true) return false;
 
-  await api.openAccessibilitySettings();
-  return false;
+  // Not a bare settings page: the guide shows the path on this phone, opens
+  // it scrolled to our row, and comes back when the switch is on.
+  if (!context.mounted) return false;
+  return showPermissionGuide(context, GuideKind.accessibility);
 }
 
-/// The four capabilities the service exists for, in the order the disclosure
+/// The five capabilities the service exists for, in the order the disclosure
 /// lists them. Kept beside the copy so a fifth capability cannot be added to
 /// the service without someone editing the screen that discloses it.
 ///
@@ -96,6 +97,7 @@ List<(IconData, String)> _capabilities(BuildContext context) => [
       (Icons.toggle_on_outlined, context.t('gestures.actionQuickSettings')),
       (Icons.filter_none_rounded, context.t('gestures.actionRecents')),
       (Icons.lock_outline_rounded, context.t('gestures.actionLock')),
+      (Icons.emoji_emotions_outlined, context.t('gestures.actionStatusBar')),
     ];
 
 /// The privacy promises. Every line is checkable against
@@ -108,7 +110,7 @@ List<String> _promises(BuildContext context) => [
     ];
 
 /// The disclosure itself: one screen, no scrolling at default text scale, the
-/// four actions as a list and the privacy promise as its own card.
+/// five actions as a list and the privacy promise as its own card.
 class AccessibilityDisclosureScreen extends StatelessWidget {
   const AccessibilityDisclosureScreen({super.key});
 
@@ -213,7 +215,7 @@ class _DisclosureBody extends StatelessWidget {
   }
 }
 
-/// The four actions as one grouped card with hairline dividers.
+/// The five actions as one grouped card with hairline dividers.
 class _CapabilityList extends StatelessWidget {
   const _CapabilityList();
 

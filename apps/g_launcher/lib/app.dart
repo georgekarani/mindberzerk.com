@@ -79,6 +79,20 @@ class GLauncherApp extends ConsumerWidget {
         canvasColor: Colors.transparent,
       ),
       home: const _Root(),
+
+      // ── SEMANTICS ONLY FOR SCREEN READERS ───────────────────────────────
+      //
+      // Flutter builds its whole semantics tree, every frame, as soon as ANY
+      // accessibility service is on. Our own gestures service counts, so
+      // turning gestures on made the desktop rebuild that tree on every frame
+      // of a drawer swipe: the drawer took a second or more to follow the
+      // finger. Nothing reads that tree except screen readers, which Android
+      // reports as accessible navigation (touch exploration), so the tree is
+      // built only then. TalkBack users keep everything.
+      builder: (context, child) => ExcludeSemantics(
+        excluding: !MediaQuery.accessibleNavigationOf(context),
+        child: child ?? const SizedBox.shrink(),
+      ),
     );
   }
 }

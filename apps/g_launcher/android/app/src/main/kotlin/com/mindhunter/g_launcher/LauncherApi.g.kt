@@ -2154,6 +2154,20 @@ interface LauncherHostApi {
    * the cached drops.
    */
   fun studioDrops(refresh: Boolean, callback: (Result<String>) -> Unit)
+  /**
+   * STATUS STICKERS. The sticker packs this phone has verified from the CDN
+   * as `{barHeightPx, packs: [{id, version, from, tier, accent, names,
+   * defaultFor, files, dir}]}`. `dir` is set when the pack's files are
+   * already on the phone. With [refresh], fetches the signed list first (a
+   * 304 when nothing changed). Never fails: offline gives the cached list.
+   */
+  fun statusStickers(refresh: Boolean, callback: (Result<String>) -> Unit)
+  /**
+   * STATUS STICKERS. The local folder of pack [id]'s verified files,
+   * downloading them first when this version is not on the phone. Empty when
+   * the pack is unknown or a file fails its signed hash.
+   */
+  fun statusStickerFiles(id: String, callback: (Result<String>) -> Unit)
 
   companion object {
     /** The codec used by LauncherHostApi. */
@@ -3374,6 +3388,46 @@ interface LauncherHostApi {
             val args = message as List<Any?>
             val refreshArg = args[0] as Boolean
             api.studioDrops(refreshArg) { result: Result<String> ->
+              val error = result.exceptionOrNull()
+              if (error != null) {
+                reply.reply(LauncherApiPigeonUtils.wrapError(error))
+              } else {
+                val data = result.getOrNull()
+                reply.reply(LauncherApiPigeonUtils.wrapResult(data))
+              }
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.g_launcher.LauncherHostApi.statusStickers$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val refreshArg = args[0] as Boolean
+            api.statusStickers(refreshArg) { result: Result<String> ->
+              val error = result.exceptionOrNull()
+              if (error != null) {
+                reply.reply(LauncherApiPigeonUtils.wrapError(error))
+              } else {
+                val data = result.getOrNull()
+                reply.reply(LauncherApiPigeonUtils.wrapResult(data))
+              }
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.g_launcher.LauncherHostApi.statusStickerFiles$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val idArg = args[0] as String
+            api.statusStickerFiles(idArg) { result: Result<String> ->
               val error = result.exceptionOrNull()
               if (error != null) {
                 reply.reply(LauncherApiPigeonUtils.wrapError(error))

@@ -330,10 +330,28 @@ class PackActions {
   /// empty. Native starts with an empty set and never persists one, so it fails
   /// closed; forgetting to push after a purchase leaves the user having paid
   /// for a pack the download path still refuses.
+  ///
+  /// ─── ONLY WHEN THE SET CHANGED ────────────────────────────────────────
+  ///
+  /// The invalidate below re-reads the catalogue, the catalogue feeds
+  /// [productSkusProvider], and that re-runs the owned-SKU provider which
+  /// pushes again. Pushing an unchanged set closed that into a loop: the
+  /// catalogue reloaded about 18 times a second on an idle home screen and
+  /// every reload repainted the whole app, which is what made the drawer
+  /// swipe lag. Native already holds an identical set, so skipping it loses
+  /// nothing; any real change still pushes and re-reads.
   Future<void> pushEntitlements(Set<String> skus) async {
+    final key = (skus.toList()..sort()).join(',');
+    if (key == _pushedSkus) return;
+    _pushedSkus = key;
     await _ref.read(packHostApiProvider).setOwnedSkus(skus.toList());
     _ref.invalidate(catalogueProvider);
   }
+
+  /// What native last received, per process (native holds it per process
+  /// too). Null until the first push, so the first push always goes.
+  static String? _pushedSkus;
+  static String? _pushedTheme;
 
   /// Tell native which distro theme is applied.
   ///
@@ -358,7 +376,12 @@ class PackActions {
   /// resolved yet. Sending nothing at all would leave native holding the
   /// previous distro's answer.
   Future<void> pushActiveTheme(String? themeId) async {
-    await _ref.read(packHostApiProvider).setActiveTheme(themeId ?? '');
+    // Same loop guard as [pushEntitlements]: an unchanged theme must not
+    // invalidate the catalogue, which re-resolves the theme.
+    final id = themeId ?? '';
+    if (id == _pushedTheme) return;
+    _pushedTheme = id;
+    await _ref.read(packHostApiProvider).setActiveTheme(id);
     // The catalogue's `unlocked` flags are computed natively from this, so the
     // shelf is stale until it is re-read. Same reflex as pushEntitlements.
     _ref.invalidate(catalogueProvider);

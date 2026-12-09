@@ -209,7 +209,13 @@ class _PackChips extends ConsumerStatefulWidget {
 }
 
 /// One chip: Original when [pack] is null, else a line family.
-typedef _Chip = ({String id, String label, PackInfo? pack, String? familyId, double weight});
+typedef _Chip = ({
+  String id,
+  String label,
+  PackInfo? pack,
+  String? familyId,
+  double weight
+});
 
 class _PackChipsState extends ConsumerState<_PackChips> {
   /// The chip whose change is in flight, so a slow download shows on it.
@@ -227,7 +233,13 @@ class _PackChipsState extends ConsumerState<_PackChips> {
     final applied = actions.appliedLine;
 
     final chips = <_Chip>[
-      (id: _originalId, label: context.t('icons.original'), pack: null, familyId: null, weight: 0),
+      (
+        id: _originalId,
+        label: context.t('icons.original'),
+        pack: null,
+        familyId: null,
+        weight: 0
+      ),
       for (final f in ref.watch(iconFamiliesProvider))
         if (f.kind == IconSetKind.line && f.variants.isNotEmpty)
           (
@@ -253,9 +265,11 @@ class _PackChipsState extends ConsumerState<_PackChips> {
       final pack = chip.pack;
       if (pack != null) {
         final status = actions.statusOf(pack);
-        if (status == CardStatus.locked || status == CardStatus.requiresAppUpdate) {
+        if (status == CardStatus.locked ||
+            status == CardStatus.requiresAppUpdate) {
           await Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => IconFamilyPage(familyId: chip.familyId!)),
+            MaterialPageRoute<void>(
+                builder: (_) => IconFamilyPage(familyId: chip.familyId!)),
           );
           return;
         }
@@ -284,13 +298,15 @@ class _PackChipsState extends ConsumerState<_PackChips> {
           final chip = chips[i];
           final on = chip.id == active;
           final pack = chip.pack;
-          final locked = pack != null && actions.statusOf(pack) == CardStatus.locked;
+          final locked =
+              pack != null && actions.statusOf(pack) == CardStatus.locked;
           return Semantics(
             selected: on,
             button: true,
             child: Material(
               color: on ? c.accent.withValues(alpha: 0.22) : Colors.transparent,
-              shape: StadiumBorder(side: BorderSide(color: on ? c.accent : c.line)),
+              shape: StadiumBorder(
+                  side: BorderSide(color: on ? c.accent : c.line)),
               clipBehavior: Clip.antiAlias,
               child: InkWell(
                 onTap: on || _busy != null ? null : () => unawaited(pick(chip)),
@@ -302,7 +318,8 @@ class _PackChipsState extends ConsumerState<_PackChips> {
                       SizedBox.square(
                         dimension: 18,
                         child: _busy == chip.id
-                            ? CircularProgressIndicator(strokeWidth: 2, color: c.accent)
+                            ? CircularProgressIndicator(
+                                strokeWidth: 2, color: c.accent)
                             : CustomPaint(
                                 painter: _SampleGlyph(
                                   color: on ? c.text : c.textMuted,
@@ -316,7 +333,8 @@ class _PackChipsState extends ConsumerState<_PackChips> {
                       const SizedBox(width: 8),
                       Text(
                         chip.label,
-                        style: TextStyle(fontSize: 13, color: on ? c.text : c.textMuted),
+                        style: TextStyle(
+                            fontSize: 13, color: on ? c.text : c.textMuted),
                       ),
                       if (locked) ...[
                         const SizedBox(width: 6),
@@ -337,7 +355,8 @@ class _PackChipsState extends ConsumerState<_PackChips> {
 /// A speech bubble in a family's stroke weight, the same glyph on every chip
 /// so only the weight differs; filled for Original.
 class _SampleGlyph extends CustomPainter {
-  const _SampleGlyph({required this.color, required this.weight, this.filled = false});
+  const _SampleGlyph(
+      {required this.color, required this.weight, this.filled = false});
 
   final Color color;
   final double weight;
@@ -352,7 +371,8 @@ class _SampleGlyph extends CustomPainter {
       ..strokeWidth = weight * k
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
-    final rect = Rect.fromCircle(center: Offset(12 * k, 11.5 * k), radius: 8 * k);
+    final rect =
+        Rect.fromCircle(center: Offset(12 * k, 11.5 * k), radius: 8 * k);
     final path = Path()
       ..addArc(rect, 2.2, 5.6)
       ..lineTo(4.5 * k, 20 * k)

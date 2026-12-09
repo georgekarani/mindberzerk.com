@@ -69,7 +69,8 @@ class AppIconImage extends ImageProvider<IconRequest> {
       SynchronousFuture<IconRequest>(request);
 
   @override
-  ImageStreamCompleter loadImage(IconRequest key, ImageDecoderCallback decode) =>
+  ImageStreamCompleter loadImage(
+          IconRequest key, ImageDecoderCallback decode) =>
       OneFrameImageStreamCompleter(_load(key, decode));
 
   Future<ImageInfo> _load(IconRequest key, ImageDecoderCallback decode) async {

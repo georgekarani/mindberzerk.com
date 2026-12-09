@@ -30,6 +30,7 @@ import '../search_settings_screen.dart';
 import 'desktop_section.dart' show launchAnimationRow;
 import '../settings_rows.dart';
 import '../settings_sheets.dart';
+import '../../statusbar/status_bar_page.dart' show openStatusBarPage;
 
 /// Applications: the app drawer and its folders.
 ///
@@ -82,6 +83,19 @@ List<Widget> applicationsSection(
       label: context.t('settings.appDrawer_2'),
       query: q,
       rows: [
+        // The sticker bar sits over the drawer too, so its page is one tap
+        // from here as well as from Desktop and dock › Top bar.
+        FilterRow(
+          const ['status bar', 'stickers', 'battery', 'notifications'],
+          SettingsRow(
+            icon: Icons.emoji_emotions_outlined,
+            accent: true,
+            title: context.t('statusBar.title'),
+            subtitle: context.t('statusBar.rowSub'),
+            trailing: const Chevron(),
+            onTap: () => openStatusBarPage(context),
+          ),
+        ),
         FilterRow(
           const ['opacity', 'drawer', 'transparency', 'apps'],
           OpacityRow(

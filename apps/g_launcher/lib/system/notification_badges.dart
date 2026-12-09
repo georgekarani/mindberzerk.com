@@ -29,6 +29,9 @@ const _channel = MethodChannel('g_launcher/notifications');
 /// they revoke it: the service publishes an empty map on disconnect rather than
 /// leaving the last numbers on screen, because every one of them is by then a
 /// claim it cannot support.
+/// Where pushed status icons go: set by [StatusIconsNotifier] while it lives.
+void Function(Object? raw)? _statusIconsSink;
+
 final badgeCountsProvider = NotifierProvider<BadgeCounts, Map<String, int>>(
   BadgeCounts.new,
 );
@@ -37,6 +40,15 @@ class BadgeCounts extends Notifier<Map<String, int>> {
   @override
   Map<String, int> build() {
     _channel.setMethodCallHandler((call) async {
+      // The custom status bar's icons share this channel, and a channel has
+      // one handler, so they are routed from here.
+      if (call.method == 'statusIcons') {
+        // Handed over directly rather than through `ref`: a read of another
+        // provider from inside this closure threw (and the channel swallows
+        // handler errors), so the icons never arrived.
+        _statusIconsSink?.call(call.arguments);
+        return null;
+      }
       if (call.method != 'badges') return null;
       final raw = call.arguments;
       if (raw is! Map) return null;
@@ -175,3 +187,85 @@ BadgeStyle badgeStyleFor(EffectiveTheme theme) {
 /// The count for one app, or 0.
 int badgeFor(Map<String, int> counts, String packageName, int userSerial) =>
     counts['$packageName#$userSerial'] ?? 0;
+
+/// One app's notification icon on the custom status bar.
+class StatusIcon {
+  const StatusIcon(
+      {required this.package, required this.png, required this.color});
+
+  final String package;
+
+  /// The app's small icon, rendered white at 48 px.
+  final Uint8List png;
+
+  /// The app's accent colour as Android reports it; 0 when it set none.
+  final int color;
+}
+
+/// The newest apps with notifications, one icon each, and how many apps have
+/// any. Empty unless the custom status bar asked for them.
+class StatusIcons {
+  const StatusIcons({this.icons = const [], this.apps = 0, this.bound = true});
+
+  final List<StatusIcon> icons;
+  final int apps;
+
+  /// False when access is granted but Android has not connected the listener
+  /// (it can drop it across an update). Only the answer to a request says.
+  final bool bound;
+}
+
+class StatusIconsNotifier extends Notifier<StatusIcons> {
+  bool? _wanted;
+
+  @override
+  StatusIcons build() {
+    // The handler that feeds this lives on [BadgeCounts].
+    ref.watch(badgeCountsProvider.notifier);
+    _statusIconsSink = take;
+    ref.onDispose(() {
+      if (_statusIconsSink == take) _statusIconsSink = null;
+    });
+    return const StatusIcons();
+  }
+
+  void take(Object? raw) {
+    if (raw is! Map) return;
+    final list = raw['icons'];
+    state = StatusIcons(
+      apps: raw['apps'] is int ? raw['apps'] as int : 0,
+      bound: raw['bound'] is bool ? raw['bound'] as bool : state.bound,
+      icons: [
+        if (list is List)
+          for (final e in list)
+            if (e is Map && e['png'] is Uint8List)
+              StatusIcon(
+                package: e['pkg'] as String? ?? '',
+                png: e['png'] as Uint8List,
+                color: e['color'] is int ? e['color'] as int : 0,
+              ),
+      ],
+    );
+  }
+
+  /// Ask native to render icons, or to stop. Called from a build, so it only
+  /// crosses the channel when the answer changes.
+  void want(bool on) {
+    if (_wanted == on) return;
+    _wanted = on;
+    Future(() async {
+      try {
+        take(
+            await _channel.invokeMethod<Object?>('setStatusIcons', {'on': on}));
+      } on PlatformException {
+        // No notification access: the bar simply shows no icons.
+      } on MissingPluginException {
+        // Native half not in this build.
+      }
+    });
+  }
+}
+
+final statusIconsProvider = NotifierProvider<StatusIconsNotifier, StatusIcons>(
+  StatusIconsNotifier.new,
+);

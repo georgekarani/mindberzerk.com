@@ -1,0 +1,756 @@
+package com.mindhunter.g_launcher.status
+
+import android.accessibilityservice.AccessibilityService
+import android.app.KeyguardManager
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.PixelFormat
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffColorFilter
+import android.graphics.RectF
+import android.graphics.Typeface
+import android.media.AudioManager
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import android.os.BatteryManager
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.text.format.DateFormat
+import android.view.Gravity
+import android.view.View
+import android.view.WindowInsets
+import android.view.WindowManager
+import androidx.core.content.ContextCompat
+import org.json.JSONObject
+import java.util.Calendar
+
+/**
+ * The sticker bar over other apps.
+ *
+ * ─── DRAWN OVER ANDROID'S BAR, NOT INSTEAD OF IT ───────────────────────────
+ *
+ * Android's own bar stays where it is; this is an accessibility overlay laid
+ * over it, opaque so its icons do not show through, and NOT_TOUCHABLE so a
+ * swipe down still reaches the real bar and opens the shade. Hiding another
+ * app's bar is not something a launcher can do, and would break the shade if
+ * it could.
+ *
+ * ─── NATIVE, SO NOTHING WAKES FLUTTER ──────────────────────────────────────
+ *
+ * The launcher's Flutter engine is idle while another app is in front, and
+ * this keeps it that way: the clock, battery, network and ringer come from
+ * broadcasts the system sends anyway, notification icons from the listener
+ * the badges already run, and stickers from PNGs the Dart side rasterised
+ * when the pack was worn. It redraws on those events and at no other time.
+ *
+ * ─── WHEN IT STEPS ASIDE ───────────────────────────────────────────────────
+ *
+ * Gone while the launcher is in front (the desktop draws its own bar), while
+ * the screen is off or locked, and while the app in front hides the status
+ * bar (video, games), read from the overlay's own window insets.
+ */
+object StatusOverlay {
+
+    private const val PREFS = "status_overlay"
+    private const val KEY = "config"
+
+    private val main = Handler(Looper.getMainLooper())
+
+    private var service: AccessibilityService? = null
+    private var view: OverlayView? = null
+    private var config: OverlayConfig? = null
+
+    // Set by the launcher Activity on start; false until then, so an overlay
+    // restored after a reboot shows over whatever is in front.
+    private var launcherOnTop = false
+    private var screenOn = true
+    private var locked = false
+    private var appShowsBar = true
+
+    /** From the Dart side whenever the worn pack or the person's choices change. */
+    fun configure(context: Context, json: String) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit().putString(KEY, json).apply()
+        main.post {
+            config = OverlayConfig.parse(json)
+            sync()
+        }
+    }
+
+    /** True when the overlay has a service to draw through. */
+    val available: Boolean get() = service != null
+
+    /** Whether the notification icons should be rendered for the overlay. */
+    val wantsIcons: Boolean get() = config?.let { it.enabled && it.notifications } == true
+
+    fun attach(service: AccessibilityService) {
+        main.post {
+            this.service = service
+            if (config == null) {
+                val saved = service.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                    .getString(KEY, null)
+                if (saved != null) config = OverlayConfig.parse(saved)
+            }
+            val km = service.getSystemService(KeyguardManager::class.java)
+            locked = km?.isKeyguardLocked == true
+            sync()
+        }
+    }
+
+    fun detach() {
+        main.post {
+            remove()
+            service = null
+        }
+    }
+
+    /** From the launcher Activity: the desktop draws its own bar while in front. */
+    fun setLauncherOnTop(onTop: Boolean) {
+        main.post {
+            launcherOnTop = onTop
+            sync()
+        }
+    }
+
+    /** Notification icons, as the badge listener renders them (white PNGs). */
+    fun onIcons(icons: List<Map<String, Any>>, apps: Int) {
+        val decoded = icons.mapNotNull { m ->
+            val png = m["png"] as? ByteArray ?: return@mapNotNull null
+            val bmp = BitmapFactory.decodeByteArray(png, 0, png.size) ?: return@mapNotNull null
+            NoteIcon(bmp, (m["color"] as? Int) ?: 0)
+        }
+        main.post {
+            view?.notes = decoded
+            view?.apps = apps
+            view?.invalidate()
+        }
+    }
+
+    // ── Window ──────────────────────────────────────────────────────────────
+
+    /** Adds, removes or redraws the overlay to match the current state. */
+    private fun sync() {
+        val s = service
+        val c = config
+        if (s == null || c == null || !c.enabled) {
+            remove()
+            return
+        }
+        if (view == null) add(s, c) else view?.applyConfig(c)
+        view?.let(::show)
+    }
+
+    private fun shown() = !launcherOnTop && screenOn && !locked && appShowsBar
+
+    /**
+     * Hidden by alpha rather than GONE: a window whose only view is gone may
+     * stop receiving insets, and the insets are how it learns to come back.
+     */
+    private fun show(v: View) {
+        val a = if (shown()) 1f else 0f
+        if (v.alpha != a) {
+            v.alpha = a
+            v.invalidate()
+        }
+    }
+
+    private fun add(s: AccessibilityService, c: OverlayConfig) {
+        val wm = s.getSystemService(WindowManager::class.java) ?: return
+        val v = OverlayView(s, c)
+        val params = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.MATCH_PARENT,
+            statusBarHeight(s),
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+            PixelFormat.TRANSLUCENT,
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                layoutInDisplayCutoutMode =
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                layoutInDisplayCutoutMode =
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
+            title = "G Launcher status bar"
+        }
+        // The app in front hiding its bar (video, games) shows here as the
+        // status bar inset turning invisible.
+        v.setOnApplyWindowInsetsListener { view, insets ->
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                // Only trusted when the overlay window actually carries the
+                // status bar source; an overlay that is not given one reports
+                // the bar as invisible all the time.
+                val type = WindowInsets.Type.statusBars()
+                val hasSource = insets.getInsetsIgnoringVisibility(type).top > 0
+                appShowsBar = !hasSource || insets.isVisible(type)
+                show(view)
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                (view as OverlayView).cutoutRight =
+                    insets.displayCutout?.boundingRects
+                        ?.firstOrNull { it.top == 0 }?.right?.toFloat()
+                view.invalidate()
+            }
+            insets
+        }
+        try {
+            wm.addView(v, params)
+        } catch (_: Exception) {
+            return
+        }
+        view = v
+        register(s)
+    }
+
+    private fun remove() {
+        val v = view ?: return
+        val s = service
+        view = null
+        unregister(s)
+        try {
+            s?.getSystemService(WindowManager::class.java)?.removeView(v)
+        } catch (_: Exception) {
+            // Already gone with the service.
+        }
+    }
+
+    private fun statusBarHeight(context: Context): Int {
+        val res = context.resources
+        val id = res.getIdentifier("status_bar_height", "dimen", "android")
+        return if (id > 0) res.getDimensionPixelSize(id)
+        else (24 * res.displayMetrics.density).toInt()
+    }
+
+    // ── Events ──────────────────────────────────────────────────────────────
+
+    private var networkCallback: ConnectivityManager.NetworkCallback? = null
+
+    private val receiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            val v = view ?: return
+            when (intent.action) {
+                Intent.ACTION_SCREEN_OFF -> screenOn = false
+                Intent.ACTION_SCREEN_ON -> {
+                    screenOn = true
+                    locked = context.getSystemService(KeyguardManager::class.java)
+                        ?.isKeyguardLocked == true
+                }
+                Intent.ACTION_USER_PRESENT -> locked = false
+                Intent.ACTION_BATTERY_CHANGED -> v.readBattery(intent)
+                AudioManager.RINGER_MODE_CHANGED_ACTION -> v.readRinger()
+            }
+            show(v)
+            if (v.alpha > 0f) v.invalidate()
+        }
+    }
+
+    private fun register(context: Context) {
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_TIME_TICK)
+            addAction(Intent.ACTION_TIME_CHANGED)
+            addAction(Intent.ACTION_TIMEZONE_CHANGED)
+            addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(Intent.ACTION_USER_PRESENT)
+            addAction(Intent.ACTION_BATTERY_CHANGED)
+            addAction(AudioManager.RINGER_MODE_CHANGED_ACTION)
+        }
+        // The battery broadcast is sticky, so registering returns the level now.
+        ContextCompat.registerReceiver(
+            context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED,
+        )?.let { view?.readBattery(it) }
+        view?.readRinger()
+
+        val cm = context.getSystemService(ConnectivityManager::class.java) ?: return
+        val cb = object : ConnectivityManager.NetworkCallback() {
+            override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) {
+                val transport = when {
+                    caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> Transport.WIFI
+                    caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> Transport.CELL
+                    else -> Transport.NONE
+                }
+                main.post { view?.transport = transport; view?.invalidate() }
+            }
+
+            override fun onLost(network: Network) {
+                main.post { view?.transport = Transport.NONE; view?.invalidate() }
+            }
+        }
+        try {
+            cm.registerDefaultNetworkCallback(cb)
+            networkCallback = cb
+        } catch (_: Exception) {
+            // Too many callbacks registered app-wide; the glyph stays as it was.
+        }
+    }
+
+    private fun unregister(context: Context?) {
+        context ?: return
+        try {
+            context.unregisterReceiver(receiver)
+        } catch (_: Exception) {
+        }
+        networkCallback?.let {
+            try {
+                context.getSystemService(ConnectivityManager::class.java)
+                    ?.unregisterNetworkCallback(it)
+            } catch (_: Exception) {
+            }
+        }
+        networkCallback = null
+    }
+}
+
+internal enum class Transport { WIFI, CELL, NONE }
+
+internal class NoteIcon(val bitmap: Bitmap, val color: Int)
+
+/** What the Dart side resolved from the worn pack and the person's choices. */
+internal class OverlayConfig(
+    val enabled: Boolean,
+    val background: Int,
+    val ink: Int,
+    val clock: Int,
+    val clockBold: Boolean,
+    val clockMono: Boolean,
+    val battery: String,
+    val frame: Int,
+    val fill: Int,
+    val low: Int,
+    val text: Int,
+    val percent: String,
+    val segments: Int,
+    val files: Map<String, String>,
+    val showBuddy: Boolean,
+    val showRider: Boolean,
+    val notifications: Boolean,
+    val appColours: Boolean,
+    val maxIcons: Int,
+    /** The rider bobs (Phase 5, opt in). */
+    val motion: Boolean,
+    /** "stickers": Android's bar stays, only stickers are drawn. "full": the whole bar. */
+    val mode: String,
+    /** Person's fine tune for the rider over Android's battery, dp; positive is left. */
+    val riderNudge: Float,
+    /** Phone family, for where Android puts its battery. */
+    val family: String,
+) {
+    val stickersOnly: Boolean get() = mode != "full"
+
+    companion object {
+        fun parse(json: String): OverlayConfig? = try {
+            val j = JSONObject(json)
+            val f = j.optJSONObject("files")
+            val files = HashMap<String, String>()
+            f?.keys()?.forEach { k -> files[k] = f.getString(k) }
+            OverlayConfig(
+                enabled = j.optBoolean("enabled"),
+                background = j.optLong("background", 0xFF000000).toInt(),
+                ink = j.optLong("ink", 0xFFFFFFFF).toInt(),
+                clock = j.optLong("clock", 0xFFFFFFFF).toInt(),
+                clockBold = j.optBoolean("clockBold"),
+                clockMono = j.optBoolean("clockMono"),
+                battery = j.optString("battery", "pill"),
+                frame = j.optLong("frame", 0xFFFFFFFF).toInt(),
+                fill = j.optLong("fill", 0xFF3DDC84).toInt(),
+                low = j.optLong("low", 0xFFFF5A5A).toInt(),
+                text = j.optLong("text", 0xFFFFFFFF).toInt(),
+                percent = j.optString("percent", "inside"),
+                segments = j.optInt("segments", 5).coerceIn(3, 10),
+                files = files,
+                showBuddy = j.optBoolean("showBuddy", true),
+                showRider = j.optBoolean("showRider", true),
+                notifications = j.optBoolean("notifications", true),
+                appColours = j.optBoolean("appColours"),
+                maxIcons = j.optInt("maxIcons", 3).coerceIn(1, 5),
+                motion = j.optBoolean("motion"),
+                mode = j.optString("mode", "stickers"),
+                riderNudge = j.optDouble("riderNudge", 0.0).toFloat().coerceIn(-16f, 16f),
+                family = j.optString("family", "android"),
+            )
+        } catch (_: Exception) {
+            null
+        }
+    }
+}
+
+/** The bar itself, drawn with a Canvas: the same parts as the desktop's. */
+internal class OverlayView(context: Context, config: OverlayConfig) : View(context) {
+
+    private companion object {
+        const val BOB_FRAME_MS = 66L
+        const val BOB_PERIOD_MS = 2800L
+    }
+
+    private val density = resources.displayMetrics.density
+    private fun dp(v: Float) = v * density
+
+    private var cfg = config
+    private val stickers = HashMap<String, Bitmap>()
+
+    var notes: List<NoteIcon> = emptyList()
+    var apps = 0
+    var transport = Transport.WIFI
+    var cutoutRight: Float? = null
+
+    private var level = -1
+    private var charging = false
+    private var muted = false
+
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val bitmapPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    private val rect = RectF()
+    private val path = Path()
+
+    init {
+        applyConfig(config)
+    }
+
+    fun applyConfig(config: OverlayConfig) {
+        cfg = config
+        stickers.values.forEach { it.recycle() }
+        stickers.clear()
+        for ((role, file) in config.files) {
+            BitmapFactory.decodeFile(file)?.let { stickers[role] = it }
+        }
+        invalidate()
+    }
+
+    fun readBattery(intent: Intent) {
+        percentShown = try {
+            android.provider.Settings.System.getInt(context.contentResolver, "status_bar_show_battery_percent", 0) == 1
+        } catch (_: Exception) {
+            false
+        }
+        val l = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
+        val s = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100)
+        level = if (l < 0 || s <= 0) -1 else l * 100 / s
+        val status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
+        charging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
+            status == BatteryManager.BATTERY_STATUS_FULL
+    }
+
+    fun readRinger() {
+        val am = context.getSystemService(AudioManager::class.java)
+        muted = am != null && am.ringerMode != AudioManager.RINGER_MODE_NORMAL
+    }
+
+    /** The rider's picture for the battery state, as the desktop picks it. */
+    private fun riderBitmap(): Bitmap? {
+        val role = when {
+            charging -> "charging"
+            level in 0 until 20 -> "sleepy"
+            level >= 80 -> "happy"
+            else -> "rider"
+        }
+        return stickers[role] ?: stickers["rider"]
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        if (alpha == 0f) return
+        val w = width.toFloat()
+        val h = height.toFloat()
+        val c = cfg
+        if (c.stickersOnly) {
+            drawStickersOnly(canvas, w, h)
+            return
+        }
+
+        // Opaque, so Android's own icons underneath never show through.
+        canvas.drawColor(Color.BLACK)
+        canvas.drawColor(c.background)
+
+        val mid = h / 2
+        val textSize = (h * 0.5f).coerceAtMost(dp(14f))
+
+        // ── Clock ──
+        textPaint.color = c.clock
+        textPaint.textSize = textSize
+        textPaint.typeface = Typeface.create(
+            if (c.clockMono) Typeface.MONOSPACE else Typeface.DEFAULT,
+            if (c.clockBold) Typeface.BOLD else Typeface.NORMAL,
+        )
+        val time = DateFormat.format(
+            if (DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm",
+            Calendar.getInstance(),
+        ).toString()
+        var x = dp(16f)
+        val baseline = mid - (textPaint.descent() + textPaint.ascent()) / 2
+        canvas.drawText(time, x, baseline, textPaint)
+        x += textPaint.measureText(time) + dp(6f)
+
+        // ── Right side, laid out from the edge inwards ──
+        var right = w - dp(14f)
+        val iconSize = (h * 0.55f).coerceAtMost(dp(15f))
+        right = drawBattery(canvas, right, mid, h)
+        right -= dp(6f)
+        right = drawTransport(canvas, right, mid, iconSize)
+        if (muted) {
+            right -= dp(6f)
+            right = drawMute(canvas, right, mid, iconSize)
+        }
+
+        // ── Notification icons, clipped before the right side ──
+        if (c.notifications) {
+            val size = iconSize
+            val shown = notes.take(c.maxIcons)
+            for (n in shown) {
+                if (x + size > right - dp(40f)) break
+                bitmapPaint.colorFilter = PorterDuffColorFilter(
+                    if (c.appColours && n.color != 0) (n.color or 0xFF000000.toInt()) else c.ink,
+                    PorterDuff.Mode.SRC_IN,
+                )
+                rect.set(x, mid - size / 2, x + size, mid + size / 2)
+                canvas.drawBitmap(n.bitmap, null, rect, bitmapPaint)
+                x += size + dp(6f)
+            }
+            bitmapPaint.colorFilter = null
+            val more = apps - shown.size
+            if (more > 0 && x < right - dp(40f)) {
+                textPaint.typeface = Typeface.DEFAULT_BOLD
+                textPaint.textSize = textSize * 0.8f
+                textPaint.color = c.ink
+                canvas.drawText("+$more", x, baseline, textPaint)
+            }
+        }
+
+        // ── Buddy, just right of the camera ──
+        if (c.showBuddy) {
+            stickers["buddy"]?.let { b ->
+                val size = h - dp(2f)
+                val left = (cutoutRight?.plus(dp(4f)) ?: (w / 2 + dp(12f)))
+                    .coerceAtMost(w - size)
+                rect.set(left, h - size, left + size, h)
+                canvas.drawBitmap(b, null, rect, bitmapPaint)
+            }
+        }
+    }
+
+    /**
+     * Stickers mode: Android's own bar shows through untouched; only the
+     * buddy (right of the camera) and the rider (on Android's battery) are
+     * drawn, on a transparent window.
+     */
+    private fun drawStickersOnly(canvas: Canvas, w: Float, h: Float) {
+        val c = cfg
+        if (c.showBuddy) {
+            stickers["buddy"]?.let { b ->
+                val size = h - dp(4f)
+                val left = (cutoutRight?.plus(dp(4f)) ?: (w / 2 + dp(12f))).coerceAtMost(w - size)
+                rect.set(left, (h - size) / 2, left + size, (h + size) / 2)
+                canvas.drawBitmap(b, null, rect, bitmapPaint)
+            }
+        }
+        if (!c.showRider) return
+        val b = riderBitmap() ?: return
+        // Android's battery is the rightmost icon on every family we know;
+        // its centre sits a family-specific distance in from the edge, a
+        // little further when the percentage is drawn inside (One UI).
+        val fromRight = when (c.family) {
+            "samsung" -> if (percentShown) 30f else 22f
+            "xiaomi" -> 23f
+            "transsion" -> 24f
+            "oppo" -> 22f
+            else -> 19f
+        } + c.riderNudge
+        val centerX = w - dp(fromRight)
+        // The rider perches on the battery's top edge and must fit inside
+        // the bar's own height, so it never covers the level or the number.
+        val batteryTop = h / 2 - dp(6f)
+        val size = (batteryTop + dp(4f)).coerceAtLeast(dp(12f))
+        val bob = if (c.motion) bobOffset() else 0f
+        val bottom = batteryTop + dp(4f) + bob
+        rect.set(centerX - size / 2, bottom - size, centerX + size / 2, bottom)
+        canvas.drawBitmap(b, null, rect, bitmapPaint)
+        if (c.motion) postInvalidateDelayed(BOB_FRAME_MS)
+    }
+
+    /** Android's own "Show battery percentage", read when the battery changes. */
+    private var percentShown = false
+
+    /** Draws the battery ending at [right]; returns where it starts. */
+    private fun drawBattery(canvas: Canvas, right: Float, mid: Float, h: Float): Float {
+        val c = cfg
+        val pct = level
+        val fraction = if (pct < 0) 0f else pct / 100f
+        val low = pct in 0 until 20 && !charging
+        val fill = if (low) c.low else c.fill
+        val label = if (pct < 0) "" else "$pct"
+
+        if (c.battery == "ascii") {
+            textPaint.typeface = Typeface.MONOSPACE
+            textPaint.textSize = (h * 0.5f).coerceAtMost(dp(13f))
+            textPaint.color = c.fill
+            val n = (fraction * 8).toInt()
+            val s = "[" + "#".repeat(n) + "-".repeat(8 - n) + "] $label%" + if (charging) "+" else ""
+            val tw = textPaint.measureText(s)
+            val start = right - tw
+            canvas.drawText(s, start, mid - (textPaint.descent() + textPaint.ascent()) / 2, textPaint)
+            drawRider(canvas, start + dp(20f), h)
+            return start
+        }
+
+        val bh = (h * 0.5f).coerceAtMost(dp(14f))
+        val bw = bh * 2.1f
+        val nub = dp(2.5f)
+        val left = right - bw - nub
+        val top = mid - bh / 2
+        val capsule = c.battery == "capsule"
+        val radius = if (capsule) bh / 2 else dp(4f)
+        val stroke = if (c.battery == "outline") dp(1.1f) else dp(1.4f)
+
+        // Frame and nub.
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = stroke
+        paint.color = c.frame
+        rect.set(left, top, left + bw, top + bh)
+        canvas.drawRoundRect(rect, radius, radius, paint)
+        paint.style = Paint.Style.FILL
+        rect.set(left + bw, mid - bh * 0.2f, left + bw + nub, mid + bh * 0.2f)
+        canvas.drawRoundRect(rect, nub, nub, paint)
+
+        // Level.
+        val pad = dp(1.8f)
+        val innerL = left + pad
+        val innerT = top + pad
+        val innerW = bw - pad * 2
+        val innerH = bh - pad * 2
+        paint.color = fill
+        if (c.battery == "segments") {
+            val gap = dp(1.2f)
+            val cell = (innerW - gap * (c.segments - 1)) / c.segments
+            for (i in 0 until c.segments) {
+                if ((i + 0.5f) / c.segments > fraction) break
+                val l = innerL + i * (cell + gap)
+                rect.set(l, innerT, l + cell, innerT + innerH)
+                canvas.drawRoundRect(rect, dp(1f), dp(1f), paint)
+            }
+        } else {
+            val thin = c.battery == "outline"
+            val fh = if (thin) innerH * 0.7f else innerH
+            val ft = innerT + (innerH - fh) / 2
+            rect.set(innerL, ft, innerL + innerW * fraction, ft + fh)
+            val r = if (capsule) fh / 2 else dp(2f)
+            canvas.drawRoundRect(rect, r, r, paint)
+        }
+
+        // The rider covers the number inside, so with a rider it goes beside.
+        val riderOn = c.showRider && riderBitmap() != null
+        val place = if (riderOn && c.percent == "inside") "beside" else c.percent
+        var start = left
+        if (label.isNotEmpty()) {
+            textPaint.typeface = Typeface.DEFAULT_BOLD
+            textPaint.color = c.text
+            when (place) {
+                "inside" -> {
+                    textPaint.textSize = bh * 0.68f
+                    val t = label + if (charging) "+" else ""
+                    val tw = textPaint.measureText(t)
+                    canvas.drawText(t, left + (bw - tw) / 2,
+                        mid - (textPaint.descent() + textPaint.ascent()) / 2, textPaint)
+                }
+                "beside" -> {
+                    textPaint.textSize = bh * 0.8f
+                    val t = (if (charging) "+" else "") + "$label%"
+                    val tw = textPaint.measureText(t)
+                    start = left - dp(4f) - tw
+                    canvas.drawText(t, start,
+                        mid - (textPaint.descent() + textPaint.ascent()) / 2, textPaint)
+                }
+            }
+        }
+        if (riderOn) drawRider(canvas, left + bw / 2, h)
+        return start
+    }
+
+    /** The rider, centred on [centerX] and standing on the bar's foot. */
+    private fun drawRider(canvas: Canvas, centerX: Float, h: Float) {
+        if (!cfg.showRider) return
+        val b = riderBitmap() ?: return
+        val size = h - dp(2f)
+        val bob = if (cfg.motion) bobOffset() else 0f
+        rect.set(centerX - size / 2, h - size + bob, centerX + size / 2, h + bob)
+        canvas.drawBitmap(b, null, rect, bitmapPaint)
+        // About 15 frames a second while visible; onDraw returns early at
+        // alpha 0 (screen off, full screen apps, the desktop), so it stops
+        // there and resumes with the next invalidate when shown again.
+        if (cfg.motion) postInvalidateDelayed(BOB_FRAME_MS)
+    }
+
+    /** -1.5 to 1.5 dp on an eased 2.8 s cycle. */
+    private fun bobOffset(): Float {
+        val t = (android.os.SystemClock.uptimeMillis() % BOB_PERIOD_MS) / BOB_PERIOD_MS.toFloat()
+        val wave = (1 - kotlin.math.cos(t * 2 * Math.PI).toFloat()) / 2
+        return dp(-1.5f + 3f * wave)
+    }
+
+    private fun drawTransport(canvas: Canvas, right: Float, mid: Float, size: Float): Float {
+        val left = right - size
+        paint.color = cfg.ink
+        when (transport) {
+            Transport.CELL -> {
+                paint.style = Paint.Style.FILL
+                val bar = size / 5
+                for (i in 0 until 4) {
+                    val bh = size * (i + 1) / 4
+                    val l = left + i * (bar + bar / 3)
+                    rect.set(l, mid + size / 2 - bh, l + bar, mid + size / 2)
+                    canvas.drawRoundRect(rect, bar / 3, bar / 3, paint)
+                }
+            }
+            Transport.WIFI -> {
+                // A quarter fan: the familiar wedge, filled.
+                paint.style = Paint.Style.FILL
+                path.reset()
+                val cx = left + size / 2
+                val bottom = mid + size * 0.42f
+                path.moveTo(cx, bottom)
+                rect.set(cx - size / 2, bottom - size * 0.95f, cx + size / 2, bottom + size * 0.05f)
+                path.arcTo(rect, 225f, 90f)
+                path.close()
+                canvas.drawPath(path, paint)
+            }
+            Transport.NONE -> {
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = dp(1.4f)
+                canvas.drawLine(left, mid - size / 3, right, mid + size / 3, paint)
+            }
+        }
+        return left
+    }
+
+    private fun drawMute(canvas: Canvas, right: Float, mid: Float, size: Float): Float {
+        val left = right - size
+        paint.color = cfg.ink
+        paint.style = Paint.Style.FILL
+        path.reset()
+        path.moveTo(left, mid - size * 0.18f)
+        path.lineTo(left + size * 0.25f, mid - size * 0.18f)
+        path.lineTo(left + size * 0.55f, mid - size * 0.42f)
+        path.lineTo(left + size * 0.55f, mid + size * 0.42f)
+        path.lineTo(left + size * 0.25f, mid + size * 0.18f)
+        path.lineTo(left, mid + size * 0.18f)
+        path.close()
+        canvas.drawPath(path, paint)
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = dp(1.3f)
+        canvas.drawLine(left + size * 0.68f, mid - size * 0.18f, right, mid + size * 0.18f, paint)
+        canvas.drawLine(left + size * 0.68f, mid + size * 0.18f, right, mid - size * 0.18f, paint)
+        return left
+    }
+}

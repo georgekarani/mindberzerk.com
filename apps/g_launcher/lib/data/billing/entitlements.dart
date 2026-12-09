@@ -65,10 +65,12 @@ import 'trials.dart';
 /// Bundles are included: `bundle_all_distros` is a product a user can own, and
 /// `CdnIndex.isUnlocked` checks entitlement grants against exactly that.
 final productSkusProvider = Provider<String>((ref) {
-  final packs =
-      ref.watch(catalogueProvider).asData?.value ?? const <PackInfo>[];
-  final bundles =
-      ref.watch(bundlesProvider).asData?.value ?? const <BundleInfo>[];
+  // `.value`, not `.asData`: while a refresh is in flight `asData` is null,
+  // which briefly dropped every pack SKU from this string and back again on
+  // each reload, re-running the owned-SKU provider twice per refresh. The
+  // previous value is the right answer until the new one lands.
+  final packs = ref.watch(catalogueProvider).value ?? const <PackInfo>[];
+  final bundles = ref.watch(bundlesProvider).value ?? const <BundleInfo>[];
 
   final skus = <String>{
     for (final p in packs)

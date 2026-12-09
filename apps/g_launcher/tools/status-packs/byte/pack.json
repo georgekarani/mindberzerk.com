@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "from": "2026-12-08",
+  "tier": "studio",
+  "accent": "#2F6FDB",
+  "names": {
+    "en": "Byte"
+  },
+  "defaultFor": [
+    "kali-2024-theme"
+  ],
+  "minAppVersion": 63,
+  "bar": {
+    "battery": {
+      "style": "segments",
+      "segments": 5,
+      "fill": "#5B8CFF",
+      "frame": "#B9CCF5"
+    },
+    "icons": {
+      "style": "rounded",
+      "color": "#DCE6FF"
+    },
+    "clock": {
+      "bold": true,
+      "color": "#DCE6FF"
+    },
+    "background": {
+      "kind": "color",
+      "color": "#0E1626",
+      "alpha": 0.55
+    }
+  },
+  "category": "linux"
+}

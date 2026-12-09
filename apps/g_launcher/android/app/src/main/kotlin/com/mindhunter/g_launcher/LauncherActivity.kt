@@ -1,5 +1,6 @@
 package com.mindhunter.g_launcher
 
+import com.mindhunter.g_launcher.status.StatusOverlay
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -10,6 +11,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import com.mindhunter.g_launcher.system.AppSourceBridge
 import com.mindhunter.g_launcher.system.ContactsBridge
+import com.mindhunter.g_launcher.system.StatusRow
 import com.mindhunter.g_launcher.system.WallpaperOffsets
 import com.mindhunter.g_launcher.widgets.StageBridge
 import com.mindhunter.g_launcher.widgets.WidgetStage
@@ -165,6 +167,8 @@ class LauncherActivity : FlutterActivity() {
         }
         super.onStart()
         widgetHost.startListening()
+        // The desktop draws its own bar; the one over other apps steps aside.
+        StatusOverlay.setLauncherOnTop(true)
     }
 
     override fun onStop() {
@@ -173,6 +177,7 @@ class LauncherActivity : FlutterActivity() {
             return
         }
         widgetHost.stopListening()
+        StatusOverlay.setLauncherOnTop(false)
         super.onStop()
     }
 
@@ -326,6 +331,14 @@ class LauncherActivity : FlutterActivity() {
 
         // ── WHERE AN APP CAME FROM, FOR THE APP MENU'S PLAY STORE AND SHARE ──
         AppSourceBridge.setUp(this, flutterEngine.dartExecutor.binaryMessenger)
+
+        // ── THE TOP ROW WHILE THE STICKER BAR IS WORN ───────────────────────
+        //
+        // Hiding Android's bar is a window operation, so it is set up here and
+        // resolves this Activity per call, like the bridges above.
+        StatusRow.setUp(flutterEngine.dartExecutor.binaryMessenger) {
+            if (isFinishing || isDestroyed) null else this
+        }
     }
 
     /**

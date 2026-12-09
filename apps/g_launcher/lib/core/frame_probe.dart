@@ -28,6 +28,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 abstract final class FrameProbe {
   /// Long enough that a once-a-minute clock tick does not read as a rate, short
@@ -55,6 +56,17 @@ abstract final class FrameProbe {
   /// REPAINT-ONLY offender: an AnimationController driving a painter or a
   /// transition never rebuilds a widget, so [_rebuilds] stays empty for it.
   static final Map<String, int> _animations = {};
+
+  /// Which providers changed value this window. A provider that changes on
+  /// a timer rebuilds Riverpod's root scope every frame, which [_rebuilds]
+  /// reports only as `UncontrolledProviderScope` and cannot name further.
+  static final Map<String, int> _providers = {};
+
+  /// Called by [FrameProbeObserver].
+  static void noteProvider(String name) {
+    if (!_running) return;
+    _providers[name] = (_providers[name] ?? 0) + 1;
+  }
 
   /// Sampled at most this often, so attribution costs nothing per frame.
   static const _sampleEvery = Duration(milliseconds: 500);
@@ -218,8 +230,33 @@ abstract final class FrameProbe {
     debugPrint(
       'frame probe: $frames frames in ${_window.inSeconds}s ($fps fps), '
       'build ${build}ms, raster ${raster}ms'
-      '${top.isEmpty ? ', no rebuilds' : ', rebuilt: $top'}'
-      '${anims.isEmpty ? '' : ', animating: $anims'}',
+      '${top.isEmpty ? ', no rebuilds' : ', rebuilt: $top'}',
     );
+    // Its own line: the IDE console clips long lines, and this is the half
+    // that names the source file of a repaint-only animation.
+    if (anims.isNotEmpty) debugPrint('frame probe animating: $anims');
+    final changed = (_providers.entries.toList()
+          ..sort((a, b) => b.value.compareTo(a.value)))
+        .take(6)
+        .map((e) => '${e.key} x${e.value}')
+        .join(', ');
+    _providers.clear();
+    if (changed.isNotEmpty) debugPrint('frame probe providers: $changed');
+  }
+}
+
+/// Feeds [FrameProbe] the providers that change value. Debug and profile
+/// only, like the probe; DELETE with it.
+final class FrameProbeObserver extends ProviderObserver {
+  const FrameProbeObserver();
+
+  @override
+  void didUpdateProvider(
+    ProviderObserverContext context,
+    Object? previousValue,
+    Object? newValue,
+  ) {
+    final p = context.provider;
+    FrameProbe.noteProvider(p.name ?? p.runtimeType.toString());
   }
 }

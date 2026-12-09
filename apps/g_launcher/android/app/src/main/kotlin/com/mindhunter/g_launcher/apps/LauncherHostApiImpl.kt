@@ -1,5 +1,6 @@
 package com.mindhunter.g_launcher.apps
 
+import com.mindhunter.g_launcher.system.PermissionGuide
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
@@ -22,6 +23,7 @@ import java.security.MessageDigest
 import com.mindhunter.g_launcher.cdn.CdnClient
 import com.mindhunter.g_launcher.cdn.CdnConfig
 import com.mindhunter.g_launcher.icons.StudioDrops
+import com.mindhunter.g_launcher.status.StatusStickers
 import com.mindhunter.g_launcher.theme.PackKeys
 import com.mindhunter.g_launcher.AppChangeEvent
 import com.mindhunter.g_launcher.AppChangeReason
@@ -637,6 +639,37 @@ class LauncherHostApiImpl(
         }
     }
 
+    /**
+     * Android's status bar height in pixels, for the custom bar to take the
+     * same row. Read from the framework dimension rather than from insets,
+     * because the custom bar is drawn exactly when the real one is hidden and
+     * its inset has gone to zero.
+     */
+    private val statusBarHeightPx: Int by lazy {
+        val res = appContext.resources
+        val id = res.getIdentifier("status_bar_height", "dimen", "android")
+        if (id > 0) res.getDimensionPixelSize(id) else 0
+    }
+
+    override fun statusStickers(refresh: Boolean, callback: (Result<String>) -> Unit) {
+        io.execute {
+            StatusStickers.loadCached(packsRoot, PackKeys.accepted, versionCode)
+            if (refresh) {
+                StatusStickers.refresh(CdnClient(CdnConfig.baseUrl(packsRoot)), packsRoot, PackKeys.accepted, versionCode)
+            }
+            val json = StatusStickers.toJson(packsRoot, statusBarHeightPx)
+            main.post { callback(Result.success(json)) }
+        }
+    }
+
+    override fun statusStickerFiles(id: String, callback: (Result<String>) -> Unit) {
+        io.execute {
+            StatusStickers.loadCached(packsRoot, PackKeys.accepted, versionCode)
+            val dir = StatusStickers.ensure(CdnClient(CdnConfig.baseUrl(packsRoot)), packsRoot, id)
+            main.post { callback(Result.success(dir?.absolutePath ?: "")) }
+        }
+    }
+
     init {
         // Declared after [versionCode] so its delegate exists. Drops from the
         // last sync load before the first icon renders, so a phone wearing one
@@ -1092,8 +1125,11 @@ class LauncherHostApiImpl(
     override fun isGestureServiceEnabled(): Boolean =
         GestureAccessibilityService.instance != null
 
-    override fun openAccessibilitySettings() =
-        roles.openSettings(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)
+    // Through the guide, so the list opens scrolled to our row where the
+    // skin supports it and the launcher comes back once the switch is on.
+    override fun openAccessibilitySettings() {
+        PermissionGuide.open(appContext, PermissionGuide.ACCESSIBILITY, null)
+    }
 
     override fun performGlobalAction(action: String): Boolean {
         // Service off -> false, not an exception. The Dart side shows the opt-in

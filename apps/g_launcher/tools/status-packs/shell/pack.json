@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "from": "2026-12-08",
+  "tier": "free",
+  "accent": "#3DDC84",
+  "names": {
+    "en": "Shell"
+  },
+  "defaultFor": [
+    "terminal"
+  ],
+  "minAppVersion": 63,
+  "bar": {
+    "battery": {
+      "style": "ascii",
+      "fill": "#3DDC84"
+    },
+    "icons": {
+      "style": "outlined",
+      "color": "#3DDC84"
+    },
+    "clock": {
+      "mono": true,
+      "color": "#3DDC84"
+    },
+    "background": {
+      "kind": "color",
+      "color": "#000000",
+      "alpha": 0.7
+    }
+  },
+  "category": "linux"
+}

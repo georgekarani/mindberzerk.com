@@ -20,56 +20,95 @@
 /// It is read from a build, which runs on every prefs write. The channel call
 /// is cheap but not free, and an unconditional one would cross the bridge a
 /// few hundred times during a drag in edit mode.
+///
+/// ─── HIDDEN NATIVELY, "TRANSIENT BY SWIPE" ─────────────────────────────────
+///
+/// `SystemUiMode.manual` hid the bar with the legacy FULLSCREEN flag, and on
+/// Android 11 and later a bar hidden that way comes back on the next TOUCH,
+/// which the touch is spent on. Every first tap and swipe on the desktop went
+/// to revealing the bar: double tap, the drawer swipe and the pages looked
+/// dead, and the shade took two swipes. `StatusRow.kt` hides it with the
+/// transient-by-swipe behaviour instead, so touches reach the desktop and only
+/// a swipe from the top edge shows Android's bar, briefly and over the top.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleListener, ValueNotifier;
 
 class StatusBarMode {
   const StatusBarMode._();
 
+  static const _channel = MethodChannel('g_launcher/status_row');
+
   static bool? _applied;
 
-  /// Show or hide the system status bar.
-  ///
-  /// HIDDEN keeps the navigation bar. `immersiveSticky` would take both and
-  /// hand them back on a swipe, which on a launcher means the gesture that
-  /// opens the drawer sometimes summons the system bars instead.
-  ///
-  /// CONSEQUENCE WORTH KNOWING: the mode is a window property, so a settings
-  /// screen pushed from a distro that hides the bar is also drawn without one.
-  /// Restoring it per route needs a navigator observer, which is a separate
-  /// change and not obviously the right one: a desktop that owns the whole
-  /// screen arguably owns its settings window too.
+  // Held so the listener is not collected; it lives as long as the app.
+  // ignore: unused_field
+  static AppLifecycleListener? _lifecycle;
+
+  /// True while Android's bar shows over a bar this class hid. With transient
+  /// bars Android draws its own over ours and takes it away again, so nothing
+  /// sets this today; the custom bar still listens, so a ROM that reports the
+  /// reveal can be wired here without touching the bar.
+  static final ValueNotifier<bool> pulledDown = ValueNotifier(false);
+
+  /// Show or hide the system status bar. The navigation bar is never touched.
   static void apply({required bool visible}) {
+    _lifecycle ??= AppLifecycleListener(onResume: _reapply);
     if (_applied == visible) return;
     _applied = visible;
+    unawaited(_set(visible));
+  }
 
+  /// Forget the cached value, for a caller that changed the mode behind this
+  /// class's back.
+  static void invalidate() => _applied = null;
+
+  /// Opens the notification shade, for a swipe down on the custom bar.
+  static Future<bool> expandShade() async {
+    try {
+      return await _channel.invokeMethod<bool>('expandShade') ?? false;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
+  /// Flutter re-applies its own last mode (edge to edge) on resume, which
+  /// shows the bar again; a bar meant to be hidden is hidden again here.
+  static void _reapply() {
+    final applied = _applied;
+    if (applied == false) unawaited(_set(false));
+  }
+
+  static Future<void> _set(bool visible) async {
     if (visible) {
-      // Show both overlays FIRST. On Android 11 and later `edgeToEdge` only
-      // sets layout flags and never calls `show(statusBars())`, so a bar this
-      // class hid earlier stayed hidden after switching to a distro that
-      // wants it, and that distro's panel had already dropped its own clock.
-      SystemChrome.setEnabledSystemUIMode(
+      try {
+        await _channel.invokeMethod<bool>('hide', {'hidden': false});
+      } on Exception {
+        // Fall through to Flutter's own call, which shows it as well.
+      }
+      // Both overlays, then edge to edge: the wallpaper runs under both bars,
+      // which is what the shells lay out for by reading `viewPadding`.
+      await SystemChrome.setEnabledSystemUIMode(
         SystemUiMode.manual,
         overlays: SystemUiOverlay.values,
       );
-      // Then edge to edge: the wallpaper runs under both bars, which is what
-      // the shells lay out for by reading `viewPadding`.
-      SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+      await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
       return;
     }
-
-    SystemChrome.setEnabledSystemUIMode(
+    try {
+      final done = await _channel.invokeMethod<bool>('hide', {'hidden': true});
+      if (done == true) return;
+    } on Exception {
+      // Activity not attached yet: the older call is better than a bar left up.
+    }
+    await SystemChrome.setEnabledSystemUIMode(
       SystemUiMode.manual,
       overlays: const [SystemUiOverlay.bottom],
     );
   }
-
-  /// Forget the cached value.
-  ///
-  /// For the one case the cache gets wrong: another route or a plugin setting
-  /// the mode behind our back, after which the next `apply` with an unchanged
-  /// value would be skipped and the bar would stay where that other caller
-  /// left it.
-  static void invalidate() => _applied = null;
 }

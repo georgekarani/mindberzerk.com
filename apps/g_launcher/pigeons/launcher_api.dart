@@ -1531,6 +1531,20 @@ abstract class LauncherHostApi {
   /// the cached drops.
   @async
   String studioDrops(bool refresh);
+
+  /// STATUS STICKERS. The sticker packs this phone has verified from the CDN
+  /// as `{barHeightPx, packs: [{id, version, from, tier, accent, names,
+  /// defaultFor, files, dir}]}`. `dir` is set when the pack's files are
+  /// already on the phone. With [refresh], fetches the signed list first (a
+  /// 304 when nothing changed). Never fails: offline gives the cached list.
+  @async
+  String statusStickers(bool refresh);
+
+  /// STATUS STICKERS. The local folder of pack [id]'s verified files,
+  /// downloading them first when this version is not on the phone. Empty when
+  /// the pack is unknown or a file fails its signed hash.
+  @async
+  String statusStickerFiles(String id);
 }
 
 // ─── FLUTTER API (Kotlin calls, Dart implements) ─────────────────────────────

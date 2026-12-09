@@ -99,7 +99,8 @@ export async function putObject(key: string, body: Buffer, contentType: string) 
       //
       // Style drops are the index's sibling: a small signed document at a
       // fixed path that phones fetch behind an ETag, so it is no-cache too.
-      CacheControl: key.endsWith('index.json') || key.endsWith('index.sig') || /\/studio\/(styles\.(json|sig)|drafts\.json)$/.test(key)
+      // Status bar sticker packs follow the same rule for their list.
+      CacheControl: key.endsWith('index.json') || key.endsWith('index.sig') || /\/studio\/(styles\.(json|sig)|drafts\.json)$/.test(key) || /\/status\/(stickers\.(json|sig)|drafts\.json)$/.test(key) || /\/guides\/guides\.(json|sig)$/.test(key)
         ? 'no-cache'
         : key.startsWith('site/')
           ? 'public, max-age=300'

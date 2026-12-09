@@ -156,6 +156,15 @@ const GLYPH: Record<string, React.ReactNode> = {
       <path d="M12.5 1.8l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z" />
     </>
   ),
+  // A phone's top row: a clock stroke and a battery.
+  status: (
+    <>
+      <path d="M2 4.5h12" />
+      <path d="M3 8h3" />
+      <rect x="9" y="6.8" width="4" height="2.4" rx="0.8" />
+      <rect x="2.5" y="10.5" width="11" height="3.5" rx="1" />
+    </>
+  ),
   // An hourglass: a free trial runs out.
   trials: (
     <>
@@ -283,6 +292,10 @@ function sectionsFor(app: string): { label: string; items: Section[] }[] {
               { label: 'Icons', href: `/apps/${app}/icons`, icon: 'icons' },
               // Studio styles and the monthly drops signed beside the index.
               { label: 'Styles', href: `/apps/${app}/styles`, icon: 'styles' },
+              // Status bar packs: stickers, battery, background, icons, clock.
+              { label: 'Status bar', href: `/apps/${app}/status`, icon: 'status' },
+              // Per-phone wording of the permission guides.
+              { label: 'Phone guides', href: `/apps/${app}/phone-guides`, icon: 'learn' },
             ]
           : []),
         // COVERAGE FIRST. It is the screen this app's whole pipeline exists for.

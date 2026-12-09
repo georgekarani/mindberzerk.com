@@ -1,9 +1,15 @@
 package com.mindhunter.g_launcher.system
 
+import com.mindhunter.g_launcher.status.StatusOverlay
 import android.app.Notification
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.util.LruCache
+import java.io.ByteArrayOutputStream
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
@@ -65,6 +71,8 @@ class NotificationBadgeService : NotificationListenerService() {
         connected = true
         BadgeBridge.attachService(this)
         scheduleRecount(delayMs = 0L)
+        // Just switched on from the guide: back to the launcher.
+        PermissionGuide.onGranted(this, PermissionGuide.NOTIFICATIONS)
     }
 
     override fun onListenerDisconnected() {
@@ -189,6 +197,49 @@ class NotificationBadgeService : NotificationListenerService() {
         // publishing now would put back numbers we can no longer support.
         if (!connected) return
         BadgeBridge.publish(counts)
+        if (BadgeBridge.iconsWanted || StatusOverlay.wantsIcons) publishIcons(active)
+    }
+
+    /** Recount now, for a caller that just started wanting status icons. */
+    fun recountSoon() = scheduleRecount(delayMs = 0L)
+
+    /**
+     * The status bar's notification icons: newest app first, one per app, as
+     * the white small icon Android itself draws, plus the app's accent colour.
+     *
+     * Only while the custom status bar wants them ([BadgeBridge.iconsWanted]),
+     * and from the active list this recount already fetched, so turning the
+     * feature on adds no binder calls. Icons are rendered once per app and
+     * icon and kept in [BadgeBridge]'s cache.
+     */
+    private fun publishIcons(active: Array<StatusBarNotification>) {
+        val shown = LinkedHashMap<String, StatusBarNotification>()
+        val apps = HashSet<String>()
+        val ranking = try {
+            currentRanking
+        } catch (_: SecurityException) {
+            null
+        }
+        for (sbn in active.filter { inStatusBar(it, ranking) }.sortedByDescending { it.postTime }) {
+            apps.add(sbn.packageName)
+            if (shown.size < BadgeBridge.MAX_STATUS_ICONS) shown.putIfAbsent(sbn.packageName, sbn)
+        }
+        val icons = shown.values.mapNotNull { BadgeBridge.statusIcon(applicationContext, it) }
+        BadgeBridge.publishIcons(icons, apps.size)
+    }
+
+    /**
+     * What Android's own bar would show an icon for. Wider than [countable]:
+     * a download, a sync or music playing has an icon there though it is not
+     * an unread thing, so the bar matches the phone rather than the badges.
+     * Silent ("ambient") notifications sit only in the shade, and a group
+     * summary repeats its children.
+     */
+    private fun inStatusBar(sbn: StatusBarNotification, ranking: NotificationListenerService.RankingMap?): Boolean {
+        val n = sbn.notification ?: return false
+        if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0) return false
+        val r = NotificationListenerService.Ranking()
+        return !(ranking?.getRanking(sbn.key, r) == true && r.isAmbient)
     }
 
     /**
@@ -289,6 +340,31 @@ object BadgeBridge {
                 // the service is not bound, which is the honest empty map.
                 "refresh" -> result.success(counts)
 
+                // The custom status bar turning its notification icons on or
+                // off. Off stops the rendering entirely; on asks for a recount
+                // so the icons arrive without waiting for the next post.
+                "setStatusIcons" -> {
+                    iconsWanted = call.argument<Boolean>("on") == true
+                    if (iconsWanted) {
+                        val bound = service
+                        if (bound != null) {
+                            bound.recountSoon()
+                        } else if (isEnabled(app)) {
+                            // Granted but not bound: Android drops the binding
+                            // across an app update and does not always restore
+                            // it. Ask once; onListenerConnected recounts.
+                            NotificationListenerService.requestRebind(
+                                ComponentName(app, NotificationBadgeService::class.java),
+                            )
+                        }
+                    } else {
+                        statusIcons = mapOf("icons" to emptyList<Any>(), "apps" to 0)
+                    }
+                    // `bound` tells the settings page whether Android has the
+                    // listener connected, so it can say why no icons show.
+                    result.success(statusIcons + ("bound" to (service != null)))
+                }
+
                 // ── PHASE 9: NOTIFICATION HISTORY, OPT-IN, ON THE PHONE ──
                 //
                 // All four OFF THE MAIN THREAD. Each reads or deletes a file in
@@ -329,12 +405,75 @@ object BadgeBridge {
         if (counts.isNotEmpty()) push(counts)
     }
 
+    /** Recount now, for the overlay asking for icons when it is configured. */
+    fun recountSoon() {
+        service?.recountSoon()
+    }
+
     fun attachService(s: NotificationBadgeService) {
         service = s
     }
 
     fun detachService(s: NotificationBadgeService) {
         if (service === s) service = null
+    }
+
+    // ─── STATUS BAR ICONS ───────────────────────────────────────────────────
+
+    const val MAX_STATUS_ICONS = 5
+    private const val ICON_PX = 48
+
+    /** Set by Dart while the custom status bar shows notification icons. */
+    @Volatile
+    var iconsWanted = false
+        private set
+
+    private val iconCache = LruCache<String, ByteArray>(32)
+
+    @Volatile
+    private var statusIcons: Map<String, Any> = mapOf("icons" to emptyList<Any>(), "apps" to 0)
+
+    /** One app's small icon as a white PNG, its accent colour and its package. */
+    fun statusIcon(context: Context, sbn: StatusBarNotification): Map<String, Any>? {
+        val n = sbn.notification ?: return null
+        val icon = n.smallIcon ?: return null
+        @Suppress("DEPRECATION")
+        val key = "${sbn.packageName}:${n.icon}"
+        val png = iconCache.get(key) ?: render(context, icon)?.also { iconCache.put(key, it) } ?: return null
+        return mapOf("pkg" to sbn.packageName, "png" to png, "color" to n.color, "key" to key)
+    }
+
+    private fun render(context: Context, icon: android.graphics.drawable.Icon): ByteArray? = try {
+        val d = icon.loadDrawable(context)?.mutate()
+        if (d == null) {
+            null
+        } else {
+            val bmp = Bitmap.createBitmap(ICON_PX, ICON_PX, Bitmap.Config.ARGB_8888)
+            // Android draws small icons as a white shape, whatever the app
+            // shipped; tinting here makes a coloured one behave the same.
+            d.setTint(Color.WHITE)
+            d.setBounds(0, 0, ICON_PX, ICON_PX)
+            d.draw(Canvas(bmp))
+            val out = ByteArrayOutputStream()
+            bmp.compress(Bitmap.CompressFormat.PNG, 100, out)
+            bmp.recycle()
+            out.toByteArray()
+        }
+    } catch (_: Exception) {
+        null
+    }
+
+    fun publishIcons(icons: List<Map<String, Any>>, apps: Int) {
+        // The bar over other apps redraws from its own copy; Dart only hears
+        // about a change.
+        StatusOverlay.onIcons(icons, apps)
+        val next = mapOf("icons" to icons, "apps" to apps)
+        val same = apps == statusIcons["apps"] &&
+            icons.map { it["key"] } == (statusIcons["icons"] as List<*>).map { (it as Map<*, *>)["key"] }
+        if (same) return
+        statusIcons = next
+        val ch = channel ?: return
+        main.post { ch.invokeMethod("statusIcons", next) }
     }
 
     @Synchronized
@@ -374,6 +513,8 @@ object BadgeBridge {
     }
 
     fun openSettings(context: Context) {
+        // Straight to G Launcher's own switch where Android has that page.
+        if (PermissionGuide.open(context, PermissionGuide.NOTIFICATIONS, null)) return
         val intent = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
             // Launched from an application context in some paths, and a
             // non-Activity context cannot start an Activity without this.

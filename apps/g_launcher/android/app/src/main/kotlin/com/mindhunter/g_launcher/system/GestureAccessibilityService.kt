@@ -1,5 +1,6 @@
 package com.mindhunter.g_launcher.system
 
+import com.mindhunter.g_launcher.status.StatusOverlay
 import android.accessibilityservice.AccessibilityService
 import android.os.Build
 import android.view.accessibility.AccessibilityEvent
@@ -38,9 +39,20 @@ class GestureAccessibilityService : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
+        // The sticker bar over other apps draws through this service, and only
+        // when the person turned it on in Settings › Status bar.
+        StatusOverlay.attach(this)
+        // Just switched on from the guide: back to the launcher.
+        PermissionGuide.onGranted(this, PermissionGuide.ACCESSIBILITY)
+    }
+
+    override fun onUnbind(intent: android.content.Intent?): Boolean {
+        StatusOverlay.detach()
+        return super.onUnbind(intent)
     }
 
     override fun onDestroy() {
+        StatusOverlay.detach()
         instance = null
         super.onDestroy()
     }

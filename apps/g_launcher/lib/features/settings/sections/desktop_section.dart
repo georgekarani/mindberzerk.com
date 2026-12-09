@@ -25,6 +25,7 @@ import '../../panel/panel_module_names.dart';
 import '../../panel/panel_editor_sheet.dart';
 import '../../panel/panel_modules.dart' show statusModules;
 import '../settings_rows.dart';
+import '../../statusbar/status_bar_page.dart' show openStatusBarPage;
 
 /// `FilterRow` keywords and their order are byte-identical to what shipped;
 /// only where they are mounted changed.
@@ -363,6 +364,21 @@ List<Widget> desktopSection(
                   onChanged: (v) =>
                       notifier.edit((p) => p.copyWith(statusBar: !v)),
                 ),
+        ),
+        // ─── HOW THE ROW LOOKS: ONE LEVEL DOWN ───────────────────────
+        //
+        // Directly under the switch that decides who owns the row, as one
+        // row into the Status bar page: stickers, battery, icons, alerts.
+        FilterRow(
+          const ['status bar', 'stickers', 'battery', 'notifications', 'emoji'],
+          SettingsRow(
+            icon: Icons.emoji_emotions_outlined,
+            accent: true,
+            title: context.t('statusBar.title'),
+            subtitle: context.t('statusBar.rowSub'),
+            trailing: const Chevron(),
+            onTap: () => openStatusBarPage(context),
+          ),
         ),
         // ─── THE PANEL HAD NO ENTRY POINT AT ALL ───────────────────
         //

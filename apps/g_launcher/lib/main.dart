@@ -46,6 +46,7 @@ Future<void> main() async {
 
   runApp(
     ProviderScope(
+      observers: [if (!kReleaseMode) const FrameProbeObserver()],
       overrides: [
         prefsStoreProvider.overrideWithValue(SharedPrefsStore(sharedPrefs)),
         i18nProvider.overrideWith(() => I18nController(initialI18n)),

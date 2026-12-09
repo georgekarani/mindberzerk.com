@@ -28,11 +28,13 @@ import '../boot/splash_sequence.dart';
 import '../desklets/desklet_edit.dart';
 import '../desklets/widget_stage.dart';
 import '../drawer/auto_folders.dart';
+import '../statusbar/custom_status_bar.dart';
 import '../update/update_prompt.dart';
 import 'quick_settings.dart';
 import '../drawer/library_view.dart' show librarySearchingProvider;
 import 'workspaces/workspace_controller.dart';
 import 'workspaces/workspace_overview.dart';
+import '../statusbar/status_overlay_sync.dart';
 
 /// Resolves the effective theme (distro defaults + user overrides), then hands
 /// off to the shell it names.
@@ -172,7 +174,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           // widget stage and the single PopScope live in this branch. The
           // call is a no-op unless the value actually changed, so the prefs
           // writes that re-run this build do not cross the bridge.
-          StatusBarMode.apply(visible: t.statusBar);
+          //
+          // The sticker bar takes Android's row while it is worn, so the real
+          // bar is hidden exactly then. See `custom_status_bar.dart`.
+          //
+          // Only while the desktop is the top route: the sticker bar is drawn
+          // by the desktop, so a settings page pushed over it gets Android's
+          // bar back rather than a blank strip. `ModalRoute.of` makes this
+          // build re-run when another route covers or uncovers the desktop.
+          final desktopOnTop = ModalRoute.of(context)?.isCurrent ?? true;
+          StatusBarMode.apply(
+            visible: t.statusBar && !(desktopOnTop && customBarActive(ref, t)),
+          );
 
           final rawShell = switch (t.shell) {
             ShellKind.gnome => GnomeShell(theme: t),
@@ -265,7 +278,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     offstage: ref.watch(workspaceOverviewProvider),
                     child: shell,
                   ),
-                  child: rawShell,
+                  // The sticker bar wraps the shell in the same shape whether
+                  // it is on or off, so toggling it never remounts the pager.
+                  child: StatusStickerLayer(theme: t, child: rawShell),
                 ),
                 // ─── THE OVERVIEW SITS ABOVE THE SHELL, NOT INSIDE IT ────
                 //
@@ -288,6 +303,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 // Renders nothing. Mounted inside the shell's own subtree so it
                 // lives and dies with the desktop.
                 const WidgetStageSync(),
+                // Renders nothing: hands the worn pack to the bar that draws
+                // over other apps. Same always-mounted reasoning as above.
+                StatusOverlaySync(theme: t),
               ],
             ),
           );

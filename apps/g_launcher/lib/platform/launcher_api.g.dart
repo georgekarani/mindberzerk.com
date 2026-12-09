@@ -3251,6 +3251,54 @@ class LauncherHostApi {
     );
     return pigeonVar_replyValue! as String;
   }
+
+  /// STATUS STICKERS. The sticker packs this phone has verified from the CDN
+  /// as `{barHeightPx, packs: [{id, version, from, tier, accent, names,
+  /// defaultFor, files, dir}]}`. `dir` is set when the pack's files are
+  /// already on the phone. With [refresh], fetches the signed list first (a
+  /// 304 when nothing changed). Never fails: offline gives the cached list.
+  Future<String> statusStickers(bool refresh) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.g_launcher.LauncherHostApi.statusStickers$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture =
+        pigeonVar_channel.send(<Object?>[refresh]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as String;
+  }
+
+  /// STATUS STICKERS. The local folder of pack [id]'s verified files,
+  /// downloading them first when this version is not on the phone. Empty when
+  /// the pack is unknown or a file fails its signed hash.
+  Future<String> statusStickerFiles(String id) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.g_launcher.LauncherHostApi.statusStickerFiles$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture =
+        pigeonVar_channel.send(<Object?>[id]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as String;
+  }
 }
 
 /// Implemented in Dart by `AppList`. Native pushes the *full* list on every

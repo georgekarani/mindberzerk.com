@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "from": "2026-12-08",
+  "tier": "free",
+  "accent": "#3DDC84",
+  "names": {
+    "en": "Mochi Cat"
+  },
+  "defaultFor": [],
+  "minAppVersion": 63,
+  "bar": {
+    "battery": {
+      "style": "capsule",
+      "fill": "#7BE3A4"
+    },
+    "icons": {
+      "style": "rounded"
+    }
+  },
+  "category": "cute"
+}
