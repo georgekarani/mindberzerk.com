@@ -32,8 +32,17 @@ internal class TorControl private constructor(
         }
 
     /** tor's SOCKS port, once its listener is open; 0 before that. */
-    fun socksPort(): Int =
-        getInfo("net/listeners/socks")
+    fun socksPort(): Int = port("net/listeners/socks")
+
+    /**
+     * tor's HTTP CONNECT proxy port (TorService opens one), 0 when none.
+     * tor isolates listeners: streams here take their own circuits.
+     */
+    fun httpTunnelPort(): Int = port("net/listeners/httptunnel")
+
+    /** A GETINFO net/listeners key answers "127.0.0.1:9050" (quoted); 0 when absent. */
+    private fun port(key: String): Int =
+        getInfo(key)
             ?.substringAfterLast(':')
             ?.trim('"', ' ', '\n')
             ?.toIntOrNull() ?: 0

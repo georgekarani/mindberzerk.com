@@ -11,6 +11,8 @@ import '../design/meridian.dart';
 import '../design/sheet.dart';
 import '../gservers/gservers.dart';
 import '../gservers/gservers_page.dart' show GServerRow, byLoad;
+import '../onion/onion_tab.dart';
+import '../onion/onion_ui.dart';
 import '../i18n/strings.g.dart';
 import '../map/server_map_view.dart';
 import '../pro/billing.dart';
@@ -48,6 +50,7 @@ class _ServersScreenState extends ConsumerState<ServersScreen> with TickerProvid
         'fast' => t.servers.fastTab,
         'free' => t.servers.tabs.free,
         'gservers' => t.servers.gTab,
+        'onion' => t.onion.tab,
         _ => t.servers.tabs.yours,
       };
 
@@ -106,7 +109,8 @@ class _ServersScreenState extends ConsumerState<ServersScreen> with TickerProvid
     final g = ref.watch(gServersProvider).value ?? ref.watch(gServersCacheProvider).value;
     // Fast first (our own servers when they run, then the fastest free
     // ones), then every free server, then G Servers, then the user's own.
-    final ids = ['fast', 'free', if (g != null && g.available) 'gservers', 'yours'];
+    // Onion last: Tor, not a server list.
+    final ids = ['fast', 'free', if (g != null && g.available) 'gservers', 'yours', 'onion'];
     final tabs = _controllerFor(ids);
     final current = ids[tabs.index];
     final counts = {
@@ -146,7 +150,11 @@ class _ServersScreenState extends ConsumerState<ServersScreen> with TickerProvid
               controller: tabs,
               labelColor: m.text,
               unselectedLabelColor: m.muted,
-              indicatorColor: current == 'gservers' ? m.warn : m.brand,
+              indicatorColor: switch (current) {
+                'gservers' => m.warn,
+                'onion' => m.violet,
+                _ => m.brand,
+              },
               indicatorWeight: 3,
               indicatorSize: TabBarIndicatorSize.label,
               isScrollable: true,
@@ -163,6 +171,7 @@ class _ServersScreenState extends ConsumerState<ServersScreen> with TickerProvid
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       if (id == 'gservers') ...[Icon(Icons.workspace_premium_rounded, size: 15, color: m.warn), const SizedBox(width: 5)],
                       if (id == 'fast') ...[Icon(Icons.bolt_rounded, size: 16, color: m.brand), const SizedBox(width: 4)],
+                      if (id == 'onion') ...[const OnionGlyph(size: 16), const SizedBox(width: 5)],
                       Text(_label(id)),
                       if (counts[id] != null) ...[
                         const SizedBox(width: 6),
@@ -210,6 +219,7 @@ class _ServersScreenState extends ConsumerState<ServersScreen> with TickerProvid
                           ),
                         'gservers' => _GServersTab(info: g!),
                         'fast' => _FastTab(gservers: g != null && g.available ? g : null, pick: _pick),
+                        'onion' => OnionTab(openHome: widget.openHome),
                         _ => _YoursTab(pick: _pick),
                       },
                   ],
@@ -658,7 +668,13 @@ class _BestCard extends StatelessWidget {
                 child: Text(countryName(server.countryCode, server.country),
                     maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: m.text)),
               ),
-              if (facts.isNotEmpty) ...[const SizedBox(width: 8), Text(facts, style: m.monoStyle(size: 12, color: m.muted))],
+              // On narrow phones the facts give way before the row overflows.
+              if (facts.isNotEmpty) ...[
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(facts, maxLines: 1, softWrap: false, overflow: TextOverflow.fade, style: m.monoStyle(size: 12, color: m.muted)),
+                ),
+              ],
             ]),
           ]),
         ),

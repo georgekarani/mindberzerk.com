@@ -15,6 +15,9 @@ import com.mindberzerk.gvpn.GvpnFamily
 import org.torproject.jni.GeoipUtils
 import org.torproject.jni.TorService
 import java.io.File
+import java.net.InetSocketAddress
+import java.net.Proxy
+import java.net.Socket
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
@@ -50,6 +53,22 @@ class TorVpnService : VpnService() {
 
     /** Relay fingerprint to country, so each circuit costs at most three lookups. */
     private val countryOf = HashMap<String, String>()
+
+    /**
+     * Circuit id of the last stream seen open. Streams are short (a lookup
+     * lasts a second), so it is sampled every poll and kept between them:
+     * it is the best record of which circuit traffic is really using.
+     */
+    @Volatile
+    private var streamCircuit: String? = null
+
+    /** Circuits built before the last NEWNYM: no new stream will use them. */
+    @Volatile
+    private var staleCircuits: Set<String> = emptySet()
+
+    /** tor's SOCKS port, the one the tunnel uses; 0 before it opens. */
+    @Volatile
+    private var socksPort = 0
 
     /**
      * Binding is what keeps TorService (and so tor) running in the ":tor"
@@ -93,6 +112,9 @@ class TorVpnService : VpnService() {
         if (bound || tun != null) teardown()
         options = o
         countryOf.clear()
+        streamCircuit = null
+        staleCircuits = emptySet()
+        socksPort = 0
         TorEngine.service = this
         TorEngine.phase = TorEngine.Phase.STARTING
         worker = Executors.newSingleThreadExecutor()
@@ -133,6 +155,8 @@ class TorVpnService : VpnService() {
         control = TorControl.connect(this, SOCKS_WAIT_MS) { TorEngine.phase == TorEngine.Phase.OFF }
             ?: return fail("tor did not open its control socket")
         val socks = awaitSocksPort() ?: return fail("tor did not open its SOCKS port")
+        socksPort = socks
+        TorEngine.httpTunnelPort = control?.httpTunnelPort() ?: 0
         val o = options ?: return
         val pfd = try {
             builder(o).establish()
@@ -195,6 +219,7 @@ class TorVpnService : VpnService() {
                         // nothing about what this network needs.
                         if (plan.size > 1 && !simulatingBlock(currentOptions())) bridges?.remember(plan[stageIndex])
                         GvpnFamily.changed(this)
+                        probeCircuit()
                     }
                     progress != null && progress > lastProgress -> {
                         lastProgress = progress
@@ -208,7 +233,10 @@ class TorVpnService : VpnService() {
                         lastProgressAt = now
                     }
                 }
-            } else if (System.currentTimeMillis() - lastCircuitAt > CIRCUIT_EVERY_MS) {
+            } else {
+                sampleStreams(control)
+            }
+            if (TorEngine.phase == TorEngine.Phase.ON && System.currentTimeMillis() - lastCircuitAt > CIRCUIT_EVERY_MS) {
                 lastCircuitAt = System.currentTimeMillis()
                 currentCircuit(control)?.let { TorEngine.circuit = it }
             }
@@ -253,31 +281,89 @@ class TorVpnService : VpnService() {
     fun newIdentity(): Boolean {
         val control = control ?: return false
         return runCatching {
+            // Every circuit open now is one no new stream will take.
+            staleCircuits = control.getInfo("circuit-status")
+                ?.lineSequence()
+                ?.mapNotNull { it.trim().split(' ').firstOrNull()?.takeIf(String::isNotEmpty) }
+                ?.toSet()
+                .orEmpty()
             control.signal("NEWNYM")
+            streamCircuit = null
             TorEngine.circuit = emptyList()
+            TorEngine.exitIp = null
+            probeCircuit()
         }.isSuccess
     }
 
-    /** The newest built general-purpose circuit, as country codes guard to exit. */
+    /**
+     * Opens one short connection through the tunnel's SOCKS port, so tor
+     * picks the circuit the device's next traffic will share (same listener,
+     * same isolation) and the exit is known at once, not at the user's next
+     * page. Background thread; failures only delay the answer.
+     */
+    private fun probeCircuit() {
+        val port = socksPort.takeIf { it > 0 } ?: return
+        Thread {
+            runCatching {
+                Socket(Proxy(Proxy.Type.SOCKS, InetSocketAddress("127.0.0.1", port))).use { socket ->
+                    socket.connect(InetSocketAddress.createUnresolved(PROBE_HOST, 443), PROBE_TIMEOUT_MS)
+                    control?.let(::sampleStreams)
+                }
+            }
+        }.apply { isDaemon = true }.start()
+    }
+
+    /**
+     * The circuit traffic is using, as country codes guard to exit: the one
+     * carrying the newest open stream, else the newest built general one.
+     * After NEWNYM the old circuits stay BUILT until they idle out, so the
+     * streams are what tell the current exit apart.
+     */
     private fun currentCircuit(control: TorControl): List<String>? {
         val status = control.getInfo("circuit-status") ?: return null
-        val hops = status.lineSequence()
+        val built = status.lineSequence()
             .map { it.trim().split(' ') }
             .filter { it.size > 2 && it[1] == "BUILT" && it.any { f -> f == "PURPOSE=GENERAL" } }
-            .lastOrNull()
-            ?.get(2)
-            ?.split(',')
-            ?: return null
-        return hops.map { hop ->
-            val fp = hop.substringBefore('~').removePrefix("$")
-            countryOf.getOrPut(fp) { relayCountry(control, fp) ?: "??" }
+            .filter { it[0] !in staleCircuits }
+            // Directory fetches ride one-hop circuits that are also GENERAL.
+            .filter { it[2].count { c -> c == ',' } >= 2 }
+            .toList()
+        val inUse = streamCircuit
+        val circuit = built.lastOrNull { it[0] == inUse } ?: built.lastOrNull()
+        val fingerprints = circuit?.get(2)?.split(',')?.map { it.substringBefore('~').removePrefix("$") } ?: return null
+        // The exit's address is what sites see, near enough: relays almost
+        // always exit from the address they relay on.
+        TorEngine.exitIp = relayAddress(control, fingerprints.last())
+        return fingerprints.map { fp ->
+            // Only answers are cached: a relay tor has no descriptor for yet
+            // is asked again on the next pass.
+            countryOf[fp] ?: relayCountry(control, fp)?.also { countryOf[fp] = it } ?: "??"
         }
     }
 
-    /** "r nick id digest date time IP ORPort DirPort": the address is field 6. */
+    /** Keeps the circuit of the newest open stream ("StreamID Status CircuitID Target"). */
+    private fun sampleStreams(control: TorControl) {
+        control.getInfo("stream-status")
+            ?.lineSequence()
+            ?.map { it.trim().split(' ') }
+            ?.lastOrNull { it.size > 2 && it[1] == "SUCCEEDED" && it[2] != "0" }
+            ?.let { streamCircuit = it[2] }
+    }
+
+    /**
+     * The relay's address from its "r" line. The field moves with the
+     * consensus flavor ("r nick id digest date time IP ..." in ns, no digest
+     * in microdesc, which clients use), so take the first IPv4 field.
+     */
+    private fun relayAddress(control: TorControl, fingerprint: String): String? =
+        control.getInfo("ns/id/$fingerprint")
+            ?.lineSequence()
+            ?.firstOrNull { it.startsWith("r ") }
+            ?.split(' ')
+            ?.firstOrNull { IPV4.matches(it) }
+
     private fun relayCountry(control: TorControl, fingerprint: String): String? {
-        val ns = control.getInfo("ns/id/$fingerprint") ?: return null
-        val ip = ns.lineSequence().firstOrNull { it.startsWith("r ") }?.split(' ')?.getOrNull(6) ?: return null
+        val ip = relayAddress(control, fingerprint) ?: return null
         return control.getInfo("ip-to-country/$ip")?.trim()?.lowercase()?.takeIf { it.length == 2 }
     }
 
@@ -295,7 +381,9 @@ class TorVpnService : VpnService() {
             TorEngine.phase = TorEngine.Phase.OFF
             TorEngine.bootstrapPercent = 0
             TorEngine.circuit = emptyList()
+            TorEngine.exitIp = null
             TorEngine.bridge = null
+            TorEngine.httpTunnelPort = 0
             TorEngine.service = null
         }
         runCatching { TProxy.TProxyStopService() }
@@ -414,6 +502,12 @@ class TorVpnService : VpnService() {
         private const val SOCKS_WAIT_MS = 20_000L
         private const val POLL_MS = 500L
         private const val CIRCUIT_EVERY_MS = 3_000L
+
+        /** Where [probeCircuit] connects: Tor's own site, so nothing new learns of the user. */
+        private const val PROBE_HOST = "check.torproject.org"
+        private const val PROBE_TIMEOUT_MS = 30_000
+
+        private val IPV4 = Regex("""^\d{1,3}(\.\d{1,3}){3}$""")
         private val COUNTRY = Regex("^[a-z]{2}$")
         private val PROGRESS = Regex("PROGRESS=(\\d+)")
 

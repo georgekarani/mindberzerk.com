@@ -82,6 +82,7 @@ class TranslationsAr extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$report$ar report = _Translations$report$ar._(_root);
 	@override late final _Translations$breaches$ar breaches = _Translations$breaches$ar._(_root);
 	@override late final _Translations$blocked$ar blocked = _Translations$blocked$ar._(_root);
+	@override late final _Translations$onion$ar onion = _Translations$onion$ar._(_root);
 }
 
 // Path: common
@@ -1886,6 +1887,72 @@ class _Translations$blocked$consent$ar extends Translations$blocked$consent$en {
 	@override String get ok => 'فهمت، اختبر';
 }
 
+// Path: onion
+class _Translations$onion$ar extends Translations$onion$en {
+	_Translations$onion$ar._(TranslationsAr root) : this._root = root, super.internal(root);
+
+	final TranslationsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get tab => 'Onion';
+	@override String get title => 'وضع Onion';
+	@override String get poweredBy => 'يعمل عبر Tor';
+	@override String get connect => 'اتصل عبر Tor';
+	@override String get you => 'أنت';
+	@override String get web => 'الويب';
+	@override String get free => 'مجاني';
+	@override String get noAccount => 'بلا حساب';
+	@override String get slower => 'أبطأ';
+	@override String get waysIn => 'طرق الدخول';
+	@override String get exitCountry => 'بلد الخروج';
+	@override String get appsDirect => 'تطبيقات مباشرة';
+	@override String get anyCountry => 'أي بلد';
+	@override String get anyCountrySub => 'الأسرع والأكثر خصوصية';
+	@override String get searchCountries => 'ابحث عن بلد';
+	@override String get connecting => 'جارٍ الاتصال بـ Tor';
+	@override String get stepReach => 'الوصول إلى الشبكة';
+	@override String get stepRelays => 'جلب قائمة المرحّلات';
+	@override String get stepCircuit => 'بناء الدائرة';
+	@override String via({required Object way}) => 'عبر ${way}';
+	@override String get hops => '3 قفزات عبر Tor';
+	@override String get bridge => 'جسر';
+	@override String get relay => 'مرحّل';
+	@override String exitHop({required Object country}) => 'الخروج، ${country}';
+	@override String get newIdentity => 'هوية جديدة';
+	@override String get newIdentityDone => 'دائرة جديدة ومخرج جديد';
+	@override String get disconnect => 'قطع الاتصال';
+	@override String get cancel => 'إلغاء';
+	@override String get recommended => 'موصى به';
+	@override String lastWorked({required Object way}) => 'آخر ما نجح على هذه الشبكة: ${way}';
+	@override late final _Translations$onion$ways$ar ways = _Translations$onion$ways$ar._(_root);
+	@override String get customHint => 'سطر جسر واحد في كل سطر';
+	@override String get save => 'حفظ';
+	@override String get failed => 'تعذّر اتصال Tor. جرّب طريقة دخول أخرى.';
+	@override String get info => 'يرسل وضع Onion حركة بياناتك عبر ثلاثة مرحّلات تطوعية في شبكة Tor. لا يعرف أي مرحّل وحده هويتك وما تفتحه معًا.\n\nهو أبطأ من VPN، وينقل حركة الويب والتطبيقات لكن لا ينقل المكالمات أو الألعاب، وهو مجاني دائمًا.\n\nطرق الدخول: حيث يُحظر Tor، يموّه الجسر الاتصال حتى يمرّ. يجرّب الوضع التلقائي كل طريقة ويتذكر ما نجح على كل شبكة.';
+}
+
+// Path: onion.ways
+class _Translations$onion$ways$ar extends Translations$onion$ways$en {
+	_Translations$onion$ways$ar._(TranslationsAr root) : this._root = root, super.internal(root);
+
+	final TranslationsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get auto => 'تلقائي';
+	@override String get autoSub => 'يختار ما ينجح على هذه الشبكة';
+	@override String get direct => 'مباشر';
+	@override String get directSub => 'الأسرع حيث لا يُحظر Tor';
+	@override String get snowflake => 'Snowflake';
+	@override String get snowflakeSub => 'يبدو كمكالمة فيديو';
+	@override String get obfs4 => 'obfs4';
+	@override String get obfs4Sub => 'يبدو كبيانات عشوائية';
+	@override String get meek => 'meek';
+	@override String get meekSub => 'يبدو كحركة ويب عادية';
+	@override String get custom => 'جسور مخصّصة';
+	@override String get customSub => 'الصق أسطر الجسور التي حصلت عليها';
+	@override String customCount({required Object n}) => 'مخصّصة (${n})';
+}
+
 /// The flat map containing all translations for locale <ar>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -3008,6 +3075,53 @@ extension on TranslationsAr {
 			'blocked.consent.ok' => 'فهمت، اختبر',
 			'blocked.someBlocked' => ({required num n, required Object network}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, other: '${n} مواقع محجوبة على ${network}', ), 
 			'blocked.tests' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, other: '${n} اختبارات', ), 
+			'onion.tab' => 'Onion',
+			'onion.title' => 'وضع Onion',
+			'onion.poweredBy' => 'يعمل عبر Tor',
+			'onion.connect' => 'اتصل عبر Tor',
+			'onion.you' => 'أنت',
+			'onion.web' => 'الويب',
+			'onion.free' => 'مجاني',
+			'onion.noAccount' => 'بلا حساب',
+			'onion.slower' => 'أبطأ',
+			'onion.waysIn' => 'طرق الدخول',
+			'onion.exitCountry' => 'بلد الخروج',
+			'onion.appsDirect' => 'تطبيقات مباشرة',
+			'onion.anyCountry' => 'أي بلد',
+			'onion.anyCountrySub' => 'الأسرع والأكثر خصوصية',
+			'onion.searchCountries' => 'ابحث عن بلد',
+			'onion.connecting' => 'جارٍ الاتصال بـ Tor',
+			'onion.stepReach' => 'الوصول إلى الشبكة',
+			'onion.stepRelays' => 'جلب قائمة المرحّلات',
+			'onion.stepCircuit' => 'بناء الدائرة',
+			'onion.via' => ({required Object way}) => 'عبر ${way}',
+			'onion.hops' => '3 قفزات عبر Tor',
+			'onion.bridge' => 'جسر',
+			'onion.relay' => 'مرحّل',
+			'onion.exitHop' => ({required Object country}) => 'الخروج، ${country}',
+			'onion.newIdentity' => 'هوية جديدة',
+			'onion.newIdentityDone' => 'دائرة جديدة ومخرج جديد',
+			'onion.disconnect' => 'قطع الاتصال',
+			'onion.cancel' => 'إلغاء',
+			'onion.recommended' => 'موصى به',
+			'onion.lastWorked' => ({required Object way}) => 'آخر ما نجح على هذه الشبكة: ${way}',
+			'onion.ways.auto' => 'تلقائي',
+			'onion.ways.autoSub' => 'يختار ما ينجح على هذه الشبكة',
+			'onion.ways.direct' => 'مباشر',
+			'onion.ways.directSub' => 'الأسرع حيث لا يُحظر Tor',
+			'onion.ways.snowflake' => 'Snowflake',
+			'onion.ways.snowflakeSub' => 'يبدو كمكالمة فيديو',
+			'onion.ways.obfs4' => 'obfs4',
+			'onion.ways.obfs4Sub' => 'يبدو كبيانات عشوائية',
+			'onion.ways.meek' => 'meek',
+			'onion.ways.meekSub' => 'يبدو كحركة ويب عادية',
+			'onion.ways.custom' => 'جسور مخصّصة',
+			'onion.ways.customSub' => 'الصق أسطر الجسور التي حصلت عليها',
+			'onion.ways.customCount' => ({required Object n}) => 'مخصّصة (${n})',
+			'onion.customHint' => 'سطر جسر واحد في كل سطر',
+			'onion.save' => 'حفظ',
+			'onion.failed' => 'تعذّر اتصال Tor. جرّب طريقة دخول أخرى.',
+			'onion.info' => 'يرسل وضع Onion حركة بياناتك عبر ثلاثة مرحّلات تطوعية في شبكة Tor. لا يعرف أي مرحّل وحده هويتك وما تفتحه معًا.\n\nهو أبطأ من VPN، وينقل حركة الويب والتطبيقات لكن لا ينقل المكالمات أو الألعاب، وهو مجاني دائمًا.\n\nطرق الدخول: حيث يُحظر Tor، يموّه الجسر الاتصال حتى يمرّ. يجرّب الوضع التلقائي كل طريقة ويتذكر ما نجح على كل شبكة.',
 			_ => null,
 		};
 	}

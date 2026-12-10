@@ -8,6 +8,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../design/wifi_name_prompt.dart';
 import '../history/recents_row.dart';
 import '../history/stats_screen.dart';
+import '../onion/onion_home_card.dart';
+import '../onion/onion_state.dart';
+import '../onion/onion_ui.dart';
 import '../i18n/strings.g.dart';
 import '../map/full_map_screen.dart';
 import '../map/g_map.dart';
@@ -56,18 +59,26 @@ class MeridianHome extends ConsumerWidget {
     final busy = vpn.phase == VpnPhase.connecting || vpn.phase == VpnPhase.disconnecting;
     final paused = vpn.pausedUntil != null;
     final top = MediaQuery.paddingOf(context).top;
+    // Onion mode replaces the server card and speaks in its own violet.
+    final onion = ref.watch(onionActiveProvider);
 
     Future<void> connect() => connectFromHome(ref, openServers: openServers);
     void openMap() => FullMapScreen.open(context);
 
-    final statusColor = on && (vpn.reconnecting || paused) ? m.warn : on ? m.good : busy ? m.warn : m.bad;
+    final statusColor = on && (vpn.reconnecting || paused)
+        ? m.warn
+        : on
+            ? m.good
+            : busy
+                ? (onion ? m.violet : m.warn)
+                : m.bad;
     final status = switch (vpn.phase) {
       VpnPhase.on => paused
           ? t.home.status.paused
           : vpn.reconnecting
               ? t.home.status.reconnecting
               : t.home.status.protected,
-      VpnPhase.connecting => t.home.status.connecting,
+      VpnPhase.connecting => onion ? t.onion.connecting : t.home.status.connecting,
       VpnPhase.disconnecting => t.home.status.stopping,
       VpnPhase.off => t.home.status.notProtected,
     };
@@ -117,10 +128,24 @@ class MeridianHome extends ConsumerWidget {
                     children: [
                       Icon(statusIcon, size: 20, color: statusColor),
                       const SizedBox(width: 8),
-                      Text(
-                        status,
-                        style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, letterSpacing: -.4, color: statusColor),
+                      Flexible(
+                        child: Text(
+                          status,
+                          style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, letterSpacing: -.4, color: statusColor),
+                        ),
                       ),
+                      if (onion && on) ...[
+                        const SizedBox(width: 10),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(color: m.violet.withValues(alpha: .12), borderRadius: BorderRadius.circular(99)),
+                          child: Row(mainAxisSize: MainAxisSize.min, children: [
+                            const OnionGlyph(size: 14),
+                            const SizedBox(width: 4),
+                            Text(t.onion.tab, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: m.violet)),
+                          ]),
+                        ),
+                      ],
                     ],
                   ),
                   if (paused)
@@ -171,9 +196,13 @@ class MeridianHome extends ConsumerWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          HomeConnectCard(openServers: openServers),
-                          const PresetsRow(),
-                          RecentsRow(openServers: openServers),
+                          if (onion) ...[
+                            const OnionHomeCard(),
+                          ] else ...[
+                            HomeConnectCard(openServers: openServers),
+                            const PresetsRow(),
+                            RecentsRow(openServers: openServers),
+                          ],
                           if (!on) ...[const SizedBox(height: 14), const _ScanCard()],
                           const SizedBox(height: 14),
                           const StatsCard(),

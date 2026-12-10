@@ -82,6 +82,7 @@ class TranslationsEs extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$report$es report = _Translations$report$es._(_root);
 	@override late final _Translations$breaches$es breaches = _Translations$breaches$es._(_root);
 	@override late final _Translations$blocked$es blocked = _Translations$blocked$es._(_root);
+	@override late final _Translations$onion$es onion = _Translations$onion$es._(_root);
 }
 
 // Path: common
@@ -1906,6 +1907,72 @@ class _Translations$blocked$consent$es extends Translations$blocked$consent$en {
 	@override String get ok => 'Entendido, probar';
 }
 
+// Path: onion
+class _Translations$onion$es extends Translations$onion$en {
+	_Translations$onion$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get tab => 'Onion';
+	@override String get title => 'Modo Onion';
+	@override String get poweredBy => 'Con la tecnología de Tor';
+	@override String get connect => 'Conectar a través de Tor';
+	@override String get you => 'Tú';
+	@override String get web => 'Web';
+	@override String get free => 'Gratis';
+	@override String get noAccount => 'Sin cuenta';
+	@override String get slower => 'Más lento';
+	@override String get waysIn => 'Formas de entrar';
+	@override String get exitCountry => 'País de salida';
+	@override String get appsDirect => 'Apps directas';
+	@override String get anyCountry => 'Cualquier país';
+	@override String get anyCountrySub => 'Más rápido y más privado';
+	@override String get searchCountries => 'Buscar países';
+	@override String get connecting => 'Conectando a Tor';
+	@override String get stepReach => 'Alcanzar la red';
+	@override String get stepRelays => 'Obtener la lista de relés';
+	@override String get stepCircuit => 'Crear un circuito';
+	@override String via({required Object way}) => 'por ${way}';
+	@override String get hops => '3 saltos por Tor';
+	@override String get bridge => 'Puente';
+	@override String get relay => 'Relé';
+	@override String exitHop({required Object country}) => 'Salida, ${country}';
+	@override String get newIdentity => 'Nueva identidad';
+	@override String get newIdentityDone => 'Nuevo circuito, nueva salida';
+	@override String get disconnect => 'Desconectar';
+	@override String get cancel => 'Cancelar';
+	@override String get recommended => 'Recomendado';
+	@override String lastWorked({required Object way}) => 'Funcionó por última vez en esta red: ${way}';
+	@override late final _Translations$onion$ways$es ways = _Translations$onion$ways$es._(_root);
+	@override String get customHint => 'Una línea de puente por línea';
+	@override String get save => 'Guardar';
+	@override String get failed => 'Tor no pudo conectarse. Prueba otra forma de entrar.';
+	@override String get info => 'El modo Onion envía tu tráfico por tres relés voluntarios de la red Tor. Ningún relé sabe a la vez quién eres y qué abres.\n\nEs más lento que una VPN, lleva el tráfico web y de apps pero no llamadas ni juegos, y siempre es gratis.\n\nFormas de entrar: donde Tor está bloqueado, un puente disfraza la conexión para que pase. Automático prueba cada forma y recuerda la que funcionó en cada red.';
+}
+
+// Path: onion.ways
+class _Translations$onion$ways$es extends Translations$onion$ways$en {
+	_Translations$onion$ways$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get auto => 'Automático';
+	@override String get autoSub => 'Elige lo que funciona en esta red';
+	@override String get direct => 'Directo';
+	@override String get directSub => 'El más rápido, donde Tor no está bloqueado';
+	@override String get snowflake => 'Snowflake';
+	@override String get snowflakeSub => 'Parece una videollamada';
+	@override String get obfs4 => 'obfs4';
+	@override String get obfs4Sub => 'Parecen datos aleatorios';
+	@override String get meek => 'meek';
+	@override String get meekSub => 'Parece tráfico web normal';
+	@override String get custom => 'Puentes propios';
+	@override String get customSub => 'Pega las líneas de puente que te dieron';
+	@override String customCount({required Object n}) => 'Propios (${n})';
+}
+
 /// The flat map containing all translations for locale <es>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -3028,6 +3095,53 @@ extension on TranslationsEs {
 			'blocked.consent.ok' => 'Entendido, probar',
 			'blocked.someBlocked' => ({required num n, required Object network}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} sitio bloqueado en ${network}', other: '${n} sitios bloqueados en ${network}', ), 
 			'blocked.tests' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} prueba', other: '${n} pruebas', ), 
+			'onion.tab' => 'Onion',
+			'onion.title' => 'Modo Onion',
+			'onion.poweredBy' => 'Con la tecnología de Tor',
+			'onion.connect' => 'Conectar a través de Tor',
+			'onion.you' => 'Tú',
+			'onion.web' => 'Web',
+			'onion.free' => 'Gratis',
+			'onion.noAccount' => 'Sin cuenta',
+			'onion.slower' => 'Más lento',
+			'onion.waysIn' => 'Formas de entrar',
+			'onion.exitCountry' => 'País de salida',
+			'onion.appsDirect' => 'Apps directas',
+			'onion.anyCountry' => 'Cualquier país',
+			'onion.anyCountrySub' => 'Más rápido y más privado',
+			'onion.searchCountries' => 'Buscar países',
+			'onion.connecting' => 'Conectando a Tor',
+			'onion.stepReach' => 'Alcanzar la red',
+			'onion.stepRelays' => 'Obtener la lista de relés',
+			'onion.stepCircuit' => 'Crear un circuito',
+			'onion.via' => ({required Object way}) => 'por ${way}',
+			'onion.hops' => '3 saltos por Tor',
+			'onion.bridge' => 'Puente',
+			'onion.relay' => 'Relé',
+			'onion.exitHop' => ({required Object country}) => 'Salida, ${country}',
+			'onion.newIdentity' => 'Nueva identidad',
+			'onion.newIdentityDone' => 'Nuevo circuito, nueva salida',
+			'onion.disconnect' => 'Desconectar',
+			'onion.cancel' => 'Cancelar',
+			'onion.recommended' => 'Recomendado',
+			'onion.lastWorked' => ({required Object way}) => 'Funcionó por última vez en esta red: ${way}',
+			'onion.ways.auto' => 'Automático',
+			'onion.ways.autoSub' => 'Elige lo que funciona en esta red',
+			'onion.ways.direct' => 'Directo',
+			'onion.ways.directSub' => 'El más rápido, donde Tor no está bloqueado',
+			'onion.ways.snowflake' => 'Snowflake',
+			'onion.ways.snowflakeSub' => 'Parece una videollamada',
+			'onion.ways.obfs4' => 'obfs4',
+			'onion.ways.obfs4Sub' => 'Parecen datos aleatorios',
+			'onion.ways.meek' => 'meek',
+			'onion.ways.meekSub' => 'Parece tráfico web normal',
+			'onion.ways.custom' => 'Puentes propios',
+			'onion.ways.customSub' => 'Pega las líneas de puente que te dieron',
+			'onion.ways.customCount' => ({required Object n}) => 'Propios (${n})',
+			'onion.customHint' => 'Una línea de puente por línea',
+			'onion.save' => 'Guardar',
+			'onion.failed' => 'Tor no pudo conectarse. Prueba otra forma de entrar.',
+			'onion.info' => 'El modo Onion envía tu tráfico por tres relés voluntarios de la red Tor. Ningún relé sabe a la vez quién eres y qué abres.\n\nEs más lento que una VPN, lleva el tráfico web y de apps pero no llamadas ni juegos, y siempre es gratis.\n\nFormas de entrar: donde Tor está bloqueado, un puente disfraza la conexión para que pase. Automático prueba cada forma y recuerda la que funcionó en cada red.',
 			_ => null,
 		};
 	}

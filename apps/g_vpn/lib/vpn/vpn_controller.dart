@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../analytics/events.dart';
 import '../i18n/strings.g.dart';
+import '../onion/onion_state.dart';
 import '../rules/rules_store.dart';
 import '../servers/community.dart';
 import 'tunnel_store.dart';
@@ -200,14 +201,23 @@ class VpnController extends Notifier<VpnState> {
   ///
   /// Returns once Tor has built its first circuit, which can take a minute
   /// on a slow network; poll [VpnHostApi.torInfo] meanwhile for progress.
+  ///
+  /// With no arguments it uses the saved Onion settings (Ways in, Exit
+  /// country). From another connection it switches over: the native side
+  /// stops every other engine first.
   Future<void> connectTor({
     String? exitCountry,
-    String bridgeMode = 'auto',
-    List<String> customBridges = const [],
+    String? bridgeMode,
+    List<String>? customBridges,
   }) async {
     if (state.phase == VpnPhase.connecting || state.phase == VpnPhase.disconnecting) {
       return;
     }
+    final saved = await ref.read(onionSettingsProvider.future);
+    exitCountry ??= saved.exitCountry;
+    bridgeMode ??= saved.way;
+    customBridges ??= saved.customBridges;
+    _torCancelled = false;
     const kind = 'onion';
     const protocol = 'tor';
     _override = null;
@@ -237,8 +247,27 @@ class VpnController extends Notifier<VpnState> {
       _syncPolling();
       Events.connected(kind: kind, protocol: protocol, serverCountry: exitCountry);
     } on PlatformException catch (e) {
-      state = VpnState(error: _describe(e));
+      // Cancel stops tor mid-start, which ends this wait with "stopped".
+      if (_torCancelled) {
+        state = const VpnState();
+        return;
+      }
+      state = VpnState(error: e.code == 'timeout' || e.code == 'tor_failed' ? t.onion.failed : _describe(e));
       Events.connectFailed(kind: kind, protocol: protocol, code: e.code);
+    }
+  }
+
+  /// Set by [cancelTor] so the failed wait it causes reads as a cancel.
+  bool _torCancelled = false;
+
+  /// Stops Onion mode while it is still starting (Home's Cancel).
+  Future<void> cancelTor() async {
+    if (state.phase != VpnPhase.connecting || state.tunnelId != onionId) return;
+    _torCancelled = true;
+    try {
+      await _api.disconnect();
+    } on PlatformException {
+      // Already down: the pending connect reports the cancel.
     }
   }
 
@@ -301,12 +330,24 @@ class VpnController extends Notifier<VpnState> {
     if (busy) return;
 
     if (up) {
+      // A cold start (or a session resumed by the system) finds a tunnel up
+      // without knowing whose it is. tor names its way in while it runs.
+      var tunnelId = state.tunnelId;
+      if (tunnelId == null) {
+        try {
+          if ((await _api.torInfo()).bridge != null) tunnelId = onionId;
+        } on PlatformException {
+          // Not Onion, or tor is not answering; leave it unnamed.
+        }
+        // A connect or disconnect may have started while we asked.
+        if (state.phase == VpnPhase.connecting || state.phase == VpnPhase.disconnecting) return;
+      }
       state = VpnState(
         phase: VpnPhase.on,
         rxBytes: paused ? state.rxBytes : status.rxBytes,
         txBytes: paused ? state.txBytes : status.txBytes,
         connectedAt: state.connectedAt ?? DateTime.now(),
-        tunnelId: state.tunnelId,
+        tunnelId: tunnelId,
         reconnecting: reconnecting,
         pausedUntil: paused ? DateTime.fromMillisecondsSinceEpoch(status.pausedUntilMs) : null,
       );

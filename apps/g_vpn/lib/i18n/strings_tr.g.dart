@@ -82,6 +82,7 @@ class TranslationsTr extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$report$tr report = _Translations$report$tr._(_root);
 	@override late final _Translations$breaches$tr breaches = _Translations$breaches$tr._(_root);
 	@override late final _Translations$blocked$tr blocked = _Translations$blocked$tr._(_root);
+	@override late final _Translations$onion$tr onion = _Translations$onion$tr._(_root);
 }
 
 // Path: common
@@ -1881,6 +1882,72 @@ class _Translations$blocked$consent$tr extends Translations$blocked$consent$en {
 	@override String get ok => 'Anladım, test et';
 }
 
+// Path: onion
+class _Translations$onion$tr extends Translations$onion$en {
+	_Translations$onion$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get tab => 'Onion';
+	@override String get title => 'Onion modu';
+	@override String get poweredBy => 'Tor ile çalışır';
+	@override String get connect => 'Tor üzerinden bağlan';
+	@override String get you => 'Sen';
+	@override String get web => 'Web';
+	@override String get free => 'Ücretsiz';
+	@override String get noAccount => 'Hesap yok';
+	@override String get slower => 'Daha yavaş';
+	@override String get waysIn => 'Giriş yolları';
+	@override String get exitCountry => 'Çıkış ülkesi';
+	@override String get appsDirect => 'Doğrudan uygulamalar';
+	@override String get anyCountry => 'Herhangi bir ülke';
+	@override String get anyCountrySub => 'En hızlı, en gizli';
+	@override String get searchCountries => 'Ülke ara';
+	@override String get connecting => 'Tor\'a bağlanıyor';
+	@override String get stepReach => 'Ağa ulaş';
+	@override String get stepRelays => 'Röle listesini al';
+	@override String get stepCircuit => 'Devre kur';
+	@override String via({required Object way}) => '${way} ile';
+	@override String get hops => 'Tor üzerinden 3 atlama';
+	@override String get bridge => 'Köprü';
+	@override String get relay => 'Röle';
+	@override String exitHop({required Object country}) => 'Çıkış, ${country}';
+	@override String get newIdentity => 'Yeni kimlik';
+	@override String get newIdentityDone => 'Yeni devre, yeni çıkış';
+	@override String get disconnect => 'Bağlantıyı kes';
+	@override String get cancel => 'İptal';
+	@override String get recommended => 'Önerilen';
+	@override String lastWorked({required Object way}) => 'Bu ağda en son işe yarayan: ${way}';
+	@override late final _Translations$onion$ways$tr ways = _Translations$onion$ways$tr._(_root);
+	@override String get customHint => 'Her satıra bir köprü satırı';
+	@override String get save => 'Kaydet';
+	@override String get failed => 'Tor bağlanamadı. Başka bir giriş yolu deneyin.';
+	@override String get info => 'Onion modu trafiğinizi Tor ağının üç gönüllü rölesinden geçirir. Hiçbir röle hem kim olduğunuzu hem de neyi açtığınızı bilmez.\n\nVPN\'den daha yavaştır, web ve uygulama trafiğini taşır ama arama ve oyunları taşımaz ve her zaman ücretsizdir.\n\nGiriş yolları: Tor\'un engellendiği yerlerde bir köprü bağlantıyı gizleyerek geçmesini sağlar. Otomatik her yolu dener ve her ağda işe yarayanı hatırlar.';
+}
+
+// Path: onion.ways
+class _Translations$onion$ways$tr extends Translations$onion$ways$en {
+	_Translations$onion$ways$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get auto => 'Otomatik';
+	@override String get autoSub => 'Bu ağda çalışanı seçer';
+	@override String get direct => 'Doğrudan';
+	@override String get directSub => 'Tor\'un engellenmediği yerde en hızlısı';
+	@override String get snowflake => 'Snowflake';
+	@override String get snowflakeSub => 'Görüntülü aramaya benzer';
+	@override String get obfs4 => 'obfs4';
+	@override String get obfs4Sub => 'Rastgele veriye benzer';
+	@override String get meek => 'meek';
+	@override String get meekSub => 'Sıradan web trafiğine benzer';
+	@override String get custom => 'Özel köprüler';
+	@override String get customSub => 'Size verilen köprü satırlarını yapıştırın';
+	@override String customCount({required Object n}) => 'Özel (${n})';
+}
+
 /// The flat map containing all translations for locale <tr>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -3003,6 +3070,53 @@ extension on TranslationsTr {
 			'blocked.consent.ok' => 'Anladım, test et',
 			'blocked.someBlocked' => ({required num n, required Object network}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${network} üzerinde ${n} site engelli', ), 
 			'blocked.tests' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} test', ), 
+			'onion.tab' => 'Onion',
+			'onion.title' => 'Onion modu',
+			'onion.poweredBy' => 'Tor ile çalışır',
+			'onion.connect' => 'Tor üzerinden bağlan',
+			'onion.you' => 'Sen',
+			'onion.web' => 'Web',
+			'onion.free' => 'Ücretsiz',
+			'onion.noAccount' => 'Hesap yok',
+			'onion.slower' => 'Daha yavaş',
+			'onion.waysIn' => 'Giriş yolları',
+			'onion.exitCountry' => 'Çıkış ülkesi',
+			'onion.appsDirect' => 'Doğrudan uygulamalar',
+			'onion.anyCountry' => 'Herhangi bir ülke',
+			'onion.anyCountrySub' => 'En hızlı, en gizli',
+			'onion.searchCountries' => 'Ülke ara',
+			'onion.connecting' => 'Tor\'a bağlanıyor',
+			'onion.stepReach' => 'Ağa ulaş',
+			'onion.stepRelays' => 'Röle listesini al',
+			'onion.stepCircuit' => 'Devre kur',
+			'onion.via' => ({required Object way}) => '${way} ile',
+			'onion.hops' => 'Tor üzerinden 3 atlama',
+			'onion.bridge' => 'Köprü',
+			'onion.relay' => 'Röle',
+			'onion.exitHop' => ({required Object country}) => 'Çıkış, ${country}',
+			'onion.newIdentity' => 'Yeni kimlik',
+			'onion.newIdentityDone' => 'Yeni devre, yeni çıkış',
+			'onion.disconnect' => 'Bağlantıyı kes',
+			'onion.cancel' => 'İptal',
+			'onion.recommended' => 'Önerilen',
+			'onion.lastWorked' => ({required Object way}) => 'Bu ağda en son işe yarayan: ${way}',
+			'onion.ways.auto' => 'Otomatik',
+			'onion.ways.autoSub' => 'Bu ağda çalışanı seçer',
+			'onion.ways.direct' => 'Doğrudan',
+			'onion.ways.directSub' => 'Tor\'un engellenmediği yerde en hızlısı',
+			'onion.ways.snowflake' => 'Snowflake',
+			'onion.ways.snowflakeSub' => 'Görüntülü aramaya benzer',
+			'onion.ways.obfs4' => 'obfs4',
+			'onion.ways.obfs4Sub' => 'Rastgele veriye benzer',
+			'onion.ways.meek' => 'meek',
+			'onion.ways.meekSub' => 'Sıradan web trafiğine benzer',
+			'onion.ways.custom' => 'Özel köprüler',
+			'onion.ways.customSub' => 'Size verilen köprü satırlarını yapıştırın',
+			'onion.ways.customCount' => ({required Object n}) => 'Özel (${n})',
+			'onion.customHint' => 'Her satıra bir köprü satırı',
+			'onion.save' => 'Kaydet',
+			'onion.failed' => 'Tor bağlanamadı. Başka bir giriş yolu deneyin.',
+			'onion.info' => 'Onion modu trafiğinizi Tor ağının üç gönüllü rölesinden geçirir. Hiçbir röle hem kim olduğunuzu hem de neyi açtığınızı bilmez.\n\nVPN\'den daha yavaştır, web ve uygulama trafiğini taşır ama arama ve oyunları taşımaz ve her zaman ücretsizdir.\n\nGiriş yolları: Tor\'un engellendiği yerlerde bir köprü bağlantıyı gizleyerek geçmesini sağlar. Otomatik her yolu dener ve her ağda işe yarayanı hatırlar.',
 			_ => null,
 		};
 	}

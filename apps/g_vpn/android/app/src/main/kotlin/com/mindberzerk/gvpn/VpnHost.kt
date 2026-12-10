@@ -19,6 +19,7 @@ import androidx.core.content.ContextCompat
 import java.util.concurrent.TimeUnit
 import android.provider.OpenableColumns
 import com.google.mlkit.vision.barcode.common.Barcode
+import com.mindberzerk.gvpn.tor.Bridges
 import com.mindberzerk.gvpn.tor.TorEngine
 import com.mindberzerk.gvpn.tor.TorStartException
 import com.mindberzerk.gvpn.tor.TorVpnService
@@ -284,7 +285,17 @@ class VpnHost(private var activity: Activity?) : VpnHostApi {
         GvpnSessionService.send(app, GvpnSessionService.ACTION_RESUME)
     }
 
-    override fun disconnect(callback: (Result<Unit>) -> Unit) =
+    override fun disconnect(callback: (Result<Unit>) -> Unit) {
+        // Onion mode may still be starting, holding the worker in its wait
+        // for tor. Stopping it here (main thread) ends that wait at once, so
+        // Cancel works without queueing behind the connect it cancels.
+        if (TorEngine.phase == TorEngine.Phase.STARTING) {
+            TorEngine.service?.shutdown()
+        }
+        disconnectOnWorker(callback)
+    }
+
+    private fun disconnectOnWorker(callback: (Result<Unit>) -> Unit) =
         onWorker(callback) {
             // Remember the network so auto-connect does not undo the user's
             // choice the moment the tunnel drops.
@@ -382,7 +393,15 @@ class VpnHost(private var activity: Activity?) : VpnHostApi {
         }
 
     override fun torInfo(): TorInfo =
-        TorInfo(TorEngine.bootstrapPercent.toLong(), TorEngine.circuit, TorEngine.lastError, TorEngine.bridge)
+        TorInfo(
+            bootstrapPercent = TorEngine.bootstrapPercent.toLong(),
+            circuit = TorEngine.circuit,
+            error = TorEngine.lastError,
+            bridge = TorEngine.bridge,
+            httpTunnelPort = TorEngine.httpTunnelPort.toLong(),
+            remembered = Bridges(app).remembered()?.id,
+            exitIp = TorEngine.exitIp,
+        )
 
     override fun newTorIdentity(): Boolean = TorEngine.newIdentity()
 

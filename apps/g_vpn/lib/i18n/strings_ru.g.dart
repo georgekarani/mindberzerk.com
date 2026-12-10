@@ -82,6 +82,7 @@ class TranslationsRu extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$report$ru report = _Translations$report$ru._(_root);
 	@override late final _Translations$breaches$ru breaches = _Translations$breaches$ru._(_root);
 	@override late final _Translations$blocked$ru blocked = _Translations$blocked$ru._(_root);
+	@override late final _Translations$onion$ru onion = _Translations$onion$ru._(_root);
 }
 
 // Path: common
@@ -1956,6 +1957,72 @@ class _Translations$blocked$consent$ru extends Translations$blocked$consent$en {
 	@override String get ok => 'Понятно, проверить';
 }
 
+// Path: onion
+class _Translations$onion$ru extends Translations$onion$en {
+	_Translations$onion$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get tab => 'Onion';
+	@override String get title => 'Режим Onion';
+	@override String get poweredBy => 'Работает на Tor';
+	@override String get connect => 'Подключиться через Tor';
+	@override String get you => 'Вы';
+	@override String get web => 'Сеть';
+	@override String get free => 'Бесплатно';
+	@override String get noAccount => 'Без аккаунта';
+	@override String get slower => 'Медленнее';
+	@override String get waysIn => 'Способы входа';
+	@override String get exitCountry => 'Страна выхода';
+	@override String get appsDirect => 'Приложения напрямую';
+	@override String get anyCountry => 'Любая страна';
+	@override String get anyCountrySub => 'Быстрее и приватнее';
+	@override String get searchCountries => 'Поиск стран';
+	@override String get connecting => 'Подключение к Tor';
+	@override String get stepReach => 'Доступ к сети';
+	@override String get stepRelays => 'Список узлов';
+	@override String get stepCircuit => 'Построение цепочки';
+	@override String via({required Object way}) => 'через ${way}';
+	@override String get hops => '3 узла Tor';
+	@override String get bridge => 'Мост';
+	@override String get relay => 'Узел';
+	@override String exitHop({required Object country}) => 'Выход, ${country}';
+	@override String get newIdentity => 'Новая личность';
+	@override String get newIdentityDone => 'Новая цепочка, новый выход';
+	@override String get disconnect => 'Отключить';
+	@override String get cancel => 'Отмена';
+	@override String get recommended => 'Рекомендуется';
+	@override String lastWorked({required Object way}) => 'Последний раз в этой сети сработал: ${way}';
+	@override late final _Translations$onion$ways$ru ways = _Translations$onion$ways$ru._(_root);
+	@override String get customHint => 'По одной строке моста на строку';
+	@override String get save => 'Сохранить';
+	@override String get failed => 'Не удалось подключиться к Tor. Попробуйте другой способ входа.';
+	@override String get info => 'Режим Onion отправляет трафик через три волонтёрских узла сети Tor. Ни один узел не знает одновременно, кто вы и что вы открываете.\n\nОн медленнее VPN, передаёт веб-трафик и трафик приложений, но не звонки и игры, и всегда бесплатен.\n\nСпособы входа: там, где Tor заблокирован, мост маскирует соединение, чтобы оно прошло. Автоматический режим пробует каждый способ и запоминает, какой сработал в каждой сети.';
+}
+
+// Path: onion.ways
+class _Translations$onion$ways$ru extends Translations$onion$ways$en {
+	_Translations$onion$ways$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get auto => 'Автоматически';
+	@override String get autoSub => 'Выбирает то, что работает в этой сети';
+	@override String get direct => 'Напрямую';
+	@override String get directSub => 'Быстрее всего, если Tor не заблокирован';
+	@override String get snowflake => 'Snowflake';
+	@override String get snowflakeSub => 'Похоже на видеозвонок';
+	@override String get obfs4 => 'obfs4';
+	@override String get obfs4Sub => 'Похоже на случайные данные';
+	@override String get meek => 'meek';
+	@override String get meekSub => 'Похоже на обычный веб-трафик';
+	@override String get custom => 'Свои мосты';
+	@override String get customSub => 'Вставьте полученные строки мостов';
+	@override String customCount({required Object n}) => 'Свои (${n})';
+}
+
 /// The flat map containing all translations for locale <ru>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -3078,6 +3145,53 @@ extension on TranslationsRu {
 			'blocked.consent.ok' => 'Понятно, проверить',
 			'blocked.someBlocked' => ({required num n, required Object network}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: '${n} сайт заблокирован в сети ${network}', few: '${n} сайта заблокировано в сети ${network}', many: '${n} сайтов заблокировано в сети ${network}', other: '${n} сайта заблокировано в сети ${network}', ), 
 			'blocked.tests' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: '${n} проверка', few: '${n} проверки', many: '${n} проверок', other: '${n} проверки', ), 
+			'onion.tab' => 'Onion',
+			'onion.title' => 'Режим Onion',
+			'onion.poweredBy' => 'Работает на Tor',
+			'onion.connect' => 'Подключиться через Tor',
+			'onion.you' => 'Вы',
+			'onion.web' => 'Сеть',
+			'onion.free' => 'Бесплатно',
+			'onion.noAccount' => 'Без аккаунта',
+			'onion.slower' => 'Медленнее',
+			'onion.waysIn' => 'Способы входа',
+			'onion.exitCountry' => 'Страна выхода',
+			'onion.appsDirect' => 'Приложения напрямую',
+			'onion.anyCountry' => 'Любая страна',
+			'onion.anyCountrySub' => 'Быстрее и приватнее',
+			'onion.searchCountries' => 'Поиск стран',
+			'onion.connecting' => 'Подключение к Tor',
+			'onion.stepReach' => 'Доступ к сети',
+			'onion.stepRelays' => 'Список узлов',
+			'onion.stepCircuit' => 'Построение цепочки',
+			'onion.via' => ({required Object way}) => 'через ${way}',
+			'onion.hops' => '3 узла Tor',
+			'onion.bridge' => 'Мост',
+			'onion.relay' => 'Узел',
+			'onion.exitHop' => ({required Object country}) => 'Выход, ${country}',
+			'onion.newIdentity' => 'Новая личность',
+			'onion.newIdentityDone' => 'Новая цепочка, новый выход',
+			'onion.disconnect' => 'Отключить',
+			'onion.cancel' => 'Отмена',
+			'onion.recommended' => 'Рекомендуется',
+			'onion.lastWorked' => ({required Object way}) => 'Последний раз в этой сети сработал: ${way}',
+			'onion.ways.auto' => 'Автоматически',
+			'onion.ways.autoSub' => 'Выбирает то, что работает в этой сети',
+			'onion.ways.direct' => 'Напрямую',
+			'onion.ways.directSub' => 'Быстрее всего, если Tor не заблокирован',
+			'onion.ways.snowflake' => 'Snowflake',
+			'onion.ways.snowflakeSub' => 'Похоже на видеозвонок',
+			'onion.ways.obfs4' => 'obfs4',
+			'onion.ways.obfs4Sub' => 'Похоже на случайные данные',
+			'onion.ways.meek' => 'meek',
+			'onion.ways.meekSub' => 'Похоже на обычный веб-трафик',
+			'onion.ways.custom' => 'Свои мосты',
+			'onion.ways.customSub' => 'Вставьте полученные строки мостов',
+			'onion.ways.customCount' => ({required Object n}) => 'Свои (${n})',
+			'onion.customHint' => 'По одной строке моста на строку',
+			'onion.save' => 'Сохранить',
+			'onion.failed' => 'Не удалось подключиться к Tor. Попробуйте другой способ входа.',
+			'onion.info' => 'Режим Onion отправляет трафик через три волонтёрских узла сети Tor. Ни один узел не знает одновременно, кто вы и что вы открываете.\n\nОн медленнее VPN, передаёт веб-трафик и трафик приложений, но не звонки и игры, и всегда бесплатен.\n\nСпособы входа: там, где Tor заблокирован, мост маскирует соединение, чтобы оно прошло. Автоматический режим пробует каждый способ и запоминает, какой сработал в каждой сети.',
 			_ => null,
 		};
 	}

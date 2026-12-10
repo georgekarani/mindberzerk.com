@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:g_network/g_network.dart';
 
 import '../i18n/strings.g.dart';
+import '../onion/onion_state.dart';
 import '../rules/rules_store.dart';
 import '../tools/tools_providers.dart';
 import '../vpn/vpn_controller.dart';
@@ -105,5 +106,12 @@ ScanChip _wifiChip(NetworkSnapshot s) {
 final identityProvider = FutureProvider<PublicIdentity>((ref) async {
   ref.watch(networkChangesProvider);
   ref.watch(_phaseProvider);
+  if (ref.watch(onionActiveProvider)) {
+    // Onion mode: tor names the exit. Until it does, the chip keeps checking
+    // rather than show the app's own (untunnelled) address.
+    final exit = ref.watch(onionExitProvider);
+    if (exit == null) return Completer<PublicIdentity>().future;
+    return PublicIdentity(ip: exit.ip, country: exit.country);
+  }
   return lookupIdentity();
 });

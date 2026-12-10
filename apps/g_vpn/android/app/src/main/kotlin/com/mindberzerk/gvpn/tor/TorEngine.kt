@@ -57,6 +57,16 @@ object TorEngine : TunnelEngine {
     var circuit: List<String> = emptyList()
         internal set
 
+    /** Address of the current circuit's exit relay; null until one is known. */
+    @Volatile
+    var exitIp: String? = null
+        internal set
+
+    /** tor's HTTP CONNECT proxy port while Onion mode runs, 0 otherwise. */
+    @Volatile
+    var httpTunnelPort = 0
+        internal set
+
     /** Why the last start failed, in tor's or Android's words; null after a clean start. */
     @Volatile
     var lastError: String? = null

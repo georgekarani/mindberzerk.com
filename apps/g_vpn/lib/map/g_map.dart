@@ -51,6 +51,7 @@ class MapScene {
     this.serverCountry,
     this.markers = const [],
     this.selected,
+    this.hops = const [],
   });
 
   final MapMood mood;
@@ -68,6 +69,11 @@ class MapScene {
   /// The marker whose card is open.
   final String? selected;
 
+  /// Onion mode: the relays between the user and the exit ([server]), in
+  /// order. Empty for every other connection. A bridge has no public place,
+  /// so it is never among them.
+  final List<LatLon> hops;
+
   /// The same scene with server markers and a selection.
   MapScene withMarkers(List<MapMarker> markers, {String? selected}) => MapScene(
         mood: mood,
@@ -77,6 +83,7 @@ class MapScene {
         serverCountry: serverCountry,
         markers: markers,
         selected: selected,
+        hops: hops,
       );
 
   bool sameAs(MapScene o) =>
@@ -86,7 +93,8 @@ class MapScene {
       server == o.server &&
       serverCountry == o.serverCountry &&
       selected == o.selected &&
-      listEquals(markers, o.markers);
+      listEquals(markers, o.markers) &&
+      listEquals(hops, o.hops);
 }
 
 /// One camera move in the story.
@@ -514,12 +522,20 @@ class GMapState extends State<GMap> {
           if (!protected && s.you != null)
             _feature({'type': 'Polygon', 'coordinates': [_circle(s.you!, GMap.estimateMetres)]}, {'color': bad}),
         ]));
-    await _push(_srcRoute, (protected, s.you, s.server, good), () => _collection([
-          if (protected && s.you != null)
-            _feature({'type': 'LineString', 'coordinates': _route(s.you!, s.server!)}, {'color': good}),
+    // Onion mode: you, each relay in violet, then the last leg to the exit
+    // in green. Any other connection: one green leg.
+    final violet = _hex(m.violet);
+    final stops = [if (s.you != null) s.you!, ...s.hops];
+    await _push(_srcRoute, (protected, s.you, s.server, good, Object.hashAll(s.hops)), () => _collection([
+          if (protected && stops.isNotEmpty) ...[
+            for (var i = 0; i + 1 < stops.length; i++)
+              _feature({'type': 'LineString', 'coordinates': _route(stops[i], stops[i + 1])}, {'color': violet}),
+            _feature({'type': 'LineString', 'coordinates': _route(stops.last, s.server!)}, {'color': good}),
+          ],
         ]));
-    await _push(_srcPin, (protected, s.you, pinAt, pinColor, muted), () => _collection([
+    await _push(_srcPin, (protected, s.you, pinAt, pinColor, muted, Object.hashAll(s.hops)), () => _collection([
           if (protected && s.you != null) _feature(_pointJson(s.you!), {'color': muted, 'ring': 0, 'core': 4.5}),
+          if (protected) for (final h in s.hops) _feature(_pointJson(h), {'color': violet, 'ring': 10, 'core': 5}),
           if (pinAt != null) _feature(_pointJson(pinAt), {'color': pinColor, 'ring': 15, 'core': 5.5}),
         ]));
     await _push(_srcServers, (Object.hashAll(s.markers), s.selected), () => _collection([

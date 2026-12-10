@@ -798,7 +798,23 @@ data class TorInfo (
    * The way in tor is using: "direct", "snowflake", "obfs4", "meek" or
    * "custom"; null when Onion mode is off.
    */
-  val bridge: String? = null
+  val bridge: String? = null,
+  /**
+   * tor's HTTP CONNECT proxy port while Onion mode runs, 0 otherwise.
+   * tor isolates its listeners, so streams here take other circuits than
+   * the device's traffic.
+   */
+  val httpTunnelPort: Long,
+  /**
+   * The way in that last worked on this kind of network (Wi-Fi or mobile),
+   * as Automatic remembers it; null when nothing has worked yet.
+   */
+  val remembered: String? = null,
+  /**
+   * Address of the exit relay of the circuit traffic is using: what sites
+   * see. Null until tor has one.
+   */
+  val exitIp: String? = null
 )
  {
   companion object {
@@ -807,7 +823,10 @@ data class TorInfo (
       val circuit = pigeonVar_list[1] as List<String>
       val error = pigeonVar_list[2] as String?
       val bridge = pigeonVar_list[3] as String?
-      return TorInfo(bootstrapPercent, circuit, error, bridge)
+      val httpTunnelPort = pigeonVar_list[4] as Long
+      val remembered = pigeonVar_list[5] as String?
+      val exitIp = pigeonVar_list[6] as String?
+      return TorInfo(bootstrapPercent, circuit, error, bridge, httpTunnelPort, remembered, exitIp)
     }
   }
   fun toList(): List<Any?> {
@@ -816,6 +835,9 @@ data class TorInfo (
       circuit,
       error,
       bridge,
+      httpTunnelPort,
+      remembered,
+      exitIp,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -826,7 +848,7 @@ data class TorInfo (
       return true
     }
     val other = other as TorInfo
-    return VpnApiPigeonUtils.deepEquals(this.bootstrapPercent, other.bootstrapPercent) && VpnApiPigeonUtils.deepEquals(this.circuit, other.circuit) && VpnApiPigeonUtils.deepEquals(this.error, other.error) && VpnApiPigeonUtils.deepEquals(this.bridge, other.bridge)
+    return VpnApiPigeonUtils.deepEquals(this.bootstrapPercent, other.bootstrapPercent) && VpnApiPigeonUtils.deepEquals(this.circuit, other.circuit) && VpnApiPigeonUtils.deepEquals(this.error, other.error) && VpnApiPigeonUtils.deepEquals(this.bridge, other.bridge) && VpnApiPigeonUtils.deepEquals(this.httpTunnelPort, other.httpTunnelPort) && VpnApiPigeonUtils.deepEquals(this.remembered, other.remembered) && VpnApiPigeonUtils.deepEquals(this.exitIp, other.exitIp)
   }
 
   override fun hashCode(): Int {
@@ -835,10 +857,13 @@ data class TorInfo (
     result = 31 * result + VpnApiPigeonUtils.deepHash(this.circuit)
     result = 31 * result + VpnApiPigeonUtils.deepHash(this.error)
     result = 31 * result + VpnApiPigeonUtils.deepHash(this.bridge)
+    result = 31 * result + VpnApiPigeonUtils.deepHash(this.httpTunnelPort)
+    result = 31 * result + VpnApiPigeonUtils.deepHash(this.remembered)
+    result = 31 * result + VpnApiPigeonUtils.deepHash(this.exitIp)
     return result
   }
   override fun toString(): String {
-    return "TorInfo(bootstrapPercent=$bootstrapPercent, circuit=$circuit, error=$error, bridge=$bridge)"
+    return "TorInfo(bootstrapPercent=$bootstrapPercent, circuit=$circuit, error=$error, bridge=$bridge, httpTunnelPort=$httpTunnelPort, remembered=$remembered, exitIp=$exitIp)"
   }
 }
 private open class VpnApiPigeonCodec : StandardMessageCodec() {

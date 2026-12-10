@@ -84,6 +84,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$report$en report = Translations$report$en.internal(_root);
 	late final Translations$breaches$en breaches = Translations$breaches$en.internal(_root);
 	late final Translations$blocked$en blocked = Translations$blocked$en.internal(_root);
+	late final Translations$onion$en onion = Translations$onion$en.internal(_root);
 }
 
 // Path: common
@@ -4140,6 +4141,166 @@ class Translations$blocked$consent$en {
 	String get ok => 'I understand, test';
 }
 
+// Path: onion
+class Translations$onion$en {
+	Translations$onion$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Onion'
+	String get tab => 'Onion';
+
+	/// en: 'Onion mode'
+	String get title => 'Onion mode';
+
+	/// en: 'Powered by Tor'
+	String get poweredBy => 'Powered by Tor';
+
+	/// en: 'Connect through Tor'
+	String get connect => 'Connect through Tor';
+
+	/// en: 'You'
+	String get you => 'You';
+
+	/// en: 'Web'
+	String get web => 'Web';
+
+	/// en: 'Free'
+	String get free => 'Free';
+
+	/// en: 'No account'
+	String get noAccount => 'No account';
+
+	/// en: 'Slower'
+	String get slower => 'Slower';
+
+	/// en: 'Ways in'
+	String get waysIn => 'Ways in';
+
+	/// en: 'Exit country'
+	String get exitCountry => 'Exit country';
+
+	/// en: 'Apps direct'
+	String get appsDirect => 'Apps direct';
+
+	/// en: 'Any country'
+	String get anyCountry => 'Any country';
+
+	/// en: 'Fastest, most private'
+	String get anyCountrySub => 'Fastest, most private';
+
+	/// en: 'Search countries'
+	String get searchCountries => 'Search countries';
+
+	/// en: 'Connecting to Tor'
+	String get connecting => 'Connecting to Tor';
+
+	/// en: 'Reach the network'
+	String get stepReach => 'Reach the network';
+
+	/// en: 'Get the relay list'
+	String get stepRelays => 'Get the relay list';
+
+	/// en: 'Build a circuit'
+	String get stepCircuit => 'Build a circuit';
+
+	/// en: 'via {way}'
+	String via({required Object way}) => 'via ${way}';
+
+	/// en: '3 hops through Tor'
+	String get hops => '3 hops through Tor';
+
+	/// en: 'Bridge'
+	String get bridge => 'Bridge';
+
+	/// en: 'Relay'
+	String get relay => 'Relay';
+
+	/// en: 'Exit, {country}'
+	String exitHop({required Object country}) => 'Exit, ${country}';
+
+	/// en: 'New identity'
+	String get newIdentity => 'New identity';
+
+	/// en: 'New circuit, new exit'
+	String get newIdentityDone => 'New circuit, new exit';
+
+	/// en: 'Disconnect'
+	String get disconnect => 'Disconnect';
+
+	/// en: 'Cancel'
+	String get cancel => 'Cancel';
+
+	/// en: 'Recommended'
+	String get recommended => 'Recommended';
+
+	/// en: 'Last worked on this network: {way}'
+	String lastWorked({required Object way}) => 'Last worked on this network: ${way}';
+	late final Translations$onion$ways$en ways = Translations$onion$ways$en.internal(_root);
+
+	/// en: 'One bridge line per line'
+	String get customHint => 'One bridge line per line';
+
+	/// en: 'Save'
+	String get save => 'Save';
+
+	/// en: 'Tor could not connect. Try another way in.'
+	String get failed => 'Tor could not connect. Try another way in.';
+
+	/// en: 'Onion mode sends your traffic through three volunteer relays of the Tor network. No single relay knows both who you are and what you open. It is slower than a VPN, carries web and app traffic but not calls or games, and is always free. Ways in: where Tor is blocked, a bridge disguises the connection so it can get through. Automatic tries each way and remembers what worked on each network.'
+	String get info => 'Onion mode sends your traffic through three volunteer relays of the Tor network. No single relay knows both who you are and what you open.\n\nIt is slower than a VPN, carries web and app traffic but not calls or games, and is always free.\n\nWays in: where Tor is blocked, a bridge disguises the connection so it can get through. Automatic tries each way and remembers what worked on each network.';
+}
+
+// Path: onion.ways
+class Translations$onion$ways$en {
+	Translations$onion$ways$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Automatic'
+	String get auto => 'Automatic';
+
+	/// en: 'Picks what works on this network'
+	String get autoSub => 'Picks what works on this network';
+
+	/// en: 'Direct'
+	String get direct => 'Direct';
+
+	/// en: 'Fastest, where Tor is not blocked'
+	String get directSub => 'Fastest, where Tor is not blocked';
+
+	/// en: 'Snowflake'
+	String get snowflake => 'Snowflake';
+
+	/// en: 'Looks like a video call'
+	String get snowflakeSub => 'Looks like a video call';
+
+	/// en: 'obfs4'
+	String get obfs4 => 'obfs4';
+
+	/// en: 'Looks like random data'
+	String get obfs4Sub => 'Looks like random data';
+
+	/// en: 'meek'
+	String get meek => 'meek';
+
+	/// en: 'Looks like ordinary web traffic'
+	String get meekSub => 'Looks like ordinary web traffic';
+
+	/// en: 'Custom bridges'
+	String get custom => 'Custom bridges';
+
+	/// en: 'Paste bridge lines you were given'
+	String get customSub => 'Paste bridge lines you were given';
+
+	/// en: 'Custom ({n})'
+	String customCount({required Object n}) => 'Custom (${n})';
+}
+
 /// The flat map containing all translations for locale <en>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -5262,6 +5423,53 @@ extension on Translations {
 			'blocked.consent.ok' => 'I understand, test',
 			'blocked.someBlocked' => ({required num n, required Object network}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} site blocked on ${network}', other: '${n} sites blocked on ${network}', ), 
 			'blocked.tests' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} test', other: '${n} tests', ), 
+			'onion.tab' => 'Onion',
+			'onion.title' => 'Onion mode',
+			'onion.poweredBy' => 'Powered by Tor',
+			'onion.connect' => 'Connect through Tor',
+			'onion.you' => 'You',
+			'onion.web' => 'Web',
+			'onion.free' => 'Free',
+			'onion.noAccount' => 'No account',
+			'onion.slower' => 'Slower',
+			'onion.waysIn' => 'Ways in',
+			'onion.exitCountry' => 'Exit country',
+			'onion.appsDirect' => 'Apps direct',
+			'onion.anyCountry' => 'Any country',
+			'onion.anyCountrySub' => 'Fastest, most private',
+			'onion.searchCountries' => 'Search countries',
+			'onion.connecting' => 'Connecting to Tor',
+			'onion.stepReach' => 'Reach the network',
+			'onion.stepRelays' => 'Get the relay list',
+			'onion.stepCircuit' => 'Build a circuit',
+			'onion.via' => ({required Object way}) => 'via ${way}',
+			'onion.hops' => '3 hops through Tor',
+			'onion.bridge' => 'Bridge',
+			'onion.relay' => 'Relay',
+			'onion.exitHop' => ({required Object country}) => 'Exit, ${country}',
+			'onion.newIdentity' => 'New identity',
+			'onion.newIdentityDone' => 'New circuit, new exit',
+			'onion.disconnect' => 'Disconnect',
+			'onion.cancel' => 'Cancel',
+			'onion.recommended' => 'Recommended',
+			'onion.lastWorked' => ({required Object way}) => 'Last worked on this network: ${way}',
+			'onion.ways.auto' => 'Automatic',
+			'onion.ways.autoSub' => 'Picks what works on this network',
+			'onion.ways.direct' => 'Direct',
+			'onion.ways.directSub' => 'Fastest, where Tor is not blocked',
+			'onion.ways.snowflake' => 'Snowflake',
+			'onion.ways.snowflakeSub' => 'Looks like a video call',
+			'onion.ways.obfs4' => 'obfs4',
+			'onion.ways.obfs4Sub' => 'Looks like random data',
+			'onion.ways.meek' => 'meek',
+			'onion.ways.meekSub' => 'Looks like ordinary web traffic',
+			'onion.ways.custom' => 'Custom bridges',
+			'onion.ways.customSub' => 'Paste bridge lines you were given',
+			'onion.ways.customCount' => ({required Object n}) => 'Custom (${n})',
+			'onion.customHint' => 'One bridge line per line',
+			'onion.save' => 'Save',
+			'onion.failed' => 'Tor could not connect. Try another way in.',
+			'onion.info' => 'Onion mode sends your traffic through three volunteer relays of the Tor network. No single relay knows both who you are and what you open.\n\nIt is slower than a VPN, carries web and app traffic but not calls or games, and is always free.\n\nWays in: where Tor is blocked, a bridge disguises the connection so it can get through. Automatic tries each way and remembers what worked on each network.',
 			_ => null,
 		};
 	}

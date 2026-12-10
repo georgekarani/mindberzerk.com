@@ -192,7 +192,14 @@ class TorOptions {
 
 /// Tor's own view while Onion mode runs.
 class TorInfo {
-  TorInfo({required this.bootstrapPercent, required this.circuit, this.error, this.bridge});
+  TorInfo({
+    required this.bootstrapPercent,
+    required this.circuit,
+    this.error,
+    this.bridge,
+    required this.httpTunnelPort,
+    this.remembered,
+  });
 
   /// 0 to 100 while tor builds its first circuit; 100 once connected.
   int bootstrapPercent;
@@ -207,6 +214,19 @@ class TorInfo {
   /// The way in tor is using: "direct", "snowflake", "obfs4", "meek" or
   /// "custom"; null when Onion mode is off.
   String? bridge;
+
+  /// tor's HTTP CONNECT proxy port while Onion mode runs, 0 otherwise.
+  /// tor isolates its listeners, so streams here take other circuits than
+  /// the device's traffic.
+  int httpTunnelPort;
+
+  /// The way in that last worked on this kind of network (Wi-Fi or mobile),
+  /// as Automatic remembers it; null when nothing has worked yet.
+  String? remembered;
+
+  /// Address of the exit relay of the circuit traffic is using: what sites
+  /// see. Null until tor has one.
+  String? exitIp;
 }
 
 @HostApi()

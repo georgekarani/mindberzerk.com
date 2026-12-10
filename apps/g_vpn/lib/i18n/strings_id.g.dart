@@ -82,6 +82,7 @@ class TranslationsId extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$report$id report = _Translations$report$id._(_root);
 	@override late final _Translations$breaches$id breaches = _Translations$breaches$id._(_root);
 	@override late final _Translations$blocked$id blocked = _Translations$blocked$id._(_root);
+	@override late final _Translations$onion$id onion = _Translations$onion$id._(_root);
 }
 
 // Path: common
@@ -1881,6 +1882,72 @@ class _Translations$blocked$consent$id extends Translations$blocked$consent$en {
 	@override String get ok => 'Saya mengerti, uji';
 }
 
+// Path: onion
+class _Translations$onion$id extends Translations$onion$en {
+	_Translations$onion$id._(TranslationsId root) : this._root = root, super.internal(root);
+
+	final TranslationsId _root; // ignore: unused_field
+
+	// Translations
+	@override String get tab => 'Onion';
+	@override String get title => 'Mode Onion';
+	@override String get poweredBy => 'Didukung Tor';
+	@override String get connect => 'Hubungkan lewat Tor';
+	@override String get you => 'Anda';
+	@override String get web => 'Web';
+	@override String get free => 'Gratis';
+	@override String get noAccount => 'Tanpa akun';
+	@override String get slower => 'Lebih lambat';
+	@override String get waysIn => 'Jalan masuk';
+	@override String get exitCountry => 'Negara keluar';
+	@override String get appsDirect => 'Aplikasi langsung';
+	@override String get anyCountry => 'Negara mana saja';
+	@override String get anyCountrySub => 'Tercepat, paling privat';
+	@override String get searchCountries => 'Cari negara';
+	@override String get connecting => 'Menghubungkan ke Tor';
+	@override String get stepReach => 'Menjangkau jaringan';
+	@override String get stepRelays => 'Ambil daftar relay';
+	@override String get stepCircuit => 'Membangun sirkuit';
+	@override String via({required Object way}) => 'lewat ${way}';
+	@override String get hops => '3 lompatan lewat Tor';
+	@override String get bridge => 'Jembatan';
+	@override String get relay => 'Relay';
+	@override String exitHop({required Object country}) => 'Keluar, ${country}';
+	@override String get newIdentity => 'Identitas baru';
+	@override String get newIdentityDone => 'Sirkuit baru, jalur keluar baru';
+	@override String get disconnect => 'Putuskan';
+	@override String get cancel => 'Batal';
+	@override String get recommended => 'Disarankan';
+	@override String lastWorked({required Object way}) => 'Terakhir berhasil di jaringan ini: ${way}';
+	@override late final _Translations$onion$ways$id ways = _Translations$onion$ways$id._(_root);
+	@override String get customHint => 'Satu baris jembatan per baris';
+	@override String get save => 'Simpan';
+	@override String get failed => 'Tor tidak bisa terhubung. Coba jalan masuk lain.';
+	@override String get info => 'Mode Onion mengirim lalu lintas Anda melalui tiga relay sukarela di jaringan Tor. Tidak ada satu relay pun yang tahu sekaligus siapa Anda dan apa yang Anda buka.\n\nMode ini lebih lambat dari VPN, membawa lalu lintas web dan aplikasi tetapi tidak panggilan atau game, dan selalu gratis.\n\nJalan masuk: di tempat Tor diblokir, jembatan menyamarkan koneksi agar bisa lewat. Otomatis mencoba setiap jalan dan mengingat yang berhasil di tiap jaringan.';
+}
+
+// Path: onion.ways
+class _Translations$onion$ways$id extends Translations$onion$ways$en {
+	_Translations$onion$ways$id._(TranslationsId root) : this._root = root, super.internal(root);
+
+	final TranslationsId _root; // ignore: unused_field
+
+	// Translations
+	@override String get auto => 'Otomatis';
+	@override String get autoSub => 'Memilih yang berhasil di jaringan ini';
+	@override String get direct => 'Langsung';
+	@override String get directSub => 'Tercepat, jika Tor tidak diblokir';
+	@override String get snowflake => 'Snowflake';
+	@override String get snowflakeSub => 'Tampak seperti panggilan video';
+	@override String get obfs4 => 'obfs4';
+	@override String get obfs4Sub => 'Tampak seperti data acak';
+	@override String get meek => 'meek';
+	@override String get meekSub => 'Tampak seperti lalu lintas web biasa';
+	@override String get custom => 'Jembatan khusus';
+	@override String get customSub => 'Tempel baris jembatan yang Anda terima';
+	@override String customCount({required Object n}) => 'Khusus (${n})';
+}
+
 /// The flat map containing all translations for locale <id>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -3003,6 +3070,53 @@ extension on TranslationsId {
 			'blocked.consent.ok' => 'Saya mengerti, uji',
 			'blocked.someBlocked' => ({required num n, required Object network}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('id'))(n, other: '${n} situs diblokir di ${network}', ), 
 			'blocked.tests' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('id'))(n, other: '${n} tes', ), 
+			'onion.tab' => 'Onion',
+			'onion.title' => 'Mode Onion',
+			'onion.poweredBy' => 'Didukung Tor',
+			'onion.connect' => 'Hubungkan lewat Tor',
+			'onion.you' => 'Anda',
+			'onion.web' => 'Web',
+			'onion.free' => 'Gratis',
+			'onion.noAccount' => 'Tanpa akun',
+			'onion.slower' => 'Lebih lambat',
+			'onion.waysIn' => 'Jalan masuk',
+			'onion.exitCountry' => 'Negara keluar',
+			'onion.appsDirect' => 'Aplikasi langsung',
+			'onion.anyCountry' => 'Negara mana saja',
+			'onion.anyCountrySub' => 'Tercepat, paling privat',
+			'onion.searchCountries' => 'Cari negara',
+			'onion.connecting' => 'Menghubungkan ke Tor',
+			'onion.stepReach' => 'Menjangkau jaringan',
+			'onion.stepRelays' => 'Ambil daftar relay',
+			'onion.stepCircuit' => 'Membangun sirkuit',
+			'onion.via' => ({required Object way}) => 'lewat ${way}',
+			'onion.hops' => '3 lompatan lewat Tor',
+			'onion.bridge' => 'Jembatan',
+			'onion.relay' => 'Relay',
+			'onion.exitHop' => ({required Object country}) => 'Keluar, ${country}',
+			'onion.newIdentity' => 'Identitas baru',
+			'onion.newIdentityDone' => 'Sirkuit baru, jalur keluar baru',
+			'onion.disconnect' => 'Putuskan',
+			'onion.cancel' => 'Batal',
+			'onion.recommended' => 'Disarankan',
+			'onion.lastWorked' => ({required Object way}) => 'Terakhir berhasil di jaringan ini: ${way}',
+			'onion.ways.auto' => 'Otomatis',
+			'onion.ways.autoSub' => 'Memilih yang berhasil di jaringan ini',
+			'onion.ways.direct' => 'Langsung',
+			'onion.ways.directSub' => 'Tercepat, jika Tor tidak diblokir',
+			'onion.ways.snowflake' => 'Snowflake',
+			'onion.ways.snowflakeSub' => 'Tampak seperti panggilan video',
+			'onion.ways.obfs4' => 'obfs4',
+			'onion.ways.obfs4Sub' => 'Tampak seperti data acak',
+			'onion.ways.meek' => 'meek',
+			'onion.ways.meekSub' => 'Tampak seperti lalu lintas web biasa',
+			'onion.ways.custom' => 'Jembatan khusus',
+			'onion.ways.customSub' => 'Tempel baris jembatan yang Anda terima',
+			'onion.ways.customCount' => ({required Object n}) => 'Khusus (${n})',
+			'onion.customHint' => 'Satu baris jembatan per baris',
+			'onion.save' => 'Simpan',
+			'onion.failed' => 'Tor tidak bisa terhubung. Coba jalan masuk lain.',
+			'onion.info' => 'Mode Onion mengirim lalu lintas Anda melalui tiga relay sukarela di jaringan Tor. Tidak ada satu relay pun yang tahu sekaligus siapa Anda dan apa yang Anda buka.\n\nMode ini lebih lambat dari VPN, membawa lalu lintas web dan aplikasi tetapi tidak panggilan atau game, dan selalu gratis.\n\nJalan masuk: di tempat Tor diblokir, jembatan menyamarkan koneksi agar bisa lewat. Otomatis mencoba setiap jalan dan mengingat yang berhasil di tiap jaringan.',
 			_ => null,
 		};
 	}

@@ -6,6 +6,7 @@ import 'lat_lon.dart';
 import '../gservers/gservers.dart';
 import '../home/home_scan.dart';
 import '../i18n/strings.g.dart';
+import '../onion/onion_state.dart';
 import '../pro/billing.dart';
 import '../servers/community.dart';
 import '../vpn/community_server.dart';
@@ -101,6 +102,27 @@ final mapSceneProvider = Provider<MapScene>((ref) {
   // Once protected, a lookup still in flight may be the pre-connect answer
   // (the user's own country), so only a settled one places the server.
   final id = on && !identity.isLoading ? identity.value : null;
+
+  // Onion mode: the exit is the circuit's last hop, the relays before it
+  // are drawn as hops; the selected server plays no part.
+  final onion = on && ref.watch(vpnProvider.select((s) => s.tunnelId == VpnController.onionId));
+  if (onion) {
+    final circuit = splitCircuit(ref.watch(torInfoProvider.select((i) => i.value?.circuit ?? const <String>[])));
+    final exit = isoOf(circuit.exit?.toUpperCase());
+    final server = exit == null ? null : placeOf(country: exit);
+    return MapScene(
+      mood: server == null ? MapMood.connecting : MapMood.protected,
+      you: home.at,
+      youCountry: home.country,
+      server: server,
+      serverCountry: exit,
+      hops: [
+        for (final c in circuit.middles)
+          if (placeOf(country: isoOf(c.toUpperCase())) case final p?) p,
+      ],
+    );
+  }
+
   final choiceCode = isoOf(choice?.countryCode);
   final serverCountry = !on ? null : choiceCode ?? isoOf(id?.country);
   final server = !on

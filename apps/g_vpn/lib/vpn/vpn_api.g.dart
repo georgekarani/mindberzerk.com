@@ -754,6 +754,9 @@ class TorInfo {
     required this.circuit,
     this.error,
     this.bridge,
+    required this.httpTunnelPort,
+    this.remembered,
+    this.exitIp,
   });
 
   /// 0 to 100 while tor builds its first circuit; 100 once connected.
@@ -770,12 +773,28 @@ class TorInfo {
   /// "custom"; null when Onion mode is off.
   String? bridge;
 
+  /// tor's HTTP CONNECT proxy port while Onion mode runs, 0 otherwise.
+  /// tor isolates its listeners, so streams here take other circuits than
+  /// the device's traffic.
+  int httpTunnelPort;
+
+  /// The way in that last worked on this kind of network (Wi-Fi or mobile),
+  /// as Automatic remembers it; null when nothing has worked yet.
+  String? remembered;
+
+  /// Address of the exit relay of the circuit traffic is using: what sites
+  /// see. Null until tor has one.
+  String? exitIp;
+
   List<Object?> _toList() {
     return <Object?>[
       bootstrapPercent,
       circuit,
       error,
       bridge,
+      httpTunnelPort,
+      remembered,
+      exitIp,
     ];
   }
 
@@ -789,6 +808,9 @@ class TorInfo {
       circuit: (result[1]! as List<Object?>).cast<String>(),
       error: result[2] as String?,
       bridge: result[3] as String?,
+      httpTunnelPort: result[4]! as int,
+      remembered: result[5] as String?,
+      exitIp: result[6] as String?,
     );
   }
 
@@ -801,7 +823,7 @@ class TorInfo {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(bootstrapPercent, other.bootstrapPercent) && _deepEquals(circuit, other.circuit) && _deepEquals(error, other.error) && _deepEquals(bridge, other.bridge);
+    return _deepEquals(bootstrapPercent, other.bootstrapPercent) && _deepEquals(circuit, other.circuit) && _deepEquals(error, other.error) && _deepEquals(bridge, other.bridge) && _deepEquals(httpTunnelPort, other.httpTunnelPort) && _deepEquals(remembered, other.remembered) && _deepEquals(exitIp, other.exitIp);
   }
 
   @override
@@ -810,7 +832,7 @@ class TorInfo {
 
   @override
   String toString() {
-    return 'TorInfo(bootstrapPercent: $bootstrapPercent, circuit: $circuit, error: $error, bridge: $bridge)';
+    return 'TorInfo(bootstrapPercent: $bootstrapPercent, circuit: $circuit, error: $error, bridge: $bridge, httpTunnelPort: $httpTunnelPort, remembered: $remembered, exitIp: $exitIp)';
   }
 }
 

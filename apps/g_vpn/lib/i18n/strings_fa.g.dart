@@ -82,6 +82,7 @@ class TranslationsFa extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$report$fa report = _Translations$report$fa._(_root);
 	@override late final _Translations$breaches$fa breaches = _Translations$breaches$fa._(_root);
 	@override late final _Translations$blocked$fa blocked = _Translations$blocked$fa._(_root);
+	@override late final _Translations$onion$fa onion = _Translations$onion$fa._(_root);
 }
 
 // Path: common
@@ -1881,6 +1882,72 @@ class _Translations$blocked$consent$fa extends Translations$blocked$consent$en {
 	@override String get ok => 'متوجه شدم، آزمایش کن';
 }
 
+// Path: onion
+class _Translations$onion$fa extends Translations$onion$en {
+	_Translations$onion$fa._(TranslationsFa root) : this._root = root, super.internal(root);
+
+	final TranslationsFa _root; // ignore: unused_field
+
+	// Translations
+	@override String get tab => 'Onion';
+	@override String get title => 'حالت Onion';
+	@override String get poweredBy => 'با فناوری Tor';
+	@override String get connect => 'اتصال از طریق Tor';
+	@override String get you => 'شما';
+	@override String get web => 'وب';
+	@override String get free => 'رایگان';
+	@override String get noAccount => 'بدون حساب';
+	@override String get slower => 'کندتر';
+	@override String get waysIn => 'راه‌های ورود';
+	@override String get exitCountry => 'کشور خروج';
+	@override String get appsDirect => 'برنامه‌های مستقیم';
+	@override String get anyCountry => 'هر کشوری';
+	@override String get anyCountrySub => 'سریع‌ترین و خصوصی‌ترین';
+	@override String get searchCountries => 'جستجوی کشور';
+	@override String get connecting => 'در حال اتصال به Tor';
+	@override String get stepReach => 'رسیدن به شبکه';
+	@override String get stepRelays => 'دریافت فهرست رله‌ها';
+	@override String get stepCircuit => 'ساختن مدار';
+	@override String via({required Object way}) => 'از طریق ${way}';
+	@override String get hops => '۳ پرش از طریق Tor';
+	@override String get bridge => 'پل';
+	@override String get relay => 'رله';
+	@override String exitHop({required Object country}) => 'خروج، ${country}';
+	@override String get newIdentity => 'هویت جدید';
+	@override String get newIdentityDone => 'مدار جدید، خروجی جدید';
+	@override String get disconnect => 'قطع اتصال';
+	@override String get cancel => 'لغو';
+	@override String get recommended => 'پیشنهادی';
+	@override String lastWorked({required Object way}) => 'آخرین راه موفق در این شبکه: ${way}';
+	@override late final _Translations$onion$ways$fa ways = _Translations$onion$ways$fa._(_root);
+	@override String get customHint => 'در هر خط یک پل';
+	@override String get save => 'ذخیره';
+	@override String get failed => 'Tor نتوانست وصل شود. راه ورود دیگری را امتحان کنید.';
+	@override String get info => 'حالت Onion ترافیک شما را از سه رله داوطلب شبکه Tor عبور می‌دهد. هیچ رله‌ای به‌تنهایی نمی‌داند شما چه کسی هستید و چه چیزی باز می‌کنید.\n\nاز VPN کندتر است، ترافیک وب و برنامه‌ها را می‌برد اما تماس‌ها و بازی‌ها را نه، و همیشه رایگان است.\n\nراه‌های ورود: جایی که Tor مسدود است، پل اتصال را پنهان می‌کند تا رد شود. حالت خودکار هر راه را امتحان می‌کند و راه موفق در هر شبکه را به خاطر می‌سپارد.';
+}
+
+// Path: onion.ways
+class _Translations$onion$ways$fa extends Translations$onion$ways$en {
+	_Translations$onion$ways$fa._(TranslationsFa root) : this._root = root, super.internal(root);
+
+	final TranslationsFa _root; // ignore: unused_field
+
+	// Translations
+	@override String get auto => 'خودکار';
+	@override String get autoSub => 'راهی را که در این شبکه کار می‌کند انتخاب می‌کند';
+	@override String get direct => 'مستقیم';
+	@override String get directSub => 'سریع‌ترین، جایی که Tor مسدود نیست';
+	@override String get snowflake => 'Snowflake';
+	@override String get snowflakeSub => 'شبیه تماس تصویری است';
+	@override String get obfs4 => 'obfs4';
+	@override String get obfs4Sub => 'شبیه داده‌های تصادفی است';
+	@override String get meek => 'meek';
+	@override String get meekSub => 'شبیه ترافیک معمولی وب است';
+	@override String get custom => 'پل‌های سفارشی';
+	@override String get customSub => 'خط‌های پلی را که دریافت کرده‌اید جای‌گذاری کنید';
+	@override String customCount({required Object n}) => 'سفارشی (${n})';
+}
+
 /// The flat map containing all translations for locale <fa>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -3003,6 +3070,53 @@ extension on TranslationsFa {
 			'blocked.consent.ok' => 'متوجه شدم، آزمایش کن',
 			'blocked.someBlocked' => ({required num n, required Object network}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fa'))(n, other: '${n} سایت در ${network} مسدود است', ), 
 			'blocked.tests' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fa'))(n, other: '${n} آزمایش', ), 
+			'onion.tab' => 'Onion',
+			'onion.title' => 'حالت Onion',
+			'onion.poweredBy' => 'با فناوری Tor',
+			'onion.connect' => 'اتصال از طریق Tor',
+			'onion.you' => 'شما',
+			'onion.web' => 'وب',
+			'onion.free' => 'رایگان',
+			'onion.noAccount' => 'بدون حساب',
+			'onion.slower' => 'کندتر',
+			'onion.waysIn' => 'راه‌های ورود',
+			'onion.exitCountry' => 'کشور خروج',
+			'onion.appsDirect' => 'برنامه‌های مستقیم',
+			'onion.anyCountry' => 'هر کشوری',
+			'onion.anyCountrySub' => 'سریع‌ترین و خصوصی‌ترین',
+			'onion.searchCountries' => 'جستجوی کشور',
+			'onion.connecting' => 'در حال اتصال به Tor',
+			'onion.stepReach' => 'رسیدن به شبکه',
+			'onion.stepRelays' => 'دریافت فهرست رله‌ها',
+			'onion.stepCircuit' => 'ساختن مدار',
+			'onion.via' => ({required Object way}) => 'از طریق ${way}',
+			'onion.hops' => '۳ پرش از طریق Tor',
+			'onion.bridge' => 'پل',
+			'onion.relay' => 'رله',
+			'onion.exitHop' => ({required Object country}) => 'خروج، ${country}',
+			'onion.newIdentity' => 'هویت جدید',
+			'onion.newIdentityDone' => 'مدار جدید، خروجی جدید',
+			'onion.disconnect' => 'قطع اتصال',
+			'onion.cancel' => 'لغو',
+			'onion.recommended' => 'پیشنهادی',
+			'onion.lastWorked' => ({required Object way}) => 'آخرین راه موفق در این شبکه: ${way}',
+			'onion.ways.auto' => 'خودکار',
+			'onion.ways.autoSub' => 'راهی را که در این شبکه کار می‌کند انتخاب می‌کند',
+			'onion.ways.direct' => 'مستقیم',
+			'onion.ways.directSub' => 'سریع‌ترین، جایی که Tor مسدود نیست',
+			'onion.ways.snowflake' => 'Snowflake',
+			'onion.ways.snowflakeSub' => 'شبیه تماس تصویری است',
+			'onion.ways.obfs4' => 'obfs4',
+			'onion.ways.obfs4Sub' => 'شبیه داده‌های تصادفی است',
+			'onion.ways.meek' => 'meek',
+			'onion.ways.meekSub' => 'شبیه ترافیک معمولی وب است',
+			'onion.ways.custom' => 'پل‌های سفارشی',
+			'onion.ways.customSub' => 'خط‌های پلی را که دریافت کرده‌اید جای‌گذاری کنید',
+			'onion.ways.customCount' => ({required Object n}) => 'سفارشی (${n})',
+			'onion.customHint' => 'در هر خط یک پل',
+			'onion.save' => 'ذخیره',
+			'onion.failed' => 'Tor نتوانست وصل شود. راه ورود دیگری را امتحان کنید.',
+			'onion.info' => 'حالت Onion ترافیک شما را از سه رله داوطلب شبکه Tor عبور می‌دهد. هیچ رله‌ای به‌تنهایی نمی‌داند شما چه کسی هستید و چه چیزی باز می‌کنید.\n\nاز VPN کندتر است، ترافیک وب و برنامه‌ها را می‌برد اما تماس‌ها و بازی‌ها را نه، و همیشه رایگان است.\n\nراه‌های ورود: جایی که Tor مسدود است، پل اتصال را پنهان می‌کند تا رد شود. حالت خودکار هر راه را امتحان می‌کند و راه موفق در هر شبکه را به خاطر می‌سپارد.',
 			_ => null,
 		};
 	}
