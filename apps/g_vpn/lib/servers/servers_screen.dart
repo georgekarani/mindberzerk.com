@@ -108,10 +108,9 @@ class _ServersScreenState extends ConsumerState<ServersScreen> with TickerProvid
     final tunnels = ref.watch(tunnelsProvider).value;
     final community = ref.watch(communityProvider);
     final g = ref.watch(gServersProvider).value ?? ref.watch(gServersCacheProvider).value;
-    // Fast first (our own servers when they run, then the fastest free
-    // ones), then every free server, then G Servers, then the user's own.
-    // Onion last: Tor, not a server list.
-    final ids = ['fast', 'free', if (g != null && g.available) 'gservers', 'yours', 'onion'];
+    // Fast first, then the free ways in (free servers, Onion mode), then
+    // G Servers, then the user's own.
+    final ids = ['fast', 'free', 'onion', if (g != null && g.available) 'gservers', 'yours'];
     final tabs = _controllerFor(ids);
     final current = ids[tabs.index];
     final counts = {
@@ -752,11 +751,14 @@ class _FastTab extends ConsumerWidget {
               icon: GDuo.crown,
               tone: m.warn,
               title: t.gs.servers,
-              trailing: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                decoration: BoxDecoration(color: m.warnSoft, borderRadius: BorderRadius.circular(999)),
-                child: Text(t.servers.proTag, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: m.warn)),
-              ),
+              // The tag only while the broker limits G Servers to Pro.
+              trailing: g.proOnly
+                  ? Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                      decoration: BoxDecoration(color: m.warnSoft, borderRadius: BorderRadius.circular(999)),
+                      child: Text(t.servers.proTag, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: m.warn)),
+                    )
+                  : null,
             ),
             _Group(children: [for (final s in byLoad(g.servers)) GServerRow(server: s)]),
           ],
@@ -1613,8 +1615,6 @@ Future<void> _scanChoice(BuildContext context, WidgetRef ref) async {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(t.add.title, style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: m.text)),
-          const SizedBox(height: 4),
-          Text(t.add.subtitle, style: TextStyle(fontSize: 14, height: 1.45, color: m.muted)),
           const SizedBox(height: 16),
           Row(
             children: [
@@ -1637,19 +1637,6 @@ Future<void> _scanChoice(BuildContext context, WidgetRef ref) async {
                 ),
               ),
             ],
-          ),
-          const SizedBox(height: 14),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: m.brandSoft, borderRadius: BorderRadius.circular(14)),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(GIcons.info, size: 20, color: m.brand),
-                const SizedBox(width: 10),
-                Expanded(child: Text(t.add.tip, style: TextStyle(fontSize: 13, height: 1.45, color: m.text))),
-              ],
-            ),
           ),
         ],
       ),

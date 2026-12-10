@@ -28,7 +28,6 @@ import '../tools/tools_providers.dart' show directSpeedProvider;
 import '../vpn/vpn_controller.dart';
 import 'connect_card.dart';
 import 'dart:async';
-import 'dart:math' as math;
 import 'home_scan.dart';
 import 'ip_sheet.dart';
 
@@ -214,7 +213,7 @@ class MeridianHome extends ConsumerWidget {
                           const SizedBox(height: 14),
                           const StatsCard(),
                           const SizedBox(height: 14),
-                          _Tiles(openRules: openRules, openTools: openTools),
+                          _Controls(openRules: openRules),
                         ],
                       ),
                     ),
@@ -639,83 +638,80 @@ class _PulsingState extends State<_Pulsing> with SingleTickerProviderStateMixin 
       FadeTransition(opacity: Tween(begin: .35, end: 1.0).animate(_c), child: widget.child);
 }
 
-class _Tiles extends ConsumerWidget {
-  const _Tiles({required this.openRules, required this.openTools});
+/// Home's controls as one card of rows: Shield and Auto-connect switch in
+/// place; Apps direct and Speed open their screens. Each row says its state.
+class _Controls extends ConsumerWidget {
+  const _Controls({required this.openRules});
 
   final VoidCallback openRules;
-  final VoidCallback openTools;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final m = context.mer;
     final rules = ref.watch(rulesProvider).value ?? const RulesState();
     final direct = ref.watch(directSpeedProvider).value;
+    final rulesCtl = ref.read(rulesProvider.notifier);
     final auto = switch (rules.autoConnect) {
       AutoConnectChoice.off => t.common.off,
       AutoConnectChoice.open => t.home.tiles.autoOpen,
       AutoConnectChoice.any => t.home.tiles.autoAny,
     };
-    final autoOn = rules.autoConnect != AutoConnectChoice.off;
 
-    return GridView.count(
-      crossAxisCount: 2,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: 12,
-      crossAxisSpacing: 12,
-      childAspectRatio: 1.12,
-      children: [
-        _Tile(
+    return MerCard(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      child: Column(children: [
+        _Control(
           icon: GDuo.shieldCheck,
           tone: m.good,
           title: t.home.tiles.shield,
           sub: shieldLevelName(rules.shieldLevel),
-          accessory: _Switch(on: rules.shield),
           onTap: () => ShieldScreen.open(context),
+          value: rules.shield,
+          onChanged: rulesCtl.setShield,
         ),
-        _Tile(
+        Divider(height: 1, color: m.line),
+        _Control(
           icon: GDuo.path,
           tone: m.brand,
           title: t.home.tiles.appsDirect,
           sub: rules.excluded.isEmpty ? t.home.tiles.appsAll : t.home.tiles.appsSkip(n: rules.excluded.length),
-          accessory: rules.excluded.isEmpty ? null : _Count(rules.excluded.length),
           onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AppsScreen())),
         ),
-        _Tile(
+        Divider(height: 1, color: m.line),
+        _Control(
           icon: GDuo.arrowsClockwise,
-          tone: m.onBrand,
+          tone: m.brand,
           title: t.home.tiles.autoConnect,
           sub: auto,
-          filled: autoOn,
-          spin: autoOn,
-          accessory: autoOn ? const _OnChip() : null,
           onTap: openRules,
+          value: rules.autoConnect != AutoConnectChoice.off,
+          // On means public Wi-Fi, the safe default; Rules offers every Wi-Fi.
+          onChanged: (on) => rulesCtl.setAutoConnect(on ? AutoConnectChoice.open : AutoConnectChoice.off),
         ),
-        _Tile(
+        Divider(height: 1, color: m.line),
+        _Control(
           icon: GDuo.gauge,
           tone: m.warn,
           title: t.home.tiles.speed,
           sub: direct == null ? t.home.tiles.speedTap : t.home.tiles.speedDirect(mbps: direct.toStringAsFixed(1)),
-          accessory: const _Bars(),
           onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SpeedScreen())),
         ),
-      ],
+      ]),
     );
   }
 }
 
-/// A home tile: an icon in a soft square, an accessory top-right that shows
-/// state at a glance, and a title with one line of live detail.
-class _Tile extends StatelessWidget {
-  const _Tile({
+/// One control row: tinted icon, name and state, then a switch when the
+/// setting is a simple on/off, else a chevron to its screen.
+class _Control extends StatelessWidget {
+  const _Control({
     required this.icon,
     required this.tone,
     required this.title,
     required this.sub,
     required this.onTap,
-    this.accessory,
-    this.filled = false,
-    this.spin = false,
+    this.value,
+    this.onChanged,
   });
 
   final DuoIconData icon;
@@ -723,181 +719,40 @@ class _Tile extends StatelessWidget {
   final String title;
   final String sub;
   final VoidCallback onTap;
-  final Widget? accessory;
-
-  /// Brand-filled: the feature is actively doing something.
-  final bool filled;
-  final bool spin;
+  final bool? value;
+  final ValueChanged<bool>? onChanged;
 
   @override
   Widget build(BuildContext context) {
     final m = context.mer;
-    final fg = filled ? m.onBrand : m.text;
-    final iconColor = filled ? m.onBrand : tone;
-    final iconBox = filled ? m.onBrand.withValues(alpha: .18) : tone.withValues(alpha: .13);
-    return Material(
-      color: filled ? m.brand : m.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Meridian.rCard),
-        side: BorderSide(color: filled ? Colors.transparent : m.line),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(Meridian.rCard),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 46,
-                    height: 46,
-                    decoration: BoxDecoration(color: iconBox, borderRadius: BorderRadius.circular(14)),
-                    child: spin ? _Spin(child: DuoIcon(icon, color: iconColor)) : DuoIcon(icon, color: iconColor),
-                  ),
-                  const Spacer(),
-                  if (accessory != null) accessory!,
-                ],
-              ),
-              const Spacer(),
-              Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: fg)),
-              Text(
-                sub,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: filled ? fg.withValues(alpha: .85) : m.muted),
-              ),
-            ],
+    return InkWell(
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 64),
+        child: Row(children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(color: tone.withValues(alpha: .12), borderRadius: BorderRadius.circular(13)),
+            child: DuoIcon(icon, size: 21, color: tone),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Switch extends StatelessWidget {
-  const _Switch({required this.on});
-
-  final bool on;
-
-  @override
-  Widget build(BuildContext context) {
-    final m = context.mer;
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
-      width: 40,
-      height: 24,
-      padding: const EdgeInsets.all(3),
-      alignment: on ? Alignment.centerRight : Alignment.centerLeft,
-      decoration: BoxDecoration(color: on ? m.good : m.line, borderRadius: BorderRadius.circular(999)),
-      child: Container(width: 18, height: 18, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle)),
-    );
-  }
-}
-
-class _Count extends StatelessWidget {
-  const _Count(this.n);
-
-  final int n;
-
-  @override
-  Widget build(BuildContext context) {
-    final m = context.mer;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-      decoration: BoxDecoration(color: m.brandSoft, borderRadius: BorderRadius.circular(999)),
-      child: Text('$n', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: m.brand)),
-    );
-  }
-}
-
-class _OnChip extends StatelessWidget {
-  const _OnChip();
-
-  @override
-  Widget build(BuildContext context) {
-    final m = context.mer;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(color: m.onBrand.withValues(alpha: .18), borderRadius: BorderRadius.circular(999)),
-      child: Text('ON', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: .6, color: m.onBrand)),
-    );
-  }
-}
-
-/// Slow rotation for an active feature; still when animations are off.
-class _Spin extends StatefulWidget {
-  const _Spin({required this.child});
-
-  final Widget child;
-
-  @override
-  State<_Spin> createState() => _SpinState();
-}
-
-class _SpinState extends State<_Spin> with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(vsync: this, duration: const Duration(seconds: 6));
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    MediaQuery.disableAnimationsOf(context) ? _c.stop() : _c.repeat();
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => RotationTransition(turns: _c, child: widget.child);
-}
-
-/// Three bars breathing out of step: a meter that reads as "measuring".
-class _Bars extends StatefulWidget {
-  const _Bars();
-
-  @override
-  State<_Bars> createState() => _BarsState();
-}
-
-class _BarsState extends State<_Bars> with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1200));
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    MediaQuery.disableAnimationsOf(context) ? _c.stop() : _c.repeat();
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final m = context.mer;
-    return AnimatedBuilder(
-      animation: _c,
-      builder: (_, __) => Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          for (var i = 0; i < 3; i++) ...[
-            if (i > 0) const SizedBox(width: 3),
-            Container(
-              width: 5,
-              // Each bar is a third of a cycle behind the last.
-              height: 9 + 17 * (0.5 + 0.5 * math.sin((_c.value + i / 3) * 2 * math.pi)),
-              decoration: BoxDecoration(color: m.warn, borderRadius: BorderRadius.circular(3)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: m.text)),
+                const SizedBox(height: 1),
+                Text(sub, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: m.muted)),
+              ]),
             ),
-          ],
-        ],
+          ),
+          const SizedBox(width: 8),
+          if (value != null)
+            Switch(value: value!, onChanged: onChanged)
+          else
+            Icon(GIcons.caretRight, size: 16, color: m.muted),
+        ]),
       ),
     );
   }

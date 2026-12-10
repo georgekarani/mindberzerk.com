@@ -8,7 +8,9 @@ import 'usage.dart';
 String formatDuration(int seconds) {
   final h = seconds ~/ 3600;
   final m = (seconds % 3600) ~/ 60;
-  return h > 0 ? t.stats.hm(h: h, m: m) : t.stats.m(m: m);
+  if (h > 0) return t.stats.hm(h: h, m: m);
+  // Under a minute but not nothing: say so rather than "0 m".
+  return t.stats.m(m: seconds > 0 && m == 0 ? '<1' : m);
 }
 
 /// The last [count] local days, oldest first, ending today.

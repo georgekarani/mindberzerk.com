@@ -1978,6 +1978,7 @@ class _Translations$onion$pt extends Translations$onion$en {
 	@override String get failed => 'O Tor não conseguiu conectar. Tente outra forma de entrar.';
 	@override String get info => 'O modo Onion envia seu tráfego por três relés voluntários da rede Tor. Nenhum relé sabe ao mesmo tempo quem você é e o que você abre.\n\nÉ mais lento que uma VPN, leva o tráfego da web e dos apps, mas não chamadas nem jogos, e é sempre grátis.\n\nFormas de entrar: onde o Tor é bloqueado, uma ponte disfarça a conexão para que ela passe. O Automático testa cada forma e lembra a que funcionou em cada rede.';
 	@override String get exit => 'Saída';
+	@override String get fallback => 'Os servidores grátis não conectaram aqui. Mudamos para Onion.';
 }
 
 // Path: onion.ways
@@ -3200,6 +3201,7 @@ extension on TranslationsPt {
 			'onion.failed' => 'O Tor não conseguiu conectar. Tente outra forma de entrar.',
 			'onion.info' => 'O modo Onion envia seu tráfego por três relés voluntários da rede Tor. Nenhum relé sabe ao mesmo tempo quem você é e o que você abre.\n\nÉ mais lento que uma VPN, leva o tráfego da web e dos apps, mas não chamadas nem jogos, e é sempre grátis.\n\nFormas de entrar: onde o Tor é bloqueado, uma ponte disfarça a conexão para que ela passe. O Automático testa cada forma e lembra a que funcionou em cada rede.',
 			'onion.exit' => 'Saída',
+			'onion.fallback' => 'Os servidores grátis não conectaram aqui. Mudamos para Onion.',
 			_ => null,
 		};
 	}

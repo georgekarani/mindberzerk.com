@@ -8,6 +8,7 @@ import '../design/flag.dart';
 import '../design/g_icons.dart';
 import '../design/meridian.dart';
 import '../i18n/strings.g.dart';
+import '../vpn/fallback.dart';
 import '../vpn/vpn_controller.dart';
 import 'onion_state.dart';
 import 'onion_ui.dart';
@@ -36,6 +37,7 @@ class _Connecting extends ConsumerWidget {
     // tor's bootstrap phases: under 25 reaching the network (or a bridge),
     // to 75 fetching the relay list, then building circuits.
     final step = percent < 25 ? 0 : percent < 75 ? 1 : 2;
+    final fellBack = ref.watch(onionFallbackProvider);
 
     MotionStepState state(int i) => i < step
         ? MotionStepState.done
@@ -46,6 +48,10 @@ class _Connecting extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (fellBack) ...[
+          Text(t.onion.fallback, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: m.violet)),
+          const SizedBox(height: 14),
+        ],
         Row(children: [
           OnionEmblem(
             step: step,

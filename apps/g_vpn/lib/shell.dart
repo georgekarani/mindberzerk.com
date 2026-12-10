@@ -95,16 +95,17 @@ class _ShellState extends ConsumerState<Shell> with WidgetsBindingObserver {
     ref.watch(alertWatcherProvider);
     // Play can deliver a purchase at any launch; listen from the start.
     ref.watch(billingProvider);
-    // The rating sheet: counts sessions that stayed up, and asks right after
-    // a connect once G VPN has proven itself. See `ReviewPrompt`.
+    // The rating sheet: asked once a connect has held for a little while,
+    // the moment G VPN has just worked. See `ReviewPrompt`.
     ref.listen<VpnState>(vpnProvider, (prev, next) {
       final was = prev?.phase;
       if (was != VpnPhase.on && next.phase == VpnPhase.on) {
-        ReviewPrompt.connected();
+        ReviewPrompt.connected(stillConnected: () => ref.read(vpnProvider).phase == VpnPhase.on);
       }
       final since = prev?.connectedAt;
-      if (was == VpnPhase.on && next.phase != VpnPhase.on && since != null) {
-        ReviewPrompt.sessionEnded(DateTime.now().difference(since));
+      if (was == VpnPhase.on && next.phase != VpnPhase.on) {
+        ReviewPrompt.disconnected();
+        if (since != null) ReviewPrompt.sessionEnded(DateTime.now().difference(since));
       }
     });
 

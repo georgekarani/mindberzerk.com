@@ -6,10 +6,10 @@
 /// Play itself rations and which never leaves the app.
 ///
 /// When, all of these:
-///   * at least [kReviewGoodSessions] sessions that stayed connected for
-///     [kReviewSessionLength] or longer, so the user has seen it work;
-///   * the VPN has just connected again, which is the moment it works;
-///   * the app is still in front [kReviewSettle] later;
+///   * the VPN connected and is still connected [kReviewSettle] later, so
+///     the user has just seen it work (most new users leave within days,
+///     so this is asked on the first connect that holds, not after several);
+///   * the app is still in front then;
 ///   * never within [kReviewGap] of the last ask.
 ///
 /// No pre-question about whether they like the app and no star picker of our
@@ -24,9 +24,11 @@ import 'package:flutter/widgets.dart';
 import 'package:in_app_review/in_app_review.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-const kReviewGoodSessions = 3;
+/// Sessions of [kReviewSessionLength] needed before asking. Zero: the
+/// connect that holds for [kReviewSettle] is proof enough.
+const kReviewGoodSessions = 0;
 const kReviewSessionLength = Duration(minutes: 2);
-const kReviewSettle = Duration(seconds: 4);
+const kReviewSettle = Duration(seconds: 45);
 const kReviewGap = Duration(days: 120);
 
 const _key = 'review.record.v1';
@@ -42,14 +44,20 @@ abstract final class ReviewPrompt {
     await _write(prefs, good: r.good + 1, askedAt: r.askedAt);
   }
 
-  /// The VPN just connected. Asks a few seconds later, if it is due.
-  static Future<void> connected() async {
+  /// The VPN just connected. Asks [kReviewSettle] later if it is due and
+  /// [stillConnected] says the connection held.
+  static Future<void> connected({required bool Function() stillConnected}) async {
     if (defaultTargetPlatform != TargetPlatform.android) return;
     final prefs = await SharedPreferences.getInstance();
     if (!_due(_read(prefs))) return;
     _settle?.cancel();
-    _settle = Timer(kReviewSettle, _ask);
+    _settle = Timer(kReviewSettle, () {
+      if (stillConnected()) _ask();
+    });
   }
+
+  /// The VPN went down: a pending ask is for a connection that did not hold.
+  static void disconnected() => _settle?.cancel();
 
   static Future<void> _ask() async {
     if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {

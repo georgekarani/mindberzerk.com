@@ -7,6 +7,7 @@ import '../design/flag.dart';
 import '../design/g_icons.dart';
 import '../design/list_ui.dart';
 import '../design/meridian.dart';
+import '../design/sheet.dart';
 import '../i18n/strings.g.dart';
 import '../pro/billing.dart';
 import '../tools/probe.dart';
@@ -516,8 +517,6 @@ class GServerScreen extends ConsumerWidget {
             if (onThis && field('DNS') != null) ListItem(title: t.details.dns, trailing: _Value(field('DNS')!, mono: true)),
             ListItem(title: t.gs.logs, trailing: _Value(t.gs.noneKept, color: m.good)),
           ]),
-          const SizedBox(height: 14),
-          Text(t.gs.privacy, style: TextStyle(fontSize: 13, height: 1.5, color: m.muted)),
         ],
       ),
     );
@@ -543,9 +542,20 @@ class GDevicesScreen extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
           children: [
-            Text(t.gs.devices, style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, letterSpacing: -.4, color: m.text)),
-            const SizedBox(height: 6),
-            Text(info.proOnly ? t.gs.devicesIntroPro : t.gs.devicesIntroFree, style: TextStyle(fontSize: 14, height: 1.5, color: m.muted)),
+            Row(children: [
+              Expanded(child: Text(t.gs.devices, style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, letterSpacing: -.4, color: m.text))),
+              InfoIcon(
+                onPressed: () => showInfoSheet(
+                  context,
+                  icon: GIcons.deviceMobile,
+                  title: t.gs.addTitle,
+                  sections: [
+                    for (final (i, step) in steps.indexed) SheetSection.text('${i + 1}', step),
+                    SheetSection.text(t.gs.limitNote(n: info.limit), t.gs.idle(n: info.idleDays)),
+                  ],
+                ),
+              ),
+            ]),
             const SizedBox(height: 16),
             switch (data) {
               AsyncData(:final value) when value != null && value.devices.isNotEmpty => ListGroup(children: [
@@ -567,44 +577,6 @@ class GDevicesScreen extends ConsumerWidget {
               AsyncLoading() => const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator())),
               _ => Text(t.gs.noDevices, style: TextStyle(fontSize: 14, color: m.muted)),
             },
-            SectionTitle(t.gs.addTitle),
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(color: m.surface, borderRadius: BorderRadius.circular(18), border: Border.all(color: m.line)),
-              child: Column(
-                children: [
-                  for (final (i, step) in steps.indexed)
-                    Padding(
-                      padding: EdgeInsets.only(bottom: i == steps.length - 1 ? 0 : 14),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          CircleAvatar(
-                            radius: 13,
-                            backgroundColor: m.brand,
-                            child: Text('${i + 1}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Colors.white)),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(child: Text(step, style: TextStyle(fontSize: 14, height: 1.5, color: m.text))),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 14),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: m.brandSoft, borderRadius: BorderRadius.circular(14)),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(GIcons.info, size: 20, color: m.brand),
-                  const SizedBox(width: 10),
-                  Expanded(child: Text(t.gs.idle(n: info.idleDays), style: TextStyle(fontSize: 13, height: 1.5, color: m.text))),
-                ],
-              ),
-            ),
             const SizedBox(height: 12),
             Text(t.gs.limitNote(n: info.limit), style: TextStyle(fontSize: 13, color: m.muted)),
           ],

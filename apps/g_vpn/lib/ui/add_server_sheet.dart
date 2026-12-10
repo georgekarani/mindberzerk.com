@@ -114,11 +114,6 @@ class _AddServerSheetState extends ConsumerState<AddServerSheet> {
           ),
           const SizedBox(height: 16),
           Text(t.addServer.title, style: TextStyle(color: m.text, fontSize: 20, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 4),
-          Text(
-            t.addServer.body,
-            style: TextStyle(color: m.muted, fontSize: 13),
-          ),
           const SizedBox(height: 16),
           TextField(controller: _name, style: TextStyle(color: m.text), decoration: _input(m, t.addServer.nameHint)),
           const SizedBox(height: 10),

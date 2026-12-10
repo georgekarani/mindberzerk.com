@@ -1953,6 +1953,7 @@ class _Translations$onion$id extends Translations$onion$en {
 	@override String get failed => 'Tor tidak bisa terhubung. Coba jalan masuk lain.';
 	@override String get info => 'Mode Onion mengirim lalu lintas Anda melalui tiga relay sukarela di jaringan Tor. Tidak ada satu relay pun yang tahu sekaligus siapa Anda dan apa yang Anda buka.\n\nMode ini lebih lambat dari VPN, membawa lalu lintas web dan aplikasi tetapi tidak panggilan atau game, dan selalu gratis.\n\nJalan masuk: di tempat Tor diblokir, jembatan menyamarkan koneksi agar bisa lewat. Otomatis mencoba setiap jalan dan mengingat yang berhasil di tiap jaringan.';
 	@override String get exit => 'Keluar';
+	@override String get fallback => 'Server gratis tidak tersambung di sini. Beralih ke Onion.';
 }
 
 // Path: onion.ways
@@ -3175,6 +3176,7 @@ extension on TranslationsId {
 			'onion.failed' => 'Tor tidak bisa terhubung. Coba jalan masuk lain.',
 			'onion.info' => 'Mode Onion mengirim lalu lintas Anda melalui tiga relay sukarela di jaringan Tor. Tidak ada satu relay pun yang tahu sekaligus siapa Anda dan apa yang Anda buka.\n\nMode ini lebih lambat dari VPN, membawa lalu lintas web dan aplikasi tetapi tidak panggilan atau game, dan selalu gratis.\n\nJalan masuk: di tempat Tor diblokir, jembatan menyamarkan koneksi agar bisa lewat. Otomatis mencoba setiap jalan dan mengingat yang berhasil di tiap jaringan.',
 			'onion.exit' => 'Keluar',
+			'onion.fallback' => 'Server gratis tidak tersambung di sini. Beralih ke Onion.',
 			_ => null,
 		};
 	}

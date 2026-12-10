@@ -7,6 +7,7 @@ import '../design/meridian.dart';
 import '../design/meridian_widgets.dart';
 import '../history/stats_widgets.dart' show MiniSegment;
 import '../i18n/strings.g.dart';
+import '../pro/billing.dart' show proSalesOpen;
 import '../pro/pro_screen.dart';
 import 'check_allowance.dart';
 import 'link_check.dart';
@@ -255,8 +256,11 @@ class _LinkCheckState extends ConsumerState<_LinkCheck> {
             tone: m.brand,
             icon: GIcons.crown,
             title: t.checks.usedUp,
-            advice: t.checks.usedUpSub,
-            action: (t.checks.getPro, () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ProScreen()))),
+            // Pro is mentioned only once it can actually be bought.
+            advice: proSalesOpen ? t.checks.usedUpSub : null,
+            action: proSalesOpen
+                ? (t.checks.getPro, () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ProScreen())))
+                : null,
           )
         else if (r != null && r.verdict == LinkVerdict.danger)
           _Result(

@@ -4338,6 +4338,9 @@ class Translations$onion$en {
 
 	/// en: 'Exit'
 	String get exit => 'Exit';
+
+	/// en: 'Free servers didn't connect here. Switched to Onion.'
+	String get fallback => 'Free servers didn\'t connect here. Switched to Onion.';
 }
 
 // Path: onion.ways
@@ -5586,6 +5589,7 @@ extension on Translations {
 			'onion.failed' => 'Tor could not connect. Try another way in.',
 			'onion.info' => 'Onion mode sends your traffic through three volunteer relays of the Tor network. No single relay knows both who you are and what you open.\n\nIt is slower than a VPN, carries web and app traffic but not calls or games, and is always free.\n\nWays in: where Tor is blocked, a bridge disguises the connection so it can get through. Automatic tries each way and remembers what worked on each network.',
 			'onion.exit' => 'Exit',
+			'onion.fallback' => 'Free servers didn\'t connect here. Switched to Onion.',
 			_ => null,
 		};
 	}

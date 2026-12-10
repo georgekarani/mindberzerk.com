@@ -8,6 +8,7 @@ import '../design/meridian.dart';
 import '../gservers/gservers.dart';
 import '../gservers/gservers_page.dart';
 import '../i18n/strings.g.dart';
+import '../onion/onion_ui.dart' show OnionGlyph;
 import '../legal.dart';
 import 'billing.dart';
 
@@ -295,20 +296,21 @@ class _PlanRow extends StatelessWidget {
 }
 
 /// The Pro tab until there is something to buy: what every user already
-/// has, in full, and an honest line on what Pro will add.
+/// has, as a short list of names.
 class _FreeForEveryone extends StatelessWidget {
   const _FreeForEveryone();
 
   @override
   Widget build(BuildContext context) {
     final m = context.mer;
-    final included = [
-      (GIcons.globe, t.pro.free.servers, t.pro.free.serversSub),
-      (GIcons.hardDrives, t.pro.free.own, t.pro.free.ownSub),
-      (GIcons.shield, t.pro.free.shield, t.pro.free.shieldSub),
-      (GIcons.arrowsClockwise, t.pro.free.auto, t.pro.free.autoSub),
-      (GIcons.pauseCircle, t.pro.free.pause, t.pro.free.pauseSub),
-      (GIcons.gauge, t.pro.free.tools, t.pro.free.toolsSub),
+    final included = <(Widget, String)>[
+      (Icon(GIcons.globe, color: m.brand), t.pro.free.servers),
+      (const OnionGlyph(size: 24), t.onion.title),
+      (Icon(GIcons.hardDrives, color: m.brand), t.pro.free.own),
+      (Icon(GIcons.shield, color: m.brand), t.pro.free.shield),
+      (Icon(GIcons.arrowsClockwise, color: m.brand), t.pro.free.auto),
+      (Icon(GIcons.pauseCircle, color: m.brand), t.pro.free.pause),
+      (Icon(GIcons.gauge, color: m.brand), t.pro.free.tools),
     ];
     return Scaffold(
       backgroundColor: m.bg,
@@ -338,8 +340,6 @@ class _FreeForEveryone extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(t.pro.free.headline, style: TextStyle(fontSize: 19, height: 1.2, fontWeight: FontWeight.w800, color: m.text)),
-                        const SizedBox(height: 2),
-                        Text(t.pro.free.body, style: TextStyle(fontSize: 13, height: 1.4, color: m.muted)),
                       ],
                     ),
                   ),
@@ -348,21 +348,14 @@ class _FreeForEveryone extends StatelessWidget {
             ),
             SectionTitle(t.pro.free.included),
             ListGroup(children: [
-              for (final (icon, title, sub) in included)
+              for (final (icon, title) in included)
                 ListItem(
-                  leading: Icon(icon, color: m.brand),
+                  leading: icon,
                   title: title,
-                  subtitle: sub,
                   trailing: Icon(GIconsFill.checkCircle, color: m.good, size: 20),
                 ),
             ]),
-            const SizedBox(height: 18),
-            Text(
-              t.pro.free.later,
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13, height: 1.5, color: m.muted),
-            ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 12),
             Wrap(
               alignment: WrapAlignment.center,
               children: [

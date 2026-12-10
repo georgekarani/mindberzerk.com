@@ -26,55 +26,39 @@ class StatsCard extends ConsumerStatefulWidget {
 }
 
 class _StatsCardState extends ConsumerState<StatsCard> {
-  bool _data = false;
-
   @override
   Widget build(BuildContext context) {
     final m = context.mer;
     final usage = ref.watch(usageProvider).value ?? const <String, UsageDay>{};
     final week = Period(lastDays(7), usage);
-    final values = [for (final e in week.entries) (_data ? e.bytes : e.seconds).toDouble()];
+    final values = [for (final e in week.entries) e.seconds.toDouble()];
 
+    // One slim strip: the week's protected time and data, its bars, a way in.
     return MerCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(t.stats.thisWeek, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: m.text)),
-              ),
-              MiniSegment(
-                labels: [t.stats.time, t.stats.data],
-                index: _data ? 1 : 0,
-                onChanged: (i) => setState(() => _data = i == 1),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                _data ? formatBytes(week.bytes) : formatDuration(week.seconds),
-                style: m.monoStyle(size: 28, color: m.text),
-              ),
-              const SizedBox(width: 8),
-              Text(_data ? t.stats.throughVpn : t.stats.protected, style: TextStyle(fontSize: 13, color: m.muted)),
-            ],
-          ),
-          const SizedBox(height: 14),
-          UsageBars(values: values, labels: _weekdayLabels(context, week.days)),
-          const SizedBox(height: 4),
-          Align(
-            alignment: Alignment.centerRight,
-            child: MerAction(
-              t.stats.seeDetails,
-              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const StatsScreen())),
+      child: InkWell(
+        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const StatsScreen())),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(t.stats.thisWeek, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: m.muted)),
+                const SizedBox(height: 4),
+                Text(formatDuration(week.seconds), style: m.monoStyle(size: 22, color: m.text)),
+                const SizedBox(height: 2),
+                Text(
+                  '${formatBytes(week.bytes)} ${t.stats.throughVpn}',
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: m.muted),
+                ),
+              ],
             ),
-          ),
-        ],
+            const SizedBox(width: 16),
+            Expanded(child: UsageBars(values: values, labels: _weekdayLabels(context, week.days), height: 64, gap: 6)),
+            const SizedBox(width: 4),
+            Icon(GIcons.caretRight, size: 16, color: m.muted),
+          ],
+        ),
       ),
     );
   }

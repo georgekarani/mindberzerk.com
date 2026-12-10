@@ -13,6 +13,7 @@ import '../design/sheet.dart';
 import '../i18n/strings.g.dart';
 import '../rules/rules_store.dart';
 import '../servers/community.dart';
+import '../vpn/fallback.dart';
 import '../vpn/tunnel_store.dart';
 import '../vpn/vpn_controller.dart';
 import 'home_scan.dart';
@@ -31,6 +32,7 @@ Future<void> connectFromHome(WidgetRef ref, {required VoidCallback openServers})
   if (vpn.phase != VpnPhase.off) return;
 
   final choice = ref.read(tunnelsProvider).value?.choice;
+  if (choice is CommunityChoice) return connectFreeWithFallback(ref, choice.server);
   if (choice != null) return controller.connect(choice);
 
   final best = ref.read(communityProvider).value?.servers.firstOrNull;
@@ -38,8 +40,7 @@ Future<void> connectFromHome(WidgetRef ref, {required VoidCallback openServers})
     openServers();
     return;
   }
-  await ref.read(tunnelsProvider.notifier).selectCommunity(best);
-  await controller.connect(CommunityChoice(best));
+  await connectFreeWithFallback(ref, best);
 }
 
 /// Protocol label for a choice, shared by both card states.
@@ -352,7 +353,10 @@ class _ProtectedCard extends ConsumerWidget {
     final id = ref.watch(identityProvider).value;
     final code = choice.countryCode ?? (id?.country?.length == 2 ? id!.country : null);
     final country = code == null ? null : countryName(code, code);
-    final place = [id?.city, country].whereType<String>().where((s) => s.isNotEmpty).join(', ');
+    // The city only once the IP lookup agrees with the server's country:
+    // until then it still describes the address from before connecting.
+    final city = id?.country?.toUpperCase() == code?.toUpperCase() ? id?.city : null;
+    final place = [city, country].whereType<String>().where((s) => s.isNotEmpty).join(', ');
 
     return MerCard(
       child: Column(

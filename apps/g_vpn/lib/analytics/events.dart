@@ -15,8 +15,16 @@ abstract final class Events {
         if (serverCountry != null && serverCountry.isNotEmpty) 'server_country': serverCountry,
       });
 
-  static void connectFailed({required String kind, required String protocol, required String code}) =>
-      _log('vpn_connect_failed', {'kind': kind, 'protocol': protocol, 'code': code});
+  static void connectFailed({required String kind, required String protocol, required String code}) {
+    _log('vpn_connect_failed', {'kind': kind, 'protocol': protocol, 'code': code});
+    // The reason also as its own event name, so it shows in the Events report
+    // without registering `code` as a custom dimension.
+    final slug = code.toLowerCase().replaceAll(RegExp('[^a-z0-9]+'), '_');
+    _log('vpn_fail_${slug.length > 30 ? slug.substring(0, 30) : slug}', {'kind': kind});
+  }
+
+  /// Free servers did not connect and Onion mode was started instead.
+  static void onionFallback() => _log('onion_fallback', const {});
 
   static void tool(String name) => _log('tool_open', {'tool': name});
 

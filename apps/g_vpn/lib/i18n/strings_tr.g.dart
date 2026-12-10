@@ -1953,6 +1953,7 @@ class _Translations$onion$tr extends Translations$onion$en {
 	@override String get failed => 'Tor bağlanamadı. Başka bir giriş yolu deneyin.';
 	@override String get info => 'Onion modu trafiğinizi Tor ağının üç gönüllü rölesinden geçirir. Hiçbir röle hem kim olduğunuzu hem de neyi açtığınızı bilmez.\n\nVPN\'den daha yavaştır, web ve uygulama trafiğini taşır ama arama ve oyunları taşımaz ve her zaman ücretsizdir.\n\nGiriş yolları: Tor\'un engellendiği yerlerde bir köprü bağlantıyı gizleyerek geçmesini sağlar. Otomatik her yolu dener ve her ağda işe yarayanı hatırlar.';
 	@override String get exit => 'Çıkış';
+	@override String get fallback => 'Ücretsiz sunucular burada bağlanamadı. Onion moduna geçildi.';
 }
 
 // Path: onion.ways
@@ -3175,6 +3176,7 @@ extension on TranslationsTr {
 			'onion.failed' => 'Tor bağlanamadı. Başka bir giriş yolu deneyin.',
 			'onion.info' => 'Onion modu trafiğinizi Tor ağının üç gönüllü rölesinden geçirir. Hiçbir röle hem kim olduğunuzu hem de neyi açtığınızı bilmez.\n\nVPN\'den daha yavaştır, web ve uygulama trafiğini taşır ama arama ve oyunları taşımaz ve her zaman ücretsizdir.\n\nGiriş yolları: Tor\'un engellendiği yerlerde bir köprü bağlantıyı gizleyerek geçmesini sağlar. Otomatik her yolu dener ve her ağda işe yarayanı hatırlar.',
 			'onion.exit' => 'Çıkış',
+			'onion.fallback' => 'Ücretsiz sunucular burada bağlanamadı. Onion moduna geçildi.',
 			_ => null,
 		};
 	}
