@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../design/connect_motion.dart';
+import '../design/flag.dart';
 import '../design/g_icons.dart';
 import '../design/meridian.dart';
 import '../i18n/strings.g.dart';
@@ -156,7 +157,8 @@ class _ConnectedState extends ConsumerState<_Connected> {
                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: m.text)),
           ]),
         );
-    Widget code(String c, Color tone) => Text(c.toUpperCase(), style: m.monoStyle(size: 12, weight: FontWeight.w600, color: tone));
+    // A relay's country as its flag, on the hop's tinted square.
+    Widget flag(String c) => CountryFlag(c, width: 26);
     Widget arrow() => Padding(
           padding: const EdgeInsets.only(top: 12),
           child: Icon(GIcons.caretRight, size: 16, color: m.muted),
@@ -190,7 +192,7 @@ class _ConnectedState extends ConsumerState<_Connected> {
     final first = circuit.viaBridge
         ? hop(badge: Icon(GIcons.bridge, size: 18, color: m.violet), name: t.onion.bridge, tone: m.violet)
         : circuit.middles.isNotEmpty
-            ? hop(badge: code(circuit.middles.first, m.violet), name: onionCountry(circuit.middles.first), tone: m.violet)
+            ? hop(badge: flag(circuit.middles.first), name: onionCountry(circuit.middles.first), tone: m.violet)
             : hop(badge: Icon(GIcons.dotsThree, color: m.violet), name: t.onion.relay, tone: m.violet);
     final middle = circuit.viaBridge ? circuit.middles.firstOrNull : circuit.middles.elementAtOrNull(1);
 
@@ -207,11 +209,11 @@ class _ConnectedState extends ConsumerState<_Connected> {
           first,
           arrow(),
           middle != null
-              ? hop(badge: code(middle, m.violet), name: onionCountry(middle), tone: m.violet)
+              ? hop(badge: flag(middle), name: onionCountry(middle), tone: m.violet)
               : hop(badge: Icon(GIcons.dotsThree, color: m.violet), name: t.onion.relay, tone: m.violet),
           arrow(),
           circuit.exit != null
-              ? hop(badge: code(circuit.exit!, m.good), name: t.onion.exitHop(country: circuit.exit!.toUpperCase()), tone: m.good)
+              ? hop(badge: flag(circuit.exit!), name: t.onion.exitHop(country: onionCountry(circuit.exit!)), tone: m.good)
               : hop(badge: Icon(GIcons.dotsThree, color: m.good), name: t.onion.relay, tone: m.good),
         ]),
         const SizedBox(height: 16),
