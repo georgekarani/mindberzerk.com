@@ -181,9 +181,17 @@
                 android:value="VPN connection to the server the user chose." />
         </service>
 
-        <!-- Onion mode: the VPN interface that hands traffic to Tor. Tor
-             itself runs as tor-android's TorService, declared by that
-             library and bound only by this service. -->
+        <!-- Onion mode: tor-android's TorService, moved into its own process.
+             tor cannot be shut down twice in one process, so each Onion
+             session gets a fresh ":tor" process, ended when the session ends
+             (TorControl.killTorProcess). Bound only by TorVpnService. -->
+        <service
+            android:name="org.torproject.jni.TorService"
+            android:exported="false"
+            android:process=":tor"
+            tools:node="merge" />
+
+        <!-- Onion mode: the VPN interface that hands traffic to Tor. -->
         <service
             android:name=".tor.TorVpnService"
             android:exported="false"

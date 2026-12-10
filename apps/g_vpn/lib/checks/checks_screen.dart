@@ -33,7 +33,7 @@ class _ChecksScreenState extends State<ChecksScreen> {
       backgroundColor: m.bg,
       appBar: AppBar(title: Text(t.checks.title), centerTitle: false),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+        padding: EdgeInsets.fromLTRB(16, 4, 16, 24 + MediaQuery.paddingOf(context).bottom),
         children: [
           Align(
             alignment: Alignment.centerLeft,

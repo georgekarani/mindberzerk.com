@@ -139,6 +139,9 @@ dependencies {
     // in its own module: Flutter's Gradle plugin already owns this module's
     // native build, and Android allows only one per module.
     implementation(project(":hevtunnel"))
+    // Bridges for networks that block Tor: Snowflake, obfs4, meek and
+    // WebTunnel (IPtProxy, MIT, by Guardian Project's Benjamin Erhart).
+    implementation("com.netzarchitekten:IPtProxy:5.10.0")
 
     // Alerts' background checks (ChecksWorker.kt): Android's own scheduler,
     // which batches work with the rest of the phone to spare the battery.

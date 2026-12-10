@@ -21,6 +21,7 @@ import android.provider.OpenableColumns
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.mindberzerk.gvpn.tor.TorEngine
 import com.mindberzerk.gvpn.tor.TorStartException
+import com.mindberzerk.gvpn.tor.TorVpnService
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import com.wireguard.android.backend.BackendException
@@ -354,7 +355,12 @@ class VpnHost(private var activity: Activity?) : VpnHostApi {
         onWorker(callback) {
             Engines.stopAll(app)
             GvpnSessionService.end(app)
-            val o = TorEngine.Options(options.exitCountry, options.excludedApps)
+            val o = TorEngine.Options(
+                exitCountry = options.exitCountry,
+                excludedApps = options.excludedApps,
+                bridgeMode = options.bridgeMode ?: TorVpnService.MODE_AUTO,
+                customBridges = options.customBridges.orEmpty(),
+            )
             LastSession.save(app, LastSession.Tor(options.name, o))
             TorEngine.connect(app, o)
             // The live notification shows bootstrap progress from the start.
@@ -376,7 +382,7 @@ class VpnHost(private var activity: Activity?) : VpnHostApi {
         }
 
     override fun torInfo(): TorInfo =
-        TorInfo(TorEngine.bootstrapPercent.toLong(), TorEngine.circuit, TorEngine.lastError)
+        TorInfo(TorEngine.bootstrapPercent.toLong(), TorEngine.circuit, TorEngine.lastError, TorEngine.bridge)
 
     override fun newTorIdentity(): Boolean = TorEngine.newIdentity()
 
@@ -646,7 +652,10 @@ class VpnHost(private var activity: Activity?) : VpnHostApi {
         const val REQUEST_IMAGE = 0x6775
         const val MAX_CONFIG_BYTES = 64 * 1024
 
-        /** Tor's first bootstrap can take a while on slow or filtered networks. */
-        const val TOR_TIMEOUT_MS = 120_000L
+        /**
+         * Tor's first bootstrap can take a while on slow or filtered networks,
+         * and Automatic may try up to four ways in (see BridgeStage).
+         */
+        const val TOR_TIMEOUT_MS = 300_000L
     }
 }

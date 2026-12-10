@@ -63,6 +63,8 @@ sealed class LastSession {
                     .put("label", session.label)
                     .put("exit", session.options.exitCountry ?: "")
                     .put("excluded", JSONArray(session.options.excludedApps))
+                    .put("bridges", session.options.bridgeMode)
+                    .put("custom", JSONArray(session.options.customBridges))
             }
             ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, SecretBox.seal(json.toString())).apply()
         }
@@ -80,7 +82,12 @@ sealed class LastSession {
                     "wg" -> WireGuard(j.getString("label"), j.getString("config"))
                     "tor" -> Tor(
                         j.getString("label"),
-                        TorEngine.Options(j.optString("exit").ifEmpty { null }, list("excluded")),
+                        TorEngine.Options(
+                            exitCountry = j.optString("exit").ifEmpty { null },
+                            excludedApps = list("excluded"),
+                            bridgeMode = j.optString("bridges").ifEmpty { "auto" },
+                            customBridges = list("custom"),
+                        ),
                     )
                     "sstp" -> Sstp(
                         j.getString("label"), j.getString("host"), j.getInt("port"),

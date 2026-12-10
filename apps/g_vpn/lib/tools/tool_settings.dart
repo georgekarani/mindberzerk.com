@@ -102,7 +102,8 @@ class ToolSettingsScreen extends ConsumerWidget {
       backgroundColor: m.bg,
       appBar: AppBar(title: Text(t.toolSettings.title), centerTitle: false),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+        // Edge to edge: clear the gesture bar, or the last row sits under it.
+        padding: EdgeInsets.fromLTRB(16, 4, 16, 24 + MediaQuery.paddingOf(context).bottom),
         children: [
           MerCard(
             padding: EdgeInsets.zero,

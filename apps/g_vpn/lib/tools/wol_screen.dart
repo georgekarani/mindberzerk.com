@@ -164,7 +164,7 @@ class _WolScreenState extends ConsumerState<WolScreen> with SingleTickerProvider
         actions: [InfoAction(title: t.wol.title, body: t.wol.info)],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+        padding: EdgeInsets.fromLTRB(16, 4, 16, 24 + MediaQuery.paddingOf(context).bottom),
         children: [
           Center(
             child: SizedBox(

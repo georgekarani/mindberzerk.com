@@ -165,7 +165,13 @@ class WgKeyPair {
 /// Onion mode: the phone's traffic through Tor. Appended after the other
 /// classes so their codec ids stay where they are.
 class TorOptions {
-  TorOptions({required this.name, required this.excludedApps, this.exitCountry});
+  TorOptions({
+    required this.name,
+    required this.excludedApps,
+    this.exitCountry,
+    this.bridgeMode,
+    this.customBridges,
+  });
 
   /// Shown in the notification and Quick Settings.
   String name;
@@ -175,11 +181,18 @@ class TorOptions {
 
   /// ISO country code (lower case) the exit relay must be in; null for any.
   String? exitCountry;
+
+  /// "auto" (default when null), "direct", "snowflake", "obfs4", "meek" or
+  /// "custom". Auto falls back through the stages when tor makes no progress.
+  String? bridgeMode;
+
+  /// Bridge lines for "custom" (obfs4, webtunnel, snowflake or plain relays).
+  List<String>? customBridges;
 }
 
 /// Tor's own view while Onion mode runs.
 class TorInfo {
-  TorInfo({required this.bootstrapPercent, required this.circuit, this.error});
+  TorInfo({required this.bootstrapPercent, required this.circuit, this.error, this.bridge});
 
   /// 0 to 100 while tor builds its first circuit; 100 once connected.
   int bootstrapPercent;
@@ -190,6 +203,10 @@ class TorInfo {
 
   /// Why the last start failed; null when it did not.
   String? error;
+
+  /// The way in tor is using: "direct", "snowflake", "obfs4", "meek" or
+  /// "custom"; null when Onion mode is off.
+  String? bridge;
 }
 
 @HostApi()
@@ -310,7 +327,7 @@ abstract class VpnHostApi {
   List<WifiAccessPoint> scanWifi();
 
   /// Starts Onion mode and returns once tor has built its first circuit.
-  /// Fails with "timeout" after two minutes, or "tor_failed" with tor's reason.
+  /// Fails with "timeout" after five minutes, or "tor_failed" with tor's reason.
   @async
   void connectTor(TorOptions options);
 

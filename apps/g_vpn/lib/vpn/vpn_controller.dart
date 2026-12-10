@@ -185,18 +185,26 @@ class VpnController extends Notifier<VpnState> {
     }
   }
 
-  /// The exit country of the current Onion session, kept for [reconnect].
+  /// The current Onion session's choices, kept for [reconnect].
   String? _torExit;
+  String _torBridgeMode = 'auto';
+  List<String> _torCustomBridges = const [];
 
   /// Id of an Onion mode session in [VpnState.tunnelId].
   static const onionId = 'tor:';
 
   /// Starts Onion mode: the phone's traffic through Tor. [exitCountry] pins
   /// the exit relay to one country (ISO code); null lets Tor choose.
+  /// [bridgeMode] is "auto" (default), "direct", "snowflake", "obfs4",
+  /// "meek" or "custom" with [customBridges].
   ///
   /// Returns once Tor has built its first circuit, which can take a minute
   /// on a slow network; poll [VpnHostApi.torInfo] meanwhile for progress.
-  Future<void> connectTor({String? exitCountry}) async {
+  Future<void> connectTor({
+    String? exitCountry,
+    String bridgeMode = 'auto',
+    List<String> customBridges = const [],
+  }) async {
     if (state.phase == VpnPhase.connecting || state.phase == VpnPhase.disconnecting) {
       return;
     }
@@ -204,6 +212,8 @@ class VpnController extends Notifier<VpnState> {
     const protocol = 'tor';
     _override = null;
     _torExit = exitCountry;
+    _torBridgeMode = bridgeMode;
+    _torCustomBridges = customBridges;
     state = const VpnState(phase: VpnPhase.connecting, tunnelId: onionId);
     try {
       if (!await _api.prepare()) {
@@ -215,7 +225,13 @@ class VpnController extends Notifier<VpnState> {
       // resolved by the exit relay, never by a DNS server of our choosing.
       final rules = await ref.read(rulesProvider.future);
       await _api.connectTor(
-        TorOptions(name: 'Onion', excludedApps: rules.excluded.toList(), exitCountry: exitCountry),
+        TorOptions(
+          name: 'Onion',
+          excludedApps: rules.excluded.toList(),
+          exitCountry: exitCountry,
+          bridgeMode: bridgeMode,
+          customBridges: customBridges,
+        ),
       );
       state = VpnState(phase: VpnPhase.on, connectedAt: DateTime.now(), tunnelId: onionId);
       _syncPolling();
@@ -259,9 +275,9 @@ class VpnController extends Notifier<VpnState> {
   Future<void> reconnect() async {
     if (state.phase != VpnPhase.on) return;
     if (state.tunnelId == onionId) {
-      final exit = _torExit;
+      final (exit, mode, custom) = (_torExit, _torBridgeMode, _torCustomBridges);
       await disconnect();
-      await connectTor(exitCountry: exit);
+      await connectTor(exitCountry: exit, bridgeMode: mode, customBridges: custom);
       return;
     }
     final choice = (await ref.read(tunnelsProvider.future)).choice;

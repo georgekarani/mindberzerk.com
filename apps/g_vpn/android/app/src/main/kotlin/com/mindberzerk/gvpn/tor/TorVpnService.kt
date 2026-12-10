@@ -33,22 +33,36 @@ class TorVpnService : VpnService() {
     private val main = Handler(Looper.getMainLooper())
     private var worker: ExecutorService? = null
     private var tun: ParcelFileDescriptor? = null
-    private var tor: TorService? = null
+    /** Control connection to tor in its own process; null until it answers. */
+    @Volatile
+    private var control: TorControl? = null
+
+    @Volatile
     private var bound = false
     private var options: TorEngine.Options? = null
+
+    /** Pluggable transports and built-in bridges for this session. */
+    private var bridges: Bridges? = null
+
+    /** Stages to try, in order; Automatic has several, any other mode one. */
+    private var plan: List<BridgeStage> = emptyList()
+    private var stageIndex = 0
 
     /** Relay fingerprint to country, so each circuit costs at most three lookups. */
     private val countryOf = HashMap<String, String>()
 
+    /**
+     * Binding is what keeps TorService (and so tor) running in the ":tor"
+     * process. The binder itself is not used: it is in-process only.
+     */
     private val connection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName, binder: IBinder) {
-            tor = (binder as TorService.LocalBinder).service
             background { bringUp() }
         }
 
         override fun onServiceDisconnected(name: ComponentName) {
-            // tor exited underneath us (crash or OOM): nothing left to carry traffic.
-            tor = null
+            // tor's process died underneath us: nothing left to carry traffic.
+            control = null
             fail("tor stopped")
         }
     }
@@ -82,18 +96,42 @@ class TorVpnService : VpnService() {
         TorEngine.service = this
         TorEngine.phase = TorEngine.Phase.STARTING
         worker = Executors.newSingleThreadExecutor()
-        try {
-            writeTorrc(o)
-        } catch (e: Exception) {
-            return fail("torrc: ${e.message}")
-        }
-        bound = bindService(Intent(this, TorService::class.java), connection, Context.BIND_AUTO_CREATE)
-        if (!bound) fail("tor service unavailable")
+        val b = Bridges(this).also { bridges = it }
+        plan = planFor(o, b)
+        stageIndex = 0
+        TorEngine.bridge = plan.first().id
         GvpnFamily.changed(this)
+        // Off the main thread: starting a transport opens a local port.
+        background {
+            try {
+                writeTorrc(o, plan.first())
+            } catch (e: Exception) {
+                return@background fail("torrc: ${e.message}")
+            }
+            // A tor killed last session leaves its socket file behind.
+            TorControl.clearStaleSocket(this)
+            bound = bindService(Intent(this, TorService::class.java), connection, Context.BIND_AUTO_CREATE)
+            if (!bound) fail("tor service unavailable")
+        }
+    }
+
+    /**
+     * Automatic starts with whatever worked last on this kind of network,
+     * then falls back through the rest in order. Any other mode is one stage.
+     */
+    private fun planFor(o: TorEngine.Options, b: Bridges): List<BridgeStage> {
+        if (o.bridgeMode == MODE_CUSTOM && o.customBridges.isNotEmpty()) return listOf(BridgeStage.CUSTOM)
+        // Test of the fallback itself: always from DIRECT, nothing remembered.
+        if (simulatingBlock(o)) return BridgeStage.auto
+        if (o.bridgeMode != MODE_AUTO) return listOf(BridgeStage.fromId(o.bridgeMode) ?: BridgeStage.DIRECT)
+        val first = b.remembered() ?: BridgeStage.DIRECT
+        return listOf(first) + BridgeStage.auto.filter { it != first }
     }
 
     /** Worker: waits for tor's SOCKS port, then raises the interface and the tunnel. */
     private fun bringUp() {
+        control = TorControl.connect(this, SOCKS_WAIT_MS) { TorEngine.phase == TorEngine.Phase.OFF }
+            ?: return fail("tor did not open its control socket")
         val socks = awaitSocksPort() ?: return fail("tor did not open its SOCKS port")
         val o = options ?: return
         val pfd = try {
@@ -112,7 +150,7 @@ class TorVpnService : VpnService() {
     private fun awaitSocksPort(): Int? {
         val deadline = System.currentTimeMillis() + SOCKS_WAIT_MS
         while (System.currentTimeMillis() < deadline && TorEngine.phase != TorEngine.Phase.OFF) {
-            val port = tor?.socksPort ?: 0
+            val port = control?.socksPort() ?: 0
             if (port > 0) return port
             Thread.sleep(200)
         }
@@ -138,18 +176,37 @@ class TorVpnService : VpnService() {
     /** Worker loop: bootstrap progress until 100, then the circuit, until stopped. */
     private fun watch() {
         var lastCircuitAt = 0L
+        var lastProgress = -1
+        var lastProgressAt = System.currentTimeMillis()
         while (TorEngine.phase != TorEngine.Phase.OFF && TorEngine.service === this) {
-            val control = tor
+            val control = control
             if (control == null) {
                 Thread.sleep(POLL_MS)
                 continue
             }
             if (TorEngine.phase == TorEngine.Phase.STARTING) {
                 val progress = bootstrapProgress(control.getInfo("status/bootstrap-phase"))
+                val now = System.currentTimeMillis()
                 if (progress != null) TorEngine.bootstrapPercent = progress
-                if (progress == 100) {
-                    TorEngine.phase = TorEngine.Phase.ON
-                    GvpnFamily.changed(this)
+                when {
+                    progress == 100 -> {
+                        TorEngine.phase = TorEngine.Phase.ON
+                        // Only Automatic learns: a stage the user forced says
+                        // nothing about what this network needs.
+                        if (plan.size > 1 && !simulatingBlock(currentOptions())) bridges?.remember(plan[stageIndex])
+                        GvpnFamily.changed(this)
+                    }
+                    progress != null && progress > lastProgress -> {
+                        lastProgress = progress
+                        lastProgressAt = now
+                    }
+                    // No progress for this stage's patience: the network is
+                    // likely blocking it. Move on without restarting tor.
+                    now - lastProgressAt > plan[stageIndex].stallMs && stageIndex < plan.lastIndex -> {
+                        nextStage(control)
+                        lastProgress = -1
+                        lastProgressAt = now
+                    }
                 }
             } else if (System.currentTimeMillis() - lastCircuitAt > CIRCUIT_EVERY_MS) {
                 lastCircuitAt = System.currentTimeMillis()
@@ -159,9 +216,42 @@ class TorVpnService : VpnService() {
         }
     }
 
+    /**
+     * Switches a running tor to the next stage over the control port.
+     * SETCONF replaces every Bridge and ClientTransportPlugin line at once;
+     * toggling DisableNetwork around it makes tor bootstrap again through
+     * the new path.
+     */
+    private fun nextStage(control: TorControl) {
+        val o = options ?: return
+        val b = bridges ?: return
+        stageIndex++
+        val stage = plan[stageIndex]
+        Log.i(TAG, "Onion mode: no progress, trying ${stage.id}")
+        val settings = b.settings(stage, o.customBridges).map { (k, v) -> "$k $v" }
+        // Tor Browser's order: take tor offline, swap the way in, then back
+        // online. Without the pause tor keeps its half-built state from the
+        // old path and can stall (seen at 75% on the emulator).
+        control.setConf(listOf("DisableNetwork 1"))
+        control.setConf(settings)
+        // The simulated block covers direct connections only; a real censor
+        // cannot see inside a bridge's disguised traffic, so lift it here.
+        if (simulatingBlock(o)) control.resetConf(listOf("ReachableAddresses"))
+        control.setConf(listOf("DisableNetwork 0"))
+        TorEngine.bridge = stage.id
+        TorEngine.bootstrapPercent = 0
+    }
+
+    private fun currentOptions(): TorEngine.Options = options ?: TorEngine.Options(null, emptyList())
+
+    /** [MODE_SIMULATE_BLOCK], honoured only in debuggable builds. */
+    private fun simulatingBlock(o: TorEngine.Options): Boolean =
+        o.bridgeMode == MODE_SIMULATE_BLOCK &&
+            (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+
     /** NEWNYM: tor closes its circuits and builds new ones (new exit, new IP). */
     fun newIdentity(): Boolean {
-        val control = tor?.torControlConnection ?: return false
+        val control = control ?: return false
         return runCatching {
             control.signal("NEWNYM")
             TorEngine.circuit = emptyList()
@@ -169,7 +259,7 @@ class TorVpnService : VpnService() {
     }
 
     /** The newest built general-purpose circuit, as country codes guard to exit. */
-    private fun currentCircuit(control: TorService): List<String>? {
+    private fun currentCircuit(control: TorControl): List<String>? {
         val status = control.getInfo("circuit-status") ?: return null
         val hops = status.lineSequence()
             .map { it.trim().split(' ') }
@@ -185,7 +275,7 @@ class TorVpnService : VpnService() {
     }
 
     /** "r nick id digest date time IP ORPort DirPort": the address is field 6. */
-    private fun relayCountry(control: TorService, fingerprint: String): String? {
+    private fun relayCountry(control: TorControl, fingerprint: String): String? {
         val ns = control.getInfo("ns/id/$fingerprint") ?: return null
         val ip = ns.lineSequence().firstOrNull { it.startsWith("r ") }?.split(' ')?.getOrNull(6) ?: return null
         return control.getInfo("ip-to-country/$ip")?.trim()?.lowercase()?.takeIf { it.length == 2 }
@@ -205,17 +295,22 @@ class TorVpnService : VpnService() {
             TorEngine.phase = TorEngine.Phase.OFF
             TorEngine.bootstrapPercent = 0
             TorEngine.circuit = emptyList()
+            TorEngine.bridge = null
             TorEngine.service = null
         }
         runCatching { TProxy.TProxyStopService() }
         runCatching { tun?.close() }
         tun = null
+        control?.close()
+        control = null
         if (bound) {
-            // Unbinding is what stops tor: TorService runs only while bound.
             runCatching { unbindService(connection) }
             bound = false
+            // Then end tor's process outright; see TorControl.killTorProcess.
+            TorControl.killTorProcess(this)
         }
-        tor = null
+        bridges?.stopAll()
+        bridges = null
         worker?.shutdownNow()
         worker = null
         GvpnFamily.changed(this)
@@ -245,7 +340,7 @@ class TorVpnService : VpnService() {
 
     // ── config ─────────────────────────────────────────────────────────────
 
-    private fun writeTorrc(o: TorEngine.Options) {
+    private fun writeTorrc(o: TorEngine.Options, stage: BridgeStage) {
         // Country lookups (exit choice, circuit map) need tor's GeoIP files.
         if (!GeoipUtils.getGeoIPFile(this).exists() || !GeoipUtils.getGeoIP6File(this).exists()) {
             GeoipUtils.overwriteGeoIPFiles(this)
@@ -260,6 +355,11 @@ class TorVpnService : VpnService() {
                 add("ExitNodes {$it}")
                 add("StrictNodes 1")
             }
+            bridges?.settings(stage, o.customBridges)?.forEach { (k, v) -> add("$k $v") }
+            // Debug builds only: act like a network that blocks Tor. Every
+            // relay is unreachable, so DIRECT stalls and Automatic must fall
+            // back over SETCONF; nextStage lifts this once on a bridge.
+            if (simulatingBlock(o)) add("ReachableAddresses reject *:*")
         }
         TorService.getTorrc(this).writeText(lines.joinToString("\n", postfix = "\n"))
     }
@@ -295,6 +395,15 @@ class TorVpnService : VpnService() {
         const val ACTION_STOP = "com.mindberzerk.gvpn.tor.STOP"
         private const val EXTRA_EXIT = "exit"
         private const val EXTRA_EXCLUDED = "excluded"
+        private const val EXTRA_BRIDGE_MODE = "bridge_mode"
+        private const val EXTRA_CUSTOM_BRIDGES = "custom_bridges"
+
+        /** Bridge modes from Dart: these two, or a [BridgeStage.id]. */
+        const val MODE_AUTO = "auto"
+        const val MODE_CUSTOM = "custom"
+
+        /** Debug builds only: Automatic on a simulated Tor-blocking network. */
+        const val MODE_SIMULATE_BLOCK = "auto-blocked"
 
         private const val SESSION_NAME = "G VPN Onion"
         private const val HEV_CONFIG = "hev-socks5-tunnel.yml"
@@ -317,10 +426,14 @@ class TorVpnService : VpnService() {
                 .setAction(ACTION_CONNECT)
                 .putExtra(EXTRA_EXIT, o.exitCountry)
                 .putStringArrayListExtra(EXTRA_EXCLUDED, ArrayList(o.excludedApps))
+                .putExtra(EXTRA_BRIDGE_MODE, o.bridgeMode)
+                .putStringArrayListExtra(EXTRA_CUSTOM_BRIDGES, ArrayList(o.customBridges))
 
         private fun readOptions(intent: Intent) = TorEngine.Options(
             exitCountry = intent.getStringExtra(EXTRA_EXIT),
             excludedApps = intent.getStringArrayListExtra(EXTRA_EXCLUDED).orEmpty(),
+            bridgeMode = intent.getStringExtra(EXTRA_BRIDGE_MODE) ?: MODE_AUTO,
+            customBridges = intent.getStringArrayListExtra(EXTRA_CUSTOM_BRIDGES).orEmpty(),
         )
     }
 }

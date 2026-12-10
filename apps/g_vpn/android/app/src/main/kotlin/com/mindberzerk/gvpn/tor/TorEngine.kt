@@ -10,13 +10,16 @@ import java.util.concurrent.TimeUnit
 /**
  * Onion mode: the phone's traffic through the Tor network.
  *
- * Three parts, all in G VPN's own process:
- * - tor itself (tor-android's TorService), listening on a local SOCKS port;
+ * Three parts:
+ * - tor itself (tor-android's TorService), in its own ":tor" process,
+ *   listening on a local SOCKS port and reached over its control socket
+ *   ([TorControl]);
  * - hev-socks5-tunnel ([TProxy]), which turns every TCP connection on the
  *   VPN interface into a SOCKS5 connection to that port, and answers DNS
  *   with mapped addresses so names are resolved by the exit relay, never
  *   by the local network;
- * - [TorVpnService], which owns the VPN interface and ties the two together.
+ * - [TorVpnService], in G VPN's main process, which owns the VPN interface
+ *   and ties the two together. Bridges ([Bridges]) run here too.
  *
  * Tor carries TCP only. Other UDP is dropped, so apps using QUIC fall back
  * to TCP on their own.
@@ -27,6 +30,10 @@ object TorEngine : TunnelEngine {
         val exitCountry: String?,
         /** Apps that skip the tunnel (the user's app rules). */
         val excludedApps: List<String>,
+        /** "auto", "custom", or a [BridgeStage.id] to force one stage. */
+        val bridgeMode: String = TorVpnService.MODE_AUTO,
+        /** Bridge lines for "custom" mode (obfs4, webtunnel, snowflake or plain). */
+        val customBridges: List<String> = emptyList(),
     )
 
     enum class Phase { OFF, STARTING, ON }
@@ -38,6 +45,11 @@ object TorEngine : TunnelEngine {
     /** Tor's own bootstrap progress, 0 to 100. */
     @Volatile
     var bootstrapPercent = 0
+        internal set
+
+    /** The stage tor is using: "direct", "snowflake", "obfs4", "meek" or "custom". */
+    @Volatile
+    var bridge: String? = null
         internal set
 
     /** Country codes of the current circuit, guard first, exit last. */

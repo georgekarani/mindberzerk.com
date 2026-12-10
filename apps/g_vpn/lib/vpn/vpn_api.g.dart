@@ -681,6 +681,8 @@ class TorOptions {
     required this.name,
     required this.excludedApps,
     this.exitCountry,
+    this.bridgeMode,
+    this.customBridges,
   });
 
   /// Shown in the notification and Quick Settings.
@@ -692,11 +694,20 @@ class TorOptions {
   /// ISO country code (lower case) the exit relay must be in; null for any.
   String? exitCountry;
 
+  /// "auto" (default when null), "direct", "snowflake", "obfs4", "meek" or
+  /// "custom". Auto falls back through the stages when tor makes no progress.
+  String? bridgeMode;
+
+  /// Bridge lines for "custom" (obfs4, webtunnel, snowflake or plain relays).
+  List<String>? customBridges;
+
   List<Object?> _toList() {
     return <Object?>[
       name,
       excludedApps,
       exitCountry,
+      bridgeMode,
+      customBridges,
     ];
   }
 
@@ -709,6 +720,8 @@ class TorOptions {
       name: result[0]! as String,
       excludedApps: (result[1]! as List<Object?>).cast<String>(),
       exitCountry: result[2] as String?,
+      bridgeMode: result[3] as String?,
+      customBridges: (result[4] as List<Object?>?)?.cast<String>(),
     );
   }
 
@@ -721,7 +734,7 @@ class TorOptions {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(name, other.name) && _deepEquals(excludedApps, other.excludedApps) && _deepEquals(exitCountry, other.exitCountry);
+    return _deepEquals(name, other.name) && _deepEquals(excludedApps, other.excludedApps) && _deepEquals(exitCountry, other.exitCountry) && _deepEquals(bridgeMode, other.bridgeMode) && _deepEquals(customBridges, other.customBridges);
   }
 
   @override
@@ -730,7 +743,7 @@ class TorOptions {
 
   @override
   String toString() {
-    return 'TorOptions(name: $name, excludedApps: $excludedApps, exitCountry: $exitCountry)';
+    return 'TorOptions(name: $name, excludedApps: $excludedApps, exitCountry: $exitCountry, bridgeMode: $bridgeMode, customBridges: $customBridges)';
   }
 }
 
@@ -740,6 +753,7 @@ class TorInfo {
     required this.bootstrapPercent,
     required this.circuit,
     this.error,
+    this.bridge,
   });
 
   /// 0 to 100 while tor builds its first circuit; 100 once connected.
@@ -752,11 +766,16 @@ class TorInfo {
   /// Why the last start failed; null when it did not.
   String? error;
 
+  /// The way in tor is using: "direct", "snowflake", "obfs4", "meek" or
+  /// "custom"; null when Onion mode is off.
+  String? bridge;
+
   List<Object?> _toList() {
     return <Object?>[
       bootstrapPercent,
       circuit,
       error,
+      bridge,
     ];
   }
 
@@ -769,6 +788,7 @@ class TorInfo {
       bootstrapPercent: result[0]! as int,
       circuit: (result[1]! as List<Object?>).cast<String>(),
       error: result[2] as String?,
+      bridge: result[3] as String?,
     );
   }
 
@@ -781,7 +801,7 @@ class TorInfo {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(bootstrapPercent, other.bootstrapPercent) && _deepEquals(circuit, other.circuit) && _deepEquals(error, other.error);
+    return _deepEquals(bootstrapPercent, other.bootstrapPercent) && _deepEquals(circuit, other.circuit) && _deepEquals(error, other.error) && _deepEquals(bridge, other.bridge);
   }
 
   @override
@@ -790,7 +810,7 @@ class TorInfo {
 
   @override
   String toString() {
-    return 'TorInfo(bootstrapPercent: $bootstrapPercent, circuit: $circuit, error: $error)';
+    return 'TorInfo(bootstrapPercent: $bootstrapPercent, circuit: $circuit, error: $error, bridge: $bridge)';
   }
 }
 
@@ -1497,7 +1517,7 @@ class VpnHostApi {
   }
 
   /// Starts Onion mode and returns once tor has built its first circuit.
-  /// Fails with "timeout" after two minutes, or "tor_failed" with tor's reason.
+  /// Fails with "timeout" after five minutes, or "tor_failed" with tor's reason.
   Future<void> connectTor(TorOptions options) async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.g_vpn.VpnHostApi.connectTor$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(

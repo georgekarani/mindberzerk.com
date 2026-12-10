@@ -59,7 +59,11 @@ class ToolPage extends StatelessWidget {
       body: Column(
         children: [
           Expanded(
-            child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: children),
+            child: ListView(
+              // Edge to edge: clear the gesture bar unless a pinned footer does.
+              padding: EdgeInsets.fromLTRB(16, 4, 16, 24 + (pinned == null ? MediaQuery.paddingOf(context).bottom : 0)),
+              children: children,
+            ),
           ),
           if (pinned != null)
             SafeArea(

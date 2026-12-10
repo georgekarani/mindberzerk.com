@@ -23,8 +23,13 @@ class OnionDebugCard extends ConsumerStatefulWidget {
 }
 
 class _OnionDebugCardState extends ConsumerState<OnionDebugCard> {
+  /// "auto-blocked" simulates a network that blocks Tor (debug builds only),
+  /// to watch Automatic fall back from direct to a bridge.
+  static const _modes = ['auto', 'auto-blocked', 'direct', 'snowflake', 'obfs4', 'meek'];
+
   Timer? _poll;
   TorInfo? _info;
+  String _mode = 'auto';
 
   @override
   void initState() {
@@ -69,29 +74,44 @@ class _OnionDebugCardState extends ConsumerState<OnionDebugCard> {
           const SizedBox(height: 8),
           Text('phase ${vpn.phase.name}${onion ? '  onion' : ''}', style: mono(m.text)),
           Text('bootstrap ${info?.bootstrapPercent ?? 0}%', style: mono(m.text)),
+          if (info?.bridge != null) Text('via ${info!.bridge}', style: mono(m.text)),
           if (circuit.isNotEmpty) Text('circuit $circuit', style: mono(m.text)),
           if (info?.error != null) Text('error ${info!.error}', style: mono(m.bad)),
           if (vpn.error != null) Text(vpn.error!, style: mono(m.bad)),
           const SizedBox(height: 12),
           Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final mode in _modes)
+                ChoiceChip(
+                  label: Text(mode),
+                  selected: _mode == mode,
+                  onSelected: busy || vpn.phase == VpnPhase.on ? null : (_) => setState(() => _mode = mode),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Wrap(
             spacing: 8,
             runSpacing: 8,
             children: [
+              // One primary button: Connect when off, Disconnect when on.
               FilledButton(
-                onPressed: busy || vpn.phase == VpnPhase.on ? null : () => controller.connectTor(),
-                child: const Text('Connect'),
+                onPressed: busy
+                    ? null
+                    : vpn.phase == VpnPhase.on
+                        ? controller.disconnect
+                        : () => controller.connectTor(bridgeMode: _mode),
+                child: Text(vpn.phase == VpnPhase.on ? 'Disconnect' : 'Connect'),
               ),
               OutlinedButton(
-                onPressed: busy || vpn.phase == VpnPhase.on ? null : () => controller.connectTor(exitCountry: 'de'),
+                onPressed: busy || vpn.phase == VpnPhase.on ? null : () => controller.connectTor(exitCountry: 'de', bridgeMode: _mode),
                 child: const Text('Exit DE'),
               ),
               OutlinedButton(
                 onPressed: onion && vpn.phase == VpnPhase.on ? () => ref.read(vpnApiProvider).newTorIdentity() : null,
                 child: const Text('New identity'),
-              ),
-              OutlinedButton(
-                onPressed: vpn.phase == VpnPhase.on ? controller.disconnect : null,
-                child: const Text('Disconnect'),
               ),
             ],
           ),

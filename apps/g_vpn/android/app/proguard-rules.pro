@@ -18,3 +18,6 @@
 # a library update without them cannot break release builds silently.
 -keep class org.torproject.jni.** { *; }
 -keep class net.freehaven.tor.control.** { *; }
+# IPtProxy is a gomobile binding: Go calls back into these by name.
+-keep class IPtProxy.** { *; }
+-keep class go.** { *; }
