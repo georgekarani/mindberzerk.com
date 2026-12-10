@@ -1122,6 +1122,10 @@ class _Translations$presets$pt extends Translations$presets$en {
 	@override String get reset => 'Restaurar padrão';
 	@override String get none => 'Nenhum servidor gratuito serve para este atalho agora.';
 	@override late final _Translations$presets$names$pt names = _Translations$presets$names$pt._(_root);
+	@override String get where => 'Onde';
+	@override String get protection => 'Proteção';
+	@override String get connection => 'Conexão';
+	@override String get newChip => 'Novo';
 }
 
 // Path: shield
@@ -2793,6 +2797,10 @@ extension on TranslationsPt {
 			'presets.delete' => 'Excluir',
 			'presets.reset' => 'Restaurar padrão',
 			'presets.none' => 'Nenhum servidor gratuito serve para este atalho agora.',
+			'presets.where' => 'Onde',
+			'presets.protection' => 'Proteção',
+			'presets.connection' => 'Conexão',
+			'presets.newChip' => 'Novo',
 			'presets.names.fastest' => 'Mais rápido',
 			'presets.names.unblock' => 'Desbloquear',
 			'presets.names.streaming' => 'Streaming',

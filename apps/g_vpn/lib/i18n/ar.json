@@ -923,7 +923,11 @@
       "unblock": "فك الحظر",
       "streaming": "البث",
       "privacy": "أقصى خصوصية"
-    }
+    },
+    "where": "الموقع",
+    "protection": "الحماية",
+    "connection": "الاتصال",
+    "newChip": "جديد"
   },
   "shield": {
     "title": "الدرع",

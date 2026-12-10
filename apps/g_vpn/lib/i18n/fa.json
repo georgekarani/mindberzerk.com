@@ -918,7 +918,11 @@
       "unblock": "رفع مسدودیت",
       "streaming": "استریم",
       "privacy": "حداکثر حریم خصوصی"
-    }
+    },
+    "where": "مکان",
+    "protection": "محافظت",
+    "connection": "اتصال",
+    "newChip": "جدید"
   },
   "shield": {
     "title": "سپر",

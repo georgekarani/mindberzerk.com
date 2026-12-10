@@ -1140,6 +1140,10 @@ class _Translations$presets$ru extends Translations$presets$en {
 	@override String get reset => 'Сбросить';
 	@override String get none => 'Сейчас нет бесплатного сервера для этого профиля.';
 	@override late final _Translations$presets$names$ru names = _Translations$presets$names$ru._(_root);
+	@override String get where => 'Где';
+	@override String get protection => 'Защита';
+	@override String get connection => 'Подключение';
+	@override String get newChip => 'Новый';
 }
 
 // Path: shield
@@ -2843,6 +2847,10 @@ extension on TranslationsRu {
 			'presets.delete' => 'Удалить',
 			'presets.reset' => 'Сбросить',
 			'presets.none' => 'Сейчас нет бесплатного сервера для этого профиля.',
+			'presets.where' => 'Где',
+			'presets.protection' => 'Защита',
+			'presets.connection' => 'Подключение',
+			'presets.newChip' => 'Новый',
 			'presets.names.fastest' => 'Самый быстрый',
 			'presets.names.unblock' => 'Обход блокировок',
 			'presets.names.streaming' => 'Стриминг',

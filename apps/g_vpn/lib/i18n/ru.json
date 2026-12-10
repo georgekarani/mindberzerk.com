@@ -945,7 +945,11 @@
       "unblock": "Обход блокировок",
       "streaming": "Стриминг",
       "privacy": "Максимум приватности"
-    }
+    },
+    "where": "Где",
+    "protection": "Защита",
+    "connection": "Подключение",
+    "newChip": "Новый"
   },
   "shield": {
     "title": "Щит",

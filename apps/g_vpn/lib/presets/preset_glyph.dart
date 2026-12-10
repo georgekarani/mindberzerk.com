@@ -32,6 +32,7 @@ class PresetGlyph extends StatefulWidget {
     this.active = false,
     this.working = false,
     this.size = 44,
+    this.round = false,
   });
 
   final PresetIcon icon;
@@ -39,6 +40,9 @@ class PresetGlyph extends StatefulWidget {
   final bool active;
   final bool working;
   final double size;
+
+  /// A circle (Home's chips) instead of the rounded square.
+  final bool round;
 
   @override
   State<PresetGlyph> createState() => _PresetGlyphState();
@@ -124,7 +128,7 @@ class _PresetGlyphState extends State<PresetGlyph> with SingleTickerProviderStat
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: color.withValues(alpha: .16 + .10 * lift),
-            borderRadius: BorderRadius.circular(widget.size * .32),
+            borderRadius: BorderRadius.circular(widget.round ? widget.size / 2 : widget.size * .32),
             boxShadow: [
               if (lift > 0) BoxShadow(color: color.withValues(alpha: .45 * lift), blurRadius: 16 * lift, spreadRadius: 1),
             ],

@@ -1113,6 +1113,10 @@ class _Translations$presets$fa extends Translations$presets$en {
 	@override String get reset => 'بازگشت به پیش‌فرض';
 	@override String get none => 'فعلاً هیچ سرور رایگانی با این پیش‌تنظیم جور نیست.';
 	@override late final _Translations$presets$names$fa names = _Translations$presets$names$fa._(_root);
+	@override String get where => 'مکان';
+	@override String get protection => 'محافظت';
+	@override String get connection => 'اتصال';
+	@override String get newChip => 'جدید';
 }
 
 // Path: shield
@@ -2768,6 +2772,10 @@ extension on TranslationsFa {
 			'presets.delete' => 'حذف',
 			'presets.reset' => 'بازگشت به پیش‌فرض',
 			'presets.none' => 'فعلاً هیچ سرور رایگانی با این پیش‌تنظیم جور نیست.',
+			'presets.where' => 'مکان',
+			'presets.protection' => 'محافظت',
+			'presets.connection' => 'اتصال',
+			'presets.newChip' => 'جدید',
 			'presets.names.fastest' => 'سریع‌ترین',
 			'presets.names.unblock' => 'رفع مسدودیت',
 			'presets.names.streaming' => 'استریم',

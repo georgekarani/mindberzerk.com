@@ -918,7 +918,11 @@
       "unblock": "Engel aş",
       "streaming": "Yayın",
       "privacy": "En yüksek gizlilik"
-    }
+    },
+    "where": "Nerede",
+    "protection": "Koruma",
+    "connection": "Bağlantı",
+    "newChip": "Yeni"
   },
   "shield": {
     "title": "Kalkan",

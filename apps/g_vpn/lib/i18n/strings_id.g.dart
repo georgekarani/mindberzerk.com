@@ -1113,6 +1113,10 @@ class _Translations$presets$id extends Translations$presets$en {
 	@override String get reset => 'Kembalikan bawaan';
 	@override String get none => 'Belum ada server gratis yang cocok untuk preset ini.';
 	@override late final _Translations$presets$names$id names = _Translations$presets$names$id._(_root);
+	@override String get where => 'Lokasi';
+	@override String get protection => 'Perlindungan';
+	@override String get connection => 'Koneksi';
+	@override String get newChip => 'Baru';
 }
 
 // Path: shield
@@ -2768,6 +2772,10 @@ extension on TranslationsId {
 			'presets.delete' => 'Hapus',
 			'presets.reset' => 'Kembalikan bawaan',
 			'presets.none' => 'Belum ada server gratis yang cocok untuk preset ini.',
+			'presets.where' => 'Lokasi',
+			'presets.protection' => 'Perlindungan',
+			'presets.connection' => 'Koneksi',
+			'presets.newChip' => 'Baru',
 			'presets.names.fastest' => 'Tercepat',
 			'presets.names.unblock' => 'Buka blokir',
 			'presets.names.streaming' => 'Streaming',

@@ -2512,6 +2512,18 @@ class Translations$presets$en {
 	String get none => 'No free server fits this preset right now.';
 
 	late final Translations$presets$names$en names = Translations$presets$names$en.internal(_root);
+
+	/// en: 'Where'
+	String get where => 'Where';
+
+	/// en: 'Protection'
+	String get protection => 'Protection';
+
+	/// en: 'Connection'
+	String get connection => 'Connection';
+
+	/// en: 'New'
+	String get newChip => 'New';
 }
 
 // Path: shield
@@ -5143,6 +5155,10 @@ extension on Translations {
 			'presets.delete' => 'Delete',
 			'presets.reset' => 'Reset to default',
 			'presets.none' => 'No free server fits this preset right now.',
+			'presets.where' => 'Where',
+			'presets.protection' => 'Protection',
+			'presets.connection' => 'Connection',
+			'presets.newChip' => 'New',
 			'presets.names.fastest' => 'Fastest',
 			'presets.names.unblock' => 'Unblock',
 			'presets.names.streaming' => 'Streaming',

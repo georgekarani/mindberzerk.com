@@ -927,7 +927,11 @@
       "unblock": "Desbloquear",
       "streaming": "Streaming",
       "privacy": "Privacidade máxima"
-    }
+    },
+    "where": "Onde",
+    "protection": "Proteção",
+    "connection": "Conexão",
+    "newChip": "Novo"
   },
   "shield": {
     "title": "Escudo",

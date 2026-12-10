@@ -918,7 +918,11 @@
       "unblock": "Buka blokir",
       "streaming": "Streaming",
       "privacy": "Privasi maksimal"
-    }
+    },
+    "where": "Lokasi",
+    "protection": "Perlindungan",
+    "connection": "Koneksi",
+    "newChip": "Baru"
   },
   "shield": {
     "title": "Perisai",

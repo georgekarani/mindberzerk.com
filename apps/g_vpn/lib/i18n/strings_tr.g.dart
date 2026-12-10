@@ -1113,6 +1113,10 @@ class _Translations$presets$tr extends Translations$presets$en {
 	@override String get reset => 'Varsayılana dön';
 	@override String get none => 'Şu an bu ayara uyan ücretsiz sunucu yok.';
 	@override late final _Translations$presets$names$tr names = _Translations$presets$names$tr._(_root);
+	@override String get where => 'Nerede';
+	@override String get protection => 'Koruma';
+	@override String get connection => 'Bağlantı';
+	@override String get newChip => 'Yeni';
 }
 
 // Path: shield
@@ -2768,6 +2772,10 @@ extension on TranslationsTr {
 			'presets.delete' => 'Sil',
 			'presets.reset' => 'Varsayılana dön',
 			'presets.none' => 'Şu an bu ayara uyan ücretsiz sunucu yok.',
+			'presets.where' => 'Nerede',
+			'presets.protection' => 'Koruma',
+			'presets.connection' => 'Bağlantı',
+			'presets.newChip' => 'Yeni',
 			'presets.names.fastest' => 'En hızlı',
 			'presets.names.unblock' => 'Engel aş',
 			'presets.names.streaming' => 'Yayın',

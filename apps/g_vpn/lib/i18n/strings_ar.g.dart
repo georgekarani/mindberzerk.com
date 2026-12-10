@@ -1118,6 +1118,10 @@ class _Translations$presets$ar extends Translations$presets$en {
 	@override String get reset => 'استعادة الافتراضي';
 	@override String get none => 'لا يوجد خادم مجاني يناسب هذا الإعداد الآن.';
 	@override late final _Translations$presets$names$ar names = _Translations$presets$names$ar._(_root);
+	@override String get where => 'الموقع';
+	@override String get protection => 'الحماية';
+	@override String get connection => 'الاتصال';
+	@override String get newChip => 'جديد';
 }
 
 // Path: shield
@@ -2773,6 +2777,10 @@ extension on TranslationsAr {
 			'presets.delete' => 'حذف',
 			'presets.reset' => 'استعادة الافتراضي',
 			'presets.none' => 'لا يوجد خادم مجاني يناسب هذا الإعداد الآن.',
+			'presets.where' => 'الموقع',
+			'presets.protection' => 'الحماية',
+			'presets.connection' => 'الاتصال',
+			'presets.newChip' => 'جديد',
 			'presets.names.fastest' => 'الأسرع',
 			'presets.names.unblock' => 'فك الحظر',
 			'presets.names.streaming' => 'البث',
