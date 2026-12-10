@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../design/connect_motion.dart';
 import '../design/countries.dart';
 import '../design/flag.dart';
+import '../design/g_icons.dart';
 import '../design/meridian.dart';
 import '../design/meridian_widgets.dart';
 import '../design/sheet.dart';
@@ -45,21 +49,156 @@ String protocolOf(ServerChoice choice) => switch (choice) {
         server.sstpHost != null ? 'SSTP' : t.home.card.openvpn(proto: server.proto.toUpperCase()),
     };
 
-/// Home's main card. Ready: what Connect will do. Protected: where the
-/// traffic comes out, with Disconnect and Change.
-class HomeConnectCard extends ConsumerWidget {
+/// Home's main card. Ready: what Connect will do. Connecting: the shield
+/// emblem and its steps. Protected: where the traffic comes out, with
+/// Disconnect and Change. Between connecting and protected it holds the
+/// finished emblem for a moment, so the change is felt, not just seen.
+class HomeConnectCard extends ConsumerStatefulWidget {
   const HomeConnectCard({super.key, required this.openServers});
 
   final VoidCallback openServers;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeConnectCard> createState() => _HomeConnectCardState();
+}
+
+class _HomeConnectCardState extends ConsumerState<HomeConnectCard> {
+  static const _celebrate = Duration(milliseconds: 1100);
+
+  bool _celebrating = false;
+  Timer? _timer;
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen(vpnProvider.select((s) => s.phase), (was, now) {
+      if (was == VpnPhase.connecting && now == VpnPhase.on && !MediaQuery.disableAnimationsOf(context)) {
+        setState(() => _celebrating = true);
+        _timer?.cancel();
+        _timer = Timer(_celebrate, () {
+          if (mounted) setState(() => _celebrating = false);
+        });
+      }
+    });
     final vpn = ref.watch(vpnProvider);
     final choice = ref.watch(tunnelsProvider).value?.choice;
-    if (vpn.phase == VpnPhase.on && choice != null) {
-      return _ProtectedCard(choice: choice, vpn: vpn, openServers: openServers);
+    final Widget card;
+    if (vpn.phase == VpnPhase.connecting || (_celebrating && vpn.phase == VpnPhase.on)) {
+      card = _ConnectingCard(choice: choice, done: vpn.phase == VpnPhase.on);
+    } else if (vpn.phase == VpnPhase.on && choice != null) {
+      card = _ProtectedCard(choice: choice, vpn: vpn, openServers: widget.openServers);
+    } else {
+      card = _ReadyCard(choice: choice, phase: vpn.phase, openServers: widget.openServers);
     }
-    return _ReadyCard(choice: choice, phase: vpn.phase, openServers: openServers);
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 280),
+      switchInCurve: Curves.easeOut,
+      switchOutCurve: Curves.easeIn,
+      layoutBuilder: (current, previous) => Stack(alignment: Alignment.topCenter, children: [...previous, if (current != null) current]),
+      child: KeyedSubtree(key: ValueKey(card.runtimeType), child: card),
+    );
+  }
+}
+
+/// A connect in progress: the shield emblem, three steps and the server.
+/// The steps advance on a short clock (engines report no finer progress);
+/// the last one holds until the tunnel is really up.
+class _ConnectingCard extends ConsumerStatefulWidget {
+  const _ConnectingCard({required this.choice, required this.done});
+
+  final ServerChoice? choice;
+  final bool done;
+
+  @override
+  ConsumerState<_ConnectingCard> createState() => _ConnectingCardState();
+}
+
+class _ConnectingCardState extends ConsumerState<_ConnectingCard> {
+  static const _stepEvery = Duration(milliseconds: 900);
+
+  int _step = 0;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(_stepEvery, (t) {
+      if (_step >= 2) return t.cancel();
+      setState(() => _step++);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final m = context.mer;
+    final c = widget.choice;
+    final done = widget.done;
+    MotionStepState state(int i) => done || i < _step
+        ? MotionStepState.done
+        : i == _step
+            ? MotionStepState.active
+            : MotionStepState.pending;
+    return MerCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(children: [
+            ShieldEmblem(done: done, tone: m.brand, doneTone: m.good),
+            const SizedBox(width: 18),
+            Expanded(
+              child: Column(children: [
+                MotionStep(label: t.home.card.stepRoute, state: state(0), tone: m.brand),
+                MotionStep(label: t.home.card.stepHandshake, state: state(1), tone: m.brand),
+                MotionStep(label: t.home.card.stepEncrypt, state: state(2), tone: m.brand),
+              ]),
+            ),
+          ]),
+          if (c != null) ...[
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(color: m.surface2, borderRadius: BorderRadius.circular(14)),
+              child: Row(children: [
+                if (c.countryCode != null)
+                  CountryFlag(c.countryCode!, width: 24)
+                else
+                  Icon(GIcons.hardDrives, size: 20, color: m.brand),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: m.text)),
+                ),
+                const SizedBox(width: 8),
+                Text(protocolOf(c), style: m.monoStyle(size: 12, color: m.muted)),
+              ]),
+            ),
+          ],
+          const SizedBox(height: 14),
+          SizedBox(
+            height: 52,
+            child: OutlinedButton(
+              onPressed: done ? null : () => ref.read(vpnProvider.notifier).cancelConnect(),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: m.text,
+                side: BorderSide(color: m.line, width: 1.5),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              ),
+              child: Text(t.common.cancel, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -94,10 +233,10 @@ class _ReadyCard extends ConsumerWidget {
             children: [
               _Badge(
                 child: c == null
-                    ? Icon(Icons.bolt_rounded, color: m.brand)
+                    ? DuoIcon(GDuo.lightning, color: m.brand)
                     : c.countryCode != null
                         ? CountryFlag(c.countryCode!, width: 26)
-                        : Icon(Icons.dns_outlined, color: m.brand),
+                        : DuoIcon(GDuo.hardDrives, color: m.brand),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -120,10 +259,10 @@ class _ReadyCard extends ConsumerWidget {
               if (fastest)
                 IconButton(
                   tooltip: t.home.fastest.how,
-                  icon: Icon(Icons.info_outline_rounded, color: m.muted),
+                  icon: Icon(GIcons.info, color: m.muted),
                   onPressed: () => showInfoSheet(
                     context,
-                    icon: Icons.bolt_rounded,
+                    icon: GIcons.lightning,
                     title: t.home.fastest.title,
                     sections: [SheetSection.text(t.home.fastest.how, t.home.fastest.sheetBody)],
                   ),
@@ -145,7 +284,7 @@ class _ReadyCard extends ConsumerWidget {
                   if (busy || waiting)
                     SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: m.muted))
                   else
-                    Icon(failed ? Icons.refresh_rounded : Icons.power_settings_new_rounded, size: 20),
+                    Icon(failed ? GIcons.arrowClockwise : GIcons.power, size: 20),
                   const SizedBox(width: 10),
                   Text(
                     busy
@@ -223,7 +362,7 @@ class _ProtectedCard extends ConsumerWidget {
             children: [
               _Badge(
                 color: m.good.withValues(alpha: .12),
-                child: code != null ? CountryFlag(code, width: 26) : Icon(Icons.dns_outlined, color: m.good),
+                child: code != null ? CountryFlag(code, width: 26) : Icon(GIcons.hardDrives, color: m.good),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -250,7 +389,7 @@ class _ProtectedCard extends ConsumerWidget {
                   height: 52,
                   child: OutlinedButton.icon(
                     onPressed: vpn.phase == VpnPhase.on ? () => ref.read(vpnProvider.notifier).disconnect() : null,
-                    icon: const Icon(Icons.power_settings_new_rounded, size: 18),
+                    icon: const Icon(GIcons.power, size: 18),
                     label: Text(t.home.card.disconnect),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: m.bad,
@@ -267,7 +406,7 @@ class _ProtectedCard extends ConsumerWidget {
                   height: 52,
                   child: FilledButton.icon(
                     onPressed: openServers,
-                    icon: const Icon(Icons.swap_horiz_rounded, size: 18),
+                    icon: const Icon(GIcons.arrowsLeftRight, size: 18),
                     label: Text(t.home.card.change),
                     style: FilledButton.styleFrom(
                       backgroundColor: m.surface2,

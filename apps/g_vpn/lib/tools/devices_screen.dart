@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:g_network/g_network.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../design/g_icons.dart';
 import '../design/meridian.dart';
 import '../alerts/alerts.dart';
 import '../design/list_ui.dart';
@@ -149,15 +150,15 @@ class DeviceNames extends AsyncNotifier<Map<String, String>> {
 }
 
 IconData deviceIcon(DeviceKind kind) => switch (kind) {
-      DeviceKind.phone => Icons.smartphone_rounded,
-      DeviceKind.computer => Icons.laptop_rounded,
-      DeviceKind.tv => Icons.tv_rounded,
-      DeviceKind.speaker => Icons.speaker_rounded,
-      DeviceKind.printer => Icons.print_outlined,
-      DeviceKind.camera => Icons.videocam_outlined,
-      DeviceKind.smartHome => Icons.lightbulb_outline_rounded,
-      DeviceKind.router => Icons.router_outlined,
-      DeviceKind.unknown => Icons.help_outline_rounded,
+      DeviceKind.phone => GIcons.deviceMobile,
+      DeviceKind.computer => GIcons.laptop,
+      DeviceKind.tv => GIcons.television,
+      DeviceKind.speaker => GIcons.speakerHigh,
+      DeviceKind.printer => GIcons.printer,
+      DeviceKind.camera => GIcons.videoCamera,
+      DeviceKind.smartHome => GIcons.lightbulb,
+      DeviceKind.router => GIcons.broadcast,
+      DeviceKind.unknown => GIcons.question,
     };
 
 Color deviceColor(DeviceKind kind, Meridian m) => switch (kind) {
@@ -282,7 +283,7 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
         final tabs = DefaultTabController.of(context);
         return Scaffold(
           appBar: AppBar(
-            title: ToolTitle(title: network ?? t.devices.title, icon: Icons.wifi_rounded, color: m.good),
+            title: ToolTitle(title: network ?? t.devices.title, icon: GIcons.wifiHigh, color: m.good),
             centerTitle: false,
             actions: [
               if (score != null)
@@ -293,7 +294,7 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
               IconButton(
                 tooltip: t.devices.details,
                 onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NetworkScreen())),
-                icon: Icon(Icons.tune_rounded, color: m.text),
+                icon: Icon(GIcons.slidersHorizontal, color: m.text),
               ),
               InfoAction(title: t.devices.title, body: t.devices.info),
             ],
@@ -322,8 +323,8 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
         if (scan.error != null) Text(scan.error!, style: TextStyle(color: m.bad)),
         SegmentedButton<bool>(
           segments: [
-            ButtonSegment(value: false, icon: const Icon(Icons.format_list_bulleted_rounded, size: 18), label: Text(t.devices.listView)),
-            ButtonSegment(value: true, icon: const Icon(Icons.hub_outlined, size: 18), label: Text(t.devices.meshView)),
+            ButtonSegment(value: false, icon: const Icon(GIcons.listBullets, size: 18), label: Text(t.devices.listView)),
+            ButtonSegment(value: true, icon: const Icon(GIcons.graph, size: 18), label: Text(t.devices.meshView)),
           ],
           selected: {_mesh},
           showSelectedIcon: false,
@@ -531,8 +532,8 @@ class DeviceRow extends ConsumerWidget {
                           ),
                         ),
                         if (isNew) ...[const SizedBox(width: 6), _Tag(text: t.devices.newBadge, color: m.warn)],
-                        if (mine == true) ...[const SizedBox(width: 6), Icon(Icons.check_rounded, size: 15, color: m.good)],
-                        if (mine == false) ...[const SizedBox(width: 6), Icon(Icons.warning_amber_rounded, size: 15, color: m.bad)],
+                        if (mine == true) ...[const SizedBox(width: 6), Icon(GIcons.check, size: 15, color: m.good)],
+                        if (mine == false) ...[const SizedBox(width: 6), Icon(GIcons.warning, size: 15, color: m.bad)],
                       ],
                     ),
                     Text(sub, maxLines: 1, softWrap: false, overflow: TextOverflow.fade, style: TextStyle(fontSize: 12, color: m.muted)),
@@ -540,7 +541,7 @@ class DeviceRow extends ConsumerWidget {
                 ),
               ),
               Text('.${device.ip.split('.').last}', style: m.monoStyle(size: 12, color: m.muted)),
-              Icon(Icons.chevron_right_rounded, color: m.muted),
+              Icon(GIcons.caretRight, color: m.muted),
             ],
           ),
         ),
@@ -664,9 +665,9 @@ class _DeviceScreenState extends ConsumerState<DeviceScreen> {
                 const SizedBox(height: 10),
                 Row(
                   children: [
-                    ownership(true, t.devices.mine, Icons.check_rounded, m.good),
+                    ownership(true, t.devices.mine, GIcons.check, m.good),
                     const SizedBox(width: 8),
-                    ownership(false, t.devices.notMine, Icons.warning_amber_rounded, m.bad),
+                    ownership(false, t.devices.notMine, GIcons.warning, m.bad),
                   ],
                 ),
               ],
@@ -684,7 +685,7 @@ class _DeviceScreenState extends ConsumerState<DeviceScreen> {
                 child: Row(
                   children: [
                     Expanded(child: MerRow(t.devices.type, deviceKindName(kind))),
-                    Icon(Icons.chevron_right_rounded, size: 18, color: m.muted),
+                    Icon(GIcons.caretRight, size: 18, color: m.muted),
                   ],
                 ),
               ),
@@ -726,13 +727,13 @@ class _DeviceScreenState extends ConsumerState<DeviceScreen> {
         Row(
           children: [
             for (final (i, (label, icon, tone, action)) in [
-              if (online) (t.tools.ping, Icons.show_chart_rounded, m.teal, () {
+              if (online) (t.tools.ping, GIcons.chartLine, m.teal, () {
                 open(PingScreen(host: d.ip));
               }),
-              if (online) (t.tools.ports, Icons.lock_outline_rounded, m.bad, () {
+              if (online) (t.tools.ports, GIcons.lock, m.bad, () {
                 open(PortsScreen(host: d.ip));
               }),
-              (t.devices.rename, Icons.edit_outlined, m.muted, () {
+              (t.devices.rename, GIcons.pencilSimple, m.muted, () {
                 rename();
               }),
             ].indexed) ...[

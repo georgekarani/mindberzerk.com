@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../design/appear.dart';
 import '../design/countries.dart';
 import '../design/flag.dart';
+import '../design/g_icons.dart';
 import '../design/list_ui.dart';
 import '../design/meridian.dart';
 import '../design/sheet.dart';
@@ -91,13 +92,13 @@ class _ServersScreenState extends ConsumerState<ServersScreen> with TickerProvid
 
   void _about() => showInfoSheet(
         context,
-        icon: Icons.public_rounded,
+        icon: GIcons.globe,
         title: t.servers.sheet.title,
         subtitle: t.servers.sheet.subtitle,
         sections: [
-          SheetSection(Icons.check_rounded, t.servers.tabs.free, t.servers.sheet.free, tone: context.mer.good),
-          SheetSection(Icons.bolt_rounded, t.servers.tabs.pro, t.servers.sheet.pro),
-          SheetSection(Icons.dns_outlined, t.servers.tabs.yours, t.servers.sheet.yours, tone: context.mer.muted),
+          SheetSection(GIcons.check, t.servers.tabs.free, t.servers.sheet.free, tone: context.mer.good),
+          SheetSection(GIcons.lightning, t.servers.tabs.pro, t.servers.sheet.pro),
+          SheetSection(GIcons.hardDrives, t.servers.tabs.yours, t.servers.sheet.yours, tone: context.mer.muted),
         ],
       );
 
@@ -140,46 +141,17 @@ class _ServersScreenState extends ConsumerState<ServersScreen> with TickerProvid
                       if (!_searching) _query = '';
                       if (_searching && current != 'free') tabs.animateTo(ids.indexOf('free'));
                     }),
-                    icon: Icon(_searching ? Icons.close_rounded : Icons.search_rounded, color: m.text),
+                    icon: Icon(_searching ? GIcons.x : GIcons.magnifyingGlass, color: m.text),
                   ),
                   InfoIcon(onPressed: _about),
                 ],
               ),
             ),
-            TabBar(
+            _PillTabs(
+              ids: ids,
               controller: tabs,
-              labelColor: m.text,
-              unselectedLabelColor: m.muted,
-              indicatorColor: switch (current) {
-                'gservers' => m.warn,
-                'onion' => m.violet,
-                _ => m.brand,
-              },
-              indicatorWeight: 3,
-              indicatorSize: TabBarIndicatorSize.label,
-              isScrollable: true,
-              tabAlignment: TabAlignment.start,
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              labelPadding: const EdgeInsets.symmetric(horizontal: 14),
-              dividerColor: m.line,
-              labelStyle: const TextStyle(fontFamily: Meridian.sans, fontSize: 15, fontWeight: FontWeight.w800),
-              unselectedLabelStyle: const TextStyle(fontFamily: Meridian.sans, fontSize: 15, fontWeight: FontWeight.w600),
-              tabs: [
-                for (final id in ids)
-                  Tab(
-                    height: 48,
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      if (id == 'gservers') ...[Icon(Icons.workspace_premium_rounded, size: 15, color: m.warn), const SizedBox(width: 5)],
-                      if (id == 'fast') ...[Icon(Icons.bolt_rounded, size: 16, color: m.brand), const SizedBox(width: 4)],
-                      if (id == 'onion') ...[const OnionGlyph(size: 16), const SizedBox(width: 5)],
-                      Text(_label(id)),
-                      if (counts[id] != null) ...[
-                        const SizedBox(width: 6),
-                        Text('${counts[id]}', style: m.monoStyle(size: 12, color: m.muted)),
-                      ],
-                    ]),
-                  ),
-              ],
+              label: _label,
+              counts: counts,
             ),
             if (_searching && current == 'free')
               Padding(
@@ -189,7 +161,7 @@ class _ServersScreenState extends ConsumerState<ServersScreen> with TickerProvid
                   onChanged: (v) => setState(() => _query = v),
                   decoration: InputDecoration(
                     hintText: t.servers.search,
-                    prefixIcon: const Icon(Icons.search_rounded),
+                    prefixIcon: const Icon(GIcons.magnifyingGlass),
                     filled: true,
                     fillColor: m.surface,
                     contentPadding: const EdgeInsets.symmetric(vertical: 12),
@@ -218,7 +190,11 @@ class _ServersScreenState extends ConsumerState<ServersScreen> with TickerProvid
                             pick: _pick,
                           ),
                         'gservers' => _GServersTab(info: g!),
-                        'fast' => _FastTab(gservers: g != null && g.available ? g : null, pick: _pick),
+                        'fast' => _FastTab(
+                            gservers: g != null && g.available ? g : null,
+                            pick: _pick,
+                            seeAll: () => tabs.animateTo(ids.indexOf('free')),
+                          ),
                         'onion' => OnionTab(openHome: widget.openHome),
                         _ => _YoursTab(pick: _pick),
                       },
@@ -233,7 +209,7 @@ class _ServersScreenState extends ConsumerState<ServersScreen> with TickerProvid
                     child: Center(
                       child: FilledButton.icon(
                         onPressed: () => setState(() => _onMap = !_onMap),
-                        icon: Icon(_onMap ? Icons.format_list_bulleted_rounded : Icons.map_outlined, size: 18),
+                        icon: Icon(_onMap ? GIcons.listBullets : GIcons.mapTrifold, size: 18),
                         label: Text(_onMap ? t.map.list : t.map.map),
                         style: FilledButton.styleFrom(
                           backgroundColor: m.text,
@@ -506,14 +482,14 @@ class _CountryRowState extends State<_CountryRow> {
                     Text(facts, maxLines: 1, overflow: TextOverflow.ellipsis, style: m.monoStyle(size: 12, color: m.muted)),
                 ]),
               ),
-              if (hasSelected && !widget.open) ...[Icon(Icons.check_rounded, color: m.brand, size: 20), const SizedBox(width: 6)],
+              if (hasSelected && !widget.open) ...[Icon(GIcons.check, color: m.brand, size: 20), const SizedBox(width: 6)],
               _Bars(grade: top.grade),
               const SizedBox(width: 4),
               if (single)
                 IconButton(
                   tooltip: t.common.connect,
                   onPressed: widget.busy ? null : () => widget.onConnect(top),
-                  icon: Icon(Icons.power_settings_new_rounded, color: m.brand),
+                  icon: Icon(GIcons.power, color: m.brand),
                 )
               else
                 AnimatedRotation(
@@ -521,7 +497,7 @@ class _CountryRowState extends State<_CountryRow> {
                   duration: const Duration(milliseconds: 200),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 10),
-                    child: Icon(Icons.expand_more_rounded, color: m.muted),
+                    child: Icon(GIcons.caretDown, color: m.muted),
                   ),
                 ),
             ]),
@@ -590,7 +566,7 @@ class _ServerLine extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(color: selected ? m.brand : m.surface2, shape: BoxShape.circle),
             child: selected
-                ? Icon(Icons.check_rounded, size: 16, color: m.onBrand)
+                ? Icon(GIcons.check, size: 16, color: m.onBrand)
                 : Text('$rank', style: m.monoStyle(size: 12, color: m.muted)),
           ),
           const SizedBox(width: 14),
@@ -620,7 +596,7 @@ class _ServerLine extends StatelessWidget {
               foregroundColor: m.brand,
               disabledBackgroundColor: Colors.transparent,
             ),
-            icon: const Icon(Icons.power_settings_new_rounded, size: 20),
+            icon: const Icon(GIcons.power, size: 20),
           ),
         ]),
       ),
@@ -654,7 +630,7 @@ class _BestCard extends StatelessWidget {
           width: 42,
           height: 42,
           decoration: BoxDecoration(color: m.brand.withValues(alpha: .2), borderRadius: BorderRadius.circular(13)),
-          child: Icon(Icons.bolt_rounded, color: m.brand),
+          child: Icon(GIcons.lightning, color: m.brand),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -721,12 +697,16 @@ class _Group extends StatelessWidget {
 /// The quickest way to a fast connection: G Servers, least busy first, when
 /// they run; then the free servers with the most speed.
 class _FastTab extends ConsumerWidget {
-  const _FastTab({required this.gservers, required this.pick});
+  const _FastTab({required this.gservers, required this.pick, required this.seeAll});
 
   final GServersInfo? gservers;
   final _Pick pick;
 
-  static const _freeShown = 8;
+  /// Opens the Free tab, every free server.
+  final VoidCallback seeAll;
+
+  /// Free rows under the hero; the rest live in the Free tab.
+  static const _freeShown = 6;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -737,10 +717,10 @@ class _FastTab extends ConsumerWidget {
     final busy = phase == VpnPhase.connecting || phase == VpnPhase.disconnecting;
     final g = gservers;
     final free = [...?community.value?.servers]..sort((a, b) => b.speedMbps.compareTo(a.speedMbps));
-    Widget heading(String text, Color color) => Padding(
-          padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
-          child: Text(text.toUpperCase(), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: .8, color: color)),
-        );
+
+    bool selected(CommunityServer s) => '$communityPrefix${s.id}' == selectedId;
+    VoidCallback? connect(CommunityServer s) =>
+        busy ? null : () => pick(CommunityChoice(s), () => ref.read(tunnelsProvider.notifier).selectCommunity(s));
 
     return RefreshIndicator(
       onRefresh: () {
@@ -748,38 +728,185 @@ class _FastTab extends ConsumerWidget {
         return ref.refresh(communityProvider.future);
       },
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        padding: EdgeInsets.fromLTRB(16, 8, 16, 24 + MediaQuery.paddingOf(context).bottom),
         children: [
-          if (g != null) ...[
-            heading(t.gs.servers, m.warn),
-            _Group(children: [for (final s in byLoad(g.servers)) GServerRow(server: s)]),
-          ],
-          heading(t.servers.fastestFree, m.brand),
           switch (community) {
-            AsyncData() when free.isNotEmpty => _Group(children: [
-                for (final (i, s) in free.take(_freeShown).indexed)
-                  Appear(
-                    index: i,
-                    child: _FastRow(
-                      server: s,
-                      selected: '$communityPrefix${s.id}' == selectedId,
-                      onConnect: busy ? null : () => pick(CommunityChoice(s), () => ref.read(tunnelsProvider.notifier).selectCommunity(s)),
-                    ),
+            AsyncData() when free.isNotEmpty => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
+                    child: Text(t.servers.pickedForYou, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: m.muted)),
                   ),
-              ]),
+                  _HeroServer(server: free.first, selected: selected(free.first), onConnect: connect(free.first)),
+                ],
+              ),
             AsyncData() || AsyncError() => Padding(
                 padding: const EdgeInsets.all(16),
                 child: Text(community.hasError ? t.servers.loadFailed : t.servers.noServers, style: TextStyle(color: m.muted)),
               ),
             _ => const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator())),
           },
+          if (g != null) ...[
+            _SectionHead(
+              icon: GDuo.crown,
+              tone: m.warn,
+              title: t.gs.servers,
+              trailing: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                decoration: BoxDecoration(color: m.warnSoft, borderRadius: BorderRadius.circular(999)),
+                child: Text(t.servers.proTag, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: m.warn)),
+              ),
+            ),
+            _Group(children: [for (final s in byLoad(g.servers)) GServerRow(server: s)]),
+          ],
+          if (free.length > 1) ...[
+            _SectionHead(
+              icon: GDuo.lightning,
+              tone: m.brand,
+              title: t.servers.fastestFree,
+              trailing: TextButton(
+                onPressed: seeAll,
+                style: TextButton.styleFrom(foregroundColor: m.brand, minimumSize: const Size(48, 44), padding: const EdgeInsets.only(left: 8)),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Text(t.servers.seeAll(n: free.length), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                  const Icon(GIcons.caretRight, size: 14),
+                ]),
+              ),
+            ),
+            _Group(children: [
+              for (final (i, s) in free.skip(1).take(_freeShown).indexed)
+                Appear(index: i, child: _FastRow(server: s, selected: selected(s), onConnect: connect(s))),
+            ]),
+          ],
         ],
       ),
     );
   }
 }
 
-/// A fast free server: country, speed large, protocol and ping small.
+/// A section title with its icon and one optional action on the right.
+class _SectionHead extends StatelessWidget {
+  const _SectionHead({required this.icon, required this.tone, required this.title, this.trailing});
+
+  final DuoIconData icon;
+  final Color tone;
+  final String title;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final m = context.mer;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 22, 0, 8),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 44),
+        child: Row(children: [
+          DuoIcon(icon, size: 20, color: tone),
+          const SizedBox(width: 8),
+          Expanded(child: Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: m.text))),
+          if (trailing != null) trailing!,
+        ]),
+      ),
+    );
+  }
+}
+
+/// The one server we recommend right now: the only big Connect on the page.
+class _HeroServer extends StatelessWidget {
+  const _HeroServer({required this.server, required this.selected, required this.onConnect});
+
+  final CommunityServer server;
+  final bool selected;
+  final VoidCallback? onConnect;
+
+  @override
+  Widget build(BuildContext context) {
+    final m = context.mer;
+    final s = server;
+    final proto = s.sstpHost != null ? 'SSTP' : s.proto.toUpperCase();
+    Widget stat(Widget value, String label) => Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            value,
+            const SizedBox(height: 2),
+            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: m.muted)),
+          ]),
+        );
+    return Material(
+      color: m.surface,
+      borderRadius: BorderRadius.circular(24),
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(children: [
+              CountryFlag(s.countryCode, width: 44),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(countryName(s.countryCode, s.country),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -.3, color: m.text)),
+                  const SizedBox(height: 2),
+                  Text(proto, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: m.muted)),
+                ]),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(color: m.good.withValues(alpha: .12), borderRadius: BorderRadius.circular(999)),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  DuoIcon(GDuo.lightning, size: 13, color: m.good),
+                  const SizedBox(width: 4),
+                  Text(t.servers.bestNow, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: m.good)),
+                ]),
+              ),
+            ]),
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(color: m.surface2, borderRadius: BorderRadius.circular(16)),
+              child: Row(children: [
+                stat(Text(s.speedMbps > 0 ? _speed(s.speedMbps) : '–', style: m.monoStyle(size: 20, color: m.text)), t.servers.statSpeed),
+                stat(Text(s.pingMs > 0 ? '${s.pingMs}' : '–', style: m.monoStyle(size: 20, color: m.text)), t.servers.statPing),
+                stat(Padding(padding: const EdgeInsets.only(top: 6, bottom: 4), child: _Bars(grade: s.grade)), t.servers.statQuality),
+              ]),
+            ),
+            const SizedBox(height: 16),
+            if (selected)
+              OutlinedButton.icon(
+                onPressed: null,
+                icon: Icon(GIcons.check, size: 20, color: m.good),
+                label: Text(t.servers.connectedBadge, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: m.good)),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(52),
+                  side: BorderSide(color: m.good.withValues(alpha: .4), width: 1.5),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                ),
+              )
+            else
+              FilledButton.icon(
+                onPressed: onConnect,
+                icon: const Icon(GIcons.power, size: 20),
+                label: Text(t.common.connect, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                style: FilledButton.styleFrom(
+                  backgroundColor: m.brand,
+                  foregroundColor: m.onBrand,
+                  minimumSize: const Size.fromHeight(52),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A fast free server as a quiet row: country first, speed on the right.
+/// The whole row connects; no button per row.
 class _FastRow extends StatelessWidget {
   const _FastRow({required this.server, required this.selected, required this.onConnect});
 
@@ -792,36 +919,122 @@ class _FastRow extends StatelessWidget {
     final m = context.mer;
     final s = server;
     final sub = [
-      countryName(s.countryCode, s.country),
       s.sstpHost != null ? 'SSTP' : s.proto.toUpperCase(),
       if (s.pingMs > 0) '${s.pingMs} ms',
     ].join(' · ');
-    return InkWell(
-      onTap: selected ? null : onConnect,
-      child: Container(
-        color: selected ? m.brand.withValues(alpha: .06) : null,
-        padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
-        child: Row(children: [
-          CountryFlag(s.countryCode, width: 32),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${_speed(s.speedMbps)} Mbps', style: m.monoStyle(size: 15, color: m.text)),
-              Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: m.muted)),
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: InkWell(
+        onTap: selected ? null : onConnect,
+        child: Container(
+          color: selected ? m.brand.withValues(alpha: .06) : null,
+          constraints: const BoxConstraints(minHeight: 64),
+          padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+          child: Row(children: [
+            CountryFlag(s.countryCode, width: 28),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(countryName(s.countryCode, s.country),
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: m.text)),
+                const SizedBox(height: 2),
+                Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: m.muted)),
+              ]),
+            ),
+            const SizedBox(width: 8),
+            if (selected)
+              Icon(GIcons.check, color: m.brand)
+            else ...[
+              Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                Text(_speed(s.speedMbps), style: m.monoStyle(size: 15, color: m.text)),
+                Text(t.servers.statSpeed, style: TextStyle(fontSize: 11, color: m.muted)),
+              ]),
+              const SizedBox(width: 10),
+              _Bars(grade: s.grade),
+            ],
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// Server kinds as pills: the active one filled, so it reads at a glance.
+/// Swiping the pages below moves the active pill too.
+class _PillTabs extends StatefulWidget {
+  const _PillTabs({required this.ids, required this.controller, required this.label, required this.counts});
+
+  final List<String> ids;
+  final TabController controller;
+  final String Function(String id) label;
+  final Map<String, int?> counts;
+
+  @override
+  State<_PillTabs> createState() => _PillTabsState();
+}
+
+class _PillTabsState extends State<_PillTabs> {
+  final _keys = <String, GlobalKey>{};
+  int _shown = -1;
+
+  @override
+  Widget build(BuildContext context) {
+    final m = context.mer;
+    final index = widget.controller.index;
+    // Keep the active pill on screen when a swipe or a jump changes it.
+    if (index != _shown) {
+      _shown = index;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final ctx = _keys[widget.ids[index]]?.currentContext;
+        if (ctx != null) Scrollable.ensureVisible(ctx, alignment: .5, duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
+      });
+    }
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
+      child: Row(children: [
+        for (final (i, id) in widget.ids.indexed) ...[
+          if (i > 0) const SizedBox(width: 8),
+          _pill(m, id, active: i == index, onTap: () => widget.controller.animateTo(i)),
+        ],
+      ]),
+    );
+  }
+
+  Widget _pill(Meridian m, String id, {required bool active, required VoidCallback onTap}) {
+    final fg = active ? m.bg : m.text;
+    final icon = switch (id) {
+      'fast' => (GDuo.lightning, m.brand),
+      'gservers' => (GDuo.crown, m.warn),
+      _ => null,
+    };
+    final count = widget.counts[id];
+    return Semantics(
+      key: _keys.putIfAbsent(id, () => GlobalKey()),
+      selected: active,
+      button: true,
+      child: Material(
+        color: active ? m.text : m.surface,
+        shape: StadiumBorder(side: BorderSide(color: active ? Colors.transparent : m.line)),
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            height: 40,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              if (icon != null) ...[DuoIcon(icon.$1, size: 16, color: active ? fg : icon.$2), const SizedBox(width: 6)],
+              if (id == 'onion') ...[const OnionGlyph(size: 16), const SizedBox(width: 6)],
+              Text(widget.label(id), style: TextStyle(fontSize: 14, fontWeight: active ? FontWeight.w800 : FontWeight.w700, color: fg)),
+              if (count != null) ...[
+                const SizedBox(width: 6),
+                Text('$count', style: m.monoStyle(size: 12, color: fg.withValues(alpha: .65))),
+              ],
             ]),
           ),
-          _Bars(grade: s.grade),
-          const SizedBox(width: 6),
-          if (selected)
-            Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Icon(Icons.check_rounded, color: m.brand))
-          else
-            IconButton(
-              tooltip: t.common.connect,
-              onPressed: onConnect,
-              style: IconButton.styleFrom(backgroundColor: m.brand.withValues(alpha: .14), foregroundColor: m.brand),
-              icon: const Icon(Icons.power_settings_new_rounded, size: 20),
-            ),
-        ]),
+        ),
       ),
     );
   }
@@ -855,7 +1068,7 @@ class _GServersTab extends ConsumerWidget {
                 width: 42,
                 height: 42,
                 decoration: BoxDecoration(color: m.warn.withValues(alpha: .18), borderRadius: BorderRadius.circular(13)),
-                child: Icon(Icons.workspace_premium_rounded, color: m.warn),
+                child: Icon(GIcons.crown, color: m.warn),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -914,11 +1127,11 @@ class _YoursTab extends ConsumerWidget {
         ),
         Row(
           children: [
-            Expanded(child: _AddButton(icon: Icons.qr_code_scanner_rounded, label: t.servers.scanQr, onTap: () => _scanChoice(context, ref))),
+            Expanded(child: _AddButton(icon: GIcons.qrCode, label: t.servers.scanQr, onTap: () => _scanChoice(context, ref))),
             const SizedBox(width: 10),
-            Expanded(child: _AddButton(icon: Icons.file_open_outlined, label: t.servers.importFile, onTap: () => _importFile(context, ref))),
+            Expanded(child: _AddButton(icon: GIcons.folderOpen, label: t.servers.importFile, onTap: () => _importFile(context, ref))),
             const SizedBox(width: 10),
-            Expanded(child: _AddButton(icon: Icons.content_paste_rounded, label: t.servers.paste, onTap: () => AddServerSheet.show(context))),
+            Expanded(child: _AddButton(icon: GIcons.clipboard, label: t.servers.paste, onTap: () => AddServerSheet.show(context))),
           ],
         ),
         const SizedBox(height: 12),
@@ -929,20 +1142,20 @@ class _YoursTab extends ConsumerWidget {
             borderRadius: BorderRadius.circular(20),
             onTap: () => showInfoSheet(
               context,
-              icon: Icons.terminal_rounded,
+              icon: GIcons.terminalWindow,
               title: t.servers.own.title,
               subtitle: t.servers.own.subtitle,
               sections: [
-                SheetSection(Icons.router_outlined, t.servers.own.router, t.servers.own.routerBody),
-                SheetSection(Icons.cloud_outlined, t.servers.own.vps, t.servers.own.vpsBody),
-                SheetSection(Icons.home_outlined, t.servers.own.home, t.servers.own.homeBody),
+                SheetSection(GIcons.broadcast, t.servers.own.router, t.servers.own.routerBody),
+                SheetSection(GIcons.cloud, t.servers.own.vps, t.servers.own.vpsBody),
+                SheetSection(GIcons.house, t.servers.own.home, t.servers.own.homeBody),
               ],
             ),
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Row(
                 children: [
-                  Icon(Icons.terminal_rounded, color: m.text),
+                  Icon(GIcons.terminalWindow, color: m.text),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -953,7 +1166,7 @@ class _YoursTab extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  Icon(Icons.chevron_right_rounded, color: m.muted),
+                  Icon(GIcons.caretRight, color: m.muted),
                 ],
               ),
             ),
@@ -1065,7 +1278,7 @@ class _OwnCard extends ConsumerWidget {
                   color: connected ? m.good.withValues(alpha: .16) : m.brandSoft,
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: Icon(Icons.dns_outlined, color: connected ? m.good : m.brand),
+                child: Icon(GIcons.hardDrives, color: connected ? m.good : m.brand),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -1101,7 +1314,7 @@ class _OwnCard extends ConsumerWidget {
               IconButton(
                 tooltip: t.servers.more,
                 onPressed: () => _actions(context, ref, endpoint),
-                icon: Icon(Icons.more_vert_rounded, color: m.muted),
+                icon: Icon(GIcons.dotsThreeVertical, color: m.muted),
               ),
             ],
           ),
@@ -1123,7 +1336,7 @@ class _OwnCard extends ConsumerWidget {
                     ? OutlinedButton.icon(
                         key: const ValueKey('disconnect'),
                         onPressed: busy ? null : () => ref.read(vpnProvider.notifier).disconnect(),
-                        icon: Icon(Icons.power_settings_new_rounded, color: m.bad),
+                        icon: Icon(GIcons.power, color: m.bad),
                         label: Text(t.servers.disconnect, style: TextStyle(color: m.bad, fontWeight: FontWeight.w700)),
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size.fromHeight(48),
@@ -1195,12 +1408,12 @@ class _ServerActionsSheetState extends State<_ServerActionsSheet> {
             if (!_confirming)
               ListGroup(children: [
                 ListItem(
-                  leading: Icon(Icons.edit_outlined, color: m.brand),
+                  leading: Icon(GIcons.pencilSimple, color: m.brand),
                   title: t.servers.rename,
                   onTap: () => Navigator.pop(context, _ServerAction.rename),
                 ),
                 ListItem(
-                  leading: Icon(Icons.delete_outline_rounded, color: widget.canRemove ? m.bad : m.muted),
+                  leading: Icon(GIcons.trash, color: widget.canRemove ? m.bad : m.muted),
                   title: t.common.remove,
                   subtitle: widget.canRemove ? null : t.servers.disconnectFirst,
                   onTap: widget.canRemove ? () => setState(() => _confirming = true) : null,
@@ -1407,7 +1620,7 @@ Future<void> _scanChoice(BuildContext context, WidgetRef ref) async {
             children: [
               Expanded(
                 child: _ChoiceTile(
-                  icon: Icons.qr_code_scanner_rounded,
+                  icon: GIcons.qrCode,
                   title: t.add.camera,
                   subtitle: t.add.cameraSub,
                   primary: true,
@@ -1417,7 +1630,7 @@ Future<void> _scanChoice(BuildContext context, WidgetRef ref) async {
               const SizedBox(width: 10),
               Expanded(
                 child: _ChoiceTile(
-                  icon: Icons.image_outlined,
+                  icon: GIcons.image,
                   title: t.add.image,
                   subtitle: t.add.imageSub,
                   onTap: () => Navigator.pop(c, true),
@@ -1432,7 +1645,7 @@ Future<void> _scanChoice(BuildContext context, WidgetRef ref) async {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.info_outline_rounded, size: 20, color: m.brand),
+                Icon(GIcons.info, size: 20, color: m.brand),
                 const SizedBox(width: 10),
                 Expanded(child: Text(t.add.tip, style: TextStyle(fontSize: 13, height: 1.45, color: m.text))),
               ],

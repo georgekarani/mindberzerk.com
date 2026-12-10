@@ -205,6 +205,13 @@ class _Translations$servers$ru extends Translations$servers$en {
 	@override String get showFewer => 'Свернуть';
 	@override String get fastTab => 'Быстрые';
 	@override String get fastestFree => 'Самые быстрые бесплатные';
+	@override String get pickedForYou => 'Подобран для вашей сети';
+	@override String get bestNow => 'Лучший сейчас';
+	@override String seeAll({required Object n}) => 'Все ${n}';
+	@override String get statSpeed => 'Мбит/с';
+	@override String get statPing => 'мс пинг';
+	@override String get statQuality => 'Качество';
+	@override String get proTag => 'PRO';
 }
 
 // Path: pro
@@ -1623,6 +1630,9 @@ class _Translations$home$card$ru extends Translations$home$card$en {
 	@override String get change => 'Сменить';
 	@override String get enabled => 'Вкл.';
 	@override String get shield => 'ЩИТ';
+	@override String get stepRoute => 'Поиск маршрута';
+	@override String get stepHandshake => 'Рукопожатие';
+	@override String get stepEncrypt => 'Шифрование трафика';
 }
 
 // Path: home.tiles
@@ -1999,6 +2009,7 @@ class _Translations$onion$ru extends Translations$onion$en {
 	@override String get save => 'Сохранить';
 	@override String get failed => 'Не удалось подключиться к Tor. Попробуйте другой способ входа.';
 	@override String get info => 'Режим Onion отправляет трафик через три волонтёрских узла сети Tor. Ни один узел не знает одновременно, кто вы и что вы открываете.\n\nОн медленнее VPN, передаёт веб-трафик и трафик приложений, но не звонки и игры, и всегда бесплатен.\n\nСпособы входа: там, где Tor заблокирован, мост маскирует соединение, чтобы оно прошло. Автоматический режим пробует каждый способ и запоминает, какой сработал в каждой сети.';
+	@override String get exit => 'Выход';
 }
 
 // Path: onion.ways
@@ -2079,6 +2090,9 @@ extension on TranslationsRu {
 			'home.card.change' => 'Сменить',
 			'home.card.enabled' => 'Вкл.',
 			'home.card.shield' => 'ЩИТ',
+			'home.card.stepRoute' => 'Поиск маршрута',
+			'home.card.stepHandshake' => 'Рукопожатие',
+			'home.card.stepEncrypt' => 'Шифрование трафика',
 			'home.tiles.shield' => 'Щит',
 			'home.tiles.appsDirect' => 'Приложения напрямую',
 			'home.tiles.appsAll' => 'Все приложения защищены',
@@ -2173,6 +2187,13 @@ extension on TranslationsRu {
 			'servers.showFewer' => 'Свернуть',
 			'servers.fastTab' => 'Быстрые',
 			'servers.fastestFree' => 'Самые быстрые бесплатные',
+			'servers.pickedForYou' => 'Подобран для вашей сети',
+			'servers.bestNow' => 'Лучший сейчас',
+			'servers.seeAll' => ({required Object n}) => 'Все ${n}',
+			'servers.statSpeed' => 'Мбит/с',
+			'servers.statPing' => 'мс пинг',
+			'servers.statQuality' => 'Качество',
+			'servers.proTag' => 'PRO',
 			'pro.owned' => 'У вас есть Pro',
 			'pro.waitingPlay' => 'Ожидание Google Play',
 			'pro.startTrial' => ({required Object days}) => 'Начать бесплатный период на ${days} дн.',
@@ -3192,6 +3213,7 @@ extension on TranslationsRu {
 			'onion.save' => 'Сохранить',
 			'onion.failed' => 'Не удалось подключиться к Tor. Попробуйте другой способ входа.',
 			'onion.info' => 'Режим Onion отправляет трафик через три волонтёрских узла сети Tor. Ни один узел не знает одновременно, кто вы и что вы открываете.\n\nОн медленнее VPN, передаёт веб-трафик и трафик приложений, но не звонки и игры, и всегда бесплатен.\n\nСпособы входа: там, где Tor заблокирован, мост маскирует соединение, чтобы оно прошло. Автоматический режим пробует каждый способ и запоминает, какой сработал в каждой сети.',
+			'onion.exit' => 'Выход',
 			_ => null,
 		};
 	}

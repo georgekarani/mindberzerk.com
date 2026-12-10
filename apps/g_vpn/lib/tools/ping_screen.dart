@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../design/g_icons.dart';
 import '../design/meridian.dart';
 import '../i18n/strings.g.dart';
 import 'network_screen.dart';
@@ -124,7 +125,7 @@ class _PingScreenState extends ConsumerState<PingScreen> {
 
     return ToolPage(
       title: t.ping.title,
-      icon: Icons.show_chart_rounded,
+      icon: GIcons.chartLine,
       color: m.teal,
       action: ping.running
           ? OutlinedButton(
@@ -157,7 +158,7 @@ class _PingScreenState extends ConsumerState<PingScreen> {
                   ),
                 ),
               ActionChip(
-                avatar: Icon(Icons.add_rounded, size: 18, color: m.text),
+                avatar: Icon(GIcons.plus, size: 18, color: m.text),
                 label: Text(t.ping.host),
                 onPressed: _askHost,
                 backgroundColor: m.surface,
@@ -261,9 +262,9 @@ class _PingScreenState extends ConsumerState<PingScreen> {
     final avg = p.avg ?? 999, jitter = p.jitter ?? 99, loss = p.loss;
     int grade(bool great, bool ok) => great ? 2 : ok ? 1 : 0;
     return [
-      (Icons.videocam_outlined, t.ping.calls, grade(avg < 100 && jitter < 15 && loss < 1, avg < 200 && jitter < 40 && loss < 3)),
-      (Icons.sports_esports_outlined, t.ping.games, grade(avg < 50 && jitter < 8 && loss == 0, avg < 100 && jitter < 20 && loss < 2)),
-      (Icons.live_tv_rounded, t.ping.streaming, grade(loss < 1 && avg < 300, loss < 5)),
+      (GIcons.videoCamera, t.ping.calls, grade(avg < 100 && jitter < 15 && loss < 1, avg < 200 && jitter < 40 && loss < 3)),
+      (GIcons.gameController, t.ping.games, grade(avg < 50 && jitter < 8 && loss == 0, avg < 100 && jitter < 20 && loss < 2)),
+      (GIcons.television, t.ping.streaming, grade(loss < 1 && avg < 300, loss < 5)),
     ];
   }
 }

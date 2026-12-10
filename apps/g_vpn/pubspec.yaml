@@ -25,6 +25,8 @@ dependencies:
 
   # Plain Riverpod 3, no codegen, matching g_launcher.
   flutter_riverpod: ^3.3.2
+  # Icons: Phosphor (MIT), Regular in rows, Duotone for active and hero spots.
+  phosphor_flutter: ^2.1.0
 
   # Speed test, latency, public identity, Wi-Fi and network state. Shared
   # with G Recovery through the workspace.

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../design/g_icons.dart';
 import '../design/meridian.dart';
 import 'server_map_view.dart';
 
@@ -24,7 +25,7 @@ class FullMapScreen extends StatelessWidget {
           child: IconButton(
             tooltip: MaterialLocalizations.of(context).backButtonTooltip,
             onPressed: () => Navigator.of(context).maybePop(),
-            icon: Icon(Icons.arrow_back_rounded, color: m.text),
+            icon: Icon(GIcons.arrowLeft, color: m.text),
           ),
         ),
         onConnected: () => Navigator.of(context).maybePop(),

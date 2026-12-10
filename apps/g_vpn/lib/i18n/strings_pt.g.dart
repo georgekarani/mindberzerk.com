@@ -203,6 +203,13 @@ class _Translations$servers$pt extends Translations$servers$en {
 	@override String get showFewer => 'Ver menos';
 	@override String get fastTab => 'Rápidos';
 	@override String get fastestFree => 'Grátis mais rápidos';
+	@override String get pickedForYou => 'Escolhido para a sua rede';
+	@override String get bestNow => 'Melhor agora';
+	@override String seeAll({required Object n}) => 'Ver todos os ${n}';
+	@override String get statSpeed => 'Mbps';
+	@override String get statPing => 'ms de ping';
+	@override String get statQuality => 'Qualidade';
+	@override String get proTag => 'PRO';
 }
 
 // Path: pro
@@ -1573,6 +1580,9 @@ class _Translations$home$card$pt extends Translations$home$card$en {
 	@override String get change => 'Trocar';
 	@override String get enabled => 'Ativado';
 	@override String get shield => 'ESCUDO';
+	@override String get stepRoute => 'Encontrar a rota';
+	@override String get stepHandshake => 'Negociação';
+	@override String get stepEncrypt => 'Criptografar o tráfego';
 }
 
 // Path: home.tiles
@@ -1949,6 +1959,7 @@ class _Translations$onion$pt extends Translations$onion$en {
 	@override String get save => 'Salvar';
 	@override String get failed => 'O Tor não conseguiu conectar. Tente outra forma de entrar.';
 	@override String get info => 'O modo Onion envia seu tráfego por três relés voluntários da rede Tor. Nenhum relé sabe ao mesmo tempo quem você é e o que você abre.\n\nÉ mais lento que uma VPN, leva o tráfego da web e dos apps, mas não chamadas nem jogos, e é sempre grátis.\n\nFormas de entrar: onde o Tor é bloqueado, uma ponte disfarça a conexão para que ela passe. O Automático testa cada forma e lembra a que funcionou em cada rede.';
+	@override String get exit => 'Saída';
 }
 
 // Path: onion.ways
@@ -2029,6 +2040,9 @@ extension on TranslationsPt {
 			'home.card.change' => 'Trocar',
 			'home.card.enabled' => 'Ativado',
 			'home.card.shield' => 'ESCUDO',
+			'home.card.stepRoute' => 'Encontrar a rota',
+			'home.card.stepHandshake' => 'Negociação',
+			'home.card.stepEncrypt' => 'Criptografar o tráfego',
 			'home.tiles.shield' => 'Escudo',
 			'home.tiles.appsDirect' => 'Apps diretos',
 			'home.tiles.appsAll' => 'Todos os apps protegidos',
@@ -2123,6 +2137,13 @@ extension on TranslationsPt {
 			'servers.showFewer' => 'Ver menos',
 			'servers.fastTab' => 'Rápidos',
 			'servers.fastestFree' => 'Grátis mais rápidos',
+			'servers.pickedForYou' => 'Escolhido para a sua rede',
+			'servers.bestNow' => 'Melhor agora',
+			'servers.seeAll' => ({required Object n}) => 'Ver todos os ${n}',
+			'servers.statSpeed' => 'Mbps',
+			'servers.statPing' => 'ms de ping',
+			'servers.statQuality' => 'Qualidade',
+			'servers.proTag' => 'PRO',
 			'pro.owned' => 'Você tem o Pro',
 			'pro.waitingPlay' => 'Aguardando o Google Play',
 			'pro.startTrial' => ({required Object days}) => 'Começar teste grátis de ${days} dias',
@@ -3142,6 +3163,7 @@ extension on TranslationsPt {
 			'onion.save' => 'Salvar',
 			'onion.failed' => 'O Tor não conseguiu conectar. Tente outra forma de entrar.',
 			'onion.info' => 'O modo Onion envia seu tráfego por três relés voluntários da rede Tor. Nenhum relé sabe ao mesmo tempo quem você é e o que você abre.\n\nÉ mais lento que uma VPN, leva o tráfego da web e dos apps, mas não chamadas nem jogos, e é sempre grátis.\n\nFormas de entrar: onde o Tor é bloqueado, uma ponte disfarça a conexão para que ela passe. O Automático testa cada forma e lembra a que funcionou em cada rede.',
+			'onion.exit' => 'Saída',
 			_ => null,
 		};
 	}

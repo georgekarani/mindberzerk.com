@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../design/g_icons.dart';
 import '../design/meridian.dart';
 import '../design/meridian_widgets.dart';
 import '../history/stats_widgets.dart' show formatDuration;
@@ -146,11 +147,11 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
 
     return ToolPage(
       title: t.report.title,
-      icon: Icons.insert_chart_outlined_rounded,
+      icon: GIcons.chartBar,
       color: m.brand,
       action: FilledButton.icon(
         onPressed: _sharing ? null : () => _share(report),
-        icon: const Icon(Icons.ios_share_rounded),
+        icon: const Icon(GIcons.export),
         label: Text(t.report.share),
         style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
       ),
@@ -296,9 +297,9 @@ class _ReportBody extends StatelessWidget {
                 for (final e in r.alerts.entries)
                   (alertLook(e.key, m).$1, alertLook(e.key, m).$2, _alertLine(e.key, e.value), ''),
                 if (r.topServer != null)
-                  (Icons.star_outline_rounded, m.good, t.report.mostUsed(name: r.topServer!),
+                  (GIcons.star, m.good, t.report.mostUsed(name: r.topServer!),
                       formatDuration(r.topServerSeconds)),
-                if (r.alerts.isEmpty && r.topServer == null) (Icons.check_rounded, m.good, t.report.quiet, ''),
+                if (r.alerts.isEmpty && r.topServer == null) (GIcons.check, m.good, t.report.quiet, ''),
               ].indexed) ...[
                 if (i > 0) Divider(height: 1, color: m.line),
                 Padding(

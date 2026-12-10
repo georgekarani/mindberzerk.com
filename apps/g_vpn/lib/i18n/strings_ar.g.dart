@@ -202,6 +202,13 @@ class _Translations$servers$ar extends Translations$servers$en {
 	@override String get showFewer => 'عرض أقل';
 	@override String get fastTab => 'سريعة';
 	@override String get fastestFree => 'الأسرع المجانية';
+	@override String get pickedForYou => 'مختار لشبكتك';
+	@override String get bestNow => 'الأفضل الآن';
+	@override String seeAll({required Object n}) => 'عرض الكل (${n})';
+	@override String get statSpeed => 'Mbps';
+	@override String get statPing => 'ms زمن الاستجابة';
+	@override String get statQuality => 'الجودة';
+	@override String get proTag => 'PRO';
 }
 
 // Path: pro
@@ -1553,6 +1560,9 @@ class _Translations$home$card$ar extends Translations$home$card$en {
 	@override String get change => 'تغيير';
 	@override String get enabled => 'مفعّل';
 	@override String get shield => 'الدرع';
+	@override String get stepRoute => 'إيجاد المسار';
+	@override String get stepHandshake => 'المصافحة';
+	@override String get stepEncrypt => 'تشفير البيانات';
 }
 
 // Path: home.tiles
@@ -1929,6 +1939,7 @@ class _Translations$onion$ar extends Translations$onion$en {
 	@override String get save => 'حفظ';
 	@override String get failed => 'تعذّر اتصال Tor. جرّب طريقة دخول أخرى.';
 	@override String get info => 'يرسل وضع Onion حركة بياناتك عبر ثلاثة مرحّلات تطوعية في شبكة Tor. لا يعرف أي مرحّل وحده هويتك وما تفتحه معًا.\n\nهو أبطأ من VPN، وينقل حركة الويب والتطبيقات لكن لا ينقل المكالمات أو الألعاب، وهو مجاني دائمًا.\n\nطرق الدخول: حيث يُحظر Tor، يموّه الجسر الاتصال حتى يمرّ. يجرّب الوضع التلقائي كل طريقة ويتذكر ما نجح على كل شبكة.';
+	@override String get exit => 'المخرج';
 }
 
 // Path: onion.ways
@@ -2009,6 +2020,9 @@ extension on TranslationsAr {
 			'home.card.change' => 'تغيير',
 			'home.card.enabled' => 'مفعّل',
 			'home.card.shield' => 'الدرع',
+			'home.card.stepRoute' => 'إيجاد المسار',
+			'home.card.stepHandshake' => 'المصافحة',
+			'home.card.stepEncrypt' => 'تشفير البيانات',
 			'home.tiles.shield' => 'الدرع',
 			'home.tiles.appsDirect' => 'تطبيقات مباشرة',
 			'home.tiles.appsAll' => 'كل التطبيقات محمية',
@@ -2103,6 +2117,13 @@ extension on TranslationsAr {
 			'servers.showFewer' => 'عرض أقل',
 			'servers.fastTab' => 'سريعة',
 			'servers.fastestFree' => 'الأسرع المجانية',
+			'servers.pickedForYou' => 'مختار لشبكتك',
+			'servers.bestNow' => 'الأفضل الآن',
+			'servers.seeAll' => ({required Object n}) => 'عرض الكل (${n})',
+			'servers.statSpeed' => 'Mbps',
+			'servers.statPing' => 'ms زمن الاستجابة',
+			'servers.statQuality' => 'الجودة',
+			'servers.proTag' => 'PRO',
 			'pro.owned' => 'لديك Pro',
 			'pro.waitingPlay' => 'بانتظار Google Play',
 			'pro.startTrial' => ({required Object days}) => 'ابدأ تجربة مجانية لمدة ${days} يومًا',
@@ -3122,6 +3143,7 @@ extension on TranslationsAr {
 			'onion.save' => 'حفظ',
 			'onion.failed' => 'تعذّر اتصال Tor. جرّب طريقة دخول أخرى.',
 			'onion.info' => 'يرسل وضع Onion حركة بياناتك عبر ثلاثة مرحّلات تطوعية في شبكة Tor. لا يعرف أي مرحّل وحده هويتك وما تفتحه معًا.\n\nهو أبطأ من VPN، وينقل حركة الويب والتطبيقات لكن لا ينقل المكالمات أو الألعاب، وهو مجاني دائمًا.\n\nطرق الدخول: حيث يُحظر Tor، يموّه الجسر الاتصال حتى يمرّ. يجرّب الوضع التلقائي كل طريقة ويتذكر ما نجح على كل شبكة.',
+			'onion.exit' => 'المخرج',
 			_ => null,
 		};
 	}

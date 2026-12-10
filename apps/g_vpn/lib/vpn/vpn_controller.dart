@@ -121,6 +121,7 @@ class VpnController extends Notifier<VpnState> {
       return;
     }
     _override = override;
+    _connectCancelled = false;
     state = VpnState(phase: VpnPhase.connecting, tunnelId: choice.id);
     // For the admin's analytics: what kind of connection, never where to.
     final (kind, protocol, country) = switch (choice) {
@@ -173,6 +174,12 @@ class VpnController extends Notifier<VpnState> {
             ),
           );
       }
+      if (_connectCancelled) {
+        // Came up just as the user cancelled: honour the cancel.
+        await _api.disconnect();
+        state = const VpnState();
+        return;
+      }
       state = VpnState(
         phase: VpnPhase.on,
         connectedAt: DateTime.now(),
@@ -181,6 +188,11 @@ class VpnController extends Notifier<VpnState> {
       _syncPolling();
       Events.connected(kind: kind, protocol: protocol, serverCountry: country);
     } on PlatformException catch (e) {
+      if (_connectCancelled) {
+        // The user's own cancel: back to ready, no error to show.
+        state = const VpnState();
+        return;
+      }
       state = VpnState(error: _describe(e, community: choice is CommunityChoice));
       Events.connectFailed(kind: kind, protocol: protocol, code: e.code);
     }
@@ -268,6 +280,21 @@ class VpnController extends Notifier<VpnState> {
       await _api.disconnect();
     } on PlatformException {
       // Already down: the pending connect reports the cancel.
+    }
+  }
+
+  /// Set by [cancelConnect] so the pending [connect] ends quietly.
+  bool _connectCancelled = false;
+
+  /// Stops a connect in progress, Onion mode included.
+  Future<void> cancelConnect() async {
+    if (state.phase != VpnPhase.connecting) return;
+    if (state.tunnelId == onionId) return cancelTor();
+    _connectCancelled = true;
+    try {
+      await _api.disconnect();
+    } on PlatformException {
+      // Nothing up yet: the pending connect reports the cancel.
     }
   }
 

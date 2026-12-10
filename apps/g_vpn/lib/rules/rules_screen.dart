@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../design/g_icons.dart';
 import '../design/list_ui.dart';
 import '../design/meridian.dart';
 import '../design/theme_mode.dart';
@@ -50,8 +51,8 @@ class _RulesScreenState extends ConsumerState<RulesScreen> {
           onTap: () => _autoConnect(c),
           trailing: Icon(
             rules.autoConnect == c
-                ? Icons.radio_button_checked_rounded
-                : Icons.radio_button_off_rounded,
+                ? GIconsFill.radioButton
+                : GIcons.circle,
             color: rules.autoConnect == c ? m.brand : m.line,
           ),
         );
@@ -85,17 +86,17 @@ class _RulesScreenState extends ConsumerState<RulesScreen> {
           SectionTitle(t.rules.protection),
           ListGroup(children: [
             ListItem(
-              leading: Icon(Icons.shield_outlined, color: m.brand),
+              leading: Icon(GIcons.shield, color: m.brand),
               title: t.rules.shield,
               subtitle: shieldLevelName(rules.shieldLevel),
-              trailing: Icon(Icons.chevron_right_rounded, color: m.muted),
+              trailing: Icon(GIcons.caretRight, color: m.muted),
               onTap: () => ShieldScreen.open(context),
             ),
             ListItem(
-              leading: Icon(Icons.dns_outlined, color: m.muted),
+              leading: Icon(GIcons.hardDrives, color: m.muted),
               title: t.rules.privateDns,
               subtitle: t.rules.privateDnsSub,
-              trailing: Icon(Icons.copy_rounded, size: 18, color: m.muted),
+              trailing: Icon(GIcons.copy, size: 18, color: m.muted),
               onTap: () async {
                 await Clipboard.setData(
                     const ClipboardData(text: 'dns.quad9.net'));
@@ -111,21 +112,21 @@ class _RulesScreenState extends ConsumerState<RulesScreen> {
           SectionTitle(t.rules.stay),
           ListGroup(children: [
             ListItem(
-              leading: Icon(Icons.all_inclusive_rounded, color: m.brand),
+              leading: Icon(GIcons.infinity, color: m.brand),
               title: t.rules.alwaysOn,
               subtitle: t.rules.alwaysOnSub,
               trailing:
-                  Icon(Icons.open_in_new_rounded, size: 18, color: m.muted),
+                  Icon(GIcons.arrowSquareOut, size: 18, color: m.muted),
               onTap: () => ref.read(vpnApiProvider).openVpnSettings(),
             ),
             ListItem(
-              leading: Icon(Icons.battery_saver_outlined, color: m.brand),
+              leading: Icon(GIcons.leaf, color: m.brand),
               title: t.rules.battery,
               subtitle: ref.watch(_batteryProvider).value == true
                   ? t.rules.batteryOk
                   : t.rules.batteryRestricted,
               trailing:
-                  Icon(Icons.open_in_new_rounded, size: 18, color: m.muted),
+                  Icon(GIcons.arrowSquareOut, size: 18, color: m.muted),
               onTap: () async {
                 await ref.read(vpnApiProvider).openBatterySettings();
                 ref.invalidate(_batteryProvider);
@@ -142,12 +143,12 @@ class _RulesScreenState extends ConsumerState<RulesScreen> {
           SectionTitle(t.rules.apps),
           ListGroup(children: [
             ListItem(
-              leading: Icon(Icons.alt_route_rounded, color: m.brand),
+              leading: Icon(GIcons.arrowsSplit, color: m.brand),
               title: t.rules.appsDirect,
               subtitle: rules.excluded.isEmpty
                   ? t.rules.appsNone
                   : t.rules.appsSome(n: rules.excluded.length),
-              trailing: Icon(Icons.chevron_right_rounded, color: m.muted),
+              trailing: Icon(GIcons.caretRight, color: m.muted),
               onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(builder: (_) => const AppsScreen())),
             ),
@@ -173,23 +174,23 @@ class _RulesScreenState extends ConsumerState<RulesScreen> {
           SectionTitle(t.rules.about),
           ListGroup(children: [
             ListItem(
-              leading: Icon(Icons.privacy_tip_outlined, color: m.brand),
+              leading: Icon(GIcons.shieldWarning, color: m.brand),
               title: t.legal.privacy,
               trailing:
-                  Icon(Icons.open_in_new_rounded, size: 18, color: m.muted),
+                  Icon(GIcons.arrowSquareOut, size: 18, color: m.muted),
               onTap: () => Legal.open(Legal.privacy),
             ),
             ListItem(
-              leading: Icon(Icons.description_outlined, color: m.brand),
+              leading: Icon(GIcons.fileText, color: m.brand),
               title: t.legal.terms,
               trailing:
-                  Icon(Icons.open_in_new_rounded, size: 18, color: m.muted),
+                  Icon(GIcons.arrowSquareOut, size: 18, color: m.muted),
               onTap: () => Legal.open(Legal.terms),
             ),
             /*ListItem(
-              leading: Icon(Icons.article_outlined, color: m.brand),
+              leading: Icon(GIcons.article, color: m.brand),
               title: t.legal.licences,
-              trailing: Icon(Icons.chevron_right_rounded, color: m.muted),
+              trailing: Icon(GIcons.caretRight, color: m.muted),
               onTap: () => showLicensePage(context: context, applicationName: 'G VPN'),
             ),*/
           ]),

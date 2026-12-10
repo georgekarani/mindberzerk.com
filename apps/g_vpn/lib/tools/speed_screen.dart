@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:g_network/g_network.dart';
 
+import '../design/g_icons.dart';
 import '../design/meridian.dart';
 import '../i18n/strings.g.dart';
 import '../vpn/vpn_controller.dart';
@@ -89,7 +90,7 @@ class SpeedScreen extends ConsumerWidget {
 
     return ToolPage(
       title: t.speed.title,
-      icon: Icons.speed_rounded,
+      icon: GIcons.gauge,
       color: m.brand,
       action: test.running
           ? OutlinedButton(
@@ -258,7 +259,7 @@ class _PhaseChart extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(label == t.speed.download ? Icons.south_rounded : Icons.north_rounded, size: 16, color: color),
+              Icon(label == t.speed.download ? GIcons.arrowDown : GIcons.arrowUp, size: 16, color: color),
               const SizedBox(width: 4),
               Text(label, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: m.text)),
             ],

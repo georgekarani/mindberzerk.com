@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../design/g_icons.dart';
 import '../design/list_ui.dart';
 import '../design/meridian.dart';
 import '../i18n/strings.g.dart';
@@ -67,7 +68,7 @@ class _ServerDetailsScreenState extends ConsumerState<ServerDetailsScreen> {
             padding: const EdgeInsets.only(right: 12),
             child: OutlinedButton.icon(
               onPressed: () => ShareServerSheet.show(context, tunnel),
-              icon: const Icon(Icons.ios_share_rounded, size: 18),
+              icon: const Icon(GIcons.export, size: 18),
               label: Text(t.details.share),
             ),
           ),
@@ -86,7 +87,7 @@ class _ServerDetailsScreenState extends ConsumerState<ServerDetailsScreen> {
                   color: connected ? m.good.withValues(alpha: .16) : m.brandSoft,
                   borderRadius: BorderRadius.circular(18),
                 ),
-                child: Icon(Icons.dns_outlined, size: 28, color: connected ? m.good : m.brand),
+                child: Icon(GIcons.hardDrives, size: 28, color: connected ? m.good : m.brand),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -111,7 +112,7 @@ class _ServerDetailsScreenState extends ConsumerState<ServerDetailsScreen> {
                   ? OutlinedButton.icon(
                       key: const ValueKey('off'),
                       onPressed: busy ? null : () => ref.read(vpnProvider.notifier).disconnect(),
-                      icon: Icon(Icons.power_settings_new_rounded, color: m.bad),
+                      icon: Icon(GIcons.power, color: m.bad),
                       label: Text(t.servers.disconnect, style: TextStyle(color: m.bad, fontSize: 16, fontWeight: FontWeight.w800)),
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size.fromHeight(54),
@@ -166,7 +167,7 @@ class _ServerDetailsScreenState extends ConsumerState<ServerDetailsScreen> {
                     _Value(_short(ini.serverKey!), mono: true),
                     IconButton(
                       tooltip: t.details.copy,
-                      icon: Icon(Icons.copy_rounded, size: 18, color: m.brand),
+                      icon: Icon(GIcons.copy, size: 18, color: m.brand),
                       onPressed: () {
                         Clipboard.setData(ClipboardData(text: ini.serverKey!));
                         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.details.copied)));
@@ -179,18 +180,18 @@ class _ServerDetailsScreenState extends ConsumerState<ServerDetailsScreen> {
           SectionTitle(t.details.manage),
           ListGroup(children: [
             ListItem(
-              leading: Icon(Icons.edit_outlined, color: m.brand),
+              leading: Icon(GIcons.pencilSimple, color: m.brand),
               title: t.servers.rename,
               onTap: widget.onRename,
             ),
             ListItem(
-              leading: Icon(Icons.download_rounded, color: m.brand),
+              leading: Icon(GIcons.downloadSimple, color: m.brand),
               title: t.details.export,
               subtitle: t.details.exportSub,
               onTap: () => exportBackup(tunnels.tunnels),
             ),
             ListItem(
-              leading: Icon(Icons.delete_outline_rounded, color: connected ? m.muted : m.bad),
+              leading: Icon(GIcons.trash, color: connected ? m.muted : m.bad),
               title: t.common.remove,
               subtitle: connected ? t.servers.disconnectFirst : null,
               onTap: connected

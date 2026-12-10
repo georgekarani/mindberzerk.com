@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../design/g_icons.dart';
 import '../design/list_ui.dart';
 import '../design/meridian.dart';
 import '../design/meridian_widgets.dart';
@@ -87,7 +88,7 @@ class WifiScreen extends ConsumerWidget {
           length: 3,
           child: Scaffold(
             appBar: AppBar(
-              title: ToolTitle(title: t.wifi.title, icon: Icons.wifi_find_rounded, color: m.brand),
+              title: ToolTitle(title: t.wifi.title, icon: GIcons.scan, color: m.brand),
               centerTitle: false,
               actions: [InfoAction(title: t.wifi.title, body: allowed == false ? t.wifi.permissionInfo : t.wifi.info)],
               bottom: tabs
@@ -350,7 +351,7 @@ class _AirPainter extends CustomPainter {
 
     // You, in the middle.
     canvas.drawCircle(c, 16, Paint()..color = m.brand);
-    const icon = Icons.smartphone_rounded;
+    const icon = GIcons.deviceMobile;
     final tp = TextPainter(
       text: TextSpan(
         text: String.fromCharCode(icon.codePoint),
@@ -584,7 +585,7 @@ class _Advice extends StatelessWidget {
         border: Border.all(color: c.withValues(alpha: .4)),
       ),
       child: Row(children: [
-        Icon(good ? Icons.check_rounded : Icons.swap_horiz_rounded, size: 18, color: c),
+        Icon(good ? GIcons.check : GIcons.arrowsLeftRight, size: 18, color: c),
         const SizedBox(width: 10),
         Expanded(child: Text(text, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: m.text))),
       ]),
@@ -625,7 +626,7 @@ class _ChannelRow extends StatelessWidget {
             Text(t.wifi.count(n: count), style: TextStyle(fontSize: 12, color: m.muted)),
           ]),
         ),
-        if (you) _Pill(text: t.wifi.you, color: m.brand, icon: Icons.person_rounded),
+        if (you) _Pill(text: t.wifi.you, color: m.brand, icon: GIcons.user),
       ]),
     );
   }
@@ -795,7 +796,7 @@ class _NetworkSheet extends ConsumerWidget {
               width: 46,
               height: 46,
               decoration: BoxDecoration(color: tone.withValues(alpha: .16), borderRadius: BorderRadius.circular(14)),
-              child: Icon(Icons.wifi_rounded, color: tone),
+              child: Icon(GIcons.wifiHigh, color: tone),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -807,12 +808,12 @@ class _NetworkSheet extends ConsumerWidget {
           ]),
           const SizedBox(height: 14),
           Wrap(spacing: 6, runSpacing: 6, children: [
-            _Pill(text: net.securityLabel, color: tone, icon: Icons.lock_outline_rounded, solid: true),
+            _Pill(text: net.securityLabel, color: tone, icon: GIcons.lock, solid: true),
             _Pill(text: net.band, color: m.muted),
             _Pill(text: '${net.ap.widthMhz} MHz', color: m.muted),
             _Pill(text: 'CH ${net.channel}', color: m.muted),
             _Pill(text: '${net.dbm} dBm', color: m.muted),
-            if (net.current) _Pill(text: t.wifi.you, color: m.brand, icon: Icons.person_rounded),
+            if (net.current) _Pill(text: t.wifi.you, color: m.brand, icon: GIcons.user),
           ]),
           const SizedBox(height: 10),
           FutureBuilder<String?>(

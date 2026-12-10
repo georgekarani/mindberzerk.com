@@ -1,4 +1,5 @@
 import '../alerts/alerts_screen.dart' show AlertsBell;
+import '../design/g_icons.dart';
 import '../design/meridian.dart';
 import '../design/theme_mode.dart';
 
@@ -82,7 +83,11 @@ class MeridianHome extends ConsumerWidget {
       VpnPhase.disconnecting => t.home.status.stopping,
       VpnPhase.off => t.home.status.notProtected,
     };
-    final statusIcon = on ? Icons.lock_rounded : busy ? Icons.sync_rounded : Icons.lock_open_rounded;
+    final statusIcon = on
+        ? GDuo.shieldCheck
+        : busy
+            ? GDuo.arrowsClockwise
+            : GDuo.shieldWarning;
 
     return LayoutBuilder(
       builder: (context, box) {
@@ -126,7 +131,7 @@ class MeridianHome extends ConsumerWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(statusIcon, size: 20, color: statusColor),
+                      DuoIcon(statusIcon, size: 22, color: statusColor),
                       const SizedBox(width: 8),
                       Flexible(
                         child: Text(
@@ -280,7 +285,7 @@ class _IpChip extends ConsumerWidget {
                 if (name != null && ip != null) const SizedBox(width: 8),
                 if (ip != null) Text(ip, style: m.monoStyle(size: 13, color: m.muted)),
                 const SizedBox(width: 6),
-                Icon(Icons.chevron_right_rounded, size: 18, color: m.muted),
+                Icon(GIcons.caretRight, size: 18, color: m.muted),
               ],
             ),
           ),
@@ -301,9 +306,9 @@ class _Header extends ConsumerWidget {
     final m = context.mer;
     final mode = ref.watch(themeModeProvider);
     final (icon, next, label) = switch (mode) {
-      ThemeMode.system => (Icons.brightness_auto_rounded, ThemeMode.light, t.home.themeSystem),
-      ThemeMode.light => (Icons.light_mode_rounded, ThemeMode.dark, t.home.themeLight),
-      ThemeMode.dark => (Icons.dark_mode_rounded, ThemeMode.system, t.home.themeDark),
+      ThemeMode.system => (GIcons.circleHalf, ThemeMode.light, t.home.themeSystem),
+      ThemeMode.light => (GIcons.sun, ThemeMode.dark, t.home.themeLight),
+      ThemeMode.dark => (GIcons.moon, ThemeMode.system, t.home.themeDark),
     };
     return SizedBox(
       height: 56,
@@ -318,7 +323,7 @@ class _Header extends ConsumerWidget {
           IconButton(
             tooltip: t.map.open,
             onPressed: onMap,
-            icon: Icon(Icons.map_outlined, color: m.muted),
+            icon: Icon(GIcons.mapTrifold, color: m.muted),
           ),
           IconButton(
             tooltip: label,
@@ -524,7 +529,7 @@ class _Tiles extends ConsumerWidget {
       childAspectRatio: 1.12,
       children: [
         _Tile(
-          icon: Icons.shield_outlined,
+          icon: GDuo.shieldCheck,
           tone: m.good,
           title: t.home.tiles.shield,
           sub: shieldLevelName(rules.shieldLevel),
@@ -532,7 +537,7 @@ class _Tiles extends ConsumerWidget {
           onTap: () => ShieldScreen.open(context),
         ),
         _Tile(
-          icon: Icons.alt_route_rounded,
+          icon: GDuo.path,
           tone: m.brand,
           title: t.home.tiles.appsDirect,
           sub: rules.excluded.isEmpty ? t.home.tiles.appsAll : t.home.tiles.appsSkip(n: rules.excluded.length),
@@ -540,7 +545,7 @@ class _Tiles extends ConsumerWidget {
           onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AppsScreen())),
         ),
         _Tile(
-          icon: Icons.sync_rounded,
+          icon: GDuo.arrowsClockwise,
           tone: m.onBrand,
           title: t.home.tiles.autoConnect,
           sub: auto,
@@ -550,7 +555,7 @@ class _Tiles extends ConsumerWidget {
           onTap: openRules,
         ),
         _Tile(
-          icon: Icons.speed_rounded,
+          icon: GDuo.gauge,
           tone: m.warn,
           title: t.home.tiles.speed,
           sub: direct == null ? t.home.tiles.speedTap : t.home.tiles.speedDirect(mbps: direct.toStringAsFixed(1)),
@@ -576,7 +581,7 @@ class _Tile extends StatelessWidget {
     this.spin = false,
   });
 
-  final IconData icon;
+  final DuoIconData icon;
   final Color tone;
   final String title;
   final String sub;
@@ -614,7 +619,7 @@ class _Tile extends StatelessWidget {
                     width: 46,
                     height: 46,
                     decoration: BoxDecoration(color: iconBox, borderRadius: BorderRadius.circular(14)),
-                    child: spin ? _Spin(child: Icon(icon, color: iconColor)) : Icon(icon, color: iconColor),
+                    child: spin ? _Spin(child: DuoIcon(icon, color: iconColor)) : DuoIcon(icon, color: iconColor),
                   ),
                   const Spacer(),
                   if (accessory != null) accessory!,

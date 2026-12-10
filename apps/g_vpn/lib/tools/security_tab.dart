@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../design/g_icons.dart';
 import '../design/meridian.dart';
 import '../design/meridian_widgets.dart';
 import '../i18n/strings.g.dart';
@@ -279,7 +280,7 @@ class _Checks extends ConsumerWidget {
                         width: 36,
                         height: 36,
                         decoration: BoxDecoration(color: tone.withValues(alpha: .16), borderRadius: BorderRadius.circular(11)),
-                        child: Icon(c.tone == CheckTone.good ? Icons.check_rounded : Icons.warning_amber_rounded, size: 18, color: tone),
+                        child: Icon(c.tone == CheckTone.good ? GIcons.check : GIcons.warning, size: 18, color: tone),
                       );
                     }),
                     const SizedBox(width: 12),
@@ -315,7 +316,7 @@ class _Checks extends ConsumerWidget {
                         onPressed: () => snoozed
                             ? ref.read(snoozeProvider.notifier).wake(c.id)
                             : ref.read(snoozeProvider.notifier).snooze(c.id),
-                        icon: Icon(snoozed ? Icons.alarm_on_rounded : Icons.schedule_rounded, size: 20, color: m.muted),
+                        icon: Icon(snoozed ? GIcons.alarm : GIcons.clock, size: 20, color: m.muted),
                       ),
                   ],
                 ),

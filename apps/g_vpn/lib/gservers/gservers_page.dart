@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../design/appear.dart';
 import '../design/countries.dart';
 import '../design/flag.dart';
+import '../design/g_icons.dart';
 import '../design/list_ui.dart';
 import '../design/meridian.dart';
 import '../i18n/strings.g.dart';
@@ -92,7 +93,7 @@ class GServersPage extends ConsumerWidget {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(color: m.warn.withValues(alpha: .16), borderRadius: BorderRadius.circular(11)),
-                  child: Icon(Icons.workspace_premium_rounded, size: 20, color: m.warn),
+                  child: Icon(GIcons.crown, size: 20, color: m.warn),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -111,8 +112,8 @@ class GServersPage extends ConsumerWidget {
               Appear(
                 index: 2,
                 child: _Card(children: [
-                  _Perk(icon: Icons.bolt_rounded, color: m.brand, title: t.gs.perkServers, sub: t.gs.perkServersSub),
-                  _Perk(icon: Icons.link_rounded, color: m.bad, title: t.gs.perkLinks, sub: t.gs.perkLinksSub),
+                  _Perk(icon: GIcons.lightning, color: m.brand, title: t.gs.perkServers, sub: t.gs.perkServersSub),
+                  _Perk(icon: GIcons.link, color: m.bad, title: t.gs.perkLinks, sub: t.gs.perkLinksSub),
                 ]),
               ),
               const SizedBox(height: 12),
@@ -138,7 +139,7 @@ class GServersPage extends ConsumerWidget {
                               borderRadius: BorderRadius.circular(7),
                               border: Border.all(color: i < used ? m.brand : m.line, width: 2),
                             ),
-                            child: i < used ? Icon(Icons.smartphone_rounded, size: 14, color: m.brand) : null,
+                            child: i < used ? Icon(GIcons.deviceMobile, size: 14, color: m.brand) : null,
                           ),
                         ],
                         const SizedBox(width: 14),
@@ -149,7 +150,7 @@ class GServersPage extends ConsumerWidget {
                             Text(t.gs.eachKey, style: TextStyle(fontSize: 12, color: m.muted)),
                           ]),
                         ),
-                        Icon(Icons.chevron_right_rounded, color: m.muted),
+                        Icon(GIcons.caretRight, color: m.muted),
                       ]),
                     ),
                   ),
@@ -224,7 +225,7 @@ class _Perk extends StatelessWidget {
             Text(sub, style: TextStyle(fontSize: 12, color: m.muted)),
           ]),
         ),
-        Icon(Icons.check_rounded, color: m.good),
+        Icon(GIcons.check, color: m.good),
       ]),
     );
   }
@@ -468,7 +469,7 @@ class GServerScreen extends ConsumerWidget {
                   ? OutlinedButton.icon(
                       key: const ValueKey('off'),
                       onPressed: () => ref.read(vpnProvider.notifier).disconnect(),
-                      icon: Icon(Icons.power_settings_new_rounded, color: m.bad),
+                      icon: Icon(GIcons.power, color: m.bad),
                       label: Text(t.servers.disconnect, style: TextStyle(color: m.bad, fontSize: 16, fontWeight: FontWeight.w800)),
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size.fromHeight(54),
@@ -550,7 +551,7 @@ class GDevicesScreen extends ConsumerWidget {
               AsyncData(:final value) when value != null && value.devices.isNotEmpty => ListGroup(children: [
                   for (final d in value.devices)
                     ListItem(
-                      leading: Icon(Icons.smartphone_rounded, color: d.you ? m.good : m.muted),
+                      leading: Icon(GIcons.deviceMobile, color: d.you ? m.good : m.muted),
                       title: d.you ? t.gs.thisPhone : (d.name ?? t.gs.otherPhone),
                       subtitle: d.you ? d.name : t.gs.lastConnected(when: _ago(d.lastSeen)),
                       trailing: d.you
@@ -598,7 +599,7 @@ class GDevicesScreen extends ConsumerWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.info_outline_rounded, size: 20, color: m.brand),
+                  Icon(GIcons.info, size: 20, color: m.brand),
                   const SizedBox(width: 10),
                   Expanded(child: Text(t.gs.idle(n: info.idleDays), style: TextStyle(fontSize: 13, height: 1.5, color: m.text))),
                 ],
@@ -654,7 +655,7 @@ class _LimitSheetState extends ConsumerState<_LimitSheet> {
           ListGroup(children: [
             for (final d in widget.devices)
               ListItem(
-                leading: Icon(Icons.smartphone_rounded, color: m.muted),
+                leading: Icon(GIcons.deviceMobile, color: m.muted),
                 title: d.name ?? t.gs.otherPhone,
                 subtitle: t.gs.lastConnected(when: _ago(d.lastSeen)),
                 trailing: _removing == d.key

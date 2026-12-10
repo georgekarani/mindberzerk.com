@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../design/g_icons.dart';
 import '../design/meridian.dart';
 import 'presets.dart';
 
@@ -107,7 +108,7 @@ class _PresetGlyphState extends State<PresetGlyph> with SingleTickerProviderStat
         final wave = math.sin(v * 2 * math.pi); // -1..1
         final lift = (1 - math.cos(v * 2 * math.pi)) / 2; // 0..1..0
         final working = widget.working;
-        Widget glyph = Icon(presetIconData(widget.icon), size: iconSize, color: color);
+        Widget glyph = DuoIcon(presetIconData(widget.icon), size: iconSize, color: color);
         if (working) {
           glyph = switch (widget.icon) {
             PresetIcon.bolt => Opacity(opacity: .55 + .45 * lift, child: Transform.scale(scale: 1 + .18 * lift, child: glyph)),

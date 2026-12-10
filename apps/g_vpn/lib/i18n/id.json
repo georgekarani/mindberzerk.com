@@ -56,7 +56,10 @@
       "disconnect": "Putuskan",
       "change": "Ganti",
       "enabled": "Aktif",
-      "shield": "PERISAI"
+      "shield": "PERISAI",
+      "stepRoute": "Cari rute",
+      "stepHandshake": "Jabat tangan",
+      "stepEncrypt": "Enkripsi lalu lintas"
     },
     "tiles": {
       "shield": "Perisai",
@@ -171,7 +174,14 @@
     "showAll": "Tampilkan semua {n}",
     "showFewer": "Tampilkan lebih sedikit",
     "fastTab": "Cepat",
-    "fastestFree": "Gratis tercepat"
+    "fastestFree": "Gratis tercepat",
+    "pickedForYou": "Dipilih untuk jaringan Anda",
+    "bestNow": "Terbaik saat ini",
+    "seeAll": "Lihat semua {n}",
+    "statSpeed": "Mbps",
+    "statPing": "ms ping",
+    "statQuality": "Kualitas",
+    "proTag": "PRO"
   },
   "pro": {
     "owned": "Anda punya Pro",
@@ -1344,6 +1354,7 @@
     "customHint": "Satu baris jembatan per baris",
     "save": "Simpan",
     "failed": "Tor tidak bisa terhubung. Coba jalan masuk lain.",
-    "info": "Mode Onion mengirim lalu lintas Anda melalui tiga relay sukarela di jaringan Tor. Tidak ada satu relay pun yang tahu sekaligus siapa Anda dan apa yang Anda buka.\n\nMode ini lebih lambat dari VPN, membawa lalu lintas web dan aplikasi tetapi tidak panggilan atau game, dan selalu gratis.\n\nJalan masuk: di tempat Tor diblokir, jembatan menyamarkan koneksi agar bisa lewat. Otomatis mencoba setiap jalan dan mengingat yang berhasil di tiap jaringan."
+    "info": "Mode Onion mengirim lalu lintas Anda melalui tiga relay sukarela di jaringan Tor. Tidak ada satu relay pun yang tahu sekaligus siapa Anda dan apa yang Anda buka.\n\nMode ini lebih lambat dari VPN, membawa lalu lintas web dan aplikasi tetapi tidak panggilan atau game, dan selalu gratis.\n\nJalan masuk: di tempat Tor diblokir, jembatan menyamarkan koneksi agar bisa lewat. Otomatis mencoba setiap jalan dan mengingat yang berhasil di tiap jaringan.",
+    "exit": "Keluar"
   }
 }

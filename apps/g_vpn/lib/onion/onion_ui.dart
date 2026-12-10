@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../design/countries.dart';
 import '../design/flag.dart';
+import '../design/g_icons.dart';
 import '../design/meridian.dart';
 import '../design/sheet.dart';
 import '../i18n/strings.g.dart';
@@ -194,7 +195,7 @@ class _WaysInSheet extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
                 child: Row(children: [
-                  Icon(Icons.check_rounded, size: 16, color: m.good),
+                  Icon(GIcons.check, size: 16, color: m.good),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -254,7 +255,7 @@ class _WayRow extends StatelessWidget {
                 ),
                 const SizedBox(width: 12),
                 if (id == 'custom' && !selected)
-                  Icon(Icons.chevron_right_rounded, color: m.muted)
+                  Icon(GIcons.caretRight, color: m.muted)
                 else
                   _Radio(selected),
               ]),
@@ -411,7 +412,7 @@ class _ExitCountrySheetState extends ConsumerState<_ExitCountrySheet> {
               onChanged: (v) => setState(() => _query = v),
               decoration: InputDecoration(
                 hintText: t.onion.searchCountries,
-                prefixIcon: const Icon(Icons.search_rounded),
+                prefixIcon: const Icon(GIcons.magnifyingGlass),
                 filled: true,
                 fillColor: m.surface2,
                 contentPadding: const EdgeInsets.symmetric(vertical: 12),
@@ -429,7 +430,7 @@ class _ExitCountrySheetState extends ConsumerState<_ExitCountrySheet> {
                       width: 36,
                       height: 36,
                       decoration: BoxDecoration(color: m.violet.withValues(alpha: .12), borderRadius: BorderRadius.circular(10)),
-                      child: Icon(Icons.public_rounded, size: 20, color: m.violet),
+                      child: Icon(GIcons.globe, size: 20, color: m.violet),
                     ),
                     title: t.onion.anyCountry,
                     sub: t.onion.anyCountrySub,

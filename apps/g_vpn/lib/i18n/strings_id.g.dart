@@ -202,6 +202,13 @@ class _Translations$servers$id extends Translations$servers$en {
 	@override String get showFewer => 'Tampilkan lebih sedikit';
 	@override String get fastTab => 'Cepat';
 	@override String get fastestFree => 'Gratis tercepat';
+	@override String get pickedForYou => 'Dipilih untuk jaringan Anda';
+	@override String get bestNow => 'Terbaik saat ini';
+	@override String seeAll({required Object n}) => 'Lihat semua ${n}';
+	@override String get statSpeed => 'Mbps';
+	@override String get statPing => 'ms ping';
+	@override String get statQuality => 'Kualitas';
+	@override String get proTag => 'PRO';
 }
 
 // Path: pro
@@ -1548,6 +1555,9 @@ class _Translations$home$card$id extends Translations$home$card$en {
 	@override String get change => 'Ganti';
 	@override String get enabled => 'Aktif';
 	@override String get shield => 'PERISAI';
+	@override String get stepRoute => 'Cari rute';
+	@override String get stepHandshake => 'Jabat tangan';
+	@override String get stepEncrypt => 'Enkripsi lalu lintas';
 }
 
 // Path: home.tiles
@@ -1924,6 +1934,7 @@ class _Translations$onion$id extends Translations$onion$en {
 	@override String get save => 'Simpan';
 	@override String get failed => 'Tor tidak bisa terhubung. Coba jalan masuk lain.';
 	@override String get info => 'Mode Onion mengirim lalu lintas Anda melalui tiga relay sukarela di jaringan Tor. Tidak ada satu relay pun yang tahu sekaligus siapa Anda dan apa yang Anda buka.\n\nMode ini lebih lambat dari VPN, membawa lalu lintas web dan aplikasi tetapi tidak panggilan atau game, dan selalu gratis.\n\nJalan masuk: di tempat Tor diblokir, jembatan menyamarkan koneksi agar bisa lewat. Otomatis mencoba setiap jalan dan mengingat yang berhasil di tiap jaringan.';
+	@override String get exit => 'Keluar';
 }
 
 // Path: onion.ways
@@ -2004,6 +2015,9 @@ extension on TranslationsId {
 			'home.card.change' => 'Ganti',
 			'home.card.enabled' => 'Aktif',
 			'home.card.shield' => 'PERISAI',
+			'home.card.stepRoute' => 'Cari rute',
+			'home.card.stepHandshake' => 'Jabat tangan',
+			'home.card.stepEncrypt' => 'Enkripsi lalu lintas',
 			'home.tiles.shield' => 'Perisai',
 			'home.tiles.appsDirect' => 'Aplikasi langsung',
 			'home.tiles.appsAll' => 'Semua aplikasi terlindungi',
@@ -2098,6 +2112,13 @@ extension on TranslationsId {
 			'servers.showFewer' => 'Tampilkan lebih sedikit',
 			'servers.fastTab' => 'Cepat',
 			'servers.fastestFree' => 'Gratis tercepat',
+			'servers.pickedForYou' => 'Dipilih untuk jaringan Anda',
+			'servers.bestNow' => 'Terbaik saat ini',
+			'servers.seeAll' => ({required Object n}) => 'Lihat semua ${n}',
+			'servers.statSpeed' => 'Mbps',
+			'servers.statPing' => 'ms ping',
+			'servers.statQuality' => 'Kualitas',
+			'servers.proTag' => 'PRO',
 			'pro.owned' => 'Anda punya Pro',
 			'pro.waitingPlay' => 'Menunggu Google Play',
 			'pro.startTrial' => ({required Object days}) => 'Mulai uji coba gratis ${days} hari',
@@ -3117,6 +3138,7 @@ extension on TranslationsId {
 			'onion.save' => 'Simpan',
 			'onion.failed' => 'Tor tidak bisa terhubung. Coba jalan masuk lain.',
 			'onion.info' => 'Mode Onion mengirim lalu lintas Anda melalui tiga relay sukarela di jaringan Tor. Tidak ada satu relay pun yang tahu sekaligus siapa Anda dan apa yang Anda buka.\n\nMode ini lebih lambat dari VPN, membawa lalu lintas web dan aplikasi tetapi tidak panggilan atau game, dan selalu gratis.\n\nJalan masuk: di tempat Tor diblokir, jembatan menyamarkan koneksi agar bisa lewat. Otomatis mencoba setiap jalan dan mengingat yang berhasil di tiap jaringan.',
+			'onion.exit' => 'Keluar',
 			_ => null,
 		};
 	}

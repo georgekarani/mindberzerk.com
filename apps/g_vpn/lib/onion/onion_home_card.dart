@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../design/connect_motion.dart';
+import '../design/g_icons.dart';
 import '../design/meridian.dart';
 import '../i18n/strings.g.dart';
 import '../vpn/vpn_controller.dart';
@@ -34,76 +36,51 @@ class _Connecting extends ConsumerWidget {
     // to 75 fetching the relay list, then building circuits.
     final step = percent < 25 ? 0 : percent < 75 ? 1 : 2;
 
-    Widget stepRow(int i, String label) {
-      final done = i < step, now = i == step;
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 5),
-        child: Row(children: [
-          Container(
-            width: 20,
-            height: 20,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: done ? m.violet : null,
-              border: done ? null : Border.all(color: now ? m.violet : m.line, width: 2),
-            ),
-            alignment: Alignment.center,
-            child: done
-                ? const Icon(Icons.check_rounded, size: 13, color: Colors.white)
-                : now
-                    ? Container(width: 8, height: 8, decoration: BoxDecoration(shape: BoxShape.circle, color: m.violet))
-                    : null,
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(label,
-                style: TextStyle(fontSize: 14, fontWeight: now ? FontWeight.w700 : FontWeight.w600, color: i > step ? m.muted : m.text)),
-          ),
-        ]),
-      );
-    }
+    MotionStepState state(int i) => i < step
+        ? MotionStepState.done
+        : i == step
+            ? MotionStepState.active
+            : MotionStepState.pending;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(children: [
-          SizedBox(
-            width: 112,
-            height: 112,
-            child: Stack(alignment: Alignment.center, children: [
-              Positioned.fill(
-                child: TweenAnimationBuilder<double>(
-                  tween: Tween(end: percent / 100),
-                  duration: const Duration(milliseconds: 600),
-                  curve: Curves.easeOutCubic,
-                  builder: (_, v, __) => CircularProgressIndicator(
-                    value: v,
-                    strokeWidth: 6,
-                    strokeCap: StrokeCap.round,
-                    color: m.violet,
-                    backgroundColor: m.violet.withValues(alpha: .15),
-                  ),
-                ),
-              ),
-              Text('$percent%', style: m.monoStyle(size: 26, weight: FontWeight.w600)),
-            ]),
+          OnionEmblem(
+            step: step,
+            tone: m.violet,
+            child: Text('$percent%', style: m.monoStyle(size: 24, weight: FontWeight.w600)),
           ),
           const SizedBox(width: 20),
           Expanded(
             child: Column(children: [
-              stepRow(0, t.onion.stepReach),
-              stepRow(1, t.onion.stepRelays),
-              stepRow(2, t.onion.stepCircuit),
+              MotionStep(label: t.onion.stepReach, state: state(0), tone: m.violet),
+              MotionStep(label: t.onion.stepRelays, state: state(1), tone: m.violet),
+              MotionStep(label: t.onion.stepCircuit, state: state(2), tone: m.violet),
             ]),
           ),
         ]),
+        const SizedBox(height: 18),
+        HopPath(
+          labels: [
+            t.onion.you,
+            info?.bridge != null && info!.bridge != 'direct' ? t.onion.bridge : t.onion.relay,
+            t.onion.relay,
+            t.onion.exit,
+            t.onion.web,
+          ],
+          reached: step + 1,
+          tone: m.violet,
+          doneTone: m.good,
+          working: true,
+        ),
         if (info?.bridge != null) ...[
           const SizedBox(height: 16),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(color: m.violet.withValues(alpha: .10), borderRadius: BorderRadius.circular(14)),
             child: Row(children: [
-              Icon(Icons.door_front_door_outlined, size: 18, color: m.violet),
+              Icon(GIcons.door, size: 18, color: m.violet),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(t.onion.via(way: onionWayName(info!.bridge)),
@@ -182,7 +159,7 @@ class _ConnectedState extends ConsumerState<_Connected> {
     Widget code(String c, Color tone) => Text(c.toUpperCase(), style: m.monoStyle(size: 12, weight: FontWeight.w600, color: tone));
     Widget arrow() => Padding(
           padding: const EdgeInsets.only(top: 12),
-          child: Icon(Icons.chevron_right_rounded, size: 16, color: m.muted),
+          child: Icon(GIcons.caretRight, size: 16, color: m.muted),
         );
     Widget action(IconData icon, String label, VoidCallback onTap) => Expanded(
           child: Material(
@@ -211,10 +188,10 @@ class _ConnectedState extends ConsumerState<_Connected> {
     // The first hop: a bridge when one is used (it has no public country),
     // else the guard relay. Then the middle relays, then the exit.
     final first = circuit.viaBridge
-        ? hop(badge: Icon(Icons.vpn_lock_outlined, size: 18, color: m.violet), name: t.onion.bridge, tone: m.violet)
+        ? hop(badge: Icon(GIcons.bridge, size: 18, color: m.violet), name: t.onion.bridge, tone: m.violet)
         : circuit.middles.isNotEmpty
             ? hop(badge: code(circuit.middles.first, m.violet), name: onionCountry(circuit.middles.first), tone: m.violet)
-            : hop(badge: Icon(Icons.more_horiz_rounded, color: m.violet), name: t.onion.relay, tone: m.violet);
+            : hop(badge: Icon(GIcons.dotsThree, color: m.violet), name: t.onion.relay, tone: m.violet);
     final middle = circuit.viaBridge ? circuit.middles.firstOrNull : circuit.middles.elementAtOrNull(1);
 
     return Column(
@@ -231,24 +208,24 @@ class _ConnectedState extends ConsumerState<_Connected> {
           arrow(),
           middle != null
               ? hop(badge: code(middle, m.violet), name: onionCountry(middle), tone: m.violet)
-              : hop(badge: Icon(Icons.more_horiz_rounded, color: m.violet), name: t.onion.relay, tone: m.violet),
+              : hop(badge: Icon(GIcons.dotsThree, color: m.violet), name: t.onion.relay, tone: m.violet),
           arrow(),
           circuit.exit != null
               ? hop(badge: code(circuit.exit!, m.good), name: t.onion.exitHop(country: circuit.exit!.toUpperCase()), tone: m.good)
-              : hop(badge: Icon(Icons.more_horiz_rounded, color: m.good), name: t.onion.relay, tone: m.good),
+              : hop(badge: Icon(GIcons.dotsThree, color: m.good), name: t.onion.relay, tone: m.good),
         ]),
         const SizedBox(height: 16),
         Row(children: [
-          action(Icons.refresh_rounded, _renewed ? t.onion.newIdentityDone : t.onion.newIdentity, _newIdentity),
+          action(GIcons.arrowClockwise, _renewed ? t.onion.newIdentityDone : t.onion.newIdentity, _newIdentity),
           const SizedBox(width: 8),
-          action(Icons.flag_outlined, t.onion.exitCountry, () => showExitCountrySheet(context)),
+          action(GIcons.flag, t.onion.exitCountry, () => showExitCountrySheet(context)),
           const SizedBox(width: 8),
-          action(Icons.door_front_door_outlined, t.onion.waysIn, () => showWaysInSheet(context)),
+          action(GIcons.door, t.onion.waysIn, () => showWaysInSheet(context)),
         ]),
         const SizedBox(height: 16),
         FilledButton.icon(
           onPressed: () => ref.read(vpnProvider.notifier).disconnect(),
-          icon: const Icon(Icons.power_settings_new_rounded, size: 20),
+          icon: const Icon(GIcons.power, size: 20),
           label: Text(t.onion.disconnect, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
           style: FilledButton.styleFrom(
             backgroundColor: m.buttonOn,

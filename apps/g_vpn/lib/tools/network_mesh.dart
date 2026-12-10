@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../design/g_icons.dart';
 import '../design/meridian.dart';
 import '../home/home_scan.dart' show identityProvider;
 import '../i18n/strings.g.dart';
@@ -253,7 +254,7 @@ class _MeshPainter extends CustomPainter {
     // The router.
     canvas.drawCircle(centre, 30 + 6 * (1 - (flow * 2 % 1)), Paint()..color = m.good.withValues(alpha: .12));
     canvas.drawCircle(centre, 30, Paint()..color = m.good);
-    _icon(canvas, Icons.router_outlined, centre, 26, m.bg);
+    _icon(canvas, GIcons.broadcast, centre, 26, m.bg);
 
     for (final n in nodes) {
       final color = n.online ? deviceColor(n.kind, m) : m.muted;

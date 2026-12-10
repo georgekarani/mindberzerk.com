@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../design/g_icons.dart';
 import '../design/meridian.dart';
 import '../i18n/strings.g.dart';
 import 'device_memory.dart';
@@ -57,7 +58,7 @@ class DeviceTypeScreen extends ConsumerWidget {
             title: Text(t.devices.ourGuess(kind: deviceKindName(guess)),
                 style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: m.text)),
             subtitle: device.name == null ? null : Text(device.name!, style: TextStyle(fontSize: 12, color: m.muted)),
-            trailing: chosen == null ? Icon(Icons.check_rounded, color: m.good) : null,
+            trailing: chosen == null ? Icon(GIcons.check, color: m.good) : null,
           ),
         ),
         for (final (i, group) in _groups.indexed) ...[

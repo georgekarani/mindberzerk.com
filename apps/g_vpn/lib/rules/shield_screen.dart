@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../design/g_icons.dart';
 import '../design/meridian.dart';
 import '../i18n/strings.g.dart';
 import '../vpn/config_rules.dart';
@@ -60,7 +61,7 @@ class ShieldScreen extends ConsumerWidget {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 6),
                     child: Icon(
-                      selected ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded,
+                      selected ? GIconsFill.radioButton : GIcons.circle,
                       color: selected ? m.brand : m.muted,
                     ),
                   ),
@@ -99,7 +100,7 @@ class ShieldScreen extends ConsumerWidget {
                 color: (rules.shield ? m.good : m.muted).withValues(alpha: .14),
                 borderRadius: BorderRadius.circular(26),
               ),
-              child: Icon(Icons.shield_outlined, size: 42, color: rules.shield ? m.good : m.muted),
+              child: Icon(GIcons.shield, size: 42, color: rules.shield ? m.good : m.muted),
             ),
           ),
           const SizedBox(height: 10),

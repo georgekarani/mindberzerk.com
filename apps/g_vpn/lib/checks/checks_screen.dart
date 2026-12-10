@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../design/g_icons.dart';
 import '../design/meridian.dart';
 import '../design/meridian_widgets.dart';
 import '../history/stats_widgets.dart' show MiniSegment;
@@ -123,7 +124,7 @@ class _PasswordCheckState extends State<_PasswordCheck> {
             suffixIcon: IconButton(
               tooltip: _visible ? t.checks.hidePassword : t.checks.showPassword,
               onPressed: () => setState(() => _visible = !_visible),
-              icon: Icon(_visible ? Icons.visibility_off_outlined : Icons.visibility_outlined),
+              icon: Icon(_visible ? GIcons.eyeSlash : GIcons.eye),
             ),
           ),
         ),
@@ -133,20 +134,20 @@ class _PasswordCheckState extends State<_PasswordCheck> {
         if (n != null && n > 0)
           _Result(
             tone: m.bad,
-            icon: Icons.warning_amber_rounded,
+            icon: GIcons.warning,
             title: t.checks.leaked,
             detail: t.checks.seen(n: MaterialLocalizations.of(context).formatDecimal(n)),
             advice: t.checks.leakedAdvice,
           )
         else if (n == 0)
-          _Result(tone: m.good, icon: Icons.verified_outlined, title: t.checks.notFound, advice: t.checks.notFoundAdvice)
+          _Result(tone: m.good, icon: GIcons.sealCheck, title: t.checks.notFound, advice: t.checks.notFoundAdvice)
         else if (_failed)
-          _Result(tone: m.warn, icon: Icons.wifi_off_rounded, title: t.checks.failed),
+          _Result(tone: m.warn, icon: GIcons.wifiSlash, title: t.checks.failed),
         const SizedBox(height: 16),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.lock_outline_rounded, size: 16, color: m.good),
+            Icon(GIcons.lock, size: 16, color: m.good),
             const SizedBox(width: 6),
             Text(t.checks.private, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: m.muted)),
           ],
@@ -252,7 +253,7 @@ class _LinkCheckState extends ConsumerState<_LinkCheck> {
         if (usedUp)
           _Result(
             tone: m.brand,
-            icon: Icons.workspace_premium_outlined,
+            icon: GIcons.crown,
             title: t.checks.usedUp,
             advice: t.checks.usedUpSub,
             action: (t.checks.getPro, () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ProScreen()))),
@@ -260,7 +261,7 @@ class _LinkCheckState extends ConsumerState<_LinkCheck> {
         else if (r != null && r.verdict == LinkVerdict.danger)
           _Result(
             tone: m.bad,
-            icon: Icons.gpp_bad_outlined,
+            icon: GIcons.shieldSlash,
             title: t.checks.danger,
             detail: t.checks.listed,
             advice: t.checks.dangerAdvice,
@@ -270,11 +271,11 @@ class _LinkCheckState extends ConsumerState<_LinkCheck> {
             ],
           )
         else if (r != null && r.verdict == LinkVerdict.missing)
-          _Result(tone: m.warn, icon: Icons.link_off_rounded, title: t.checks.missing, advice: t.checks.missingAdvice)
+          _Result(tone: m.warn, icon: GIcons.linkBreak, title: t.checks.missing, advice: t.checks.missingAdvice)
         else if (r != null)
           _Result(
             tone: m.good,
-            icon: Icons.verified_user_outlined,
+            icon: GIcons.shieldCheck,
             title: t.checks.clear,
             advice: t.checks.clearAdvice,
             rows: [
@@ -283,7 +284,7 @@ class _LinkCheckState extends ConsumerState<_LinkCheck> {
             ],
           )
         else if (error != null)
-          _Result(tone: m.warn, icon: Icons.info_outline_rounded, title: error),
+          _Result(tone: m.warn, icon: GIcons.info, title: error),
       ],
     );
   }

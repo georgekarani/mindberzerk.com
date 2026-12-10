@@ -56,7 +56,10 @@
       "disconnect": "Desconectar",
       "change": "Trocar",
       "enabled": "Ativado",
-      "shield": "ESCUDO"
+      "shield": "ESCUDO",
+      "stepRoute": "Encontrar a rota",
+      "stepHandshake": "Negociação",
+      "stepEncrypt": "Criptografar o tráfego"
     },
     "tiles": {
       "shield": "Escudo",
@@ -172,7 +175,14 @@
     "showAll": "Ver todos os {n}",
     "showFewer": "Ver menos",
     "fastTab": "Rápidos",
-    "fastestFree": "Grátis mais rápidos"
+    "fastestFree": "Grátis mais rápidos",
+    "pickedForYou": "Escolhido para a sua rede",
+    "bestNow": "Melhor agora",
+    "seeAll": "Ver todos os {n}",
+    "statSpeed": "Mbps",
+    "statPing": "ms de ping",
+    "statQuality": "Qualidade",
+    "proTag": "PRO"
   },
   "pro": {
     "owned": "Você tem o Pro",
@@ -1369,6 +1379,7 @@
     "customHint": "Uma linha de ponte por linha",
     "save": "Salvar",
     "failed": "O Tor não conseguiu conectar. Tente outra forma de entrar.",
-    "info": "O modo Onion envia seu tráfego por três relés voluntários da rede Tor. Nenhum relé sabe ao mesmo tempo quem você é e o que você abre.\n\nÉ mais lento que uma VPN, leva o tráfego da web e dos apps, mas não chamadas nem jogos, e é sempre grátis.\n\nFormas de entrar: onde o Tor é bloqueado, uma ponte disfarça a conexão para que ela passe. O Automático testa cada forma e lembra a que funcionou em cada rede."
+    "info": "O modo Onion envia seu tráfego por três relés voluntários da rede Tor. Nenhum relé sabe ao mesmo tempo quem você é e o que você abre.\n\nÉ mais lento que uma VPN, leva o tráfego da web e dos apps, mas não chamadas nem jogos, e é sempre grátis.\n\nFormas de entrar: onde o Tor é bloqueado, uma ponte disfarça a conexão para que ela passe. O Automático testa cada forma e lembra a que funcionou em cada rede.",
+    "exit": "Saída"
   }
 }

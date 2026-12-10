@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../design/g_icons.dart';
 import '../design/list_ui.dart';
 import '../design/meridian.dart';
 import '../design/sheet.dart';
@@ -78,7 +79,7 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
           InfoIcon(
             onPressed: () => showInfoSheet(
               context,
-              icon: Icons.call_split_rounded,
+              icon: GIcons.arrowsSplit,
               title: t.apps.title,
               subtitle: t.apps.sheetSubtitle,
               sections: [
@@ -117,7 +118,7 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
                   style: TextStyle(color: m.text),
                   decoration: InputDecoration(
                     hintText: t.apps.search(n: all.length),
-                    prefixIcon: Icon(Icons.search_rounded, color: m.muted),
+                    prefixIcon: Icon(GIcons.magnifyingGlass, color: m.muted),
                     filled: true,
                     fillColor: m.surface,
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: m.line)),
@@ -149,7 +150,7 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
                     const SizedBox(height: 12),
                     ListGroup(children: [
                       ListItem(
-                        leading: Icon(Icons.account_balance_outlined, color: m.brand),
+                        leading: Icon(GIcons.bank, color: m.brand),
                         title: t.apps.banking,
                         subtitle: t.apps.bankingFound(n: moneyMissing.length),
                         trailing: Text(t.apps.addAll, style: TextStyle(color: m.brand, fontWeight: FontWeight.w700)),
@@ -214,7 +215,7 @@ class _AppRow extends ConsumerWidget {
           IconButton(
             tooltip: starred ? t.apps.unstar : t.apps.star,
             onPressed: () => ref.read(favouriteAppsProvider.notifier).toggle(app.packageName),
-            icon: Icon(starred ? Icons.star_rounded : Icons.star_outline_rounded, color: starred ? m.warn : m.muted),
+            icon: Icon(starred ? GIconsFill.star : GIcons.star, color: starred ? m.warn : m.muted),
           ),
           Switch(value: skipping, onChanged: onSkip),
         ],

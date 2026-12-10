@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../checks/check_allowance.dart' show freeLinkChecksPerMonth;
+import '../design/g_icons.dart';
 import '../design/list_ui.dart';
 import '../design/meridian.dart';
 import '../gservers/gservers.dart';
@@ -64,7 +65,7 @@ class _ProScreenState extends ConsumerState<ProScreen> {
       (t.pro.rowLinks, t.pro.linksFree(n: freeLinkChecksPerMonth), t.pro.unlimited),
     ];
     Widget cell(Object v) => switch (v) {
-          true => Icon(Icons.check_rounded, size: 18, color: m.good),
+          true => Icon(GIcons.check, size: 18, color: m.good),
           false => Text('-', style: TextStyle(color: m.muted)),
           _ => Text('$v', textAlign: TextAlign.center, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: m.text)),
         };
@@ -83,7 +84,7 @@ class _ProScreenState extends ConsumerState<ProScreen> {
                     IconButton(
                       tooltip: t.common.close,
                       onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(Icons.close_rounded),
+                      icon: const Icon(GIcons.x),
                     ),
                   const Spacer(),
                   TextButton(onPressed: () => ref.read(billingProvider.notifier).restore(), child: Text(t.pro.restore)),
@@ -104,7 +105,7 @@ class _ProScreenState extends ConsumerState<ProScreen> {
                         gradient: const LinearGradient(colors: [Color(0xFFFFD36B), Color(0xFFF59E0B)]),
                         boxShadow: [BoxShadow(color: const Color(0xFFF59E0B).withValues(alpha: .35), blurRadius: 20, offset: const Offset(0, 8))],
                       ),
-                      child: const Icon(Icons.workspace_premium_rounded, size: 36, color: Color(0xFF3B2400)),
+                      child: const Icon(GIcons.crown, size: 36, color: Color(0xFF3B2400)),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -258,7 +259,7 @@ class _PlanRow extends StatelessWidget {
             child: Row(
               children: [
                 Icon(
-                  selected ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
+                  selected ? GIconsFill.radioButton : GIcons.circle,
                   color: selected ? m.warn : m.muted,
                 ),
                 const SizedBox(width: 12),
@@ -302,12 +303,12 @@ class _FreeForEveryone extends StatelessWidget {
   Widget build(BuildContext context) {
     final m = context.mer;
     final included = [
-      (Icons.public_rounded, t.pro.free.servers, t.pro.free.serversSub),
-      (Icons.dns_outlined, t.pro.free.own, t.pro.free.ownSub),
-      (Icons.shield_outlined, t.pro.free.shield, t.pro.free.shieldSub),
-      (Icons.sync_rounded, t.pro.free.auto, t.pro.free.autoSub),
-      (Icons.pause_circle_outline_rounded, t.pro.free.pause, t.pro.free.pauseSub),
-      (Icons.speed_rounded, t.pro.free.tools, t.pro.free.toolsSub),
+      (GIcons.globe, t.pro.free.servers, t.pro.free.serversSub),
+      (GIcons.hardDrives, t.pro.free.own, t.pro.free.ownSub),
+      (GIcons.shield, t.pro.free.shield, t.pro.free.shieldSub),
+      (GIcons.arrowsClockwise, t.pro.free.auto, t.pro.free.autoSub),
+      (GIcons.pauseCircle, t.pro.free.pause, t.pro.free.pauseSub),
+      (GIcons.gauge, t.pro.free.tools, t.pro.free.toolsSub),
     ];
     return Scaffold(
       backgroundColor: m.bg,
@@ -329,7 +330,7 @@ class _FreeForEveryone extends StatelessWidget {
                     width: 52,
                     height: 52,
                     decoration: BoxDecoration(color: m.good, borderRadius: BorderRadius.circular(16)),
-                    child: const Icon(Icons.check_rounded, size: 30, color: Colors.white),
+                    child: const Icon(GIcons.check, size: 30, color: Colors.white),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
@@ -352,7 +353,7 @@ class _FreeForEveryone extends StatelessWidget {
                   leading: Icon(icon, color: m.brand),
                   title: title,
                   subtitle: sub,
-                  trailing: Icon(Icons.check_circle_rounded, color: m.good, size: 20),
+                  trailing: Icon(GIconsFill.checkCircle, color: m.good, size: 20),
                 ),
             ]),
             const SizedBox(height: 18),

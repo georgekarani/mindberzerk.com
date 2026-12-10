@@ -5,6 +5,7 @@ import '../home/home_scan.dart';
 import '../i18n/strings.g.dart';
 import '../tools/tools_providers.dart';
 import '../vpn/vpn_controller.dart';
+import 'g_icons.dart';
 import 'meridian.dart';
 
 /// Play's prominent-disclosure rule: say what the permission is for, in the
@@ -17,12 +18,12 @@ Future<bool> askForWifiNames(BuildContext context, WidgetRef ref) async {
     if (!context.mounted) return false;
     final go = await _sheet(
       context,
-      icon: Icons.wifi_rounded,
+      icon: GIcons.wifiHigh,
       title: t.location.title,
       items: [
-        (Icons.home_outlined, t.location.useHome),
-        (Icons.wifi_find_rounded, t.location.useScan),
-        (Icons.phonelink_lock_outlined, t.location.private),
+        (GIcons.house, t.location.useHome),
+        (GIcons.scan, t.location.useScan),
+        (GIcons.lockKey, t.location.private),
       ],
       confirm: t.common.continueLabel,
     );
@@ -33,10 +34,10 @@ Future<bool> askForWifiNames(BuildContext context, WidgetRef ref) async {
     if (!context.mounted) return false;
     final open = await _sheet(
       context,
-      icon: Icons.location_off_outlined,
+      icon: GIcons.mapPinLine,
       title: t.location.switchTitle,
       items: [
-        (Icons.toggle_on_outlined, t.location.switchBody),
+        (GIcons.toggleRight, t.location.switchBody),
       ],
       confirm: t.common.openSettings,
     );

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../alerts/alerts.dart';
+import '../design/g_icons.dart';
 import '../design/meridian.dart';
 import '../i18n/strings.g.dart';
 import '../vpn/tunnel_store.dart';
@@ -27,16 +28,16 @@ class Service {
 /// Chosen for what people check when "the internet is down" or a service
 /// is blocked: messaging first, then the big platforms.
 const services = [
-  Service('WhatsApp', 'g.whatsapp.net', Icons.chat_rounded, Color(0xFF1F9D55)),
-  Service('Telegram', 'api.telegram.org', Icons.send_rounded, Color(0xFF2A9DD8)),
-  Service('Instagram', 'www.instagram.com', Icons.photo_camera_outlined, Color(0xFFE1306C)),
-  Service('YouTube', 'www.youtube.com', Icons.smart_display_outlined, Color(0xFFD92B2B)),
-  Service('Google', 'www.google.com', Icons.search_rounded, Color(0xFF3B6FE0)),
-  Service('Gmail', 'mail.google.com', Icons.mail_outline_rounded, Color(0xFFC5372C)),
-  Service('X', 'x.com', Icons.alternate_email_rounded, Color(0xFF1A1A1A)),
-  Service('TikTok', 'www.tiktok.com', Icons.music_note_rounded, Color(0xFF111111)),
-  Service('Netflix', 'www.netflix.com', Icons.movie_outlined, Color(0xFFB20710)),
-  Service('Cloudflare', '1.1.1.1', Icons.cloud_outlined, Color(0xFFE8790C)),
+  Service('WhatsApp', 'g.whatsapp.net', GIcons.chatCircle, Color(0xFF1F9D55)),
+  Service('Telegram', 'api.telegram.org', GIcons.paperPlaneTilt, Color(0xFF2A9DD8)),
+  Service('Instagram', 'www.instagram.com', GIcons.camera, Color(0xFFE1306C)),
+  Service('YouTube', 'www.youtube.com', GIcons.monitorPlay, Color(0xFFD92B2B)),
+  Service('Google', 'www.google.com', GIcons.magnifyingGlass, Color(0xFF3B6FE0)),
+  Service('Gmail', 'mail.google.com', GIcons.envelope, Color(0xFFC5372C)),
+  Service('X', 'x.com', GIcons.at, Color(0xFF1A1A1A)),
+  Service('TikTok', 'www.tiktok.com', GIcons.musicNote, Color(0xFF111111)),
+  Service('Netflix', 'www.netflix.com', GIcons.filmStrip, Color(0xFFB20710)),
+  Service('Cloudflare', '1.1.1.1', GIcons.cloud, Color(0xFFE8790C)),
 ];
 
 class ServiceResult {
@@ -176,7 +177,7 @@ class StatusScreen extends ConsumerWidget {
 
     return ToolPage(
       title: t.status.title,
-      icon: Icons.fact_check_outlined,
+      icon: GIcons.listChecks,
       color: m.violet,
       info: t.status.info,
       action: FilledButton(
@@ -325,7 +326,7 @@ class _BlockedBanner extends ConsumerWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(color: m.surface, borderRadius: BorderRadius.circular(12)),
-            child: Icon(Icons.block_rounded, color: m.bad),
+            child: Icon(GIcons.prohibit, color: m.bad),
           ),
           const SizedBox(width: 12),
           Expanded(

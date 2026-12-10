@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../design/flag.dart';
+import '../design/g_icons.dart';
 import '../design/meridian.dart';
 import '../i18n/strings.g.dart';
 import 'g_map.dart';
@@ -122,7 +123,7 @@ class _ServerMapViewState extends ConsumerState<ServerMapView> {
                         child: Row(
                           children: [
                             const SizedBox(width: 16),
-                            Icon(Icons.search_rounded, size: 20, color: m.muted),
+                            Icon(GIcons.magnifyingGlass, size: 20, color: m.muted),
                             const SizedBox(width: 10),
                             Expanded(
                               child: TextField(
@@ -145,7 +146,7 @@ class _ServerMapViewState extends ConsumerState<ServerMapView> {
                               IconButton(
                                 tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
                                 onPressed: _search.clear,
-                                icon: Icon(Icons.close_rounded, size: 18, color: m.muted),
+                                icon: Icon(GIcons.x, size: 18, color: m.muted),
                               )
                             else
                               const SizedBox(width: 16),
@@ -193,7 +194,7 @@ class _ServerMapViewState extends ConsumerState<ServerMapView> {
             tooltip: t.map.locate,
             onPressed: () => _map.currentState?.recenter(),
             style: IconButton.styleFrom(backgroundColor: m.surface, foregroundColor: m.text, fixedSize: const Size(48, 48)),
-            icon: const Icon(Icons.my_location_rounded),
+            icon: const Icon(GIcons.crosshair),
           ),
         ),
       ],

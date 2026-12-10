@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../design/g_icons.dart';
 import '../design/meridian.dart';
 import '../i18n/strings.g.dart';
 import 'network_screen.dart';
@@ -99,7 +100,7 @@ class _PortsScreenState extends ConsumerState<PortsScreen> {
 
     return ToolPage(
       title: t.ports.title,
-      icon: Icons.lock_outline_rounded,
+      icon: GIcons.lock,
       color: m.bad,
       info: t.ports.info(n: knownPorts.length),
       action: FilledButton(

@@ -56,7 +56,10 @@
       "disconnect": "Bağlantıyı kes",
       "change": "Değiştir",
       "enabled": "Açık",
-      "shield": "KALKAN"
+      "shield": "KALKAN",
+      "stepRoute": "Rotayı bul",
+      "stepHandshake": "El sıkışma",
+      "stepEncrypt": "Trafiği şifrele"
     },
     "tiles": {
       "shield": "Kalkan",
@@ -171,7 +174,14 @@
     "showAll": "{n} sunucunun tümü",
     "showFewer": "Daha az göster",
     "fastTab": "Hızlı",
-    "fastestFree": "En hızlı ücretsiz"
+    "fastestFree": "En hızlı ücretsiz",
+    "pickedForYou": "Ağınız için seçildi",
+    "bestNow": "Şu an en iyi",
+    "seeAll": "Tümünü gör ({n})",
+    "statSpeed": "Mbps",
+    "statPing": "ms ping",
+    "statQuality": "Kalite",
+    "proTag": "PRO"
   },
   "pro": {
     "owned": "Pro'nuz var",
@@ -1344,6 +1354,7 @@
     "customHint": "Her satıra bir köprü satırı",
     "save": "Kaydet",
     "failed": "Tor bağlanamadı. Başka bir giriş yolu deneyin.",
-    "info": "Onion modu trafiğinizi Tor ağının üç gönüllü rölesinden geçirir. Hiçbir röle hem kim olduğunuzu hem de neyi açtığınızı bilmez.\n\nVPN'den daha yavaştır, web ve uygulama trafiğini taşır ama arama ve oyunları taşımaz ve her zaman ücretsizdir.\n\nGiriş yolları: Tor'un engellendiği yerlerde bir köprü bağlantıyı gizleyerek geçmesini sağlar. Otomatik her yolu dener ve her ağda işe yarayanı hatırlar."
+    "info": "Onion modu trafiğinizi Tor ağının üç gönüllü rölesinden geçirir. Hiçbir röle hem kim olduğunuzu hem de neyi açtığınızı bilmez.\n\nVPN'den daha yavaştır, web ve uygulama trafiğini taşır ama arama ve oyunları taşımaz ve her zaman ücretsizdir.\n\nGiriş yolları: Tor'un engellendiği yerlerde bir köprü bağlantıyı gizleyerek geçmesini sağlar. Otomatik her yolu dener ve her ağda işe yarayanı hatırlar.",
+    "exit": "Çıkış"
   }
 }

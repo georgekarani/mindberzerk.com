@@ -202,6 +202,13 @@ class _Translations$servers$fa extends Translations$servers$en {
 	@override String get showFewer => 'نمایش کمتر';
 	@override String get fastTab => 'سریع';
 	@override String get fastestFree => 'سریع‌ترین رایگان';
+	@override String get pickedForYou => 'انتخاب‌شده برای شبکهٔ شما';
+	@override String get bestNow => 'بهترین در حال حاضر';
+	@override String seeAll({required Object n}) => 'دیدن همه (${n})';
+	@override String get statSpeed => 'Mbps';
+	@override String get statPing => 'ms پینگ';
+	@override String get statQuality => 'کیفیت';
+	@override String get proTag => 'PRO';
 }
 
 // Path: pro
@@ -1548,6 +1555,9 @@ class _Translations$home$card$fa extends Translations$home$card$en {
 	@override String get change => 'تغییر';
 	@override String get enabled => 'روشن';
 	@override String get shield => 'سپر';
+	@override String get stepRoute => 'یافتن مسیر';
+	@override String get stepHandshake => 'دست‌دادن';
+	@override String get stepEncrypt => 'رمزگذاری ترافیک';
 }
 
 // Path: home.tiles
@@ -1924,6 +1934,7 @@ class _Translations$onion$fa extends Translations$onion$en {
 	@override String get save => 'ذخیره';
 	@override String get failed => 'Tor نتوانست وصل شود. راه ورود دیگری را امتحان کنید.';
 	@override String get info => 'حالت Onion ترافیک شما را از سه رله داوطلب شبکه Tor عبور می‌دهد. هیچ رله‌ای به‌تنهایی نمی‌داند شما چه کسی هستید و چه چیزی باز می‌کنید.\n\nاز VPN کندتر است، ترافیک وب و برنامه‌ها را می‌برد اما تماس‌ها و بازی‌ها را نه، و همیشه رایگان است.\n\nراه‌های ورود: جایی که Tor مسدود است، پل اتصال را پنهان می‌کند تا رد شود. حالت خودکار هر راه را امتحان می‌کند و راه موفق در هر شبکه را به خاطر می‌سپارد.';
+	@override String get exit => 'خروجی';
 }
 
 // Path: onion.ways
@@ -2004,6 +2015,9 @@ extension on TranslationsFa {
 			'home.card.change' => 'تغییر',
 			'home.card.enabled' => 'روشن',
 			'home.card.shield' => 'سپر',
+			'home.card.stepRoute' => 'یافتن مسیر',
+			'home.card.stepHandshake' => 'دست‌دادن',
+			'home.card.stepEncrypt' => 'رمزگذاری ترافیک',
 			'home.tiles.shield' => 'سپر',
 			'home.tiles.appsDirect' => 'برنامه‌های مستقیم',
 			'home.tiles.appsAll' => 'همه برنامه‌ها محافظت‌شده',
@@ -2098,6 +2112,13 @@ extension on TranslationsFa {
 			'servers.showFewer' => 'نمایش کمتر',
 			'servers.fastTab' => 'سریع',
 			'servers.fastestFree' => 'سریع‌ترین رایگان',
+			'servers.pickedForYou' => 'انتخاب‌شده برای شبکهٔ شما',
+			'servers.bestNow' => 'بهترین در حال حاضر',
+			'servers.seeAll' => ({required Object n}) => 'دیدن همه (${n})',
+			'servers.statSpeed' => 'Mbps',
+			'servers.statPing' => 'ms پینگ',
+			'servers.statQuality' => 'کیفیت',
+			'servers.proTag' => 'PRO',
 			'pro.owned' => 'شما Pro دارید',
 			'pro.waitingPlay' => 'در انتظار Google Play',
 			'pro.startTrial' => ({required Object days}) => 'شروع دوره رایگان ${days} روزه',
@@ -3117,6 +3138,7 @@ extension on TranslationsFa {
 			'onion.save' => 'ذخیره',
 			'onion.failed' => 'Tor نتوانست وصل شود. راه ورود دیگری را امتحان کنید.',
 			'onion.info' => 'حالت Onion ترافیک شما را از سه رله داوطلب شبکه Tor عبور می‌دهد. هیچ رله‌ای به‌تنهایی نمی‌داند شما چه کسی هستید و چه چیزی باز می‌کنید.\n\nاز VPN کندتر است، ترافیک وب و برنامه‌ها را می‌برد اما تماس‌ها و بازی‌ها را نه، و همیشه رایگان است.\n\nراه‌های ورود: جایی که Tor مسدود است، پل اتصال را پنهان می‌کند تا رد شود. حالت خودکار هر راه را امتحان می‌کند و راه موفق در هر شبکه را به خاطر می‌سپارد.',
+			'onion.exit' => 'خروجی',
 			_ => null,
 		};
 	}

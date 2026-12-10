@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../alerts/report_screen.dart';
 import '../design/flag.dart';
+import '../design/g_icons.dart';
 import '../design/meridian.dart';
 import '../design/meridian_widgets.dart';
 import '../home/connect_card.dart' show formatBytes;
@@ -165,7 +166,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
           IconButton(
             tooltip: t.report.title,
             onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ReportScreen())),
-            icon: Icon(Icons.insert_chart_outlined_rounded, color: m.text),
+            icon: Icon(GIcons.chartBar, color: m.text),
           ),
           Padding(
             padding: const EdgeInsets.only(right: 12),
@@ -228,7 +229,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
           const SizedBox(height: 18),
           Row(
             children: [
-              Icon(Icons.smartphone_rounded, size: 16, color: m.muted),
+              Icon(GIcons.deviceMobile, size: 16, color: m.muted),
               const SizedBox(width: 8),
               Expanded(child: Text(t.stats.onPhone, style: TextStyle(fontSize: 13, color: m.muted))),
               TextButton(

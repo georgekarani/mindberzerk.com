@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../design/g_icons.dart';
 import '../design/meridian.dart';
 import '../design/meridian_widgets.dart';
 import '../i18n/strings.g.dart';
@@ -146,7 +147,7 @@ class ToolSettingsScreen extends ConsumerWidget {
             padding: EdgeInsets.zero,
             child: ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              leading: Icon(Icons.delete_outline_rounded, color: m.bad),
+              leading: Icon(GIcons.trash, color: m.bad),
               title: Text(t.toolSettings.clear, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: m.bad)),
               subtitle: Text(t.toolSettings.clearSub, style: TextStyle(fontSize: 12, color: m.muted)),
               onTap: () async {

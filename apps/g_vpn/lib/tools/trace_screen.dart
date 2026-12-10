@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../design/g_icons.dart';
 import '../design/meridian.dart';
 import '../i18n/strings.g.dart';
 import '../vpn/vpn_api.g.dart';
@@ -140,7 +141,7 @@ class _TraceScreenState extends ConsumerState<TraceScreen> {
 
     return ToolPage(
       title: t.trace.title,
-      icon: Icons.route_rounded,
+      icon: GIcons.path,
       color: m.pink,
       info: t.trace.info,
       action: trace.running
@@ -308,13 +309,13 @@ class _Node extends StatelessWidget {
           width: 22,
           height: 22,
           decoration: BoxDecoration(color: m.brand, shape: BoxShape.circle),
-          child: Icon(Icons.smartphone_rounded, size: 13, color: m.onBrand),
+          child: Icon(GIcons.deviceMobile, size: 13, color: m.onBrand),
         ),
       _NodeKind.end => Container(
           width: 22,
           height: 22,
           decoration: BoxDecoration(color: m.good, shape: BoxShape.circle),
-          child: const Icon(Icons.check_rounded, size: 14, color: Colors.white),
+          child: const Icon(GIcons.check, size: 14, color: Colors.white),
         ),
       _ => Container(
           width: 14,
@@ -461,7 +462,7 @@ class _Start extends ConsumerWidget {
             trailing: IconButton(
               tooltip: t.trace.clearRecent,
               onPressed: () => ref.read(recentHostsProvider.notifier).clear('trace'),
-              icon: Icon(Icons.delete_outline_rounded, color: m.muted),
+              icon: Icon(GIcons.trash, color: m.muted),
             ),
           ),
           ToolCard(
@@ -471,10 +472,10 @@ class _Start extends ConsumerWidget {
                 for (final (i, r) in recent.indexed) ...[
                   if (i > 0) Divider(height: 1, color: m.line),
                   ListTile(
-                    leading: Icon(Icons.history_rounded, color: m.muted),
+                    leading: Icon(GIcons.clockCounterClockwise, color: m.muted),
                     title: Text(r.host, style: m.monoStyle(size: 14, weight: FontWeight.w600, color: m.text)),
                     subtitle: Text(r.summary, style: TextStyle(fontSize: 12, color: m.muted)),
-                    trailing: Icon(Icons.chevron_right_rounded, color: m.muted),
+                    trailing: Icon(GIcons.caretRight, color: m.muted),
                     onTap: () => onPick(r.host),
                   ),
                 ],

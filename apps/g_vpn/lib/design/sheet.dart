@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../i18n/strings.g.dart';
+import 'g_icons.dart';
 import 'meridian.dart';
 
 /// One section of an explanation sheet: a short heading and a sentence or
@@ -67,7 +68,7 @@ Future<void> showInfoSheet(
                         width: 48,
                         height: 48,
                         decoration: BoxDecoration(color: tone.withValues(alpha: .16), borderRadius: BorderRadius.circular(15)),
-                        child: Icon(icon ?? Icons.info_outline_rounded, size: 24, color: tone),
+                        child: Icon(icon ?? GIcons.info, size: 24, color: tone),
                       ),
                       const SizedBox(width: 14),
                       Expanded(
@@ -172,7 +173,7 @@ class InfoIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IconButton(
         tooltip: t.common.about,
-        icon: Icon(Icons.info_outline_rounded, size: 22, color: context.mer.text),
+        icon: Icon(GIcons.info, size: 22, color: context.mer.text),
         onPressed: onPressed,
       );
 }

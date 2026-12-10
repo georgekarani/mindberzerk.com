@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../design/countries.dart';
+import '../design/g_icons.dart';
 import '../design/meridian.dart';
 import '../design/meridian_widgets.dart';
 import '../design/sheet.dart';
@@ -105,11 +106,11 @@ class _BlockedScreenState extends ConsumerState<BlockedScreen> {
     var ok = false;
     await showInfoSheet(
       context,
-      icon: Icons.block_rounded,
+      icon: GIcons.prohibit,
       color: blockedTone,
       title: t.blocked.consent.title,
       subtitle: t.blocked.consent.body,
-      sections: [SheetSection(Icons.visibility_outlined, t.blocked.consent.noticeTitle, t.blocked.consent.notice, tone: blockedTone)],
+      sections: [SheetSection(GIcons.eye, t.blocked.consent.noticeTitle, t.blocked.consent.notice, tone: blockedTone)],
       button: t.blocked.consent.ok,
       onButton: () => ok = true,
     );
@@ -139,13 +140,13 @@ class _BlockedScreenState extends ConsumerState<BlockedScreen> {
               ),
             TestPhase.idle when vpnOn => FilledButton.icon(
                 onPressed: () => ref.read(vpnProvider.notifier).disconnect(),
-                icon: const Icon(Icons.power_settings_new_rounded),
+                icon: const Icon(GIcons.power),
                 label: Text(t.blocked.turnOff),
                 style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54)),
               ),
             TestPhase.idle => FilledButton.icon(
                 onPressed: s.kinds.isEmpty ? null : _start,
-                icon: const Icon(Icons.play_arrow_rounded),
+                icon: const Icon(GIconsFill.play),
                 label: Text(t.blocked.test),
                 style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
               ),
@@ -154,7 +155,7 @@ class _BlockedScreenState extends ConsumerState<BlockedScreen> {
 
     return ToolPage(
       title: t.blocked.title,
-      icon: Icons.block_rounded,
+      icon: GIcons.prohibit,
       color: blockedTone,
       info: t.blocked.info,
       action: action,
@@ -259,7 +260,7 @@ class _NetworkCard extends StatelessWidget {
           width: 40,
           height: 40,
           decoration: BoxDecoration(color: m.brand.withValues(alpha: .14), borderRadius: BorderRadius.circular(12)),
-          child: Icon(Icons.wifi_rounded, size: 20, color: m.brand),
+          child: Icon(GIcons.wifiHigh, size: 20, color: m.brand),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -369,7 +370,7 @@ class _Running extends StatelessWidget {
                 if (r.block.blocked)
                   _Chip(blockLook(r.block, m).$1, blockLook(r.block, m).$2)
                 else if (r.block == Block.open)
-                  Icon(Icons.check_rounded, color: m.good, size: 20)
+                  Icon(GIcons.check, color: m.good, size: 20)
                 else
                   Text('?', style: TextStyle(color: m.muted)),
               ]),
@@ -478,7 +479,7 @@ class _Results extends ConsumerWidget {
                         ]),
                       ]),
                     ),
-                    Icon(Icons.chevron_right_rounded, color: m.muted),
+                    Icon(GIcons.caretRight, color: m.muted),
                   ]),
                 ),
               ),
@@ -541,14 +542,14 @@ class _DoneActions extends ConsumerWidget {
         onPressed: s.checkingVpn ? null : ref.read(blockedProvider.notifier).checkThroughVpn,
         icon: s.checkingVpn
             ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-            : const Icon(Icons.verified_user_outlined),
+            : const Icon(GIcons.shieldCheck),
         label: Text(t.blocked.checkVpn),
         style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54), backgroundColor: m.good, foregroundColor: m.bg),
       );
     } else {
       second = FilledButton.icon(
         onPressed: choice == null ? null : () => ref.read(vpnProvider.notifier).connect(choice),
-        icon: const Icon(Icons.shield_outlined),
+        icon: const Icon(GIcons.shield),
         label: Text(t.blocked.connect),
         style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54), backgroundColor: m.brand, foregroundColor: m.onBrand),
       );
@@ -648,7 +649,7 @@ Future<void> showSiteSheet(BuildContext context, SiteResult r, bool? viaVpn) {
                     ),
                     child: step.ok == null
                         ? null
-                        : Icon(step.ok! ? Icons.check_rounded : Icons.close_rounded, size: 14, color: step.ok! ? m.good : m.bad),
+                        : Icon(step.ok! ? GIcons.check : GIcons.x, size: 14, color: step.ok! ? m.good : m.bad),
                   ),
                   const SizedBox(width: 12),
                   Expanded(

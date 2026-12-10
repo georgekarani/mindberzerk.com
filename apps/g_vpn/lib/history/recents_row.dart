@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../design/flag.dart';
+import '../design/g_icons.dart';
 import '../design/meridian.dart';
 import '../design/meridian_widgets.dart';
 import '../i18n/strings.g.dart';
@@ -72,11 +73,11 @@ class RecentsRow extends ConsumerWidget {
                             children: [
                               switch (recent.kind) {
                                 RecentKind.free when recent.country != null => CountryFlag(recent.country!, width: 26),
-                                RecentKind.gserver => Icon(Icons.bolt_rounded, size: 20, color: m.good),
-                                _ => Icon(Icons.dns_outlined, size: 20, color: m.brand),
+                                RecentKind.gserver => Icon(GIcons.lightning, size: 20, color: m.good),
+                                _ => Icon(GIcons.hardDrives, size: 20, color: m.brand),
                               },
                               const Spacer(),
-                              if (on) Icon(Icons.check_circle_rounded, size: 18, color: m.good),
+                              if (on) Icon(GIconsFill.checkCircle, size: 18, color: m.good),
                             ],
                           ),
                           const Spacer(),

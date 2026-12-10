@@ -348,6 +348,27 @@ class Translations$servers$en {
 
 	/// en: 'Fastest free'
 	String get fastestFree => 'Fastest free';
+
+	/// en: 'Picked for your network'
+	String get pickedForYou => 'Picked for your network';
+
+	/// en: 'Best now'
+	String get bestNow => 'Best now';
+
+	/// en: 'See all {n}'
+	String seeAll({required Object n}) => 'See all ${n}';
+
+	/// en: 'Mbps'
+	String get statSpeed => 'Mbps';
+
+	/// en: 'ms ping'
+	String get statPing => 'ms ping';
+
+	/// en: 'Quality'
+	String get statQuality => 'Quality';
+
+	/// en: 'PRO'
+	String get proTag => 'PRO';
 }
 
 // Path: pro
@@ -3539,6 +3560,15 @@ class Translations$home$card$en {
 
 	/// en: 'SHIELD'
 	String get shield => 'SHIELD';
+
+	/// en: 'Find the route'
+	String get stepRoute => 'Find the route';
+
+	/// en: 'Handshake'
+	String get stepHandshake => 'Handshake';
+
+	/// en: 'Encrypt traffic'
+	String get stepEncrypt => 'Encrypt traffic';
 }
 
 // Path: home.tiles
@@ -4251,6 +4281,9 @@ class Translations$onion$en {
 
 	/// en: 'Onion mode sends your traffic through three volunteer relays of the Tor network. No single relay knows both who you are and what you open. It is slower than a VPN, carries web and app traffic but not calls or games, and is always free. Ways in: where Tor is blocked, a bridge disguises the connection so it can get through. Automatic tries each way and remembers what worked on each network.'
 	String get info => 'Onion mode sends your traffic through three volunteer relays of the Tor network. No single relay knows both who you are and what you open.\n\nIt is slower than a VPN, carries web and app traffic but not calls or games, and is always free.\n\nWays in: where Tor is blocked, a bridge disguises the connection so it can get through. Automatic tries each way and remembers what worked on each network.';
+
+	/// en: 'Exit'
+	String get exit => 'Exit';
 }
 
 // Path: onion.ways
@@ -4357,6 +4390,9 @@ extension on Translations {
 			'home.card.change' => 'Change',
 			'home.card.enabled' => 'On',
 			'home.card.shield' => 'SHIELD',
+			'home.card.stepRoute' => 'Find the route',
+			'home.card.stepHandshake' => 'Handshake',
+			'home.card.stepEncrypt' => 'Encrypt traffic',
 			'home.tiles.shield' => 'Shield',
 			'home.tiles.appsDirect' => 'Apps direct',
 			'home.tiles.appsAll' => 'All apps protected',
@@ -4451,6 +4487,13 @@ extension on Translations {
 			'servers.showFewer' => 'Show fewer',
 			'servers.fastTab' => 'Fast',
 			'servers.fastestFree' => 'Fastest free',
+			'servers.pickedForYou' => 'Picked for your network',
+			'servers.bestNow' => 'Best now',
+			'servers.seeAll' => ({required Object n}) => 'See all ${n}',
+			'servers.statSpeed' => 'Mbps',
+			'servers.statPing' => 'ms ping',
+			'servers.statQuality' => 'Quality',
+			'servers.proTag' => 'PRO',
 			'pro.owned' => 'You have Pro',
 			'pro.waitingPlay' => 'Waiting for Google Play',
 			'pro.startTrial' => ({required Object days}) => 'Start ${days}-day free trial',
@@ -5470,6 +5513,7 @@ extension on Translations {
 			'onion.save' => 'Save',
 			'onion.failed' => 'Tor could not connect. Try another way in.',
 			'onion.info' => 'Onion mode sends your traffic through three volunteer relays of the Tor network. No single relay knows both who you are and what you open.\n\nIt is slower than a VPN, carries web and app traffic but not calls or games, and is always free.\n\nWays in: where Tor is blocked, a bridge disguises the connection so it can get through. Automatic tries each way and remembers what worked on each network.',
+			'onion.exit' => 'Exit',
 			_ => null,
 		};
 	}

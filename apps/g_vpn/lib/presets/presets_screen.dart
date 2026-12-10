@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../design/countries.dart';
+import '../design/g_icons.dart';
 import '../design/meridian.dart';
 import '../design/meridian_widgets.dart';
 import '../i18n/strings.g.dart';
@@ -178,7 +179,7 @@ class PresetsScreen extends ConsumerWidget {
                           trailing: IconButton(
                             tooltip: t.presets.edit,
                             onPressed: () => _edit(context, p),
-                            icon: Icon(Icons.tune_rounded, color: m.muted),
+                            icon: Icon(GIcons.slidersHorizontal, color: m.muted),
                           ),
                         ),
                       ],
@@ -190,7 +191,7 @@ class PresetsScreen extends ConsumerWidget {
                   height: 56,
                   child: FilledButton.icon(
                     onPressed: () => _edit(context, Preset(id: 'p${DateTime.now().microsecondsSinceEpoch}')),
-                    icon: const Icon(Icons.add_rounded),
+                    icon: const Icon(GIcons.plus),
                     label: Text(t.presets.newPreset),
                     style: FilledButton.styleFrom(
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -311,7 +312,7 @@ class _PresetEditScreenState extends ConsumerState<PresetEditScreen> {
                         shape: BoxShape.circle,
                         border: Border.all(color: tone == _draft.tone ? m.text : Colors.transparent, width: 3),
                       ),
-                      child: tone == _draft.tone ? Icon(Icons.check_rounded, size: 20, color: m.bg) : null,
+                      child: tone == _draft.tone ? Icon(GIcons.check, size: 20, color: m.bg) : null,
                     ),
                   ),
                 ),
@@ -338,7 +339,7 @@ class _PresetEditScreenState extends ConsumerState<PresetEditScreen> {
                       child: SizedBox(
                         width: 48,
                         height: 48,
-                        child: Icon(presetIconData(icon), color: icon == _draft.icon ? presetColor(_draft.tone, m) : m.muted),
+                        child: DuoIcon(presetIconData(icon), color: icon == _draft.icon ? presetColor(_draft.tone, m) : m.muted),
                       ),
                     ),
                   ),

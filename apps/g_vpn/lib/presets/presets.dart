@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../design/g_icons.dart';
 import '../i18n/strings.g.dart';
 import '../map/map_data.dart';
 import '../rules/rules_store.dart';
@@ -21,14 +22,14 @@ enum PresetTone { blue, amber, green, violet, teal, pink }
 
 enum PresetProtocol { auto, sstp, openvpn }
 
-IconData presetIconData(PresetIcon icon) => switch (icon) {
-      PresetIcon.bolt => Icons.bolt_rounded,
-      PresetIcon.unlock => Icons.lock_open_rounded,
-      PresetIcon.play => Icons.play_circle_outline_rounded,
-      PresetIcon.shield => Icons.shield_outlined,
-      PresetIcon.star => Icons.star_outline_rounded,
-      PresetIcon.game => Icons.sports_esports_outlined,
-      PresetIcon.home => Icons.home_outlined,
+DuoIconData presetIconData(PresetIcon icon) => switch (icon) {
+      PresetIcon.bolt => GDuo.lightning,
+      PresetIcon.unlock => GDuo.lockOpen,
+      PresetIcon.play => GDuo.playCircle,
+      PresetIcon.shield => GDuo.shield,
+      PresetIcon.star => GDuo.star,
+      PresetIcon.game => GDuo.gameController,
+      PresetIcon.home => GDuo.house,
     };
 
 /// A connection recipe: which free server to pick, how to connect, and

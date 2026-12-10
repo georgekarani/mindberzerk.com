@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../design/g_icons.dart';
 import '../design/meridian.dart';
 import '../design/meridian_widgets.dart';
 import '../i18n/strings.g.dart';
@@ -86,7 +87,7 @@ class Stars extends StatelessWidget {
         children: [
           for (var i = 1; i <= 5; i++)
             Icon(
-              value >= i ? Icons.star_rounded : value >= i - .5 ? Icons.star_half_rounded : Icons.star_outline_rounded,
+              value >= i ? GIconsFill.star : value >= i - .5 ? GIconsFill.starHalf : GIcons.star,
               size: size,
               color: c,
             ),
@@ -173,7 +174,7 @@ class _Profile extends ConsumerWidget {
                   Text(p.name, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: m.text)),
                   if (where.isNotEmpty)
                     Row(children: [
-                      Icon(Icons.place_outlined, size: 14, color: m.muted),
+                      Icon(GIcons.mapPin, size: 14, color: m.muted),
                       const SizedBox(width: 4),
                       Text(where, style: TextStyle(fontSize: 13, color: m.muted)),
                     ]),
@@ -250,7 +251,7 @@ class _Profile extends ConsumerWidget {
         if (direct == null)
           OutlinedButton.icon(
             onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SpeedScreen())),
-            icon: const Icon(Icons.speed_rounded),
+            icon: const Icon(GIcons.gauge),
             label: Text(t.providers.runTest),
             style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
           )
@@ -281,9 +282,9 @@ class _Profile extends ConsumerWidget {
           Row(
             children: [
               for (final (i, (label, icon, link)) in [
-                if (p.phone != null) (t.providers.call, Icons.call_outlined, 'tel:${p.phone}'),
-                if (p.website != null) (t.providers.website, Icons.public_rounded, p.website!),
-                if (p.outages != null) (t.providers.outages, Icons.warning_amber_rounded, p.outages!),
+                if (p.phone != null) (t.providers.call, GIcons.phone, 'tel:${p.phone}'),
+                if (p.website != null) (t.providers.website, GIcons.globe, p.website!),
+                if (p.outages != null) (t.providers.outages, GIcons.warning, p.outages!),
               ].indexed) ...[
                 if (i > 0) const SizedBox(width: 8),
                 Expanded(
@@ -373,7 +374,7 @@ class InternetActions extends ConsumerWidget {
           Expanded(
             child: FilledButton.icon(
               onPressed: () => showRateSheet(context, me),
-              icon: const Icon(Icons.star_rounded),
+              icon: const Icon(GIconsFill.star),
               label: Text(me.myStars == null ? t.providers.rate : t.providers.changeRating),
               style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52), backgroundColor: m.warn, foregroundColor: m.bg),
             ),
@@ -480,7 +481,7 @@ class _RateSheetState extends ConsumerState<_RateSheet> {
                   tooltip: words[i - 1],
                   onPressed: () => setState(() => _stars = i),
                   iconSize: 44,
-                  icon: Icon(i <= _stars ? Icons.star_rounded : Icons.star_outline_rounded, color: m.warn),
+                  icon: Icon(i <= _stars ? GIconsFill.star : GIcons.star, color: m.warn),
                 ),
             ],
           ),
@@ -514,7 +515,7 @@ class _RateSheetState extends ConsumerState<_RateSheet> {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(color: m.good.withValues(alpha: .10), borderRadius: BorderRadius.circular(14)),
               child: Row(children: [
-                Icon(Icons.speed_rounded, size: 18, color: m.good),
+                Icon(GIcons.gauge, size: 18, color: m.good),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(t.providers.verified(mbps: direct.down.toStringAsFixed(1)),
@@ -565,7 +566,7 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
 
     return ToolPage(
       title: t.providers.nearTitle,
-      icon: Icons.compare_arrows_rounded,
+      icon: GIcons.arrowsLeftRight,
       color: m.warn,
       children: [
         if (slow)
@@ -578,7 +579,7 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
               border: Border.all(color: m.warn.withValues(alpha: .4)),
             ),
             child: Row(children: [
-              Icon(Icons.speed_rounded, size: 18, color: m.warn),
+              Icon(GIcons.gauge, size: 18, color: m.warn),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(

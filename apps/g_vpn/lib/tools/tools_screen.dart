@@ -6,6 +6,7 @@ import '../analytics/events.dart';
 import '../blocked/blocked_screen.dart';
 import '../breaches/breaches_screen.dart';
 import '../checks/checks_screen.dart';
+import '../design/g_icons.dart';
 import '../design/meridian.dart';
 import '../design/meridian_widgets.dart';
 import '../i18n/strings.g.dart';
@@ -41,25 +42,25 @@ class ToolsScreen extends ConsumerWidget {
 
     final groups = <(String, List<_Tool>)>[
       (t.tools.internet, [
-        (icon: Icons.speed_rounded, color: m.brand, title: t.tools.speed, sub: t.tools.speedDesc, event: 'speed', screen: () => const SpeedScreen()),
-        (icon: Icons.show_chart_rounded, color: m.teal, title: t.tools.ping, sub: t.tools.pingDesc, event: 'ping', screen: () => const PingScreen()),
-        (icon: Icons.fact_check_outlined, color: m.violet, title: t.tools.status, sub: t.tools.statusDesc, event: 'status', screen: () => const StatusScreen()),
-        (icon: Icons.block_rounded, color: blockedTone, title: t.tools.blocked, sub: t.tools.blockedDesc, event: 'blocked', screen: () => const BlockedScreen()),
-        (icon: Icons.route_rounded, color: m.pink, title: t.tools.trace, sub: t.tools.traceDesc, event: 'traceroute', screen: () => const TraceScreen()),
+        (icon: GIcons.gauge, color: m.brand, title: t.tools.speed, sub: t.tools.speedDesc, event: 'speed', screen: () => const SpeedScreen()),
+        (icon: GIcons.chartLine, color: m.teal, title: t.tools.ping, sub: t.tools.pingDesc, event: 'ping', screen: () => const PingScreen()),
+        (icon: GIcons.listChecks, color: m.violet, title: t.tools.status, sub: t.tools.statusDesc, event: 'status', screen: () => const StatusScreen()),
+        (icon: GIcons.prohibit, color: blockedTone, title: t.tools.blocked, sub: t.tools.blockedDesc, event: 'blocked', screen: () => const BlockedScreen()),
+        (icon: GIcons.path, color: m.pink, title: t.tools.trace, sub: t.tools.traceDesc, event: 'traceroute', screen: () => const TraceScreen()),
       ]),
       (t.tools.security, [
-        (icon: Icons.devices_other_rounded, color: m.good, title: t.tools.devices, sub: t.tools.devicesDesc, event: 'devices', screen: () => const DevicesScreen()),
-        (icon: Icons.router_outlined, color: m.warn, title: t.tools.router, sub: t.tools.routerDesc, event: 'router', screen: () => const RouterScreen()),
-        (icon: Icons.lock_outline_rounded, color: m.bad, title: t.tools.ports, sub: t.tools.portsDesc, event: 'ports', screen: () => const PortsScreen()),
+        (icon: GIcons.devices, color: m.good, title: t.tools.devices, sub: t.tools.devicesDesc, event: 'devices', screen: () => const DevicesScreen()),
+        (icon: GIcons.broadcast, color: m.warn, title: t.tools.router, sub: t.tools.routerDesc, event: 'router', screen: () => const RouterScreen()),
+        (icon: GIcons.lock, color: m.bad, title: t.tools.ports, sub: t.tools.portsDesc, event: 'ports', screen: () => const PortsScreen()),
       ]),
       (t.checks.title, [
-        (icon: Icons.password_rounded, color: m.pink, title: t.tools.passwordCheck, sub: t.tools.passwordCheckDesc, event: 'password_check', screen: () => const ChecksScreen()),
-        (icon: Icons.link_rounded, color: m.bad, title: t.tools.linkCheck, sub: t.tools.linkCheckDesc, event: 'link_check', screen: () => const ChecksScreen(initial: CheckKind.link)),
-        (icon: Icons.key_rounded, color: m.violet, title: t.tools.breaches, sub: t.tools.breachesDesc, event: 'breaches', screen: () => const BreachesScreen()),
+        (icon: GIcons.password, color: m.pink, title: t.tools.passwordCheck, sub: t.tools.passwordCheckDesc, event: 'password_check', screen: () => const ChecksScreen()),
+        (icon: GIcons.link, color: m.bad, title: t.tools.linkCheck, sub: t.tools.linkCheckDesc, event: 'link_check', screen: () => const ChecksScreen(initial: CheckKind.link)),
+        (icon: GIcons.key, color: m.violet, title: t.tools.breaches, sub: t.tools.breachesDesc, event: 'breaches', screen: () => const BreachesScreen()),
       ]),
       (t.tools.utilities, [
-        (icon: Icons.wifi_find_rounded, color: m.brand, title: t.tools.wifiScanner, sub: t.tools.wifiDesc, event: 'wifi', screen: () => const WifiScreen()),
-        (icon: Icons.power_settings_new_rounded, color: m.teal, title: t.tools.wol, sub: t.tools.wolDesc, event: 'wake_on_lan', screen: () => const WolScreen()),
+        (icon: GIcons.scan, color: m.brand, title: t.tools.wifiScanner, sub: t.tools.wifiDesc, event: 'wifi', screen: () => const WifiScreen()),
+        (icon: GIcons.power, color: m.teal, title: t.tools.wol, sub: t.tools.wolDesc, event: 'wake_on_lan', screen: () => const WolScreen()),
       ]),
     ];
 
@@ -71,7 +72,7 @@ class ToolsScreen extends ConsumerWidget {
           IconButton(
             tooltip: t.toolSettings.title,
             onPressed: () => ToolSettingsScreen.open(context),
-            icon: Icon(Icons.settings_outlined, color: m.text),
+            icon: Icon(GIcons.gear, color: m.text),
           ),
           const SizedBox(width: 4),
         ],
@@ -168,7 +169,7 @@ class _NetworkCard extends ConsumerWidget {
                 height: 46,
                 decoration: BoxDecoration(color: tone.withValues(alpha: .16), borderRadius: BorderRadius.circular(14)),
                 child: Icon(
-                  snap?.transport == Transport.cellular ? Icons.signal_cellular_alt_rounded : Icons.wifi_rounded,
+                  snap?.transport == Transport.cellular ? GIcons.cellSignalHigh : GIcons.wifiHigh,
                   color: tone,
                 ),
               ),
@@ -192,7 +193,7 @@ class _NetworkCard extends ConsumerWidget {
                   child: Text(verdict, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: tone)),
                 ),
               const SizedBox(width: 4),
-              Icon(Icons.chevron_right_rounded, color: m.muted),
+              Icon(GIcons.caretRight, color: m.muted),
             ],
           ),
         ),
@@ -234,7 +235,7 @@ class _ToolTile extends StatelessWidget {
                 ],
               ),
             ),
-            Icon(Icons.chevron_right_rounded, color: m.muted),
+            Icon(GIcons.caretRight, color: m.muted),
           ],
         ),
       ),

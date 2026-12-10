@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'alerts/alert_watcher.dart';
 import 'alerts/alerts.dart' show alertsProvider;
+import 'design/g_icons.dart';
 import 'history/usage.dart';
 import 'home/meridian_home.dart';
 import 'i18n/strings.g.dart';
@@ -133,19 +134,33 @@ class _ShellState extends ConsumerState<Shell> with WidgetsBindingObserver {
         bottomNavigationBar: NavigationBar(
           selectedIndex: _tab,
           onDestinationSelected: _go,
+          // Outline at rest, duotone when selected.
           destinations: [
             NavigationDestination(
-                icon: const Icon(Icons.power_settings_new_rounded),
-                label: t.nav.vpn),
+              icon: const Icon(GIcons.power),
+              selectedIcon: const DuoIcon(GDuo.power),
+              label: t.nav.vpn,
+            ),
             NavigationDestination(
-                icon: const Icon(Icons.public_rounded), label: t.nav.servers),
+              icon: const Icon(GIcons.globe),
+              selectedIcon: const DuoIcon(GDuo.globe),
+              label: t.nav.servers,
+            ),
             NavigationDestination(
-                icon: const Icon(Icons.speed_rounded), label: t.nav.tools),
+              icon: const Icon(GIcons.gauge),
+              selectedIcon: const DuoIcon(GDuo.gauge),
+              label: t.nav.tools,
+            ),
             NavigationDestination(
-                icon: const Icon(Icons.tune_rounded), label: t.nav.rules),
+              icon: const Icon(GIcons.slidersHorizontal),
+              selectedIcon: const DuoIcon(GDuo.slidersHorizontal),
+              label: t.nav.rules,
+            ),
             NavigationDestination(
-                icon: const Icon(Icons.workspace_premium_rounded),
-                label: t.nav.pro),
+              icon: const Icon(GIcons.medal),
+              selectedIcon: const DuoIcon(GDuo.medal),
+              label: t.nav.pro,
+            ),
           ],
         ),
       ),

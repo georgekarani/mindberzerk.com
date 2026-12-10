@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../background/background_checks.dart' show backgroundLastRunKey;
+import '../design/g_icons.dart';
 import '../design/meridian.dart';
 import '../design/meridian_widgets.dart';
 import '../i18n/strings.g.dart';
@@ -12,11 +13,11 @@ import 'alert_watcher.dart';
 import 'alerts.dart';
 
 (IconData, Color) alertLook(AlertKind k, Meridian m) => switch (k) {
-      AlertKind.newDevice => (Icons.devices_other_rounded, m.good),
-      AlertKind.openWifi => (Icons.wifi_rounded, m.bad),
-      AlertKind.blocked => (Icons.block_rounded, m.violet),
-      AlertKind.breach => (Icons.key_rounded, m.pink),
-      AlertKind.report => (Icons.insert_chart_outlined_rounded, m.brand),
+      AlertKind.newDevice => (GIcons.devices, m.good),
+      AlertKind.openWifi => (GIcons.wifiHigh, m.bad),
+      AlertKind.blocked => (GIcons.prohibit, m.violet),
+      AlertKind.breach => (GIcons.key, m.pink),
+      AlertKind.report => (GIcons.chartBar, m.brand),
     };
 
 String alertKindName(AlertKind k) => switch (k) {
@@ -84,19 +85,19 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
 
     return ToolPage(
       title: t.alerts.title,
-      icon: Icons.notifications_none_rounded,
+      icon: GIcons.bell,
       color: m.brand,
       actions: [
         if (state.unread > 0)
           IconButton(
             tooltip: t.alerts.markAllRead,
             onPressed: () => ref.read(alertsProvider.notifier).markRead(),
-            icon: Icon(Icons.done_all_rounded, color: m.text),
+            icon: Icon(GIcons.checks, color: m.text),
           ),
         IconButton(
           tooltip: t.alerts.settings,
           onPressed: () => AlertSettingsSheet.show(context),
-          icon: Icon(Icons.settings_outlined, color: m.text),
+          icon: Icon(GIcons.gear, color: m.text),
         ),
       ],
       children: [
@@ -214,7 +215,7 @@ class _QuietState extends State<_Quiet> with SingleTickerProviderStateMixin {
                   color: m.good.withValues(alpha: .14),
                   border: Border.all(color: m.good.withValues(alpha: .5), width: 2),
                 ),
-                child: Icon(Icons.shield_outlined, size: 40, color: m.good),
+                child: Icon(GIcons.shield, size: 40, color: m.good),
               ),
             ]),
           ),
@@ -363,7 +364,7 @@ class AlertSettingsSheet extends ConsumerWidget {
               if (state.items.isNotEmpty) ...[
                 Divider(height: 16, color: m.line),
                 ListTile(
-                  leading: Icon(Icons.delete_outline_rounded, color: m.bad),
+                  leading: Icon(GIcons.trash, color: m.bad),
                   title: Text(t.alerts.clearAll, style: TextStyle(fontWeight: FontWeight.w800, color: m.bad)),
                   onTap: () {
                     ref.read(alertsProvider.notifier).clear();
@@ -394,7 +395,7 @@ class AlertsBell extends ConsumerWidget {
         isLabelVisible: unread > 0,
         backgroundColor: m.bad,
         label: Text(unread > 9 ? '9+' : '$unread'),
-        child: Icon(Icons.notifications_none_rounded, color: m.muted),
+        child: Icon(GIcons.bell, color: m.muted),
       ),
     );
   }

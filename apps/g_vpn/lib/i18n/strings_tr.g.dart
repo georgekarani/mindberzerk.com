@@ -202,6 +202,13 @@ class _Translations$servers$tr extends Translations$servers$en {
 	@override String get showFewer => 'Daha az göster';
 	@override String get fastTab => 'Hızlı';
 	@override String get fastestFree => 'En hızlı ücretsiz';
+	@override String get pickedForYou => 'Ağınız için seçildi';
+	@override String get bestNow => 'Şu an en iyi';
+	@override String seeAll({required Object n}) => 'Tümünü gör (${n})';
+	@override String get statSpeed => 'Mbps';
+	@override String get statPing => 'ms ping';
+	@override String get statQuality => 'Kalite';
+	@override String get proTag => 'PRO';
 }
 
 // Path: pro
@@ -1548,6 +1555,9 @@ class _Translations$home$card$tr extends Translations$home$card$en {
 	@override String get change => 'Değiştir';
 	@override String get enabled => 'Açık';
 	@override String get shield => 'KALKAN';
+	@override String get stepRoute => 'Rotayı bul';
+	@override String get stepHandshake => 'El sıkışma';
+	@override String get stepEncrypt => 'Trafiği şifrele';
 }
 
 // Path: home.tiles
@@ -1924,6 +1934,7 @@ class _Translations$onion$tr extends Translations$onion$en {
 	@override String get save => 'Kaydet';
 	@override String get failed => 'Tor bağlanamadı. Başka bir giriş yolu deneyin.';
 	@override String get info => 'Onion modu trafiğinizi Tor ağının üç gönüllü rölesinden geçirir. Hiçbir röle hem kim olduğunuzu hem de neyi açtığınızı bilmez.\n\nVPN\'den daha yavaştır, web ve uygulama trafiğini taşır ama arama ve oyunları taşımaz ve her zaman ücretsizdir.\n\nGiriş yolları: Tor\'un engellendiği yerlerde bir köprü bağlantıyı gizleyerek geçmesini sağlar. Otomatik her yolu dener ve her ağda işe yarayanı hatırlar.';
+	@override String get exit => 'Çıkış';
 }
 
 // Path: onion.ways
@@ -2004,6 +2015,9 @@ extension on TranslationsTr {
 			'home.card.change' => 'Değiştir',
 			'home.card.enabled' => 'Açık',
 			'home.card.shield' => 'KALKAN',
+			'home.card.stepRoute' => 'Rotayı bul',
+			'home.card.stepHandshake' => 'El sıkışma',
+			'home.card.stepEncrypt' => 'Trafiği şifrele',
 			'home.tiles.shield' => 'Kalkan',
 			'home.tiles.appsDirect' => 'Doğrudan uygulamalar',
 			'home.tiles.appsAll' => 'Tüm uygulamalar korunuyor',
@@ -2098,6 +2112,13 @@ extension on TranslationsTr {
 			'servers.showFewer' => 'Daha az göster',
 			'servers.fastTab' => 'Hızlı',
 			'servers.fastestFree' => 'En hızlı ücretsiz',
+			'servers.pickedForYou' => 'Ağınız için seçildi',
+			'servers.bestNow' => 'Şu an en iyi',
+			'servers.seeAll' => ({required Object n}) => 'Tümünü gör (${n})',
+			'servers.statSpeed' => 'Mbps',
+			'servers.statPing' => 'ms ping',
+			'servers.statQuality' => 'Kalite',
+			'servers.proTag' => 'PRO',
 			'pro.owned' => 'Pro\'nuz var',
 			'pro.waitingPlay' => 'Google Play bekleniyor',
 			'pro.startTrial' => ({required Object days}) => '${days} günlük ücretsiz denemeyi başlat',
@@ -3117,6 +3138,7 @@ extension on TranslationsTr {
 			'onion.save' => 'Kaydet',
 			'onion.failed' => 'Tor bağlanamadı. Başka bir giriş yolu deneyin.',
 			'onion.info' => 'Onion modu trafiğinizi Tor ağının üç gönüllü rölesinden geçirir. Hiçbir röle hem kim olduğunuzu hem de neyi açtığınızı bilmez.\n\nVPN\'den daha yavaştır, web ve uygulama trafiğini taşır ama arama ve oyunları taşımaz ve her zaman ücretsizdir.\n\nGiriş yolları: Tor\'un engellendiği yerlerde bir köprü bağlantıyı gizleyerek geçmesini sağlar. Otomatik her yolu dener ve her ağda işe yarayanı hatırlar.',
+			'onion.exit' => 'Çıkış',
 			_ => null,
 		};
 	}

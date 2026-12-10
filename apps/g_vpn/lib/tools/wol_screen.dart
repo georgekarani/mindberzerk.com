@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../design/g_icons.dart';
 import '../design/list_ui.dart';
 import '../design/meridian.dart';
 import '../design/meridian_widgets.dart';
@@ -159,7 +160,7 @@ class _WolScreenState extends ConsumerState<WolScreen> with SingleTickerProvider
 
     return Scaffold(
       appBar: AppBar(
-        title: ToolTitle(title: t.wol.title, icon: Icons.power_settings_new_rounded, color: m.teal),
+        title: ToolTitle(title: t.wol.title, icon: GIcons.power, color: m.teal),
         centerTitle: false,
         actions: [InfoAction(title: t.wol.title, body: t.wol.info)],
       ),
@@ -179,7 +180,7 @@ class _WolScreenState extends ConsumerState<WolScreen> with SingleTickerProvider
                       width: 104,
                       height: 104,
                       decoration: BoxDecoration(color: m.teal, shape: BoxShape.circle),
-                      child: Icon(Icons.power_settings_new_rounded, size: 48, color: m.bg),
+                      child: Icon(GIcons.power, size: 48, color: m.bg),
                     ),
                   ),
                 ),
@@ -210,7 +211,7 @@ class _WolScreenState extends ConsumerState<WolScreen> with SingleTickerProvider
                         width: 40,
                         height: 40,
                         decoration: BoxDecoration(color: m.teal.withValues(alpha: .16), borderRadius: BorderRadius.circular(13)),
-                        child: Icon(Icons.computer_rounded, size: 19, color: m.teal),
+                        child: Icon(GIcons.desktop, size: 19, color: m.teal),
                       ),
                       title: Text(d.name, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: m.text)),
                       subtitle: Text(d.mac, style: m.monoStyle(size: 11, color: m.muted)),
@@ -223,7 +224,7 @@ class _WolScreenState extends ConsumerState<WolScreen> with SingleTickerProvider
                           foregroundColor: m.teal,
                           fixedSize: const Size(44, 44),
                         ),
-                        icon: const Icon(Icons.power_settings_new_rounded, size: 20),
+                        icon: const Icon(GIcons.power, size: 20),
                       ),
                     ),
                   ],
@@ -249,7 +250,7 @@ class _WolScreenState extends ConsumerState<WolScreen> with SingleTickerProvider
           const SizedBox(height: 12),
           FilledButton.icon(
             onPressed: _addAndWake,
-            icon: const Icon(Icons.power_settings_new_rounded),
+            icon: const Icon(GIcons.power),
             label: Text(t.wol.saveWake),
             style: FilledButton.styleFrom(
               minimumSize: const Size.fromHeight(52),

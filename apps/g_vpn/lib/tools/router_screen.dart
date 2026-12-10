@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../design/g_icons.dart';
 import '../design/meridian.dart';
 import '../i18n/strings.g.dart';
 import '../vpn/vpn_controller.dart';
@@ -27,7 +28,7 @@ class _RouterScreenState extends ConsumerState<RouterScreen> {
 
     return ToolPage(
       title: t.router.title,
-      icon: Icons.router_outlined,
+      icon: GIcons.broadcast,
       color: m.warn,
       info: t.router.info,
       action: FilledButton(
@@ -80,7 +81,7 @@ class _Report extends StatelessWidget {
               shape: BoxShape.circle,
               border: Border.all(color: color.withValues(alpha: .5), width: 2),
             ),
-            child: Icon(Icons.router_outlined, size: 44, color: color),
+            child: Icon(GIcons.broadcast, size: 44, color: color),
           ),
         ),
         const SizedBox(height: 12),

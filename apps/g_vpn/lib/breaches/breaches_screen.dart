@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../checks/checks_screen.dart';
 import '../design/countries.dart';
 import '../design/flag.dart';
+import '../design/g_icons.dart';
 import '../design/meridian.dart';
 import '../design/meridian_widgets.dart';
 import '../i18n/strings.g.dart';
@@ -84,7 +85,7 @@ class _BreachesScreenState extends ConsumerState<BreachesScreen> {
     final list = ref.watch(breachesProvider);
     return ToolPage(
       title: t.breaches.title,
-      icon: Icons.key_rounded,
+      icon: GIcons.key,
       color: m.pink,
       info: t.breaches.info,
       children: [
@@ -103,7 +104,7 @@ class _BreachesScreenState extends ConsumerState<BreachesScreen> {
                   textInputAction: TextInputAction.search,
                   decoration: InputDecoration(
                     hintText: t.breaches.search,
-                    prefixIcon: const Icon(Icons.search_rounded),
+                    prefixIcon: const Icon(GIcons.magnifyingGlass),
                     filled: true,
                     fillColor: m.surface,
                     contentPadding: const EdgeInsets.symmetric(vertical: 14),
@@ -231,7 +232,7 @@ class _Places extends StatelessWidget {
                           borderRadius: BorderRadius.circular(14)),
                       minimumSize: const Size(44, 44),
                     ),
-                    icon: const Icon(Icons.open_in_full_rounded, size: 18),
+                    icon: const Icon(GIcons.arrowsOut, size: 18),
                   ),
                 ),
               ]),
@@ -394,7 +395,7 @@ class _Feed extends StatelessWidget {
                                     fontWeight: FontWeight.w800,
                                     color: m.bad)),
                         ]),
-                    Icon(Icons.chevron_right_rounded, color: m.muted),
+                    Icon(GIcons.caretRight, color: m.muted),
                   ]),
                 ),
               ),
@@ -473,12 +474,12 @@ class BreachScreen extends StatelessWidget {
     ];
     return ToolPage(
       title: t.breaches.one,
-      icon: Icons.key_rounded,
+      icon: GIcons.key,
       color: m.pink,
       action: FilledButton.icon(
         onPressed: () => Navigator.of(context).push(
             MaterialPageRoute<void>(builder: (_) => const ChecksScreen())),
-        icon: const Icon(Icons.lock_outline_rounded),
+        icon: const Icon(GIcons.lock),
         label: Text(t.breaches.checkPassword),
         style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
       ),
@@ -618,7 +619,7 @@ Future<void> showCountrySheet(BuildContext context, String code,
                       ].join(' · '),
                       style: TextStyle(fontSize: 12, color: m.muted),
                     ),
-                    trailing: Icon(Icons.chevron_right_rounded, color: m.muted),
+                    trailing: Icon(GIcons.caretRight, color: m.muted),
                     onTap: () => Navigator.of(c).push(MaterialPageRoute<void>(
                         builder: (_) => BreachScreen(breach: b))),
                   );
@@ -781,7 +782,7 @@ class _BreachGlobeScreenState extends State<BreachGlobeScreen> {
               padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
               child: Row(children: [
                 round(
-                    Icons.arrow_back_rounded,
+                    GIcons.arrowLeft,
                     MaterialLocalizations.of(context).backButtonTooltip,
                     () => Navigator.of(context).pop()),
                 const SizedBox(width: 8),
@@ -797,7 +798,7 @@ class _BreachGlobeScreenState extends State<BreachGlobeScreen> {
                         height: 48,
                         child: Row(children: [
                           const SizedBox(width: 16),
-                          const Icon(Icons.search_rounded,
+                          const Icon(GIcons.magnifyingGlass,
                               color: Color(0xB3FFFFFF), size: 20),
                           const SizedBox(width: 10),
                           Text(t.breaches.findCountry,
@@ -819,12 +820,12 @@ class _BreachGlobeScreenState extends State<BreachGlobeScreen> {
               MediaQuery.paddingOf(context).bottom,
           child: Column(children: [
             round(
-                Icons.add_rounded, t.breaches.zoomIn, () => _globe.zoomBy(1.6)),
+                GIcons.plus, t.breaches.zoomIn, () => _globe.zoomBy(1.6)),
             const SizedBox(height: 8),
-            round(Icons.remove_rounded, t.breaches.zoomOut,
+            round(GIcons.minus, t.breaches.zoomOut,
                 () => _globe.zoomBy(1 / 1.6)),
             const SizedBox(height: 8),
-            round(Icons.public_rounded, t.breaches.wholeWorld, () {
+            round(GIcons.globe, t.breaches.wholeWorld, () {
               setState(() => _picked = null);
               _globe.reset();
             }),
@@ -922,7 +923,7 @@ class _CountryFinderState extends State<_CountryFinder> {
             onChanged: (v) => setState(() => _query = v),
             decoration: InputDecoration(
               hintText: t.breaches.findCountry,
-              prefixIcon: const Icon(Icons.search_rounded),
+              prefixIcon: const Icon(GIcons.magnifyingGlass),
               filled: true,
               fillColor: m.surface2,
               border: OutlineInputBorder(

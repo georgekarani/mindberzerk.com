@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../design/g_icons.dart';
 import '../design/meridian.dart';
 import '../i18n/strings.g.dart';
 import '../rules/apps_screen.dart';
@@ -51,7 +52,7 @@ class OnionTab extends ConsumerWidget {
                   child: Text(value,
                       textAlign: TextAlign.end, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: m.muted)),
                 ),
-                Icon(Icons.chevron_right_rounded, color: m.muted),
+                Icon(GIcons.caretRight, color: m.muted),
               ]),
             ),
           ),
@@ -91,7 +92,7 @@ class OnionTab extends ConsumerWidget {
                   IconButton(
                     tooltip: t.common.about,
                     onPressed: () => showOnionInfo(context),
-                    icon: Icon(Icons.info_outline_rounded, color: m.muted),
+                    icon: Icon(GIcons.info, color: m.muted),
                   ),
                 ]),
                 const SizedBox(height: 18),
@@ -99,7 +100,7 @@ class OnionTab extends ConsumerWidget {
                 const SizedBox(height: 18),
                 FilledButton.icon(
                   onPressed: busy ? null : onionOn ? () => ref.read(vpnProvider.notifier).disconnect() : connect,
-                  icon: const Icon(Icons.power_settings_new_rounded, size: 20),
+                  icon: const Icon(GIcons.power, size: 20),
                   label: Text(onionOn ? t.onion.disconnect : t.onion.connect,
                       style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
                   style: FilledButton.styleFrom(
@@ -125,15 +126,15 @@ class OnionTab extends ConsumerWidget {
           borderRadius: BorderRadius.circular(Meridian.rCard),
           clipBehavior: Clip.antiAlias,
           child: Column(children: [
-            row(Icons.door_front_door_outlined, t.onion.waysIn,
+            row(GIcons.door, t.onion.waysIn,
                 settings.way == 'custom' ? t.onion.ways.customCount(n: settings.customBridges.length) : onionWayName(settings.way),
                 () => showWaysInSheet(context)),
             Divider(height: 1, color: m.line),
-            row(Icons.flag_outlined, t.onion.exitCountry,
+            row(GIcons.flag, t.onion.exitCountry,
                 settings.exitCountry == null ? t.onion.anyCountry : onionCountry(settings.exitCountry!),
                 () => showExitCountrySheet(context)),
             Divider(height: 1, color: m.line),
-            row(Icons.apps_rounded, t.onion.appsDirect, '$apps',
+            row(GIcons.squaresFour, t.onion.appsDirect, '$apps',
                 () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AppsScreen()))),
           ]),
         ),

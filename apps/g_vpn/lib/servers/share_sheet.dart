@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../design/g_icons.dart';
 import '../design/meridian.dart';
 import '../i18n/strings.g.dart';
 import '../vpn/tunnel_store.dart';
@@ -79,7 +80,7 @@ class _ShareServerSheetState extends State<ShareServerSheet> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.key_rounded, size: 20, color: m.warn),
+                Icon(GIcons.key, size: 20, color: m.warn),
                 const SizedBox(width: 10),
                 Expanded(child: Text(t.share.sameKey, style: TextStyle(fontSize: 13, height: 1.45, color: m.text))),
               ],
@@ -117,7 +118,7 @@ class _ShareServerSheetState extends State<ShareServerSheet> {
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: _busy ? null : _saveImage,
-                  icon: const Icon(Icons.image_outlined, size: 18),
+                  icon: const Icon(GIcons.image, size: 18),
                   label: Text(t.share.saveImage),
                   style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50)),
                 ),
@@ -126,7 +127,7 @@ class _ShareServerSheetState extends State<ShareServerSheet> {
               Expanded(
                 child: FilledButton.icon(
                   onPressed: _sendFile,
-                  icon: const Icon(Icons.ios_share_rounded, size: 18),
+                  icon: const Icon(GIcons.export, size: 18),
                   label: Text(t.share.send),
                   style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),
                 ),

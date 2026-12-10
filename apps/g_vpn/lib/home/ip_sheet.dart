@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../design/countries.dart';
+import '../design/g_icons.dart';
 import '../design/meridian.dart';
 import '../design/meridian_widgets.dart';
 import '../map/lat_lon.dart';
@@ -98,7 +99,7 @@ class _IpSheet extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(Meridian.rTile),
                 ),
                 child: spot == null
-                    ? Center(child: Icon(Icons.public_rounded, size: 40, color: m.muted))
+                    ? Center(child: Icon(GIcons.globe, size: 40, color: m.muted))
                     : GMap(
                         // Close in on a city; frame the whole country otherwise.
                         zoom: place == null ? null : 9.5,
@@ -165,7 +166,7 @@ class _IpSheet extends ConsumerWidget {
             const SizedBox(height: 14),
             Row(
               children: [
-                Icon(Icons.lock_outline_rounded, size: 14, color: m.muted),
+                Icon(GIcons.lock, size: 14, color: m.muted),
                 const SizedBox(width: 6),
                 Expanded(child: Text(t.home.ip.note, style: TextStyle(fontSize: 12, color: m.muted))),
               ],
@@ -179,7 +180,7 @@ class _IpSheet extends ConsumerWidget {
                     Navigator.of(context).pop();
                     unawaited(onHide());
                   },
-                  icon: const Icon(Icons.lock_rounded, size: 20),
+                  icon: const Icon(GIconsFill.lock, size: 20),
                   label: Text(t.home.ip.hide),
                   style: FilledButton.styleFrom(
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -233,7 +234,7 @@ class _CopyButtonState extends State<_CopyButton> {
       height: 44,
       child: OutlinedButton.icon(
         onPressed: _copy,
-        icon: Icon(_copied ? Icons.check_rounded : Icons.copy_rounded, size: 16),
+        icon: Icon(_copied ? GIcons.check : GIcons.copy, size: 16),
         label: Text(_copied ? t.details.copied : t.details.copy),
         style: OutlinedButton.styleFrom(
           foregroundColor: _copied ? m.good : m.text,
