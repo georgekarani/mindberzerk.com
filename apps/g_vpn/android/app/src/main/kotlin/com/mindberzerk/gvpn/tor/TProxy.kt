@@ -2,10 +2,10 @@ package com.mindberzerk.gvpn.tor
 
 /**
  * JNI front for hev-socks5-tunnel (MIT), built from
- * android/app/src/main/jni/hev-socks5-tunnel.
+ * android/hevtunnel/src/main/jni/hev-socks5-tunnel.
  *
  * The library registers these natives on this exact class in JNI_OnLoad;
- * the name is passed at compile time (PKGNAME / CLSNAME in build.gradle.kts),
+ * the name is passed at compile time (PKGNAME / CLSNAME in hevtunnel/build.gradle.kts),
  * so renaming or moving this file breaks the link at runtime.
  */
 object TProxy {

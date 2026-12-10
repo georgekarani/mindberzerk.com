@@ -23,10 +23,11 @@ android {
     // update to the existing listing.
     namespace = "com.mindberzerk.gvpn"
 
-    // Android 16 (API 36): what Play requires of every update since
-    // 31 August 2026. Pinned rather than taken from Flutter's defaults so a
-    // Flutter upgrade cannot quietly move it.
-    compileSdk = 36
+    // Compiled against API 37 because tor-android (Onion mode) is, and AGP
+    // refuses a library built against a newer SDK. targetSdk below stays 36,
+    // so runtime behaviour does not change. Pinned rather than taken from
+    // Flutter's defaults so a Flutter upgrade cannot quietly move it.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -43,26 +44,8 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
 
-        // Onion mode's packet-to-SOCKS tunnel (hev-socks5-tunnel, MIT).
-        externalNativeBuild {
-            ndkBuild {
-                // The JNI class the library registers its natives on:
-                // com.mindberzerk.gvpn.tor.TProxy. Must match that file.
-                cFlags += listOf("-DPKGNAME=com/mindberzerk/gvpn/tor", "-DCLSNAME=TProxy", "-O3")
-                arguments += listOf("APP_PLATFORM=android-24", "APP_SUPPORT_FLEXIBLE_PAGE_SIZES=true")
-                // The shared library only; upstream also defines a CLI binary.
-                targets += "hev-socks5-tunnel"
-                // The ABIs Flutter ships. 32-bit x86 is not one of them.
-                abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
-            }
-        }
     }
 
-    externalNativeBuild {
-        ndkBuild {
-            path = file("src/main/jni/Android.mk")
-        }
-    }
 
     signingConfigs {
         if (keystorePropertiesFile.exists()) {
@@ -152,6 +135,10 @@ dependencies {
     // Onion mode: tor itself (Guardian Project, BSD), with its control
     // library and GeoIP files. Runs inside G VPN's process as TorService.
     implementation("info.guardianproject:tor-android:0.4.9.18.1")
+    // Its packet-to-SOCKS tunnel (hev-socks5-tunnel, MIT), built from source
+    // in its own module: Flutter's Gradle plugin already owns this module's
+    // native build, and Android allows only one per module.
+    implementation(project(":hevtunnel"))
 
     // Alerts' background checks (ChecksWorker.kt): Android's own scheduler,
     // which batches work with the rest of the phone to spare the battery.
