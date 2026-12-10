@@ -1540,6 +1540,20 @@ class _Translations$home$network$tr extends Translations$home$network$en {
 	@override String get offline => 'Çevrimdışı';
 	@override String get showName => 'Adı göster';
 	@override String get scanFailed => 'Tarama başarısız. Ağ değiştiğinde tekrar çalışır.';
+	@override String get checking => 'Bu ağ kontrol ediliyor';
+	@override String get refresh => 'Yenile';
+	@override String get security => 'Güvenlik';
+	@override String get ping => 'Ping';
+	@override String get lookups => 'Sorgular';
+	@override String get securityNone => 'Yok';
+	@override String get lookupsVisible => 'Görünür';
+	@override String get lookupsPrivate => 'Gizli';
+	@override String get verdictOpen => 'Açık Wi-Fi';
+	@override String get verdictWeak => 'Zayıf Wi-Fi güvenliği';
+	@override String get verdictSignIn => 'Giriş gerekli';
+	@override String get verdictVisible => 'Sorgular görünür';
+	@override String get verdictSafe => 'Güvenli görünüyor';
+	@override String get coverIt => 'Korunmak için bağlan';
 }
 
 // Path: home.card
@@ -2009,6 +2023,20 @@ extension on TranslationsTr {
 			'home.network.offline' => 'Çevrimdışı',
 			'home.network.showName' => 'Adı göster',
 			'home.network.scanFailed' => 'Tarama başarısız. Ağ değiştiğinde tekrar çalışır.',
+			'home.network.checking' => 'Bu ağ kontrol ediliyor',
+			'home.network.refresh' => 'Yenile',
+			'home.network.security' => 'Güvenlik',
+			'home.network.ping' => 'Ping',
+			'home.network.lookups' => 'Sorgular',
+			'home.network.securityNone' => 'Yok',
+			'home.network.lookupsVisible' => 'Görünür',
+			'home.network.lookupsPrivate' => 'Gizli',
+			'home.network.verdictOpen' => 'Açık Wi-Fi',
+			'home.network.verdictWeak' => 'Zayıf Wi-Fi güvenliği',
+			'home.network.verdictSignIn' => 'Giriş gerekli',
+			'home.network.verdictVisible' => 'Sorgular görünür',
+			'home.network.verdictSafe' => 'Güvenli görünüyor',
+			'home.network.coverIt' => 'Korunmak için bağlan',
 			'home.card.downloaded' => 'İNDİRİLEN',
 			'home.card.uploaded' => 'YÜKLENEN',
 			'home.card.wireguard' => 'WireGuard',

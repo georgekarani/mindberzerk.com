@@ -44,7 +44,21 @@
       "wifi": "Wi-Fi",
       "offline": "Çevrimdışı",
       "showName": "Adı göster",
-      "scanFailed": "Tarama başarısız. Ağ değiştiğinde tekrar çalışır."
+      "scanFailed": "Tarama başarısız. Ağ değiştiğinde tekrar çalışır.",
+      "checking": "Bu ağ kontrol ediliyor",
+      "refresh": "Yenile",
+      "security": "Güvenlik",
+      "ping": "Ping",
+      "lookups": "Sorgular",
+      "securityNone": "Yok",
+      "lookupsVisible": "Görünür",
+      "lookupsPrivate": "Gizli",
+      "verdictOpen": "Açık Wi-Fi",
+      "verdictWeak": "Zayıf Wi-Fi güvenliği",
+      "verdictSignIn": "Giriş gerekli",
+      "verdictVisible": "Sorgular görünür",
+      "verdictSafe": "Güvenli görünüyor",
+      "coverIt": "Korunmak için bağlan"
     },
     "card": {
       "downloaded": "İNDİRİLEN",

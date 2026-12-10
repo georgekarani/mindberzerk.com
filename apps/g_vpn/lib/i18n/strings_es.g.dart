@@ -1565,6 +1565,20 @@ class _Translations$home$network$es extends Translations$home$network$en {
 	@override String get offline => 'Sin conexión';
 	@override String get showName => 'Mostrar nombre';
 	@override String get scanFailed => 'El análisis falló. Se repetirá cuando cambie la red.';
+	@override String get checking => 'Revisando esta red';
+	@override String get refresh => 'Actualizar';
+	@override String get security => 'Seguridad';
+	@override String get ping => 'Ping';
+	@override String get lookups => 'Consultas';
+	@override String get securityNone => 'Ninguna';
+	@override String get lookupsVisible => 'Visibles';
+	@override String get lookupsPrivate => 'Privadas';
+	@override String get verdictOpen => 'Wi-Fi abierta';
+	@override String get verdictWeak => 'Wi-Fi poco segura';
+	@override String get verdictSignIn => 'Hay que iniciar sesión';
+	@override String get verdictVisible => 'Consultas visibles';
+	@override String get verdictSafe => 'Parece segura';
+	@override String get coverIt => 'Conéctate para protegerte';
 }
 
 // Path: home.card
@@ -2034,6 +2048,20 @@ extension on TranslationsEs {
 			'home.network.offline' => 'Sin conexión',
 			'home.network.showName' => 'Mostrar nombre',
 			'home.network.scanFailed' => 'El análisis falló. Se repetirá cuando cambie la red.',
+			'home.network.checking' => 'Revisando esta red',
+			'home.network.refresh' => 'Actualizar',
+			'home.network.security' => 'Seguridad',
+			'home.network.ping' => 'Ping',
+			'home.network.lookups' => 'Consultas',
+			'home.network.securityNone' => 'Ninguna',
+			'home.network.lookupsVisible' => 'Visibles',
+			'home.network.lookupsPrivate' => 'Privadas',
+			'home.network.verdictOpen' => 'Wi-Fi abierta',
+			'home.network.verdictWeak' => 'Wi-Fi poco segura',
+			'home.network.verdictSignIn' => 'Hay que iniciar sesión',
+			'home.network.verdictVisible' => 'Consultas visibles',
+			'home.network.verdictSafe' => 'Parece segura',
+			'home.network.coverIt' => 'Conéctate para protegerte',
 			'home.card.downloaded' => 'DESCARGADO',
 			'home.card.uploaded' => 'SUBIDO',
 			'home.card.wireguard' => 'WireGuard',

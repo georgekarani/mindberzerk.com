@@ -1545,6 +1545,20 @@ class _Translations$home$network$ar extends Translations$home$network$en {
 	@override String get offline => 'غير متصل';
 	@override String get showName => 'إظهار الاسم';
 	@override String get scanFailed => 'فشل الفحص. سيُعاد عند تغيّر الشبكة.';
+	@override String get checking => 'جارٍ فحص هذه الشبكة';
+	@override String get refresh => 'تحديث';
+	@override String get security => 'الأمان';
+	@override String get ping => 'زمن الاستجابة';
+	@override String get lookups => 'الاستعلامات';
+	@override String get securityNone => 'لا يوجد';
+	@override String get lookupsVisible => 'مرئية';
+	@override String get lookupsPrivate => 'خاصة';
+	@override String get verdictOpen => 'شبكة Wi-Fi مفتوحة';
+	@override String get verdictWeak => 'أمان Wi-Fi ضعيف';
+	@override String get verdictSignIn => 'يلزم تسجيل الدخول';
+	@override String get verdictVisible => 'الاستعلامات مرئية';
+	@override String get verdictSafe => 'تبدو آمنة';
+	@override String get coverIt => 'اتصل للحماية';
 }
 
 // Path: home.card
@@ -2014,6 +2028,20 @@ extension on TranslationsAr {
 			'home.network.offline' => 'غير متصل',
 			'home.network.showName' => 'إظهار الاسم',
 			'home.network.scanFailed' => 'فشل الفحص. سيُعاد عند تغيّر الشبكة.',
+			'home.network.checking' => 'جارٍ فحص هذه الشبكة',
+			'home.network.refresh' => 'تحديث',
+			'home.network.security' => 'الأمان',
+			'home.network.ping' => 'زمن الاستجابة',
+			'home.network.lookups' => 'الاستعلامات',
+			'home.network.securityNone' => 'لا يوجد',
+			'home.network.lookupsVisible' => 'مرئية',
+			'home.network.lookupsPrivate' => 'خاصة',
+			'home.network.verdictOpen' => 'شبكة Wi-Fi مفتوحة',
+			'home.network.verdictWeak' => 'أمان Wi-Fi ضعيف',
+			'home.network.verdictSignIn' => 'يلزم تسجيل الدخول',
+			'home.network.verdictVisible' => 'الاستعلامات مرئية',
+			'home.network.verdictSafe' => 'تبدو آمنة',
+			'home.network.coverIt' => 'اتصل للحماية',
 			'home.card.downloaded' => 'تم تنزيله',
 			'home.card.uploaded' => 'تم رفعه',
 			'home.card.wireguard' => 'WireGuard',

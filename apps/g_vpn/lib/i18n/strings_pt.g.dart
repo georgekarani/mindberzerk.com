@@ -1565,6 +1565,20 @@ class _Translations$home$network$pt extends Translations$home$network$en {
 	@override String get offline => 'Off-line';
 	@override String get showName => 'Mostrar nome';
 	@override String get scanFailed => 'A verificação falhou. Ela roda de novo quando a rede mudar.';
+	@override String get checking => 'Verificando esta rede';
+	@override String get refresh => 'Atualizar';
+	@override String get security => 'Segurança';
+	@override String get ping => 'Ping';
+	@override String get lookups => 'Consultas';
+	@override String get securityNone => 'Nenhuma';
+	@override String get lookupsVisible => 'Visíveis';
+	@override String get lookupsPrivate => 'Privadas';
+	@override String get verdictOpen => 'Wi-Fi aberto';
+	@override String get verdictWeak => 'Wi-Fi pouco seguro';
+	@override String get verdictSignIn => 'É preciso entrar';
+	@override String get verdictVisible => 'Consultas visíveis';
+	@override String get verdictSafe => 'Parece seguro';
+	@override String get coverIt => 'Conecte para se proteger';
 }
 
 // Path: home.card
@@ -2034,6 +2048,20 @@ extension on TranslationsPt {
 			'home.network.offline' => 'Off-line',
 			'home.network.showName' => 'Mostrar nome',
 			'home.network.scanFailed' => 'A verificação falhou. Ela roda de novo quando a rede mudar.',
+			'home.network.checking' => 'Verificando esta rede',
+			'home.network.refresh' => 'Atualizar',
+			'home.network.security' => 'Segurança',
+			'home.network.ping' => 'Ping',
+			'home.network.lookups' => 'Consultas',
+			'home.network.securityNone' => 'Nenhuma',
+			'home.network.lookupsVisible' => 'Visíveis',
+			'home.network.lookupsPrivate' => 'Privadas',
+			'home.network.verdictOpen' => 'Wi-Fi aberto',
+			'home.network.verdictWeak' => 'Wi-Fi pouco seguro',
+			'home.network.verdictSignIn' => 'É preciso entrar',
+			'home.network.verdictVisible' => 'Consultas visíveis',
+			'home.network.verdictSafe' => 'Parece seguro',
+			'home.network.coverIt' => 'Conecte para se proteger',
 			'home.card.downloaded' => 'BAIXADO',
 			'home.card.uploaded' => 'ENVIADO',
 			'home.card.wireguard' => 'WireGuard',

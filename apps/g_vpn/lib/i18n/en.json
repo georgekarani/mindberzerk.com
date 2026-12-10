@@ -44,7 +44,21 @@
       "wifi": "Wi-Fi",
       "offline": "Offline",
       "showName": "Show name",
-      "scanFailed": "Scan failed. It runs again when the network changes."
+      "scanFailed": "Scan failed. It runs again when the network changes.",
+      "checking": "Checking this network",
+      "refresh": "Refresh",
+      "security": "Security",
+      "ping": "Ping",
+      "lookups": "Lookups",
+      "securityNone": "None",
+      "lookupsVisible": "Visible",
+      "lookupsPrivate": "Private",
+      "verdictOpen": "Open Wi-Fi",
+      "verdictWeak": "Weak Wi-Fi security",
+      "verdictSignIn": "Sign-in needed",
+      "verdictVisible": "Lookups visible",
+      "verdictSafe": "Looks safe",
+      "coverIt": "Connect to cover it"
     },
     "card": {
       "downloaded": "DOWNLOADED",

@@ -1540,6 +1540,20 @@ class _Translations$home$network$id extends Translations$home$network$en {
 	@override String get offline => 'Offline';
 	@override String get showName => 'Tampilkan nama';
 	@override String get scanFailed => 'Pemeriksaan gagal. Akan dijalankan lagi saat jaringan berubah.';
+	@override String get checking => 'Memeriksa jaringan ini';
+	@override String get refresh => 'Muat ulang';
+	@override String get security => 'Keamanan';
+	@override String get ping => 'Ping';
+	@override String get lookups => 'Pencarian';
+	@override String get securityNone => 'Tidak ada';
+	@override String get lookupsVisible => 'Terlihat';
+	@override String get lookupsPrivate => 'Pribadi';
+	@override String get verdictOpen => 'Wi-Fi terbuka';
+	@override String get verdictWeak => 'Keamanan Wi-Fi lemah';
+	@override String get verdictSignIn => 'Perlu masuk';
+	@override String get verdictVisible => 'Pencarian terlihat';
+	@override String get verdictSafe => 'Tampak aman';
+	@override String get coverIt => 'Hubungkan untuk melindungi';
 }
 
 // Path: home.card
@@ -2009,6 +2023,20 @@ extension on TranslationsId {
 			'home.network.offline' => 'Offline',
 			'home.network.showName' => 'Tampilkan nama',
 			'home.network.scanFailed' => 'Pemeriksaan gagal. Akan dijalankan lagi saat jaringan berubah.',
+			'home.network.checking' => 'Memeriksa jaringan ini',
+			'home.network.refresh' => 'Muat ulang',
+			'home.network.security' => 'Keamanan',
+			'home.network.ping' => 'Ping',
+			'home.network.lookups' => 'Pencarian',
+			'home.network.securityNone' => 'Tidak ada',
+			'home.network.lookupsVisible' => 'Terlihat',
+			'home.network.lookupsPrivate' => 'Pribadi',
+			'home.network.verdictOpen' => 'Wi-Fi terbuka',
+			'home.network.verdictWeak' => 'Keamanan Wi-Fi lemah',
+			'home.network.verdictSignIn' => 'Perlu masuk',
+			'home.network.verdictVisible' => 'Pencarian terlihat',
+			'home.network.verdictSafe' => 'Tampak aman',
+			'home.network.coverIt' => 'Hubungkan untuk melindungi',
 			'home.card.downloaded' => 'DIUNDUH',
 			'home.card.uploaded' => 'DIUNGGAH',
 			'home.card.wireguard' => 'WireGuard',

@@ -3533,6 +3533,48 @@ class Translations$home$network$en {
 
 	/// en: 'Scan failed. It runs again when the network changes.'
 	String get scanFailed => 'Scan failed. It runs again when the network changes.';
+
+	/// en: 'Checking this network'
+	String get checking => 'Checking this network';
+
+	/// en: 'Refresh'
+	String get refresh => 'Refresh';
+
+	/// en: 'Security'
+	String get security => 'Security';
+
+	/// en: 'Ping'
+	String get ping => 'Ping';
+
+	/// en: 'Lookups'
+	String get lookups => 'Lookups';
+
+	/// en: 'None'
+	String get securityNone => 'None';
+
+	/// en: 'Visible'
+	String get lookupsVisible => 'Visible';
+
+	/// en: 'Private'
+	String get lookupsPrivate => 'Private';
+
+	/// en: 'Open Wi-Fi'
+	String get verdictOpen => 'Open Wi-Fi';
+
+	/// en: 'Weak Wi-Fi security'
+	String get verdictWeak => 'Weak Wi-Fi security';
+
+	/// en: 'Sign-in needed'
+	String get verdictSignIn => 'Sign-in needed';
+
+	/// en: 'Lookups visible'
+	String get verdictVisible => 'Lookups visible';
+
+	/// en: 'Looks safe'
+	String get verdictSafe => 'Looks safe';
+
+	/// en: 'Connect to cover it'
+	String get coverIt => 'Connect to cover it';
 }
 
 // Path: home.card
@@ -4392,6 +4434,20 @@ extension on Translations {
 			'home.network.offline' => 'Offline',
 			'home.network.showName' => 'Show name',
 			'home.network.scanFailed' => 'Scan failed. It runs again when the network changes.',
+			'home.network.checking' => 'Checking this network',
+			'home.network.refresh' => 'Refresh',
+			'home.network.security' => 'Security',
+			'home.network.ping' => 'Ping',
+			'home.network.lookups' => 'Lookups',
+			'home.network.securityNone' => 'None',
+			'home.network.lookupsVisible' => 'Visible',
+			'home.network.lookupsPrivate' => 'Private',
+			'home.network.verdictOpen' => 'Open Wi-Fi',
+			'home.network.verdictWeak' => 'Weak Wi-Fi security',
+			'home.network.verdictSignIn' => 'Sign-in needed',
+			'home.network.verdictVisible' => 'Lookups visible',
+			'home.network.verdictSafe' => 'Looks safe',
+			'home.network.coverIt' => 'Connect to cover it',
 			'home.card.downloaded' => 'DOWNLOADED',
 			'home.card.uploaded' => 'UPLOADED',
 			'home.card.wireguard' => 'WireGuard',

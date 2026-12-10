@@ -26,8 +26,29 @@ class ScanChip {
   final Tone tone;
 }
 
+/// The three facts Home's network card shows, in this order.
+enum FactKind { security, ping, lookups }
+
+class ScanFact {
+  const ScanFact(this.kind, this.value, this.tone);
+
+  final FactKind kind;
+  final String value;
+  final Tone tone;
+}
+
 class NetworkScan {
-  const NetworkScan({required this.name, required this.nameHidden, required this.chips, required this.at});
+  const NetworkScan({
+    required this.name,
+    required this.nameHidden,
+    required this.chips,
+    required this.at,
+    required this.verdict,
+    required this.verdictTone,
+    required this.facts,
+    required this.transport,
+    required this.captive,
+  });
 
   /// Wi-Fi name or mobile carrier. Null when Android hides it.
   final String? name;
@@ -37,6 +58,18 @@ class NetworkScan {
   final bool nameHidden;
   final List<ScanChip> chips;
   final DateTime at;
+
+  /// One answer in a few words: "Open Wi-Fi", "Looks safe".
+  final String verdict;
+  final Tone verdictTone;
+  final List<ScanFact> facts;
+  final Transport transport;
+
+  /// Something here a VPN connection would fix.
+  bool get coverable => verdictTone != Tone.ok && transport != Transport.none && !captive;
+
+  /// Behind a sign-in page: connecting first would fail, so no Connect offer.
+  final bool captive;
 }
 
 /// The automatic "this network" check: Wi-Fi security, ping, DNS. A few
@@ -55,8 +88,25 @@ final networkScanProvider = FutureProvider<NetworkScan>((ref) async {
   final on = phase == VpnPhase.on;
 
   final wifi = snap.transport == Transport.wifi;
+  final security = _securityFact(snap);
+  final lookups = on
+      ? ScanFact(FactKind.lookups, t.scan.dnsTunnel, Tone.ok)
+      : snap.privateDnsActive
+          ? ScanFact(FactKind.lookups, t.home.network.lookupsPrivate, Tone.ok)
+          : ScanFact(FactKind.lookups, t.home.network.lookupsVisible, Tone.warn);
+  final ping = ScanFact(
+    FactKind.ping,
+    lat.medianMs == null ? t.scan.noReply : t.scan.ms(n: lat.medianMs!.round()),
+    lat.medianMs == null || lat.lossPercent > 20 ? Tone.warn : Tone.ok,
+  );
+  final (verdict, verdictTone) = _verdict(snap, security, lookups);
   return NetworkScan(
     at: DateTime.now(),
+    verdict: verdict,
+    verdictTone: verdictTone,
+    facts: [security, ping, lookups],
+    transport: snap.transport,
+    captive: wifi && snap.captivePortal,
     name: wifi ? snap.ssid : snap.transport == Transport.cellular ? (snap.carrierName ?? t.scan.mobile) : null,
     nameHidden: wifi && snap.ssid == null,
     chips: [
@@ -75,6 +125,36 @@ final networkScanProvider = FutureProvider<NetworkScan>((ref) async {
     ],
   );
 });
+
+ScanFact _securityFact(NetworkSnapshot s) {
+  if (s.transport == Transport.cellular) return ScanFact(FactKind.security, t.scan.mobile, Tone.ok);
+  if (s.transport != Transport.wifi) return ScanFact(FactKind.security, t.scan.offline, Tone.warn);
+  if (s.captivePortal) return ScanFact(FactKind.security, t.scan.signIn, Tone.warn);
+  final (value, tone) = switch (s.wifiSecurity) {
+    WifiSecurity.open => (t.home.network.securityNone, Tone.bad),
+    WifiSecurity.wep => ('WEP', Tone.bad),
+    WifiSecurity.owe => (t.scan.owe, Tone.warn),
+    WifiSecurity.wpa2 => ('WPA2', Tone.ok),
+    WifiSecurity.wpa3 => ('WPA3', Tone.ok),
+    WifiSecurity.enterprise => (t.scan.enterprise, Tone.ok),
+    WifiSecurity.unknown => (t.scan.unknown, Tone.warn),
+  };
+  return ScanFact(FactKind.security, value, tone);
+}
+
+/// The worst finding wins, in the user's terms. A running VPN covers it.
+(String, Tone) _verdict(NetworkSnapshot s, ScanFact security, ScanFact lookups) {
+  if (s.transport == Transport.none) return (t.home.network.offline, Tone.warn);
+  if (s.transport == Transport.wifi && s.captivePortal) return (t.home.network.verdictSignIn, Tone.warn);
+  if (s.vpnActive) return (t.home.network.verdictSafe, Tone.ok);
+  if (s.transport == Transport.wifi) {
+    if (s.wifiSecurity == WifiSecurity.open) return (t.home.network.verdictOpen, Tone.bad);
+    if (security.tone == Tone.bad) return (t.home.network.verdictWeak, Tone.bad);
+    if (security.tone == Tone.warn) return (t.home.network.verdictWeak, Tone.warn);
+  }
+  if (lookups.tone != Tone.ok) return (t.home.network.verdictVisible, Tone.warn);
+  return (t.home.network.verdictSafe, Tone.ok);
+}
 
 ScanChip _wifiChip(NetworkSnapshot s) {
   if (s.transport == Transport.cellular) {

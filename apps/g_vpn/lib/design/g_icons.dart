@@ -101,6 +101,7 @@ abstract final class GIcons {
   static const power = IconData(0xe3da, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
   static const printer = IconData(0xe3dc, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
   static const prohibit = IconData(0xe3de, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const pulse = IconData(0xe000, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
   static const qrCode = IconData(0xe3e6, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
   static const question = IconData(0xe3e8, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
   static const scan = IconData(0xebb6, fontFamily: 'PhosphorRegular', fontPackage: _pkg);

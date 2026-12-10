@@ -1615,6 +1615,20 @@ class _Translations$home$network$ru extends Translations$home$network$en {
 	@override String get offline => 'Нет сети';
 	@override String get showName => 'Показать имя';
 	@override String get scanFailed => 'Проверка не удалась. Она повторится при смене сети.';
+	@override String get checking => 'Проверяем сеть';
+	@override String get refresh => 'Обновить';
+	@override String get security => 'Защита';
+	@override String get ping => 'Пинг';
+	@override String get lookups => 'Запросы';
+	@override String get securityNone => 'Нет';
+	@override String get lookupsVisible => 'Видны';
+	@override String get lookupsPrivate => 'Скрыты';
+	@override String get verdictOpen => 'Открытый Wi-Fi';
+	@override String get verdictWeak => 'Слабая защита Wi-Fi';
+	@override String get verdictSignIn => 'Нужен вход';
+	@override String get verdictVisible => 'Запросы видны';
+	@override String get verdictSafe => 'Выглядит безопасно';
+	@override String get coverIt => 'Подключитесь для защиты';
 }
 
 // Path: home.card
@@ -2084,6 +2098,20 @@ extension on TranslationsRu {
 			'home.network.offline' => 'Нет сети',
 			'home.network.showName' => 'Показать имя',
 			'home.network.scanFailed' => 'Проверка не удалась. Она повторится при смене сети.',
+			'home.network.checking' => 'Проверяем сеть',
+			'home.network.refresh' => 'Обновить',
+			'home.network.security' => 'Защита',
+			'home.network.ping' => 'Пинг',
+			'home.network.lookups' => 'Запросы',
+			'home.network.securityNone' => 'Нет',
+			'home.network.lookupsVisible' => 'Видны',
+			'home.network.lookupsPrivate' => 'Скрыты',
+			'home.network.verdictOpen' => 'Открытый Wi-Fi',
+			'home.network.verdictWeak' => 'Слабая защита Wi-Fi',
+			'home.network.verdictSignIn' => 'Нужен вход',
+			'home.network.verdictVisible' => 'Запросы видны',
+			'home.network.verdictSafe' => 'Выглядит безопасно',
+			'home.network.coverIt' => 'Подключитесь для защиты',
 			'home.card.downloaded' => 'ПОЛУЧЕНО',
 			'home.card.uploaded' => 'ОТПРАВЛЕНО',
 			'home.card.wireguard' => 'WireGuard',

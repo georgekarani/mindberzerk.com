@@ -44,7 +44,21 @@
       "wifi": "Wi-Fi",
       "offline": "Нет сети",
       "showName": "Показать имя",
-      "scanFailed": "Проверка не удалась. Она повторится при смене сети."
+      "scanFailed": "Проверка не удалась. Она повторится при смене сети.",
+      "checking": "Проверяем сеть",
+      "refresh": "Обновить",
+      "security": "Защита",
+      "ping": "Пинг",
+      "lookups": "Запросы",
+      "securityNone": "Нет",
+      "lookupsVisible": "Видны",
+      "lookupsPrivate": "Скрыты",
+      "verdictOpen": "Открытый Wi-Fi",
+      "verdictWeak": "Слабая защита Wi-Fi",
+      "verdictSignIn": "Нужен вход",
+      "verdictVisible": "Запросы видны",
+      "verdictSafe": "Выглядит безопасно",
+      "coverIt": "Подключитесь для защиты"
     },
     "card": {
       "downloaded": "ПОЛУЧЕНО",

@@ -44,7 +44,21 @@
       "wifi": "Wi-Fi",
       "offline": "آفلاین",
       "showName": "نمایش نام",
-      "scanFailed": "بررسی ناموفق بود. با تغییر شبکه دوباره انجام می‌شود."
+      "scanFailed": "بررسی ناموفق بود. با تغییر شبکه دوباره انجام می‌شود.",
+      "checking": "در حال بررسی این شبکه",
+      "refresh": "تازه‌سازی",
+      "security": "امنیت",
+      "ping": "پینگ",
+      "lookups": "درخواست‌ها",
+      "securityNone": "هیچ",
+      "lookupsVisible": "قابل دیدن",
+      "lookupsPrivate": "خصوصی",
+      "verdictOpen": "Wi-Fi باز",
+      "verdictWeak": "امنیت Wi-Fi ضعیف",
+      "verdictSignIn": "ورود لازم است",
+      "verdictVisible": "درخواست‌ها قابل دیدن",
+      "verdictSafe": "امن به نظر می‌رسد",
+      "coverIt": "برای محافظت وصل شوید"
     },
     "card": {
       "downloaded": "دریافت‌شده",

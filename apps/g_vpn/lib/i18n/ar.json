@@ -44,7 +44,21 @@
       "wifi": "Wi-Fi",
       "offline": "غير متصل",
       "showName": "إظهار الاسم",
-      "scanFailed": "فشل الفحص. سيُعاد عند تغيّر الشبكة."
+      "scanFailed": "فشل الفحص. سيُعاد عند تغيّر الشبكة.",
+      "checking": "جارٍ فحص هذه الشبكة",
+      "refresh": "تحديث",
+      "security": "الأمان",
+      "ping": "زمن الاستجابة",
+      "lookups": "الاستعلامات",
+      "securityNone": "لا يوجد",
+      "lookupsVisible": "مرئية",
+      "lookupsPrivate": "خاصة",
+      "verdictOpen": "شبكة Wi-Fi مفتوحة",
+      "verdictWeak": "أمان Wi-Fi ضعيف",
+      "verdictSignIn": "يلزم تسجيل الدخول",
+      "verdictVisible": "الاستعلامات مرئية",
+      "verdictSafe": "تبدو آمنة",
+      "coverIt": "اتصل للحماية"
     },
     "card": {
       "downloaded": "تم تنزيله",

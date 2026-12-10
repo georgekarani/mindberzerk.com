@@ -44,7 +44,21 @@
       "wifi": "Wi-Fi",
       "offline": "Sin conexión",
       "showName": "Mostrar nombre",
-      "scanFailed": "El análisis falló. Se repetirá cuando cambie la red."
+      "scanFailed": "El análisis falló. Se repetirá cuando cambie la red.",
+      "checking": "Revisando esta red",
+      "refresh": "Actualizar",
+      "security": "Seguridad",
+      "ping": "Ping",
+      "lookups": "Consultas",
+      "securityNone": "Ninguna",
+      "lookupsVisible": "Visibles",
+      "lookupsPrivate": "Privadas",
+      "verdictOpen": "Wi-Fi abierta",
+      "verdictWeak": "Wi-Fi poco segura",
+      "verdictSignIn": "Hay que iniciar sesión",
+      "verdictVisible": "Consultas visibles",
+      "verdictSafe": "Parece segura",
+      "coverIt": "Conéctate para protegerte"
     },
     "card": {
       "downloaded": "DESCARGADO",

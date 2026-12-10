@@ -1,10 +1,12 @@
 import '../alerts/alerts_screen.dart' show AlertsBell;
 import '../design/g_icons.dart';
 import '../design/meridian.dart';
+import '../design/meridian_widgets.dart';
 import '../design/theme_mode.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:g_network/g_network.dart' show Transport;
 
 import '../design/wifi_name_prompt.dart';
 import '../history/recents_row.dart';
@@ -208,7 +210,7 @@ class MeridianHome extends ConsumerWidget {
                             const PresetsRow(),
                             RecentsRow(openServers: openServers),
                           ],
-                          if (!on) ...[const SizedBox(height: 14), const _ScanCard()],
+                          if (!on) ...[const SizedBox(height: 14), _ScanCard(openServers: openServers)],
                           const SizedBox(height: 14),
                           const StatsCard(),
                           const SizedBox(height: 14),
@@ -405,101 +407,236 @@ class _ClockState extends State<_Clock> {
 }
 
 
+/// "This network": one verdict in its colour, the network's name, and three
+/// facts (security, ping, lookups). When a VPN would fix what it found, one
+/// button connects. While it checks, the Wi-Fi arcs pulse and the facts
+/// shimmer.
 class _ScanCard extends ConsumerWidget {
-  const _ScanCard();
+  const _ScanCard({required this.openServers});
+
+  final VoidCallback openServers;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final m = context.mer;
     final scan = ref.watch(networkScanProvider);
     final value = scan.value;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-      decoration: BoxDecoration(
-        color: m.surface,
-        borderRadius: BorderRadius.circular(Meridian.rCard),
-        border: Border.all(color: m.line),
-      ),
+    final checking = scan.isLoading;
+    Color tone(Tone level) => switch (level) {
+          Tone.bad => m.bad,
+          Tone.warn => m.warn,
+          Tone.ok => m.good,
+        };
+    final verdictColor = checking || value == null ? m.muted : tone(value.verdictTone);
+    final glyph = switch (value?.transport) {
+      Transport.cellular => GIcons.cellSignalHigh,
+      Transport.none => GIcons.wifiSlash,
+      _ => GIcons.wifiHigh,
+    };
+    final name = value?.name ?? (value?.nameHidden == true ? t.home.network.wifi : null);
+
+    return MerCard(
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(t.home.network.title,
-                        style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: .6, color: m.muted)),
-                    const SizedBox(height: 2),
-                    Text(
-                      value?.name ?? (value?.nameHidden == true ? t.home.network.wifi : t.home.network.offline),
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: m.text),
-                    ),
-                  ],
+          Row(children: [
+            Container(
+              width: 52,
+              height: 52,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: verdictColor.withValues(alpha: .12)),
+              child: checking ? _Pulsing(child: Icon(glyph, size: 26, color: verdictColor)) : Icon(glyph, size: 26, color: verdictColor),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(
+                  checking ? t.home.network.checking : scan.hasError ? t.home.network.title : value!.verdict,
+                  maxLines: 2,
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: checking || scan.hasError ? m.text : verdictColor),
+                ),
+                const SizedBox(height: 2),
+                Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 6, children: [
+                  if (name != null) Text(name, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: m.muted)),
+                  if (value?.nameHidden == true)
+                    _Link(t.home.network.showName, () => askForWifiNames(context, ref))
+                  else if (!checking)
+                    _Link(t.home.network.refresh, () => ref.invalidate(networkScanProvider)),
+                ]),
+              ]),
+            ),
+          ]),
+          const SizedBox(height: 14),
+          Divider(height: 1, color: m.line),
+          const SizedBox(height: 14),
+          switch (scan) {
+            AsyncData(:final value) when !checking => Row(children: [
+                for (final (i, f) in value.facts.indexed) ...[
+                  if (i > 0) const SizedBox(width: 12),
+                  Expanded(child: _Fact(fact: f, color: f.tone == Tone.ok ? m.text : tone(f.tone), iconColor: tone(f.tone))),
+                ],
+              ]),
+            AsyncError() => Text(t.home.network.scanFailed, style: TextStyle(color: m.muted, fontSize: 13)),
+            _ => Row(children: [
+                for (var i = 0; i < 3; i++) ...[
+                  if (i > 0) const SizedBox(width: 12),
+                  const Expanded(child: _Shimmer(height: 44)),
+                ],
+              ]),
+          },
+          if (!checking && value != null && value.coverable) ...[
+            const SizedBox(height: 14),
+            SizedBox(
+              height: 46,
+              child: FilledButton.icon(
+                onPressed: () => connectFromHome(ref, openServers: openServers),
+                icon: DuoIcon(GDuo.shieldCheck, size: 18, color: verdictColor),
+                label: Text(t.home.network.coverIt),
+                style: FilledButton.styleFrom(
+                  backgroundColor: verdictColor.withValues(alpha: .12),
+                  foregroundColor: verdictColor,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  textStyle: const TextStyle(fontFamily: Meridian.sans, fontSize: 14, fontWeight: FontWeight.w800),
                 ),
               ),
-              if (value?.nameHidden == true)
-                TextButton(
-                  style: TextButton.styleFrom(minimumSize: const Size(48, 40), foregroundColor: m.brand),
-                  onPressed: () => askForWifiNames(context, ref),
-                  child: Text(t.home.network.showName),
-                )
-              else if (scan.isLoading)
-                SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: m.muted)),
-            ],
-          ),
-          const SizedBox(height: 10),
-          switch (scan) {
-            AsyncData(:final value) => Row(
-                children: [
-                  for (final (i, chip) in value.chips.indexed) ...[
-                    if (i > 0) const SizedBox(width: 6),
-                    Expanded(child: _Chip(chip: chip)),
-                  ],
-                ],
-              ),
-            AsyncError() => Text(t.home.network.scanFailed,
-                style: TextStyle(color: m.muted, fontSize: 13)),
-            _ => const LinearProgressIndicator(minHeight: 2),
-          },
+            ),
+          ],
         ],
       ),
     );
   }
 }
 
-class _Chip extends StatelessWidget {
-  const _Chip({required this.chip});
+/// A small text action inside the card's subtitle line.
+class _Link extends StatelessWidget {
+  const _Link(this.label, this.onTap);
 
-  final ScanChip chip;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => TextButton(
+        onPressed: onTap,
+        style: TextButton.styleFrom(
+          foregroundColor: context.mer.brand,
+          minimumSize: const Size(44, 36),
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          tapTargetSize: MaterialTapTargetSize.padded,
+          textStyle: const TextStyle(fontFamily: Meridian.sans, fontSize: 13, fontWeight: FontWeight.w700),
+        ),
+        child: Text(label),
+      );
+}
+
+/// One fact: icon and label, then the value in its tone.
+class _Fact extends StatelessWidget {
+  const _Fact({required this.fact, required this.color, required this.iconColor});
+
+  final ScanFact fact;
+  final Color color;
+  final Color iconColor;
 
   @override
   Widget build(BuildContext context) {
     final m = context.mer;
-    final (bg, fg) = switch (chip.tone) {
-      Tone.bad => (m.badSoft, m.bad),
-      Tone.warn => (m.warnSoft, m.warn),
-      Tone.ok => (m.surface2, m.text),
+    final (icon, label) = switch (fact.kind) {
+      FactKind.security => (GIcons.lock, t.home.network.security),
+      FactKind.ping => (GIcons.pulse, t.home.network.ping),
+      FactKind.lookups => (GIcons.eye, t.home.network.lookups),
     };
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(Meridian.rChip)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(chip.label, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: .4, color: fg.withValues(alpha: .8))),
-          const SizedBox(height: 2),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(chip.value, maxLines: 1, softWrap: false, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: fg)),
-          ),
-        ],
+    return Semantics(
+      label: '$label: ${fact.value}',
+      excludeSemantics: true,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Icon(icon, size: 17, color: iconColor),
+          const SizedBox(width: 6),
+          Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: m.muted))),
+        ]),
+        const SizedBox(height: 6),
+        Text(fact.value, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: color)),
+      ]),
+    );
+  }
+}
+
+/// A placeholder that shimmers while the check runs.
+class _Shimmer extends StatefulWidget {
+  const _Shimmer({required this.height});
+
+  final double height;
+
+  @override
+  State<_Shimmer> createState() => _ShimmerState();
+}
+
+class _ShimmerState extends State<_Shimmer> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1200));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _c.value = .5;
+    } else if (!_c.isAnimating) {
+      _c.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final m = context.mer;
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, _) => Container(
+        height: widget.height,
+        decoration: BoxDecoration(
+          color: Color.lerp(m.surface2, m.line, _c.value),
+          borderRadius: BorderRadius.circular(12),
+        ),
       ),
     );
   }
+}
+
+/// Gently pulses its child while the check runs.
+class _Pulsing extends StatefulWidget {
+  const _Pulsing({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_Pulsing> createState() => _PulsingState();
+}
+
+class _PulsingState extends State<_Pulsing> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 800));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _c.value = 1;
+    } else if (!_c.isAnimating) {
+      _c.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      FadeTransition(opacity: Tween(begin: .35, end: 1.0).animate(_c), child: widget.child);
 }
 
 class _Tiles extends ConsumerWidget {

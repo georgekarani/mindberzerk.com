@@ -44,7 +44,21 @@
       "wifi": "Wi-Fi",
       "offline": "Offline",
       "showName": "Tampilkan nama",
-      "scanFailed": "Pemeriksaan gagal. Akan dijalankan lagi saat jaringan berubah."
+      "scanFailed": "Pemeriksaan gagal. Akan dijalankan lagi saat jaringan berubah.",
+      "checking": "Memeriksa jaringan ini",
+      "refresh": "Muat ulang",
+      "security": "Keamanan",
+      "ping": "Ping",
+      "lookups": "Pencarian",
+      "securityNone": "Tidak ada",
+      "lookupsVisible": "Terlihat",
+      "lookupsPrivate": "Pribadi",
+      "verdictOpen": "Wi-Fi terbuka",
+      "verdictWeak": "Keamanan Wi-Fi lemah",
+      "verdictSignIn": "Perlu masuk",
+      "verdictVisible": "Pencarian terlihat",
+      "verdictSafe": "Tampak aman",
+      "coverIt": "Hubungkan untuk melindungi"
     },
     "card": {
       "downloaded": "DIUNDUH",

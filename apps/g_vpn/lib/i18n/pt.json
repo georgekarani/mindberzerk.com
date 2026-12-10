@@ -44,7 +44,21 @@
       "wifi": "Wi-Fi",
       "offline": "Off-line",
       "showName": "Mostrar nome",
-      "scanFailed": "A verificação falhou. Ela roda de novo quando a rede mudar."
+      "scanFailed": "A verificação falhou. Ela roda de novo quando a rede mudar.",
+      "checking": "Verificando esta rede",
+      "refresh": "Atualizar",
+      "security": "Segurança",
+      "ping": "Ping",
+      "lookups": "Consultas",
+      "securityNone": "Nenhuma",
+      "lookupsVisible": "Visíveis",
+      "lookupsPrivate": "Privadas",
+      "verdictOpen": "Wi-Fi aberto",
+      "verdictWeak": "Wi-Fi pouco seguro",
+      "verdictSignIn": "É preciso entrar",
+      "verdictVisible": "Consultas visíveis",
+      "verdictSafe": "Parece seguro",
+      "coverIt": "Conecte para se proteger"
     },
     "card": {
       "downloaded": "BAIXADO",
