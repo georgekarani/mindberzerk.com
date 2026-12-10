@@ -76,27 +76,7 @@ object Engines {
     }
 
     /** Open SSTP Client: VPN Gate servers over SSTP. */
-    val sstp = object : TunnelEngine {
-        /**
-         * True while a connect of ours waits for the tunnel. During that
-         * window "active but not connected" is a first connect, not a retry.
-         */
-        @Volatile
-        var connecting = false
-
-        override fun isActive(ctx: Context) = SstpEngine.isActive(ctx)
-
-        override fun isConnected(ctx: Context) = SstpEngine.isConnected(ctx)
-
-        override fun isReconnecting(ctx: Context) = isActive(ctx) && !isConnected(ctx) && !connecting
-
-        override fun stop(ctx: Context, force: Boolean) {
-            if (!SstpEngine.isActive(ctx)) return
-            SstpEngine.disconnect(ctx)
-            val deadline = System.currentTimeMillis() + 5_000
-            while (SstpEngine.isActive(ctx) && System.currentTimeMillis() < deadline) Thread.sleep(100)
-        }
-    }
+    val sstp = SstpTunnel
 
     /** Onion mode: the phone's traffic through Tor. */
     val tor: TunnelEngine = TorEngine
@@ -115,5 +95,31 @@ object Engines {
         for (engine in all) {
             if (engine !== keep) runCatching { engine.stop(ctx, force) }
         }
+    }
+}
+
+/**
+ * Open SSTP Client: VPN Gate servers over SSTP. A named object (not an
+ * anonymous one) so VpnHost can reach [connecting].
+ */
+object SstpTunnel : TunnelEngine {
+    /**
+     * True while a connect of ours waits for the tunnel. During that
+     * window "active but not connected" is a first connect, not a retry.
+     */
+    @Volatile
+    var connecting = false
+
+    override fun isActive(ctx: Context) = SstpEngine.isActive(ctx)
+
+    override fun isConnected(ctx: Context) = SstpEngine.isConnected(ctx)
+
+    override fun isReconnecting(ctx: Context) = isActive(ctx) && !isConnected(ctx) && !connecting
+
+    override fun stop(ctx: Context, force: Boolean) {
+        if (!SstpEngine.isActive(ctx)) return
+        SstpEngine.disconnect(ctx)
+        val deadline = System.currentTimeMillis() + 5_000
+        while (SstpEngine.isActive(ctx) && System.currentTimeMillis() < deadline) Thread.sleep(100)
     }
 }
