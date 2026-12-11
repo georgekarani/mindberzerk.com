@@ -196,7 +196,8 @@
     "statSpeed": "Mbps",
     "statPing": "ms de ping",
     "statQuality": "Qualidade",
-    "proTag": "PRO"
+    "proTag": "PRO",
+    "savedList": "Lista salva · {ago}"
   },
   "pro": {
     "owned": "Você tem o Pro",
@@ -614,7 +615,22 @@
     "breaches": "Vazamentos de dados",
     "breachesDesc": "O que vazou ultimamente",
     "blocked": "O que está bloqueado",
-    "blockedDesc": "Sites bloqueados nesta rede"
+    "blockedDesc": "Sites bloqueados nesta rede",
+    "helpTitle": "Ajude alguém a se conectar",
+    "helpDesc": "Compartilhe um pouco de banda com pessoas em países bloqueados",
+    "helpInfo": "Seu telefone vira um Snowflake, uma ponte voluntária da rede Tor. Pessoas em países que bloqueiam o Tor se conectam por ele para chegar à internet livre. Elas não veem seu tráfego nem seus contatos, e você não vê o que elas abrem. Por padrão só funciona no Wi-Fi sem limite de dados e carregando, e para no seu limite mensal. Ajudadas conta as pessoas que se conectaram pelo seu telefone; nada mais sobre elas é guardado.",
+    "helpOnNow": "Ajudando agora",
+    "helpWaitingWifi": "Aguardando Wi-Fi",
+    "helpWaitingCharging": "Aguardando carregar",
+    "helpLimitReached": "Limite mensal atingido",
+    "helpStarting": "Iniciando",
+    "helpedToday": "Ajudadas hoje",
+    "helpThisMonth": "Este mês",
+    "helpShared": "Compartilhado",
+    "helpWifiOnly": "Só no Wi-Fi",
+    "helpChargingOnly": "Só carregando",
+    "helpDataLimit": "Limite de dados",
+    "helpNoLimit": "Sem limite"
   },
   "trace": {
     "info": "Cada parada é um roteador por onde seu tráfego passa a caminho do site.\n\nSaltos silenciosos: muitos roteadores nunca respondem a esses testes. É normal e não é defeito.\n\nCom a VPN ligada: o caminho começa dentro do túnel, então sua rede e seu provedor ficam ocultos.\n\nComo: usa a ferramenta ping do próprio Android com limite de saltos, já que apps não podem enviar esses pacotes diretamente.",
@@ -790,7 +806,17 @@
     "sameKey": "Isto compartilha a chave deste celular. Quem tiver pode usar seu servidor como você, e só um aparelho pode ficar conectado com ela por vez.",
     "scanHint": "No outro celular: G VPN, Servidores, Ler QR. Uma imagem salva também funciona.",
     "saveImage": "Salvar imagem",
-    "send": "Enviar"
+    "send": "Enviar",
+    "appTitle": "Compartilhar G VPN",
+    "appInfo": "Onde o Google Play é difícil de acessar, envie o próprio app: ele vai de telefone para telefone por Nearby Share ou Bluetooth, sem internet. O outro telefone pode pedir para permitir instalar apps dessa origem. Ou envie um link, ou deixe alguém escanear o código.",
+    "appScanHint": "Escaneie para abrir no Google Play",
+    "appSendApp": "Enviar o app",
+    "appSendAppSub": "Sem internet · {size}",
+    "appDownload": "Enviar link de download",
+    "appDownloadSub": "Funciona sem o Google Play",
+    "appSendLink": "Enviar um link",
+    "appSendLinkSub": "Link do Google Play",
+    "appMessage": "G VPN: VPN grátis e modo Onion. {url}"
   },
   "add": {
     "title": "Adicionar servidor",
@@ -1392,7 +1418,9 @@
       "meekSub": "Parece tráfego web comum",
       "custom": "Pontes próprias",
       "customSub": "Cole as linhas de ponte que você recebeu",
-      "customCount": "Próprias ({n})"
+      "customCount": "Próprias ({n})",
+      "webtunnel": "WebTunnel",
+      "webtunnelSub": "Parece um site comum"
     },
     "customHint": "Uma linha de ponte por linha",
     "save": "Salvar",

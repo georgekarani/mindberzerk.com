@@ -2,6 +2,10 @@ name = "gvpn-servers"
 main = "worker.js"
 compatibility_date = "2026-06-01"
 
+# A second address on mindberzerk.com for networks that block workers.dev.
+# The phone tries workers.dev first, then this one.
+routes = [{ pattern = "gvpn-servers.mindberzerk.com", custom_domain = true }]
+
 # Refresh the Community list every two hours. VPN Gate's own list changes
 # constantly; two hours keeps it fresh without hammering a volunteer project.
 [triggers]

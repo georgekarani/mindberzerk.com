@@ -195,7 +195,8 @@
     "statSpeed": "Mbps",
     "statPing": "ms ping",
     "statQuality": "Kalite",
-    "proTag": "PRO"
+    "proTag": "PRO",
+    "savedList": "Kayıtlı liste · {ago}"
   },
   "pro": {
     "owned": "Pro'nuz var",
@@ -610,7 +611,22 @@
     "breaches": "Veri sızıntıları",
     "breachesDesc": "Son zamanlarda ne sızdı",
     "blocked": "Ne engelli",
-    "blockedDesc": "Bu ağda engellenen siteler"
+    "blockedDesc": "Bu ağda engellenen siteler",
+    "helpTitle": "Birinin bağlanmasına yardım et",
+    "helpDesc": "Engelli ülkelerdeki insanlarla biraz bant genişliği paylaşın",
+    "helpInfo": "Telefonunuz Tor ağı için gönüllü bir köprü olan Snowflake olur. Tor'un engellendiği ülkelerdeki insanlar özgür internete onun üzerinden bağlanır. Trafiğinizi ya da rehberinizi göremezler, siz de onların ne açtığını göremezsiniz. Varsayılan olarak yalnızca kotasız Wi-Fi'de ve şarj olurken çalışır, aylık veri sınırınızda durur. Yardım edilen, telefonunuz üzerinden bağlanan kişileri sayar; onlar hakkında başka hiçbir şey saklanmaz.",
+    "helpOnNow": "Şu anda yardım ediyor",
+    "helpWaitingWifi": "Wi-Fi bekleniyor",
+    "helpWaitingCharging": "Şarj bekleniyor",
+    "helpLimitReached": "Aylık sınıra ulaşıldı",
+    "helpStarting": "Başlatılıyor",
+    "helpedToday": "Bugün yardım",
+    "helpThisMonth": "Bu ay",
+    "helpShared": "Paylaşılan",
+    "helpWifiOnly": "Yalnızca Wi-Fi'de",
+    "helpChargingOnly": "Yalnızca şarj olurken",
+    "helpDataLimit": "Veri sınırı",
+    "helpNoLimit": "Sınır yok"
   },
   "trace": {
     "info": "Her durak, trafiğinizin siteye giderken geçtiği bir yönlendiricidir.\n\nSessiz atlamalar: birçok yönlendirici bu denemelere hiç yanıt vermez. Bu normaldir, bir arıza değildir.\n\nVPN açıkken: yol tünelin içinden başlar, bu yüzden kendi ağınız ve sağlayıcınız gizli kalır.\n\nNasıl: uygulamalar bu paketleri doğrudan gönderemediği için Android'in kendi ping aracını atlama sınırıyla kullanır.",
@@ -783,7 +799,17 @@
     "sameKey": "Bu, bu telefonun anahtarını paylaşır. Ona sahip olan herkes sunucunuzu sizin yerinize kullanabilir ve aynı anda yalnızca bir cihaz bağlanabilir.",
     "scanHint": "Diğer telefonda: G VPN, Sunucular, QR tara. Kaydedilmiş bir resim de olur.",
     "saveImage": "Resmi kaydet",
-    "send": "Gönder"
+    "send": "Gönder",
+    "appTitle": "G VPN'i paylaş",
+    "appInfo": "Google Play'e ulaşmanın zor olduğu yerlerde uygulamanın kendisini gönderin: Nearby Share veya Bluetooth ile telefondan telefona gider, internet gerekmez. Diğer telefon bu kaynaktan uygulama yüklemeye izin vermenizi isteyebilir. Aksi halde bir bağlantı gönderin ya da kodu okutun.",
+    "appScanHint": "Google Play'de açmak için okutun",
+    "appSendApp": "Uygulamayı gönder",
+    "appSendAppSub": "İnternet gerekmez · {size}",
+    "appDownload": "İndirme bağlantısı gönder",
+    "appDownloadSub": "Google Play olmadan çalışır",
+    "appSendLink": "Bağlantı gönder",
+    "appSendLinkSub": "Google Play bağlantısı",
+    "appMessage": "G VPN: ücretsiz VPN ve Onion modu. {url}"
   },
   "add": {
     "title": "Sunucu ekle",
@@ -1367,7 +1393,9 @@
       "meekSub": "Sıradan web trafiğine benzer",
       "custom": "Özel köprüler",
       "customSub": "Size verilen köprü satırlarını yapıştırın",
-      "customCount": "Özel ({n})"
+      "customCount": "Özel ({n})",
+      "webtunnel": "WebTunnel",
+      "webtunnelSub": "Sıradan bir web sitesine benzer"
     },
     "customHint": "Her satıra bir köprü satırı",
     "save": "Kaydet",

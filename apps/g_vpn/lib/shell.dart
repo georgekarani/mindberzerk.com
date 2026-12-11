@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'alerts/alert_watcher.dart';
 import 'alerts/alerts.dart' show alertsProvider;
+import 'analytics/events.dart';
 import 'design/g_icons.dart';
 import 'history/usage.dart';
 import 'home/meridian_home.dart';
@@ -33,11 +34,17 @@ class Shell extends ConsumerStatefulWidget {
 class _ShellState extends ConsumerState<Shell> with WidgetsBindingObserver {
   int _tab = 0;
 
-  void _go(int tab) => setState(() => _tab = tab);
+  static const _tabNames = ['home', 'servers', 'tools', 'rules', 'pro'];
+
+  void _go(int tab) {
+    if (tab != _tab) Events.screen(_tabNames[tab]);
+    setState(() => _tab = tab);
+  }
 
   @override
   void initState() {
     super.initState();
+    Events.screen(_tabNames[_tab]);
     // Once per launch, after the first frame so the update bar has a
     // Scaffold to appear on.
     WidgetsBinding.instance.addObserver(this);

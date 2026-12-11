@@ -3,6 +3,8 @@
  *
  *   GET /community            ranked list, no configs (small, cacheable)
  *   GET /community/<id>.ovpn  one server's OpenVPN config, fetched at connect
+ *   GET /tor/bridges          Tor's bridge advice for the caller's country
+ *   POST /report              {id, ok}: did this server connect from here?
  *   POST /refresh             refresh now                        } admin token:
  *   GET  /admin/state         every server, flags, source health } the
  *   PUT  /admin/overrides     pins, hides, boosts, thresholds     } REFRESH_TOKEN
@@ -24,6 +26,11 @@ const ALL_KEY = 'community:all';
 const OVERRIDES_KEY = 'admin:overrides';
 const ONECONNECT_URL = 'https://developer.oneconnect.top/view/front/controller.php';
 const CONFIG_TTL = 6 * 3600; // configs outlive a couple of failed refreshes
+
+// Tor's circumvention service (Moat). Asked here so phones in censored
+// countries never have to reach torproject.org themselves.
+const MOAT_SETTINGS = 'https://bridges.torproject.org/moat/circumvention/settings';
+const TOR_TTL = 6 * 3600;
 
 // Reachability probe. Workers allow a limited number of outbound connections
 // per run, so only the best-ranked candidates are tested, a few at a time.
@@ -73,13 +80,40 @@ export default {
       return json({ error: 'not found' }, 404);
     }
 
+    const country = String(request.cf?.country ?? '').toUpperCase();
+
+    if (url.pathname === '/report' && request.method === 'POST') {
+      let body;
+      try {
+        body = await request.json();
+      } catch {
+        return json({ error: 'bad json' }, 400);
+      }
+      if (!/^[0-9a-f]{12}$/.test(String(body?.id)) || typeof body?.ok !== 'boolean') return json({ error: 'bad report' }, 400);
+      // The phone sends the user's own country: a success is reported through
+      // the tunnel, where Cloudflare sees the server's country instead.
+      const from = /^[A-Za-z]{2}$/.test(String(body.country ?? '')) ? String(body.country).toUpperCase() : country;
+      await recordResult(env, from, body.id, body.ok);
+      return json({ ok: true });
+    }
+
     if (request.method !== 'GET') return json({ error: 'method' }, 405);
 
     if (url.pathname === '/community') {
       const list = await env.SERVERS.get(LIST_KEY);
       if (!list) return json({ error: 'not ready' }, 503);
-      return new Response(list, {
-        headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=600' },
+      // Ranked for the caller's country by what has connected from there,
+      // so cached per country only, never shared between countries.
+      const cc = String(url.searchParams.get('cc') ?? '').toUpperCase();
+      const ranked = await rankForCountry(env, /^[A-Z]{2}$/.test(cc) ? cc : country, list);
+      return new Response(ranked, {
+        headers: { 'content-type': 'application/json', 'cache-control': 'private, max-age=600' },
+      });
+    }
+
+    if (url.pathname === '/tor/bridges') {
+      return json(await torBridges(env, String(request.cf?.country ?? '').toLowerCase()), 200, {
+        'cache-control': 'private, max-age=3600',
       });
     }
 
@@ -284,6 +318,88 @@ async function sameSecret(a, b) {
   return diff === 0;
 }
 
-function json(body, status = 200) {
-  return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+function json(body, status = 200, headers = {}) {
+  return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...headers } });
+}
+
+/**
+ * Tor's advice for one country, cached per country: `censored` is true when
+ * Tor recommends bridges there, and `bridges` lists each transport's lines
+ * (WebTunnel lines are the ones phones cannot get elsewhere). Nothing about
+ * the caller is stored; the country is Cloudflare's view of the request.
+ */
+async function torBridges(env, country) {
+  const cc = /^[a-z]{2}$/.test(country) ? country : '';
+  const key = `tor:bridges:${cc || 'xx'}`;
+  const cached = await env.SERVERS.get(key);
+  if (cached) return JSON.parse(cached);
+
+  let answer = { country: cc, censored: false, bridges: [] };
+  try {
+    const res = await fetch(MOAT_SETTINGS, {
+      method: 'POST',
+      headers: { 'content-type': 'application/vnd.api+json' },
+      body: JSON.stringify({ country: cc, transports: ['webtunnel', 'obfs4', 'snowflake'] }),
+    });
+    if (res.ok) {
+      const j = await res.json();
+      const settings = Array.isArray(j.settings) ? j.settings : [];
+      const bridges = settings
+        .map((s) => s?.bridges)
+        .filter((b) => b && typeof b.type === 'string' && Array.isArray(b.bridge_strings))
+        .map((b) => ({ type: b.type, source: b.source ?? '', lines: b.bridge_strings.filter((l) => typeof l === 'string') }));
+      answer = { country: cc, censored: settings.length > 0, bridges };
+    }
+  } catch {
+    // Tor's service unreachable: answer "no advice", cached briefly below.
+  }
+  await env.SERVERS.put(key, JSON.stringify(answer), { expirationTtl: answer.bridges.length ? TOR_TTL : 900 });
+  return answer;
+}
+
+// Per-country connect results, so phones try first what has worked from
+// their country. Only counts per server and country are kept: no address,
+// no device. Results fade out after a week without new reports.
+const RESULTS_TTL = 7 * 24 * 3600;
+const MIN_RESULTS = 3;
+
+function resultsKey(country) {
+  return `results:${/^[A-Z]{2}$/.test(country) ? country : 'XX'}`;
+}
+
+async function recordResult(env, country, id, ok) {
+  const key = resultsKey(country);
+  const results = JSON.parse((await env.SERVERS.get(key)) ?? '{}');
+  const r = results[id] ?? [0, 0];
+  r[ok ? 0 : 1] += 1;
+  // Keep counts small so recent results outweigh old ones.
+  if (r[0] + r[1] > 50) {
+    r[0] = Math.round(r[0] / 2);
+    r[1] = Math.round(r[1] / 2);
+  }
+  results[id] = r;
+  await env.SERVERS.put(key, JSON.stringify(results), { expirationTtl: RESULTS_TTL });
+}
+
+/**
+ * The list with servers that work from [country] moved up and ones that
+ * keep failing there moved down. Servers with fewer than MIN_RESULTS
+ * reports keep the global ranking's place among themselves.
+ */
+async function rankForCountry(env, country, list) {
+  const results = JSON.parse((await env.SERVERS.get(resultsKey(country))) ?? '{}');
+  if (!Object.keys(results).length) return list;
+  const parsed = JSON.parse(list);
+  const score = (s, i) => {
+    const [ok, fail] = results[s.id] ?? [0, 0];
+    // Without enough reports a server scores as average, by its global place.
+    if (ok + fail < MIN_RESULTS) return 0.5 - i / 10000;
+    return (ok + 1) / (ok + fail + 2);
+  };
+  parsed.servers = parsed.servers
+    .map((s, i) => [score(s, i), i, s])
+    .sort((a, b) => b[0] - a[0] || a[1] - b[1])
+    .map(([, , s]) => ({ ...s, ...(results[s.id] ? { worksHere: results[s.id][0], failsHere: results[s.id][1] } : {}) }));
+  parsed.rankedFor = country;
+  return JSON.stringify(parsed);
 }

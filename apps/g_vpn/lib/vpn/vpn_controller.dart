@@ -8,6 +8,7 @@ import '../analytics/events.dart';
 import '../i18n/strings.g.dart';
 import '../onion/onion_state.dart';
 import '../rules/rules_store.dart';
+import '../map/map_data.dart' show homePlaceProvider;
 import '../servers/community.dart';
 import 'tunnel_store.dart';
 import 'vpn_api.g.dart';
@@ -163,6 +164,7 @@ class VpnController extends Notifier<VpnState> {
           } on Exception {
             state = VpnState(error: t.errors.downloadFailed);
             Events.connectFailed(kind: kind, protocol: protocol, code: 'download');
+            reportCommunityResult(server.id, ok: false, country: ref.read(homePlaceProvider).country);
             return;
           }
           await _api.connectOpenVpn(
@@ -187,6 +189,12 @@ class VpnController extends Notifier<VpnState> {
       );
       _syncPolling();
       Events.connected(kind: kind, protocol: protocol, serverCountry: country);
+      // Through the tunnel the Worker sees the server's country, so a
+      // success counts only when the user's own country is known.
+      final home = ref.read(homePlaceProvider).country;
+      if (choice case CommunityChoice(:final server) when home != null) {
+        reportCommunityResult(server.id, ok: true, country: home);
+      }
     } on PlatformException catch (e) {
       if (_connectCancelled) {
         // The user's own cancel: back to ready, no error to show.
@@ -195,6 +203,9 @@ class VpnController extends Notifier<VpnState> {
       }
       state = VpnState(error: _describe(e, community: choice is CommunityChoice));
       Events.connectFailed(kind: kind, protocol: protocol, code: e.code);
+      if (choice case CommunityChoice(:final server)) {
+        reportCommunityResult(server.id, ok: false, country: ref.read(homePlaceProvider).country);
+      }
     }
   }
 

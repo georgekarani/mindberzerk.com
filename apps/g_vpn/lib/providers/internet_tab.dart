@@ -250,7 +250,7 @@ class _Profile extends ConsumerWidget {
         ToolHeading(t.providers.yourSpeed),
         if (direct == null)
           OutlinedButton.icon(
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SpeedScreen())),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'speed'), builder: (_) => const SpeedScreen())),
             icon: const Icon(GIcons.gauge),
             label: Text(t.providers.runTest),
             style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
@@ -383,7 +383,7 @@ class InternetActions extends ConsumerWidget {
         ],
         Expanded(
           child: OutlinedButton(
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const CompareScreen())),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'compare'), builder: (_) => const CompareScreen())),
             style: OutlinedButton.styleFrom(
               minimumSize: const Size.fromHeight(52),
               foregroundColor: m.text,

@@ -135,7 +135,7 @@ class OnionTab extends ConsumerWidget {
                 () => showExitCountrySheet(context)),
             Divider(height: 1, color: m.line),
             row(GIcons.squaresFour, t.onion.appsDirect, '$apps',
-                () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AppsScreen()))),
+                () => Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'apps'), builder: (_) => const AppsScreen()))),
           ]),
         ),
       ],

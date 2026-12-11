@@ -77,6 +77,10 @@ abstract final class GIcons {
   static const lightbulb = IconData(0xe2dc, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
   static const lightning = IconData(0xe2de, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
   static const link = IconData(0xe2e2, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const handHeart = IconData(0xe810, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const shareNetwork = IconData(0xe408, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const package = IconData(0xe390, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
+  static const detective = IconData(0xe83e, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
   static const linkBreak = IconData(0xe2e4, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
   static const listBullets = IconData(0xe2f2, fontFamily: 'PhosphorRegular', fontPackage: _pkg);
   static const listChecks = IconData(0xeadc, fontFamily: 'PhosphorRegular', fontPackage: _pkg);

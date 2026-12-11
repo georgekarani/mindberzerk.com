@@ -390,7 +390,7 @@ class AlertsBell extends ConsumerWidget {
     final unread = ref.watch(alertsProvider.select((s) => s.value?.unread ?? 0));
     return IconButton(
       tooltip: t.alerts.title,
-      onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AlertsScreen())),
+      onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'alerts'), builder: (_) => const AlertsScreen())),
       icon: Badge(
         isLabelVisible: unread > 0,
         backgroundColor: m.bad,

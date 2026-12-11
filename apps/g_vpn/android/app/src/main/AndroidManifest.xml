@@ -129,6 +129,17 @@
                 android:value="Keeps the user's VPN session controls (pause countdown, resume, disconnect) in the notification." />
         </service>
 
+        <!-- "Help someone connect": a Snowflake proxy for people in countries
+             that block Tor, only while the user's rules allow it. -->
+        <service
+            android:name=".help.HelpService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Runs a Tor Snowflake volunteer proxy the user switched on, so people in censored countries can reach the Tor network. Only on unmetered Wi-Fi and while charging by default, with a monthly data limit." />
+        </service>
+
         <!-- Quick Settings tile: connect to the last server, or disconnect. -->
         <service
             android:name=".GvpnTileService"

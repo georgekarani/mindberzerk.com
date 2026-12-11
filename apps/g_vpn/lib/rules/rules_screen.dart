@@ -150,7 +150,7 @@ class _RulesScreenState extends ConsumerState<RulesScreen> {
                   : t.rules.appsSome(n: rules.excluded.length),
               trailing: Icon(GIcons.caretRight, color: m.muted),
               onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => const AppsScreen())),
+                  MaterialPageRoute<void>(settings: const RouteSettings(name: 'apps'), builder: (_) => const AppsScreen())),
             ),
           ]),
           SectionTitle(t.rules.appearance),

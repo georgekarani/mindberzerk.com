@@ -9,6 +9,7 @@ import '../checks/checks_screen.dart';
 import '../design/g_icons.dart';
 import '../design/meridian.dart';
 import '../design/meridian_widgets.dart';
+import '../help/help_screen.dart';
 import '../i18n/strings.g.dart';
 import 'devices_screen.dart';
 import 'network_screen.dart' show liveSnapshotProvider;
@@ -37,7 +38,7 @@ class ToolsScreen extends ConsumerWidget {
     // Named explicitly: class names are not stable across release builds.
     void open(String event, Widget Function() screen) {
       Events.tool(event);
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen()));
+      Navigator.of(context).push(MaterialPageRoute<void>(settings: RouteSettings(name: event), builder: (_) => screen()));
     }
 
     final groups = <(String, List<_Tool>)>[
@@ -61,6 +62,7 @@ class ToolsScreen extends ConsumerWidget {
       (t.tools.utilities, [
         (icon: GIcons.scan, color: m.brand, title: t.tools.wifiScanner, sub: t.tools.wifiDesc, event: 'wifi', screen: () => const WifiScreen()),
         (icon: GIcons.power, color: m.teal, title: t.tools.wol, sub: t.tools.wolDesc, event: 'wake_on_lan', screen: () => const WolScreen()),
+        (icon: GIcons.handHeart, color: m.good, title: t.tools.helpTitle, sub: t.tools.helpDesc, event: 'help_connect', screen: () => const HelpScreen()),
       ]),
     ];
 

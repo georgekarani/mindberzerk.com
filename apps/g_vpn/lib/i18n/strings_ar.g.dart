@@ -209,6 +209,7 @@ class _Translations$servers$ar extends Translations$servers$en {
 	@override String get statPing => 'ms زمن الاستجابة';
 	@override String get statQuality => 'الجودة';
 	@override String get proTag => 'PRO';
+	@override String savedList({required Object ago}) => 'قائمة محفوظة · ${ago}';
 }
 
 // Path: pro
@@ -688,6 +689,21 @@ class _Translations$tools$ar extends Translations$tools$en {
 	@override String get breachesDesc => 'ما الذي تسرّب مؤخرًا';
 	@override String get blocked => 'ما المحجوب';
 	@override String get blockedDesc => 'مواقع محجوبة على هذه الشبكة';
+	@override String get helpTitle => 'ساعد شخصًا على الاتصال';
+	@override String get helpDesc => 'شارك قليلًا من سرعتك مع أشخاص في دول محجوبة';
+	@override String get helpInfo => 'يصبح هاتفك Snowflake، جسرًا تطوعيًا لشبكة Tor. يتصل عبره أشخاص في دول تحجب Tor للوصول إلى الإنترنت المفتوح. لا يمكنهم رؤية حركة بياناتك أو جهات اتصالك، ولا ترى أنت ما يفتحونه. افتراضيًا يعمل فقط على Wi-Fi دون حد للبيانات وأثناء الشحن، ويتوقف عند حدك الشهري. يعدّ عدد من ساعدتهم الأشخاص الذين اتصلوا عبر هاتفك فقط، ولا يُحفظ عنهم أي شيء آخر.';
+	@override String get helpOnNow => 'يساعد الآن';
+	@override String get helpWaitingWifi => 'بانتظار Wi-Fi';
+	@override String get helpWaitingCharging => 'بانتظار الشحن';
+	@override String get helpLimitReached => 'تم بلوغ الحد الشهري';
+	@override String get helpStarting => 'جارٍ البدء';
+	@override String get helpedToday => 'ساعدتهم اليوم';
+	@override String get helpThisMonth => 'هذا الشهر';
+	@override String get helpShared => 'تمت مشاركته';
+	@override String get helpWifiOnly => 'على Wi-Fi فقط';
+	@override String get helpChargingOnly => 'أثناء الشحن فقط';
+	@override String get helpDataLimit => 'حد البيانات';
+	@override String get helpNoLimit => 'بلا حد';
 }
 
 // Path: trace
@@ -924,6 +940,16 @@ class _Translations$share$ar extends Translations$share$en {
 	@override String get scanHint => 'على الهاتف الآخر: G VPN، الخوادم، مسح QR. تعمل الصورة المحفوظة أيضًا.';
 	@override String get saveImage => 'حفظ الصورة';
 	@override String get send => 'إرسال';
+	@override String get appTitle => 'شارك G VPN';
+	@override String get appInfo => 'حيث يصعب الوصول إلى Google Play، أرسل التطبيق نفسه: ينتقل من هاتف إلى هاتف عبر Nearby Share أو Bluetooth دون إنترنت. قد يطلب الهاتف الآخر السماح بتثبيت التطبيقات من هذا المصدر. أو أرسل رابطًا، أو دع أحدًا يمسح الرمز.';
+	@override String get appScanHint => 'امسح للفتح في Google Play';
+	@override String get appSendApp => 'أرسل التطبيق';
+	@override String appSendAppSub({required Object size}) => 'دون إنترنت · ${size}';
+	@override String get appDownload => 'أرسل رابط التنزيل';
+	@override String get appDownloadSub => 'يعمل دون Google Play';
+	@override String get appSendLink => 'أرسل رابطًا';
+	@override String get appSendLinkSub => 'رابط Google Play';
+	@override String appMessage({required Object url}) => 'G VPN: VPN مجاني ووضع Onion. ${url}';
 }
 
 // Path: add
@@ -1981,6 +2007,8 @@ class _Translations$onion$ways$ar extends Translations$onion$ways$en {
 	@override String get custom => 'جسور مخصّصة';
 	@override String get customSub => 'الصق أسطر الجسور التي حصلت عليها';
 	@override String customCount({required Object n}) => 'مخصّصة (${n})';
+	@override String get webtunnel => 'WebTunnel';
+	@override String get webtunnelSub => 'يبدو كموقع ويب عادي';
 }
 
 /// The flat map containing all translations for locale <ar>.
@@ -2157,6 +2185,7 @@ extension on TranslationsAr {
 			'servers.statPing' => 'ms زمن الاستجابة',
 			'servers.statQuality' => 'الجودة',
 			'servers.proTag' => 'PRO',
+			'servers.savedList' => ({required Object ago}) => 'قائمة محفوظة · ${ago}',
 			'pro.owned' => 'لديك Pro',
 			'pro.waitingPlay' => 'بانتظار Google Play',
 			'pro.startTrial' => ({required Object days}) => 'ابدأ تجربة مجانية لمدة ${days} يومًا',
@@ -2534,6 +2563,21 @@ extension on TranslationsAr {
 			'tools.breachesDesc' => 'ما الذي تسرّب مؤخرًا',
 			'tools.blocked' => 'ما المحجوب',
 			'tools.blockedDesc' => 'مواقع محجوبة على هذه الشبكة',
+			'tools.helpTitle' => 'ساعد شخصًا على الاتصال',
+			'tools.helpDesc' => 'شارك قليلًا من سرعتك مع أشخاص في دول محجوبة',
+			'tools.helpInfo' => 'يصبح هاتفك Snowflake، جسرًا تطوعيًا لشبكة Tor. يتصل عبره أشخاص في دول تحجب Tor للوصول إلى الإنترنت المفتوح. لا يمكنهم رؤية حركة بياناتك أو جهات اتصالك، ولا ترى أنت ما يفتحونه. افتراضيًا يعمل فقط على Wi-Fi دون حد للبيانات وأثناء الشحن، ويتوقف عند حدك الشهري. يعدّ عدد من ساعدتهم الأشخاص الذين اتصلوا عبر هاتفك فقط، ولا يُحفظ عنهم أي شيء آخر.',
+			'tools.helpOnNow' => 'يساعد الآن',
+			'tools.helpWaitingWifi' => 'بانتظار Wi-Fi',
+			'tools.helpWaitingCharging' => 'بانتظار الشحن',
+			'tools.helpLimitReached' => 'تم بلوغ الحد الشهري',
+			'tools.helpStarting' => 'جارٍ البدء',
+			'tools.helpedToday' => 'ساعدتهم اليوم',
+			'tools.helpThisMonth' => 'هذا الشهر',
+			'tools.helpShared' => 'تمت مشاركته',
+			'tools.helpWifiOnly' => 'على Wi-Fi فقط',
+			'tools.helpChargingOnly' => 'أثناء الشحن فقط',
+			'tools.helpDataLimit' => 'حد البيانات',
+			'tools.helpNoLimit' => 'بلا حد',
 			'trace.info' => 'كل محطة هي راوتر تمر به حركة بياناتك في طريقها إلى الموقع.\n\nالقفزات الصامتة: كثير من أجهزة الراوتر لا تستجيب أبدًا لهذه الاختبارات. هذا طبيعي وليس عطلًا.\n\nمع تشغيل VPN: يبدأ المسار داخل النفق، فتبقى شبكتك ومزوّدك مخفيين.\n\nالطريقة: يستخدم أداة ping المدمجة في Android مع حدّ للقفزات، لأن التطبيقات لا تستطيع إرسال هذه الحزم مباشرة.',
 			'trace.title' => 'تتبّع المسار',
 			'trace.stop' => 'إيقاف',
@@ -2683,6 +2727,16 @@ extension on TranslationsAr {
 			'share.scanHint' => 'على الهاتف الآخر: G VPN، الخوادم، مسح QR. تعمل الصورة المحفوظة أيضًا.',
 			'share.saveImage' => 'حفظ الصورة',
 			'share.send' => 'إرسال',
+			'share.appTitle' => 'شارك G VPN',
+			'share.appInfo' => 'حيث يصعب الوصول إلى Google Play، أرسل التطبيق نفسه: ينتقل من هاتف إلى هاتف عبر Nearby Share أو Bluetooth دون إنترنت. قد يطلب الهاتف الآخر السماح بتثبيت التطبيقات من هذا المصدر. أو أرسل رابطًا، أو دع أحدًا يمسح الرمز.',
+			'share.appScanHint' => 'امسح للفتح في Google Play',
+			'share.appSendApp' => 'أرسل التطبيق',
+			'share.appSendAppSub' => ({required Object size}) => 'دون إنترنت · ${size}',
+			'share.appDownload' => 'أرسل رابط التنزيل',
+			'share.appDownloadSub' => 'يعمل دون Google Play',
+			'share.appSendLink' => 'أرسل رابطًا',
+			'share.appSendLinkSub' => 'رابط Google Play',
+			'share.appMessage' => ({required Object url}) => 'G VPN: VPN مجاني ووضع Onion. ${url}',
 			'add.title' => 'إضافة خادم',
 			'add.subtitle' => 'أي خادم WireGuard: راوتر أو VPS أو خادم منزلي.',
 			'add.camera' => 'المسح بالكاميرا',
@@ -3176,6 +3230,8 @@ extension on TranslationsAr {
 			'onion.ways.custom' => 'جسور مخصّصة',
 			'onion.ways.customSub' => 'الصق أسطر الجسور التي حصلت عليها',
 			'onion.ways.customCount' => ({required Object n}) => 'مخصّصة (${n})',
+			'onion.ways.webtunnel' => 'WebTunnel',
+			'onion.ways.webtunnelSub' => 'يبدو كموقع ويب عادي',
 			'onion.customHint' => 'سطر جسر واحد في كل سطر',
 			'onion.save' => 'حفظ',
 			'onion.failed' => 'تعذّر اتصال Tor. جرّب طريقة دخول أخرى.',

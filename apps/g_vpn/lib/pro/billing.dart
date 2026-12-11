@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 
+import '../analytics/events.dart';
+
 /// The one Pro product: a subscription with `monthly` and `yearly` base plans,
 /// created in Play Console. Product IDs are permanent: never rename this.
 const proProductId = 'gvpn_pro';
@@ -123,6 +125,10 @@ final billingProvider = NotifierProvider<BillingController, BillingState>(Billin
 class BillingController extends Notifier<BillingState> {
   StreamSubscription<List<PurchaseDetails>>? _sub;
 
+  /// Set by a Buy or Restore tap, so the funnel logs Play's answers to the
+  /// user's own actions, not the silent restore at every launch.
+  bool _userAsked = false;
+
   @override
   BillingState build() {
     _sub = InAppPurchase.instance.purchaseStream.listen(
@@ -136,7 +142,9 @@ class BillingController extends Notifier<BillingState> {
   }
 
   Future<void> buy(ProPlan plan) async {
+    Events.proBuy(plan.period);
     if (!proSalesOpen) return;
+    _userAsked = true;
     state = BillingState(owned: state.owned, purchaseToken: state.purchaseToken, pending: true);
     try {
       // Subscriptions go through buyNonConsumable; the offer is carried by
@@ -145,11 +153,16 @@ class BillingController extends Notifier<BillingState> {
         purchaseParam: GooglePlayPurchaseParam(productDetails: plan.details),
       );
     } on Exception catch (e) {
+      Events.proResult('error', code: '$e');
       state = BillingState(owned: state.owned, purchaseToken: state.purchaseToken, error: '$e');
     }
   }
 
-  Future<void> restore() => InAppPurchase.instance.restorePurchases();
+  Future<void> restore() {
+    Events.proRestore();
+    _userAsked = true;
+    return InAppPurchase.instance.restorePurchases();
+  }
 
   Future<void> _onPurchases(List<PurchaseDetails> purchases) async {
     var owned = state.owned;
@@ -158,6 +171,7 @@ class BillingController extends Notifier<BillingState> {
     var pending = false;
     for (final p in purchases) {
       if (p.productID != proProductId) continue;
+      if (_userAsked) Events.proResult(p.status.name, code: p.error?.code);
       switch (p.status) {
         case PurchaseStatus.pending:
           pending = true;
@@ -172,6 +186,7 @@ class BillingController extends Notifier<BillingState> {
       // Play REFUNDS any purchase not acknowledged within three days.
       if (p.pendingCompletePurchase) await InAppPurchase.instance.completePurchase(p);
     }
+    if (!pending) _userAsked = false;
     state = BillingState(owned: owned, pending: pending, error: error, purchaseToken: token);
   }
 }

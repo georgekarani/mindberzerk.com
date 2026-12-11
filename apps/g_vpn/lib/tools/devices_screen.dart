@@ -293,7 +293,7 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
                 ),
               IconButton(
                 tooltip: t.devices.details,
-                onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NetworkScreen())),
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'network'), builder: (_) => const NetworkScreen())),
                 icon: Icon(GIcons.slidersHorizontal, color: m.text),
               ),
               InfoAction(title: t.devices.title, body: t.devices.info),

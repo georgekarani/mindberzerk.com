@@ -212,6 +212,7 @@ class _Translations$servers$ru extends Translations$servers$en {
 	@override String get statPing => 'мс пинг';
 	@override String get statQuality => 'Качество';
 	@override String get proTag => 'PRO';
+	@override String savedList({required Object ago}) => 'Сохранённый список · ${ago}';
 }
 
 // Path: pro
@@ -700,6 +701,21 @@ class _Translations$tools$ru extends Translations$tools$en {
 	@override String get breachesDesc => 'Что утекло недавно';
 	@override String get blocked => 'Что заблокировано';
 	@override String get blockedDesc => 'Сайты, заблокированные в этой сети';
+	@override String get helpTitle => 'Помочь подключиться';
+	@override String get helpDesc => 'Поделитесь трафиком с людьми в странах с блокировками';
+	@override String get helpInfo => 'Ваш телефон становится Snowflake, добровольным мостом сети Tor. Люди в странах, где Tor заблокирован, подключаются через него к свободному интернету. Они не видят ваш трафик и контакты, а вы не видите, что открывают они. По умолчанию работает только по Wi-Fi без лимита и во время зарядки и останавливается на месячном лимите. «Помогли» считает людей, подключившихся через ваш телефон; больше о них ничего не хранится.';
+	@override String get helpOnNow => 'Помогает сейчас';
+	@override String get helpWaitingWifi => 'Ждёт Wi-Fi';
+	@override String get helpWaitingCharging => 'Ждёт зарядки';
+	@override String get helpLimitReached => 'Месячный лимит исчерпан';
+	@override String get helpStarting => 'Запуск';
+	@override String get helpedToday => 'Помогли сегодня';
+	@override String get helpThisMonth => 'За месяц';
+	@override String get helpShared => 'Передано';
+	@override String get helpWifiOnly => 'Только по Wi-Fi';
+	@override String get helpChargingOnly => 'Только при зарядке';
+	@override String get helpDataLimit => 'Лимит трафика';
+	@override String get helpNoLimit => 'Без лимита';
 }
 
 // Path: trace
@@ -945,6 +961,16 @@ class _Translations$share$ru extends Translations$share$en {
 	@override String get scanHint => 'На другом телефоне: G VPN, Серверы, Сканировать QR. Сохранённое изображение тоже подойдёт.';
 	@override String get saveImage => 'Сохранить изображение';
 	@override String get send => 'Отправить';
+	@override String get appTitle => 'Поделиться G VPN';
+	@override String get appInfo => 'Если Google Play недоступен, отправьте само приложение: оно передаётся с телефона на телефон через Nearby Share или Bluetooth, без интернета. Второй телефон может попросить разрешить установку из этого источника. Иначе отправьте ссылку или дайте отсканировать код.';
+	@override String get appScanHint => 'Отсканируйте, чтобы открыть в Google Play';
+	@override String get appSendApp => 'Отправить приложение';
+	@override String appSendAppSub({required Object size}) => 'Без интернета · ${size}';
+	@override String get appDownload => 'Ссылка на загрузку';
+	@override String get appDownloadSub => 'Без Google Play';
+	@override String get appSendLink => 'Отправить ссылку';
+	@override String get appSendLinkSub => 'Ссылка на Google Play';
+	@override String appMessage({required Object url}) => 'G VPN: бесплатный VPN и режим Onion. ${url}';
 }
 
 // Path: add
@@ -2051,6 +2077,8 @@ class _Translations$onion$ways$ru extends Translations$onion$ways$en {
 	@override String get custom => 'Свои мосты';
 	@override String get customSub => 'Вставьте полученные строки мостов';
 	@override String customCount({required Object n}) => 'Свои (${n})';
+	@override String get webtunnel => 'WebTunnel';
+	@override String get webtunnelSub => 'Выглядит как обычный сайт';
 }
 
 /// The flat map containing all translations for locale <ru>.
@@ -2227,6 +2255,7 @@ extension on TranslationsRu {
 			'servers.statPing' => 'мс пинг',
 			'servers.statQuality' => 'Качество',
 			'servers.proTag' => 'PRO',
+			'servers.savedList' => ({required Object ago}) => 'Сохранённый список · ${ago}',
 			'pro.owned' => 'У вас есть Pro',
 			'pro.waitingPlay' => 'Ожидание Google Play',
 			'pro.startTrial' => ({required Object days}) => 'Начать бесплатный период на ${days} дн.',
@@ -2604,6 +2633,21 @@ extension on TranslationsRu {
 			'tools.breachesDesc' => 'Что утекло недавно',
 			'tools.blocked' => 'Что заблокировано',
 			'tools.blockedDesc' => 'Сайты, заблокированные в этой сети',
+			'tools.helpTitle' => 'Помочь подключиться',
+			'tools.helpDesc' => 'Поделитесь трафиком с людьми в странах с блокировками',
+			'tools.helpInfo' => 'Ваш телефон становится Snowflake, добровольным мостом сети Tor. Люди в странах, где Tor заблокирован, подключаются через него к свободному интернету. Они не видят ваш трафик и контакты, а вы не видите, что открывают они. По умолчанию работает только по Wi-Fi без лимита и во время зарядки и останавливается на месячном лимите. «Помогли» считает людей, подключившихся через ваш телефон; больше о них ничего не хранится.',
+			'tools.helpOnNow' => 'Помогает сейчас',
+			'tools.helpWaitingWifi' => 'Ждёт Wi-Fi',
+			'tools.helpWaitingCharging' => 'Ждёт зарядки',
+			'tools.helpLimitReached' => 'Месячный лимит исчерпан',
+			'tools.helpStarting' => 'Запуск',
+			'tools.helpedToday' => 'Помогли сегодня',
+			'tools.helpThisMonth' => 'За месяц',
+			'tools.helpShared' => 'Передано',
+			'tools.helpWifiOnly' => 'Только по Wi-Fi',
+			'tools.helpChargingOnly' => 'Только при зарядке',
+			'tools.helpDataLimit' => 'Лимит трафика',
+			'tools.helpNoLimit' => 'Без лимита',
 			'trace.info' => 'Каждая точка обозначает роутер, через который проходит ваш трафик на пути к сайту.\n\nМолчащие узлы: многие роутеры никогда не отвечают на эти пробы. Это нормально и не является ошибкой.\n\nС включённым VPN: маршрут начинается внутри туннеля, поэтому ваша сеть и провайдер скрыты.\n\nКак: используется встроенная в Android утилита ping с ограничением числа узлов, так как приложения не могут отправлять такие пакеты напрямую.',
 			'trace.title' => 'Трассировка',
 			'trace.stop' => 'Стоп',
@@ -2753,6 +2797,16 @@ extension on TranslationsRu {
 			'share.scanHint' => 'На другом телефоне: G VPN, Серверы, Сканировать QR. Сохранённое изображение тоже подойдёт.',
 			'share.saveImage' => 'Сохранить изображение',
 			'share.send' => 'Отправить',
+			'share.appTitle' => 'Поделиться G VPN',
+			'share.appInfo' => 'Если Google Play недоступен, отправьте само приложение: оно передаётся с телефона на телефон через Nearby Share или Bluetooth, без интернета. Второй телефон может попросить разрешить установку из этого источника. Иначе отправьте ссылку или дайте отсканировать код.',
+			'share.appScanHint' => 'Отсканируйте, чтобы открыть в Google Play',
+			'share.appSendApp' => 'Отправить приложение',
+			'share.appSendAppSub' => ({required Object size}) => 'Без интернета · ${size}',
+			'share.appDownload' => 'Ссылка на загрузку',
+			'share.appDownloadSub' => 'Без Google Play',
+			'share.appSendLink' => 'Отправить ссылку',
+			'share.appSendLinkSub' => 'Ссылка на Google Play',
+			'share.appMessage' => ({required Object url}) => 'G VPN: бесплатный VPN и режим Onion. ${url}',
 			'add.title' => 'Добавить сервер',
 			'add.subtitle' => 'Любой сервер WireGuard: роутер, VPS или домашний сервер.',
 			'add.camera' => 'Сканировать камерой',
@@ -3246,6 +3300,8 @@ extension on TranslationsRu {
 			'onion.ways.custom' => 'Свои мосты',
 			'onion.ways.customSub' => 'Вставьте полученные строки мостов',
 			'onion.ways.customCount' => ({required Object n}) => 'Свои (${n})',
+			'onion.ways.webtunnel' => 'WebTunnel',
+			'onion.ways.webtunnelSub' => 'Выглядит как обычный сайт',
 			'onion.customHint' => 'По одной строке моста на строку',
 			'onion.save' => 'Сохранить',
 			'onion.failed' => 'Не удалось подключиться к Tor. Попробуйте другой способ входа.',

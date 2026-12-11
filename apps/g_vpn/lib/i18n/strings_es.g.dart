@@ -210,6 +210,7 @@ class _Translations$servers$es extends Translations$servers$en {
 	@override String get statPing => 'ms de ping';
 	@override String get statQuality => 'Calidad';
 	@override String get proTag => 'PRO';
+	@override String savedList({required Object ago}) => 'Lista guardada · ${ago}';
 }
 
 // Path: pro
@@ -692,6 +693,21 @@ class _Translations$tools$es extends Translations$tools$en {
 	@override String get breachesDesc => 'Qué se ha filtrado últimamente';
 	@override String get blocked => 'Qué está bloqueado';
 	@override String get blockedDesc => 'Sitios bloqueados en esta red';
+	@override String get helpTitle => 'Ayuda a alguien a conectarse';
+	@override String get helpDesc => 'Comparte un poco de ancho de banda con personas en países bloqueados';
+	@override String get helpInfo => 'Tu teléfono se convierte en un Snowflake, un puente voluntario de la red Tor. Las personas en países que bloquean Tor se conectan a través de él para llegar a internet libre. No pueden ver tu tráfico ni tus contactos, y tú no ves lo que abren. Por defecto solo funciona con Wi-Fi sin límite de datos y mientras se carga, y se detiene en tu límite mensual. Ayudadas cuenta las personas que se conectaron a través de tu teléfono; no se guarda nada más sobre ellas.';
+	@override String get helpOnNow => 'Ayudando ahora';
+	@override String get helpWaitingWifi => 'Esperando Wi-Fi';
+	@override String get helpWaitingCharging => 'Esperando la carga';
+	@override String get helpLimitReached => 'Límite mensual alcanzado';
+	@override String get helpStarting => 'Iniciando';
+	@override String get helpedToday => 'Ayudadas hoy';
+	@override String get helpThisMonth => 'Este mes';
+	@override String get helpShared => 'Compartido';
+	@override String get helpWifiOnly => 'Solo con Wi-Fi';
+	@override String get helpChargingOnly => 'Solo mientras se carga';
+	@override String get helpDataLimit => 'Límite de datos';
+	@override String get helpNoLimit => 'Sin límite';
 }
 
 // Path: trace
@@ -931,6 +947,16 @@ class _Translations$share$es extends Translations$share$en {
 	@override String get scanHint => 'En el otro teléfono: G VPN, Servidores, Escanear QR. También sirve una imagen guardada.';
 	@override String get saveImage => 'Guardar imagen';
 	@override String get send => 'Enviar';
+	@override String get appTitle => 'Compartir G VPN';
+	@override String get appInfo => 'Donde Google Play es difícil de alcanzar, envía la app misma: va de teléfono a teléfono por Nearby Share o Bluetooth, sin internet. El otro teléfono puede pedir permitir instalar apps de esa fuente. Si no, envía un enlace o deja que escaneen el código.';
+	@override String get appScanHint => 'Escanea para abrir en Google Play';
+	@override String get appSendApp => 'Enviar la app';
+	@override String appSendAppSub({required Object size}) => 'Sin internet · ${size}';
+	@override String get appDownload => 'Enviar enlace de descarga';
+	@override String get appDownloadSub => 'Funciona sin Google Play';
+	@override String get appSendLink => 'Enviar un enlace';
+	@override String get appSendLinkSub => 'Enlace de Google Play';
+	@override String appMessage({required Object url}) => 'G VPN: VPN gratis y modo Onion. ${url}';
 }
 
 // Path: add
@@ -2001,6 +2027,8 @@ class _Translations$onion$ways$es extends Translations$onion$ways$en {
 	@override String get custom => 'Puentes propios';
 	@override String get customSub => 'Pega las líneas de puente que te dieron';
 	@override String customCount({required Object n}) => 'Propios (${n})';
+	@override String get webtunnel => 'WebTunnel';
+	@override String get webtunnelSub => 'Parece un sitio web normal';
 }
 
 /// The flat map containing all translations for locale <es>.
@@ -2177,6 +2205,7 @@ extension on TranslationsEs {
 			'servers.statPing' => 'ms de ping',
 			'servers.statQuality' => 'Calidad',
 			'servers.proTag' => 'PRO',
+			'servers.savedList' => ({required Object ago}) => 'Lista guardada · ${ago}',
 			'pro.owned' => 'Tienes Pro',
 			'pro.waitingPlay' => 'Esperando a Google Play',
 			'pro.startTrial' => ({required Object days}) => 'Empezar prueba gratis de ${days} días',
@@ -2554,6 +2583,21 @@ extension on TranslationsEs {
 			'tools.breachesDesc' => 'Qué se ha filtrado últimamente',
 			'tools.blocked' => 'Qué está bloqueado',
 			'tools.blockedDesc' => 'Sitios bloqueados en esta red',
+			'tools.helpTitle' => 'Ayuda a alguien a conectarse',
+			'tools.helpDesc' => 'Comparte un poco de ancho de banda con personas en países bloqueados',
+			'tools.helpInfo' => 'Tu teléfono se convierte en un Snowflake, un puente voluntario de la red Tor. Las personas en países que bloquean Tor se conectan a través de él para llegar a internet libre. No pueden ver tu tráfico ni tus contactos, y tú no ves lo que abren. Por defecto solo funciona con Wi-Fi sin límite de datos y mientras se carga, y se detiene en tu límite mensual. Ayudadas cuenta las personas que se conectaron a través de tu teléfono; no se guarda nada más sobre ellas.',
+			'tools.helpOnNow' => 'Ayudando ahora',
+			'tools.helpWaitingWifi' => 'Esperando Wi-Fi',
+			'tools.helpWaitingCharging' => 'Esperando la carga',
+			'tools.helpLimitReached' => 'Límite mensual alcanzado',
+			'tools.helpStarting' => 'Iniciando',
+			'tools.helpedToday' => 'Ayudadas hoy',
+			'tools.helpThisMonth' => 'Este mes',
+			'tools.helpShared' => 'Compartido',
+			'tools.helpWifiOnly' => 'Solo con Wi-Fi',
+			'tools.helpChargingOnly' => 'Solo mientras se carga',
+			'tools.helpDataLimit' => 'Límite de datos',
+			'tools.helpNoLimit' => 'Sin límite',
 			'trace.info' => 'Cada parada es un router por el que pasa tu tráfico de camino al sitio.\n\nSaltos silenciosos: muchos routers nunca responden a estos sondeos. Es normal y no es un fallo.\n\nCon la VPN activa: la ruta empieza dentro del túnel, así que tu red y tu proveedor quedan ocultos.\n\nCómo: usa la herramienta ping de Android con un límite de saltos, ya que las apps no pueden enviar estos paquetes directamente.',
 			'trace.title' => 'Traceroute',
 			'trace.stop' => 'Detener',
@@ -2703,6 +2747,16 @@ extension on TranslationsEs {
 			'share.scanHint' => 'En el otro teléfono: G VPN, Servidores, Escanear QR. También sirve una imagen guardada.',
 			'share.saveImage' => 'Guardar imagen',
 			'share.send' => 'Enviar',
+			'share.appTitle' => 'Compartir G VPN',
+			'share.appInfo' => 'Donde Google Play es difícil de alcanzar, envía la app misma: va de teléfono a teléfono por Nearby Share o Bluetooth, sin internet. El otro teléfono puede pedir permitir instalar apps de esa fuente. Si no, envía un enlace o deja que escaneen el código.',
+			'share.appScanHint' => 'Escanea para abrir en Google Play',
+			'share.appSendApp' => 'Enviar la app',
+			'share.appSendAppSub' => ({required Object size}) => 'Sin internet · ${size}',
+			'share.appDownload' => 'Enviar enlace de descarga',
+			'share.appDownloadSub' => 'Funciona sin Google Play',
+			'share.appSendLink' => 'Enviar un enlace',
+			'share.appSendLinkSub' => 'Enlace de Google Play',
+			'share.appMessage' => ({required Object url}) => 'G VPN: VPN gratis y modo Onion. ${url}',
 			'add.title' => 'Añadir un servidor',
 			'add.subtitle' => 'Cualquier servidor WireGuard: un router, un VPS o un servidor en casa.',
 			'add.camera' => 'Escanear con la cámara',
@@ -3196,6 +3250,8 @@ extension on TranslationsEs {
 			'onion.ways.custom' => 'Puentes propios',
 			'onion.ways.customSub' => 'Pega las líneas de puente que te dieron',
 			'onion.ways.customCount' => ({required Object n}) => 'Propios (${n})',
+			'onion.ways.webtunnel' => 'WebTunnel',
+			'onion.ways.webtunnelSub' => 'Parece un sitio web normal',
 			'onion.customHint' => 'Una línea de puente por línea',
 			'onion.save' => 'Guardar',
 			'onion.failed' => 'Tor no pudo conectarse. Prueba otra forma de entrar.',

@@ -2,6 +2,7 @@ package com.mindberzerk.gvpn
 
 import android.content.Intent
 import androidx.core.view.WindowCompat
+import com.mindberzerk.gvpn.help.HelpChannel
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 
@@ -31,6 +32,8 @@ class MainActivity : FlutterActivity() {
         host = vpnHost
         VpnHostApi.setUp(flutterEngine.dartExecutor.binaryMessenger, vpnHost)
         Alerts.setUp(flutterEngine.dartExecutor.binaryMessenger, this)
+        HelpChannel.setUp(flutterEngine.dartExecutor.binaryMessenger, this)
+        AppShare.setUp(flutterEngine.dartExecutor.binaryMessenger, this)
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {

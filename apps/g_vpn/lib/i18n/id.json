@@ -195,7 +195,8 @@
     "statSpeed": "Mbps",
     "statPing": "ms ping",
     "statQuality": "Kualitas",
-    "proTag": "PRO"
+    "proTag": "PRO",
+    "savedList": "Daftar tersimpan · {ago}"
   },
   "pro": {
     "owned": "Anda punya Pro",
@@ -610,7 +611,22 @@
     "breaches": "Kebocoran data",
     "breachesDesc": "Apa yang bocor belakangan ini",
     "blocked": "Apa yang diblokir",
-    "blockedDesc": "Situs yang diblokir di jaringan ini"
+    "blockedDesc": "Situs yang diblokir di jaringan ini",
+    "helpTitle": "Bantu orang terhubung",
+    "helpDesc": "Bagikan sedikit bandwidth dengan orang di negara yang diblokir",
+    "helpInfo": "Ponsel Anda menjadi Snowflake, jembatan sukarela untuk jaringan Tor. Orang di negara yang memblokir Tor terhubung lewat ponsel Anda untuk menjangkau internet terbuka. Mereka tidak bisa melihat lalu lintas atau kontak Anda, dan Anda tidak melihat apa yang mereka buka. Secara bawaan hanya berjalan di Wi-Fi tanpa kuota dan saat mengisi daya, serta berhenti di batas data bulanan Anda. Dibantu menghitung orang yang terhubung lewat ponsel Anda; tidak ada hal lain tentang mereka yang disimpan.",
+    "helpOnNow": "Sedang membantu",
+    "helpWaitingWifi": "Menunggu Wi-Fi",
+    "helpWaitingCharging": "Menunggu pengisian daya",
+    "helpLimitReached": "Batas bulanan tercapai",
+    "helpStarting": "Memulai",
+    "helpedToday": "Dibantu hari ini",
+    "helpThisMonth": "Bulan ini",
+    "helpShared": "Dibagikan",
+    "helpWifiOnly": "Hanya di Wi-Fi",
+    "helpChargingOnly": "Hanya saat mengisi daya",
+    "helpDataLimit": "Batas data",
+    "helpNoLimit": "Tanpa batas"
   },
   "trace": {
     "info": "Setiap perhentian adalah satu router yang dilewati lalu lintas Anda menuju situs.\n\nHop diam: banyak router tidak pernah menjawab uji ini. Itu normal dan bukan kesalahan.\n\nDengan VPN aktif: jalurnya dimulai di dalam terowongan, jadi jaringan dan penyedia Anda tersembunyi.\n\nCara: memakai alat ping bawaan Android dengan batas hop, karena aplikasi tidak dapat mengirim paket ini secara langsung.",
@@ -783,7 +799,17 @@
     "sameKey": "Ini membagikan kunci ponsel ini. Siapa pun yang memilikinya dapat memakai server Anda sebagai Anda, dan hanya satu perangkat yang bisa terhubung dengannya pada satu waktu.",
     "scanHint": "Di ponsel lain: G VPN, Server, Pindai QR. Gambar yang disimpan juga bisa.",
     "saveImage": "Simpan gambar",
-    "send": "Kirim"
+    "send": "Kirim",
+    "appTitle": "Bagikan G VPN",
+    "appInfo": "Jika Google Play sulit dijangkau, kirim aplikasinya langsung: berpindah dari ponsel ke ponsel lewat Nearby Share atau Bluetooth, tanpa internet. Ponsel lain mungkin meminta izin memasang aplikasi dari sumber itu. Atau kirim tautan, atau biarkan orang memindai kodenya.",
+    "appScanHint": "Pindai untuk membuka di Google Play",
+    "appSendApp": "Kirim aplikasinya",
+    "appSendAppSub": "Tanpa internet · {size}",
+    "appDownload": "Kirim tautan unduhan",
+    "appDownloadSub": "Bisa tanpa Google Play",
+    "appSendLink": "Kirim tautan",
+    "appSendLinkSub": "Tautan Google Play",
+    "appMessage": "G VPN: VPN gratis dan mode Onion. {url}"
   },
   "add": {
     "title": "Tambah server",
@@ -1367,7 +1393,9 @@
       "meekSub": "Tampak seperti lalu lintas web biasa",
       "custom": "Jembatan khusus",
       "customSub": "Tempel baris jembatan yang Anda terima",
-      "customCount": "Khusus ({n})"
+      "customCount": "Khusus ({n})",
+      "webtunnel": "WebTunnel",
+      "webtunnelSub": "Tampak seperti situs web biasa"
     },
     "customHint": "Satu baris jembatan per baris",
     "save": "Simpan",

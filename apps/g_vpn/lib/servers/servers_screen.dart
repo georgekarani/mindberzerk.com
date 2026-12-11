@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../analytics/events.dart';
 import '../design/appear.dart';
 import '../design/countries.dart';
 import '../design/flag.dart';
@@ -17,6 +18,7 @@ import '../onion/onion_ui.dart';
 import '../i18n/strings.g.dart';
 import '../map/server_map_view.dart';
 import '../pro/billing.dart';
+import '../tools/devices_screen.dart' show agoText;
 import '../ui/add_server_sheet.dart';
 import '../vpn/community_server.dart';
 import '../vpn/tunnel_store.dart';
@@ -65,8 +67,15 @@ class _ServersScreenState extends ConsumerState<ServersScreen> with TickerProvid
     if (old != null) WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
     _ids = ids;
     final c = TabController(length: ids.length, vsync: this, initialIndex: ids.contains(was) ? ids.indexOf(was) : 0);
+    var shown = c.index;
     c.addListener(() {
-      if (!c.indexIsChanging) setState(() {});
+      if (c.indexIsChanging) return;
+      // Each Servers tab counts as its own screen in analytics.
+      if (c.index != shown) {
+        shown = c.index;
+        Events.screen('servers_${_ids[c.index]}');
+      }
+      setState(() {});
     });
     return _tabs = c;
   }
@@ -300,6 +309,10 @@ class _FreeTabState extends ConsumerState<_FreeTab> {
             return ListView(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 90),
               children: [
+                if (value.isSaved) ...[
+                  SavedListChip(savedAt: value.savedAt!),
+                  const SizedBox(height: 12),
+                ],
                 if (q.isEmpty) ...[
                   Appear(index: 0, child: _BestCard(server: best, onConnect: busy ? null : () => connect(best))),
                   const SizedBox(height: 14),
@@ -729,6 +742,10 @@ class _FastTab extends ConsumerWidget {
       child: ListView(
         padding: EdgeInsets.fromLTRB(16, 8, 16, 24 + MediaQuery.paddingOf(context).bottom),
         children: [
+          if (community.value?.savedAt case final savedAt?) ...[
+            SavedListChip(savedAt: savedAt),
+            const SizedBox(height: 12),
+          ],
           switch (community) {
             AsyncData() when free.isNotEmpty => Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1739,4 +1756,43 @@ Future<bool> confirmRemoveServer(BuildContext context) async {
     ),
   );
   return yes ?? false;
+}
+
+/// Shown above the free servers while the live list cannot load: how old the
+/// saved copy is, and Retry. The list also reloads by itself once connected.
+class SavedListChip extends ConsumerWidget {
+  const SavedListChip({super.key, required this.savedAt});
+
+  final DateTime savedAt;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final m = context.mer;
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Material(
+        color: m.warn.withValues(alpha: .10),
+        shape: const StadiumBorder(),
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: () => ref.invalidate(communityProvider),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(GIcons.clock, size: 15, color: m.warn),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  t.servers.savedList(ago: agoText(savedAt)),
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: m.warn),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Text(t.common.retry, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: m.brand)),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
 }

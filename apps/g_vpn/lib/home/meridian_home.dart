@@ -23,6 +23,7 @@ import '../presets/presets_screen.dart';
 import '../rules/apps_screen.dart';
 import '../rules/rules_store.dart';
 import '../rules/shield_screen.dart';
+import '../share/share_app_sheet.dart';
 import '../tools/speed_screen.dart';
 import '../tools/tools_providers.dart' show directSpeedProvider;
 import '../vpn/vpn_controller.dart';
@@ -320,13 +321,21 @@ class _Header extends ConsumerWidget {
           const SizedBox(width: 10),
           Text('G VPN', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, letterSpacing: -.3, color: m.text)),
           const Spacer(),
+          IconButton(
+            tooltip: t.share.appTitle,
+            visualDensity: VisualDensity.compact,
+            onPressed: () => ShareAppSheet.show(context),
+            icon: Icon(GIcons.shareNetwork, color: m.muted),
+          ),
           const AlertsBell(),
           IconButton(
             tooltip: t.map.open,
+            visualDensity: VisualDensity.compact,
             onPressed: onMap,
             icon: Icon(GIcons.mapTrifold, color: m.muted),
           ),
           IconButton(
+            visualDensity: VisualDensity.compact,
             tooltip: label,
             onPressed: () => ref.read(themeModeProvider.notifier).set(next),
             icon: Icon(icon, color: m.muted),
@@ -675,7 +684,7 @@ class _Controls extends ConsumerWidget {
           tone: m.brand,
           title: t.home.tiles.appsDirect,
           sub: rules.excluded.isEmpty ? t.home.tiles.appsAll : t.home.tiles.appsSkip(n: rules.excluded.length),
-          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AppsScreen())),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'apps'), builder: (_) => const AppsScreen())),
         ),
         Divider(height: 1, color: m.line),
         _Control(
@@ -694,7 +703,7 @@ class _Controls extends ConsumerWidget {
           tone: m.warn,
           title: t.home.tiles.speed,
           sub: direct == null ? t.home.tiles.speedTap : t.home.tiles.speedDirect(mbps: direct.toStringAsFixed(1)),
-          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SpeedScreen())),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'speed'), builder: (_) => const SpeedScreen())),
         ),
       ]),
     );

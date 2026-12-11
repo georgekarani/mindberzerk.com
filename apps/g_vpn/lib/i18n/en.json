@@ -196,7 +196,8 @@
     "statSpeed": "Mbps",
     "statPing": "ms ping",
     "statQuality": "Quality",
-    "proTag": "PRO"
+    "proTag": "PRO",
+    "savedList": "Saved list · {ago}"
   },
   "pro": {
     "owned": "You have Pro",
@@ -614,7 +615,22 @@
     "breaches": "Data breaches",
     "breachesDesc": "What leaked lately",
     "blocked": "What's blocked",
-    "blockedDesc": "Sites blocked on this network"
+    "blockedDesc": "Sites blocked on this network",
+    "helpTitle": "Help someone connect",
+    "helpDesc": "Share a little bandwidth with people in blocked countries",
+    "helpInfo": "Your phone becomes a Snowflake, a volunteer bridge for the Tor network. People in countries that block Tor connect through it to reach the open internet. They cannot see your traffic or your address book, and you cannot see what they open. By default it only runs on Wi-Fi without a data cap and while charging, and stops at your monthly data limit. Helped counts people who connected through your phone; nothing else about them is kept.",
+    "helpOnNow": "Helping now",
+    "helpWaitingWifi": "Waiting for Wi-Fi",
+    "helpWaitingCharging": "Waiting for charging",
+    "helpLimitReached": "Monthly limit reached",
+    "helpStarting": "Starting",
+    "helpedToday": "Helped today",
+    "helpThisMonth": "This month",
+    "helpShared": "Shared",
+    "helpWifiOnly": "Only on Wi-Fi",
+    "helpChargingOnly": "Only while charging",
+    "helpDataLimit": "Data limit",
+    "helpNoLimit": "No limit"
   },
   "trace": {
     "info": "Each stop is one router your traffic passes through on the way to the site.\n\nSilent hops: many routers never answer these probes. That is normal and not a fault.\n\nWith the VPN on: the path starts inside the tunnel, so your own network and provider are hidden.\n\nHow: it uses Android's own ping tool with a hop limit, since apps cannot send these packets directly.",
@@ -790,7 +806,17 @@
     "sameKey": "This shares this phone's key. Anyone with it can use your server as you, and only one device can be connected with it at a time.",
     "scanHint": "On the other phone: G VPN, Servers, Scan QR. A saved image works too.",
     "saveImage": "Save image",
-    "send": "Send"
+    "send": "Send",
+    "appTitle": "Share G VPN",
+    "appInfo": "Where Google Play is hard to reach, send the app itself: it goes phone to phone over Nearby Share or Bluetooth, with no internet needed. The other phone may ask to allow installing apps from that source. Otherwise send a link, or let someone scan the code.",
+    "appScanHint": "Scan to open on Google Play",
+    "appSendApp": "Send the app",
+    "appSendAppSub": "No internet needed · {size}",
+    "appDownload": "Send a download link",
+    "appDownloadSub": "Works without Google Play",
+    "appSendLink": "Send a link",
+    "appSendLinkSub": "Google Play link",
+    "appMessage": "G VPN: free VPN and Onion mode. {url}"
   },
   "add": {
     "title": "Add a server",
@@ -1392,7 +1418,9 @@
       "meekSub": "Looks like ordinary web traffic",
       "custom": "Custom bridges",
       "customSub": "Paste bridge lines you were given",
-      "customCount": "Custom ({n})"
+      "customCount": "Custom ({n})",
+      "webtunnel": "WebTunnel",
+      "webtunnelSub": "Looks like an ordinary website"
     },
     "customHint": "One bridge line per line",
     "save": "Save",

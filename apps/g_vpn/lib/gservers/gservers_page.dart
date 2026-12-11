@@ -125,7 +125,7 @@ class GServersPage extends ConsumerWidget {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Meridian.rCard), side: BorderSide(color: m.line)),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(Meridian.rCard),
-                    onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => GDevicesScreen(info: info))),
+                    onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'g_devices'), builder: (_) => GDevicesScreen(info: info))),
                     child: Padding(
                       padding: const EdgeInsets.all(14),
                       child: Row(children: [
@@ -289,7 +289,7 @@ class GServerRow extends ConsumerWidget {
     final connected = _isConnected(ref, s);
     final connecting = ref.watch(vpnProvider).phase == VpnPhase.connecting;
     return InkWell(
-      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => GServerScreen(server: s))),
+      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'g_server'), builder: (_) => GServerScreen(server: s))),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
         child: Row(children: [

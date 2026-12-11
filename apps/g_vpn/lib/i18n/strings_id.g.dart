@@ -209,6 +209,7 @@ class _Translations$servers$id extends Translations$servers$en {
 	@override String get statPing => 'ms ping';
 	@override String get statQuality => 'Kualitas';
 	@override String get proTag => 'PRO';
+	@override String savedList({required Object ago}) => 'Daftar tersimpan · ${ago}';
 }
 
 // Path: pro
@@ -688,6 +689,21 @@ class _Translations$tools$id extends Translations$tools$en {
 	@override String get breachesDesc => 'Apa yang bocor belakangan ini';
 	@override String get blocked => 'Apa yang diblokir';
 	@override String get blockedDesc => 'Situs yang diblokir di jaringan ini';
+	@override String get helpTitle => 'Bantu orang terhubung';
+	@override String get helpDesc => 'Bagikan sedikit bandwidth dengan orang di negara yang diblokir';
+	@override String get helpInfo => 'Ponsel Anda menjadi Snowflake, jembatan sukarela untuk jaringan Tor. Orang di negara yang memblokir Tor terhubung lewat ponsel Anda untuk menjangkau internet terbuka. Mereka tidak bisa melihat lalu lintas atau kontak Anda, dan Anda tidak melihat apa yang mereka buka. Secara bawaan hanya berjalan di Wi-Fi tanpa kuota dan saat mengisi daya, serta berhenti di batas data bulanan Anda. Dibantu menghitung orang yang terhubung lewat ponsel Anda; tidak ada hal lain tentang mereka yang disimpan.';
+	@override String get helpOnNow => 'Sedang membantu';
+	@override String get helpWaitingWifi => 'Menunggu Wi-Fi';
+	@override String get helpWaitingCharging => 'Menunggu pengisian daya';
+	@override String get helpLimitReached => 'Batas bulanan tercapai';
+	@override String get helpStarting => 'Memulai';
+	@override String get helpedToday => 'Dibantu hari ini';
+	@override String get helpThisMonth => 'Bulan ini';
+	@override String get helpShared => 'Dibagikan';
+	@override String get helpWifiOnly => 'Hanya di Wi-Fi';
+	@override String get helpChargingOnly => 'Hanya saat mengisi daya';
+	@override String get helpDataLimit => 'Batas data';
+	@override String get helpNoLimit => 'Tanpa batas';
 }
 
 // Path: trace
@@ -924,6 +940,16 @@ class _Translations$share$id extends Translations$share$en {
 	@override String get scanHint => 'Di ponsel lain: G VPN, Server, Pindai QR. Gambar yang disimpan juga bisa.';
 	@override String get saveImage => 'Simpan gambar';
 	@override String get send => 'Kirim';
+	@override String get appTitle => 'Bagikan G VPN';
+	@override String get appInfo => 'Jika Google Play sulit dijangkau, kirim aplikasinya langsung: berpindah dari ponsel ke ponsel lewat Nearby Share atau Bluetooth, tanpa internet. Ponsel lain mungkin meminta izin memasang aplikasi dari sumber itu. Atau kirim tautan, atau biarkan orang memindai kodenya.';
+	@override String get appScanHint => 'Pindai untuk membuka di Google Play';
+	@override String get appSendApp => 'Kirim aplikasinya';
+	@override String appSendAppSub({required Object size}) => 'Tanpa internet · ${size}';
+	@override String get appDownload => 'Kirim tautan unduhan';
+	@override String get appDownloadSub => 'Bisa tanpa Google Play';
+	@override String get appSendLink => 'Kirim tautan';
+	@override String get appSendLinkSub => 'Tautan Google Play';
+	@override String appMessage({required Object url}) => 'G VPN: VPN gratis dan mode Onion. ${url}';
 }
 
 // Path: add
@@ -1976,6 +2002,8 @@ class _Translations$onion$ways$id extends Translations$onion$ways$en {
 	@override String get custom => 'Jembatan khusus';
 	@override String get customSub => 'Tempel baris jembatan yang Anda terima';
 	@override String customCount({required Object n}) => 'Khusus (${n})';
+	@override String get webtunnel => 'WebTunnel';
+	@override String get webtunnelSub => 'Tampak seperti situs web biasa';
 }
 
 /// The flat map containing all translations for locale <id>.
@@ -2152,6 +2180,7 @@ extension on TranslationsId {
 			'servers.statPing' => 'ms ping',
 			'servers.statQuality' => 'Kualitas',
 			'servers.proTag' => 'PRO',
+			'servers.savedList' => ({required Object ago}) => 'Daftar tersimpan · ${ago}',
 			'pro.owned' => 'Anda punya Pro',
 			'pro.waitingPlay' => 'Menunggu Google Play',
 			'pro.startTrial' => ({required Object days}) => 'Mulai uji coba gratis ${days} hari',
@@ -2529,6 +2558,21 @@ extension on TranslationsId {
 			'tools.breachesDesc' => 'Apa yang bocor belakangan ini',
 			'tools.blocked' => 'Apa yang diblokir',
 			'tools.blockedDesc' => 'Situs yang diblokir di jaringan ini',
+			'tools.helpTitle' => 'Bantu orang terhubung',
+			'tools.helpDesc' => 'Bagikan sedikit bandwidth dengan orang di negara yang diblokir',
+			'tools.helpInfo' => 'Ponsel Anda menjadi Snowflake, jembatan sukarela untuk jaringan Tor. Orang di negara yang memblokir Tor terhubung lewat ponsel Anda untuk menjangkau internet terbuka. Mereka tidak bisa melihat lalu lintas atau kontak Anda, dan Anda tidak melihat apa yang mereka buka. Secara bawaan hanya berjalan di Wi-Fi tanpa kuota dan saat mengisi daya, serta berhenti di batas data bulanan Anda. Dibantu menghitung orang yang terhubung lewat ponsel Anda; tidak ada hal lain tentang mereka yang disimpan.',
+			'tools.helpOnNow' => 'Sedang membantu',
+			'tools.helpWaitingWifi' => 'Menunggu Wi-Fi',
+			'tools.helpWaitingCharging' => 'Menunggu pengisian daya',
+			'tools.helpLimitReached' => 'Batas bulanan tercapai',
+			'tools.helpStarting' => 'Memulai',
+			'tools.helpedToday' => 'Dibantu hari ini',
+			'tools.helpThisMonth' => 'Bulan ini',
+			'tools.helpShared' => 'Dibagikan',
+			'tools.helpWifiOnly' => 'Hanya di Wi-Fi',
+			'tools.helpChargingOnly' => 'Hanya saat mengisi daya',
+			'tools.helpDataLimit' => 'Batas data',
+			'tools.helpNoLimit' => 'Tanpa batas',
 			'trace.info' => 'Setiap perhentian adalah satu router yang dilewati lalu lintas Anda menuju situs.\n\nHop diam: banyak router tidak pernah menjawab uji ini. Itu normal dan bukan kesalahan.\n\nDengan VPN aktif: jalurnya dimulai di dalam terowongan, jadi jaringan dan penyedia Anda tersembunyi.\n\nCara: memakai alat ping bawaan Android dengan batas hop, karena aplikasi tidak dapat mengirim paket ini secara langsung.',
 			'trace.title' => 'Traceroute',
 			'trace.stop' => 'Hentikan',
@@ -2678,6 +2722,16 @@ extension on TranslationsId {
 			'share.scanHint' => 'Di ponsel lain: G VPN, Server, Pindai QR. Gambar yang disimpan juga bisa.',
 			'share.saveImage' => 'Simpan gambar',
 			'share.send' => 'Kirim',
+			'share.appTitle' => 'Bagikan G VPN',
+			'share.appInfo' => 'Jika Google Play sulit dijangkau, kirim aplikasinya langsung: berpindah dari ponsel ke ponsel lewat Nearby Share atau Bluetooth, tanpa internet. Ponsel lain mungkin meminta izin memasang aplikasi dari sumber itu. Atau kirim tautan, atau biarkan orang memindai kodenya.',
+			'share.appScanHint' => 'Pindai untuk membuka di Google Play',
+			'share.appSendApp' => 'Kirim aplikasinya',
+			'share.appSendAppSub' => ({required Object size}) => 'Tanpa internet · ${size}',
+			'share.appDownload' => 'Kirim tautan unduhan',
+			'share.appDownloadSub' => 'Bisa tanpa Google Play',
+			'share.appSendLink' => 'Kirim tautan',
+			'share.appSendLinkSub' => 'Tautan Google Play',
+			'share.appMessage' => ({required Object url}) => 'G VPN: VPN gratis dan mode Onion. ${url}',
 			'add.title' => 'Tambah server',
 			'add.subtitle' => 'Server WireGuard apa pun: router, VPS, atau server rumah.',
 			'add.camera' => 'Pindai dengan kamera',
@@ -3171,6 +3225,8 @@ extension on TranslationsId {
 			'onion.ways.custom' => 'Jembatan khusus',
 			'onion.ways.customSub' => 'Tempel baris jembatan yang Anda terima',
 			'onion.ways.customCount' => ({required Object n}) => 'Khusus (${n})',
+			'onion.ways.webtunnel' => 'WebTunnel',
+			'onion.ways.webtunnelSub' => 'Tampak seperti situs web biasa',
 			'onion.customHint' => 'Satu baris jembatan per baris',
 			'onion.save' => 'Simpan',
 			'onion.failed' => 'Tor tidak bisa terhubung. Coba jalan masuk lain.',

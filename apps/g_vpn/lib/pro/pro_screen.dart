@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../analytics/events.dart';
 import '../checks/check_allowance.dart' show freeLinkChecksPerMonth;
 import '../design/g_icons.dart';
 import '../design/list_ui.dart';
@@ -31,6 +32,12 @@ class _ProScreenState extends ConsumerState<ProScreen> {
   String? _chosen;
 
   @override
+  void initState() {
+    super.initState();
+    Events.proView(salesOpen: proSalesOpen, owned: ref.read(billingProvider).owned);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final m = context.mer;
     final billing = ref.watch(billingProvider);
@@ -41,6 +48,16 @@ class _ProScreenState extends ConsumerState<ProScreen> {
     // Nothing to sell: say plainly that everything is free, rather than show
     // prices beside a button that cannot work.
     if (!proSalesOpen && !billing.owned) return const _FreeForEveryone();
+    ref.listen(proPlansProvider, (_, next) {
+      switch (next) {
+        case AsyncData(:final value):
+          Events.proPlans(count: value.length);
+        case AsyncError(:final error):
+          Events.proPlans(count: 0, error: '$error');
+        default:
+          break;
+      }
+    });
     final plansAsync = ref.watch(proPlansProvider);
     final plans = plansAsync.value ?? const <ProPlan>[];
     final yearly = plans.where((p) => p.yearly).firstOrNull;

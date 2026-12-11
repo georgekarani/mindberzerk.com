@@ -8,7 +8,7 @@ import '../vpn/vpn_controller.dart';
 
 /// The ways into the Tor network, in the order the Ways in sheet lists them.
 /// Ids match the native BridgeStage ids ("auto" and "custom" aside).
-const onionWays = ['auto', 'direct', 'snowflake', 'obfs4', 'meek', 'custom'];
+const onionWays = ['auto', 'direct', 'snowflake', 'obfs4', 'webtunnel', 'meek', 'custom'];
 
 /// What the user chose for Onion mode, kept on this phone.
 @immutable

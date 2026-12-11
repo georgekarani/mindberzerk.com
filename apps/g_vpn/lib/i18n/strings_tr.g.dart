@@ -209,6 +209,7 @@ class _Translations$servers$tr extends Translations$servers$en {
 	@override String get statPing => 'ms ping';
 	@override String get statQuality => 'Kalite';
 	@override String get proTag => 'PRO';
+	@override String savedList({required Object ago}) => 'Kayıtlı liste · ${ago}';
 }
 
 // Path: pro
@@ -688,6 +689,21 @@ class _Translations$tools$tr extends Translations$tools$en {
 	@override String get breachesDesc => 'Son zamanlarda ne sızdı';
 	@override String get blocked => 'Ne engelli';
 	@override String get blockedDesc => 'Bu ağda engellenen siteler';
+	@override String get helpTitle => 'Birinin bağlanmasına yardım et';
+	@override String get helpDesc => 'Engelli ülkelerdeki insanlarla biraz bant genişliği paylaşın';
+	@override String get helpInfo => 'Telefonunuz Tor ağı için gönüllü bir köprü olan Snowflake olur. Tor\'un engellendiği ülkelerdeki insanlar özgür internete onun üzerinden bağlanır. Trafiğinizi ya da rehberinizi göremezler, siz de onların ne açtığını göremezsiniz. Varsayılan olarak yalnızca kotasız Wi-Fi\'de ve şarj olurken çalışır, aylık veri sınırınızda durur. Yardım edilen, telefonunuz üzerinden bağlanan kişileri sayar; onlar hakkında başka hiçbir şey saklanmaz.';
+	@override String get helpOnNow => 'Şu anda yardım ediyor';
+	@override String get helpWaitingWifi => 'Wi-Fi bekleniyor';
+	@override String get helpWaitingCharging => 'Şarj bekleniyor';
+	@override String get helpLimitReached => 'Aylık sınıra ulaşıldı';
+	@override String get helpStarting => 'Başlatılıyor';
+	@override String get helpedToday => 'Bugün yardım';
+	@override String get helpThisMonth => 'Bu ay';
+	@override String get helpShared => 'Paylaşılan';
+	@override String get helpWifiOnly => 'Yalnızca Wi-Fi\'de';
+	@override String get helpChargingOnly => 'Yalnızca şarj olurken';
+	@override String get helpDataLimit => 'Veri sınırı';
+	@override String get helpNoLimit => 'Sınır yok';
 }
 
 // Path: trace
@@ -924,6 +940,16 @@ class _Translations$share$tr extends Translations$share$en {
 	@override String get scanHint => 'Diğer telefonda: G VPN, Sunucular, QR tara. Kaydedilmiş bir resim de olur.';
 	@override String get saveImage => 'Resmi kaydet';
 	@override String get send => 'Gönder';
+	@override String get appTitle => 'G VPN\'i paylaş';
+	@override String get appInfo => 'Google Play\'e ulaşmanın zor olduğu yerlerde uygulamanın kendisini gönderin: Nearby Share veya Bluetooth ile telefondan telefona gider, internet gerekmez. Diğer telefon bu kaynaktan uygulama yüklemeye izin vermenizi isteyebilir. Aksi halde bir bağlantı gönderin ya da kodu okutun.';
+	@override String get appScanHint => 'Google Play\'de açmak için okutun';
+	@override String get appSendApp => 'Uygulamayı gönder';
+	@override String appSendAppSub({required Object size}) => 'İnternet gerekmez · ${size}';
+	@override String get appDownload => 'İndirme bağlantısı gönder';
+	@override String get appDownloadSub => 'Google Play olmadan çalışır';
+	@override String get appSendLink => 'Bağlantı gönder';
+	@override String get appSendLinkSub => 'Google Play bağlantısı';
+	@override String appMessage({required Object url}) => 'G VPN: ücretsiz VPN ve Onion modu. ${url}';
 }
 
 // Path: add
@@ -1976,6 +2002,8 @@ class _Translations$onion$ways$tr extends Translations$onion$ways$en {
 	@override String get custom => 'Özel köprüler';
 	@override String get customSub => 'Size verilen köprü satırlarını yapıştırın';
 	@override String customCount({required Object n}) => 'Özel (${n})';
+	@override String get webtunnel => 'WebTunnel';
+	@override String get webtunnelSub => 'Sıradan bir web sitesine benzer';
 }
 
 /// The flat map containing all translations for locale <tr>.
@@ -2152,6 +2180,7 @@ extension on TranslationsTr {
 			'servers.statPing' => 'ms ping',
 			'servers.statQuality' => 'Kalite',
 			'servers.proTag' => 'PRO',
+			'servers.savedList' => ({required Object ago}) => 'Kayıtlı liste · ${ago}',
 			'pro.owned' => 'Pro\'nuz var',
 			'pro.waitingPlay' => 'Google Play bekleniyor',
 			'pro.startTrial' => ({required Object days}) => '${days} günlük ücretsiz denemeyi başlat',
@@ -2529,6 +2558,21 @@ extension on TranslationsTr {
 			'tools.breachesDesc' => 'Son zamanlarda ne sızdı',
 			'tools.blocked' => 'Ne engelli',
 			'tools.blockedDesc' => 'Bu ağda engellenen siteler',
+			'tools.helpTitle' => 'Birinin bağlanmasına yardım et',
+			'tools.helpDesc' => 'Engelli ülkelerdeki insanlarla biraz bant genişliği paylaşın',
+			'tools.helpInfo' => 'Telefonunuz Tor ağı için gönüllü bir köprü olan Snowflake olur. Tor\'un engellendiği ülkelerdeki insanlar özgür internete onun üzerinden bağlanır. Trafiğinizi ya da rehberinizi göremezler, siz de onların ne açtığını göremezsiniz. Varsayılan olarak yalnızca kotasız Wi-Fi\'de ve şarj olurken çalışır, aylık veri sınırınızda durur. Yardım edilen, telefonunuz üzerinden bağlanan kişileri sayar; onlar hakkında başka hiçbir şey saklanmaz.',
+			'tools.helpOnNow' => 'Şu anda yardım ediyor',
+			'tools.helpWaitingWifi' => 'Wi-Fi bekleniyor',
+			'tools.helpWaitingCharging' => 'Şarj bekleniyor',
+			'tools.helpLimitReached' => 'Aylık sınıra ulaşıldı',
+			'tools.helpStarting' => 'Başlatılıyor',
+			'tools.helpedToday' => 'Bugün yardım',
+			'tools.helpThisMonth' => 'Bu ay',
+			'tools.helpShared' => 'Paylaşılan',
+			'tools.helpWifiOnly' => 'Yalnızca Wi-Fi\'de',
+			'tools.helpChargingOnly' => 'Yalnızca şarj olurken',
+			'tools.helpDataLimit' => 'Veri sınırı',
+			'tools.helpNoLimit' => 'Sınır yok',
 			'trace.info' => 'Her durak, trafiğinizin siteye giderken geçtiği bir yönlendiricidir.\n\nSessiz atlamalar: birçok yönlendirici bu denemelere hiç yanıt vermez. Bu normaldir, bir arıza değildir.\n\nVPN açıkken: yol tünelin içinden başlar, bu yüzden kendi ağınız ve sağlayıcınız gizli kalır.\n\nNasıl: uygulamalar bu paketleri doğrudan gönderemediği için Android\'in kendi ping aracını atlama sınırıyla kullanır.',
 			'trace.title' => 'Traceroute',
 			'trace.stop' => 'Durdur',
@@ -2678,6 +2722,16 @@ extension on TranslationsTr {
 			'share.scanHint' => 'Diğer telefonda: G VPN, Sunucular, QR tara. Kaydedilmiş bir resim de olur.',
 			'share.saveImage' => 'Resmi kaydet',
 			'share.send' => 'Gönder',
+			'share.appTitle' => 'G VPN\'i paylaş',
+			'share.appInfo' => 'Google Play\'e ulaşmanın zor olduğu yerlerde uygulamanın kendisini gönderin: Nearby Share veya Bluetooth ile telefondan telefona gider, internet gerekmez. Diğer telefon bu kaynaktan uygulama yüklemeye izin vermenizi isteyebilir. Aksi halde bir bağlantı gönderin ya da kodu okutun.',
+			'share.appScanHint' => 'Google Play\'de açmak için okutun',
+			'share.appSendApp' => 'Uygulamayı gönder',
+			'share.appSendAppSub' => ({required Object size}) => 'İnternet gerekmez · ${size}',
+			'share.appDownload' => 'İndirme bağlantısı gönder',
+			'share.appDownloadSub' => 'Google Play olmadan çalışır',
+			'share.appSendLink' => 'Bağlantı gönder',
+			'share.appSendLinkSub' => 'Google Play bağlantısı',
+			'share.appMessage' => ({required Object url}) => 'G VPN: ücretsiz VPN ve Onion modu. ${url}',
 			'add.title' => 'Sunucu ekle',
 			'add.subtitle' => 'Herhangi bir WireGuard sunucusu: modem, VPS veya ev sunucusu.',
 			'add.camera' => 'Kamerayla tara',
@@ -3171,6 +3225,8 @@ extension on TranslationsTr {
 			'onion.ways.custom' => 'Özel köprüler',
 			'onion.ways.customSub' => 'Size verilen köprü satırlarını yapıştırın',
 			'onion.ways.customCount' => ({required Object n}) => 'Özel (${n})',
+			'onion.ways.webtunnel' => 'WebTunnel',
+			'onion.ways.webtunnelSub' => 'Sıradan bir web sitesine benzer',
 			'onion.customHint' => 'Her satıra bir köprü satırı',
 			'onion.save' => 'Kaydet',
 			'onion.failed' => 'Tor bağlanamadı. Başka bir giriş yolu deneyin.',

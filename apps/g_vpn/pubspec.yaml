@@ -90,6 +90,9 @@ flutter:
     - assets/map/
     # Hardware address prefix -> maker, from IEEE; built by tool/build_oui.py.
     - assets/oui/
+    # Server list of last resort for blocked networks; refreshed before each
+    # release by tool/update_bundled_servers.sh.
+    - assets/servers/
 
   # MERIDIAN typefaces, BUNDLED rather than fetched with google_fonts: a VPN
   # app should make no network calls of its own before the user connects.

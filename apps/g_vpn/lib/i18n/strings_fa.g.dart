@@ -209,6 +209,7 @@ class _Translations$servers$fa extends Translations$servers$en {
 	@override String get statPing => 'ms پینگ';
 	@override String get statQuality => 'کیفیت';
 	@override String get proTag => 'PRO';
+	@override String savedList({required Object ago}) => 'فهرست ذخیره‌شده · ${ago}';
 }
 
 // Path: pro
@@ -688,6 +689,21 @@ class _Translations$tools$fa extends Translations$tools$en {
 	@override String get breachesDesc => 'اخیراً چه چیزی نشت کرده';
 	@override String get blocked => 'چه چیزی مسدود است';
 	@override String get blockedDesc => 'سایت‌های مسدود در این شبکه';
+	@override String get helpTitle => 'به کسی برای اتصال کمک کنید';
+	@override String get helpDesc => 'کمی از پهنای باند خود را با مردم کشورهای مسدود به اشتراک بگذارید';
+	@override String get helpInfo => 'گوشی شما به یک Snowflake تبدیل می‌شود، پلی داوطلبانه برای شبکه Tor. مردمی که در کشورهایشان Tor مسدود است از طریق آن به اینترنت آزاد وصل می‌شوند. آن‌ها ترافیک یا مخاطبان شما را نمی‌بینند و شما هم نمی‌بینید چه چیزی باز می‌کنند. به‌طور پیش‌فرض فقط روی Wi-Fi بدون محدودیت حجم و هنگام شارژ کار می‌کند و با رسیدن به سقف ماهانه متوقف می‌شود. «کمک‌شده» فقط تعداد افرادی است که از طریق گوشی شما وصل شدند؛ چیز دیگری درباره آن‌ها نگه داشته نمی‌شود.';
+	@override String get helpOnNow => 'در حال کمک';
+	@override String get helpWaitingWifi => 'در انتظار Wi-Fi';
+	@override String get helpWaitingCharging => 'در انتظار شارژ';
+	@override String get helpLimitReached => 'سقف ماهانه پر شد';
+	@override String get helpStarting => 'در حال شروع';
+	@override String get helpedToday => 'کمک امروز';
+	@override String get helpThisMonth => 'این ماه';
+	@override String get helpShared => 'اشتراک‌گذاری‌شده';
+	@override String get helpWifiOnly => 'فقط روی Wi-Fi';
+	@override String get helpChargingOnly => 'فقط هنگام شارژ';
+	@override String get helpDataLimit => 'سقف حجم';
+	@override String get helpNoLimit => 'بدون محدودیت';
 }
 
 // Path: trace
@@ -924,6 +940,16 @@ class _Translations$share$fa extends Translations$share$en {
 	@override String get scanHint => 'در گوشی دیگر: G VPN، سرورها، اسکن QR. تصویر ذخیره‌شده هم کار می‌کند.';
 	@override String get saveImage => 'ذخیره تصویر';
 	@override String get send => 'ارسال';
+	@override String get appTitle => 'اشتراک‌گذاری G VPN';
+	@override String get appInfo => 'جایی که دسترسی به Google Play سخت است، خود برنامه را بفرستید: از گوشی به گوشی با Nearby Share یا بلوتوث، بدون نیاز به اینترنت. گوشی دیگر ممکن است اجازه نصب از این منبع را بخواهد. در غیر این صورت یک لینک بفرستید یا بگذارید کد را اسکن کنند.';
+	@override String get appScanHint => 'برای باز کردن در Google Play اسکن کنید';
+	@override String get appSendApp => 'ارسال برنامه';
+	@override String appSendAppSub({required Object size}) => 'بدون اینترنت · ${size}';
+	@override String get appDownload => 'ارسال لینک دانلود';
+	@override String get appDownloadSub => 'بدون Google Play کار می‌کند';
+	@override String get appSendLink => 'ارسال لینک';
+	@override String get appSendLinkSub => 'لینک Google Play';
+	@override String appMessage({required Object url}) => 'G VPN: وی‌پی‌ان رایگان و حالت Onion. ${url}';
 }
 
 // Path: add
@@ -1976,6 +2002,8 @@ class _Translations$onion$ways$fa extends Translations$onion$ways$en {
 	@override String get custom => 'پل‌های سفارشی';
 	@override String get customSub => 'خط‌های پلی را که دریافت کرده‌اید جای‌گذاری کنید';
 	@override String customCount({required Object n}) => 'سفارشی (${n})';
+	@override String get webtunnel => 'WebTunnel';
+	@override String get webtunnelSub => 'شبیه یک وب‌سایت معمولی است';
 }
 
 /// The flat map containing all translations for locale <fa>.
@@ -2152,6 +2180,7 @@ extension on TranslationsFa {
 			'servers.statPing' => 'ms پینگ',
 			'servers.statQuality' => 'کیفیت',
 			'servers.proTag' => 'PRO',
+			'servers.savedList' => ({required Object ago}) => 'فهرست ذخیره‌شده · ${ago}',
 			'pro.owned' => 'شما Pro دارید',
 			'pro.waitingPlay' => 'در انتظار Google Play',
 			'pro.startTrial' => ({required Object days}) => 'شروع دوره رایگان ${days} روزه',
@@ -2529,6 +2558,21 @@ extension on TranslationsFa {
 			'tools.breachesDesc' => 'اخیراً چه چیزی نشت کرده',
 			'tools.blocked' => 'چه چیزی مسدود است',
 			'tools.blockedDesc' => 'سایت‌های مسدود در این شبکه',
+			'tools.helpTitle' => 'به کسی برای اتصال کمک کنید',
+			'tools.helpDesc' => 'کمی از پهنای باند خود را با مردم کشورهای مسدود به اشتراک بگذارید',
+			'tools.helpInfo' => 'گوشی شما به یک Snowflake تبدیل می‌شود، پلی داوطلبانه برای شبکه Tor. مردمی که در کشورهایشان Tor مسدود است از طریق آن به اینترنت آزاد وصل می‌شوند. آن‌ها ترافیک یا مخاطبان شما را نمی‌بینند و شما هم نمی‌بینید چه چیزی باز می‌کنند. به‌طور پیش‌فرض فقط روی Wi-Fi بدون محدودیت حجم و هنگام شارژ کار می‌کند و با رسیدن به سقف ماهانه متوقف می‌شود. «کمک‌شده» فقط تعداد افرادی است که از طریق گوشی شما وصل شدند؛ چیز دیگری درباره آن‌ها نگه داشته نمی‌شود.',
+			'tools.helpOnNow' => 'در حال کمک',
+			'tools.helpWaitingWifi' => 'در انتظار Wi-Fi',
+			'tools.helpWaitingCharging' => 'در انتظار شارژ',
+			'tools.helpLimitReached' => 'سقف ماهانه پر شد',
+			'tools.helpStarting' => 'در حال شروع',
+			'tools.helpedToday' => 'کمک امروز',
+			'tools.helpThisMonth' => 'این ماه',
+			'tools.helpShared' => 'اشتراک‌گذاری‌شده',
+			'tools.helpWifiOnly' => 'فقط روی Wi-Fi',
+			'tools.helpChargingOnly' => 'فقط هنگام شارژ',
+			'tools.helpDataLimit' => 'سقف حجم',
+			'tools.helpNoLimit' => 'بدون محدودیت',
 			'trace.info' => 'هر توقف، یک روتر است که ترافیک شما در راه رسیدن به سایت از آن عبور می‌کند.\n\nگام‌های ساکت: بسیاری از روترها هرگز به این آزمایش‌ها پاسخ نمی‌دهند. این عادی است و خطا نیست.\n\nبا VPN روشن: مسیر از داخل تونل شروع می‌شود، پس شبکه و ارائه‌دهنده خودتان پنهان می‌مانند.\n\nروش: از ابزار پینگ خود اندروید با محدودیت گام استفاده می‌کند، چون برنامه‌ها نمی‌توانند مستقیماً این بسته‌ها را بفرستند.',
 			'trace.title' => 'ردیابی مسیر',
 			'trace.stop' => 'توقف',
@@ -2678,6 +2722,16 @@ extension on TranslationsFa {
 			'share.scanHint' => 'در گوشی دیگر: G VPN، سرورها، اسکن QR. تصویر ذخیره‌شده هم کار می‌کند.',
 			'share.saveImage' => 'ذخیره تصویر',
 			'share.send' => 'ارسال',
+			'share.appTitle' => 'اشتراک‌گذاری G VPN',
+			'share.appInfo' => 'جایی که دسترسی به Google Play سخت است، خود برنامه را بفرستید: از گوشی به گوشی با Nearby Share یا بلوتوث، بدون نیاز به اینترنت. گوشی دیگر ممکن است اجازه نصب از این منبع را بخواهد. در غیر این صورت یک لینک بفرستید یا بگذارید کد را اسکن کنند.',
+			'share.appScanHint' => 'برای باز کردن در Google Play اسکن کنید',
+			'share.appSendApp' => 'ارسال برنامه',
+			'share.appSendAppSub' => ({required Object size}) => 'بدون اینترنت · ${size}',
+			'share.appDownload' => 'ارسال لینک دانلود',
+			'share.appDownloadSub' => 'بدون Google Play کار می‌کند',
+			'share.appSendLink' => 'ارسال لینک',
+			'share.appSendLinkSub' => 'لینک Google Play',
+			'share.appMessage' => ({required Object url}) => 'G VPN: وی‌پی‌ان رایگان و حالت Onion. ${url}',
 			'add.title' => 'افزودن سرور',
 			'add.subtitle' => 'هر سرور WireGuard: روتر، VPS یا سرور خانگی.',
 			'add.camera' => 'اسکن با دوربین',
@@ -3171,6 +3225,8 @@ extension on TranslationsFa {
 			'onion.ways.custom' => 'پل‌های سفارشی',
 			'onion.ways.customSub' => 'خط‌های پلی را که دریافت کرده‌اید جای‌گذاری کنید',
 			'onion.ways.customCount' => ({required Object n}) => 'سفارشی (${n})',
+			'onion.ways.webtunnel' => 'WebTunnel',
+			'onion.ways.webtunnelSub' => 'شبیه یک وب‌سایت معمولی است',
 			'onion.customHint' => 'در هر خط یک پل',
 			'onion.save' => 'ذخیره',
 			'onion.failed' => 'Tor نتوانست وصل شود. راه ورود دیگری را امتحان کنید.',

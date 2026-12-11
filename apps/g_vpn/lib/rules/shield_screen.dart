@@ -21,7 +21,7 @@ class ShieldScreen extends ConsumerWidget {
   const ShieldScreen({super.key});
 
   static Future<void> open(BuildContext context) =>
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ShieldScreen()));
+      Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'shield'), builder: (_) => const ShieldScreen()));
 
   Future<void> _custom(BuildContext context, WidgetRef ref, RulesState rules) async {
     final entered = await showDialog<List<String>>(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../analytics/events.dart';
 import '../design/g_icons.dart';
 import '../design/meridian.dart';
 import '../design/meridian_widgets.dart';
@@ -259,7 +260,10 @@ class _LinkCheckState extends ConsumerState<_LinkCheck> {
             // Pro is mentioned only once it can actually be bought.
             advice: proSalesOpen ? t.checks.usedUpSub : null,
             action: proSalesOpen
-                ? (t.checks.getPro, () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ProScreen())))
+                ? (t.checks.getPro, () {
+                    Events.proGate('link_checks');
+                    Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'pro'), builder: (_) => const ProScreen()));
+                  })
                 : null,
           )
         else if (r != null && r.verdict == LinkVerdict.danger)

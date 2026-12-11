@@ -3,6 +3,9 @@ main = "worker.js"
 compatibility_date = "2026-10-01"
 workers_dev = true
 
+# A second address on mindberzerk.com for networks that block workers.dev.
+routes = [{ pattern = "gvpn-gservers.mindberzerk.com", custom_domain = true }]
+
 # Secrets (wrangler secret put): GSERVERS, ADMIN_TOKEN, and later
 # PLAY_SERVICE_ACCOUNT for "Pro only" access.
 

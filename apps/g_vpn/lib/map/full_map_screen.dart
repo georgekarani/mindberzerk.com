@@ -10,7 +10,7 @@ class FullMapScreen extends StatelessWidget {
   const FullMapScreen({super.key});
 
   static Future<void> open(BuildContext context) =>
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const FullMapScreen()));
+      Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'full_map'), builder: (_) => const FullMapScreen()));
 
   @override
   Widget build(BuildContext context) {

@@ -369,6 +369,9 @@ class Translations$servers$en {
 
 	/// en: 'PRO'
 	String get proTag => 'PRO';
+
+	/// en: 'Saved list · {ago}'
+	String savedList({required Object ago}) => 'Saved list · ${ago}';
 }
 
 // Path: pro
@@ -1542,6 +1545,51 @@ class Translations$tools$en {
 
 	/// en: 'Sites blocked on this network'
 	String get blockedDesc => 'Sites blocked on this network';
+
+	/// en: 'Help someone connect'
+	String get helpTitle => 'Help someone connect';
+
+	/// en: 'Share a little bandwidth with people in blocked countries'
+	String get helpDesc => 'Share a little bandwidth with people in blocked countries';
+
+	/// en: 'Your phone becomes a Snowflake, a volunteer bridge for the Tor network. People in countries that block Tor connect through it to reach the open internet. They cannot see your traffic or your address book, and you cannot see what they open. By default it only runs on Wi-Fi without a data cap and while charging, and stops at your monthly data limit. Helped counts people who connected through your phone; nothing else about them is kept.'
+	String get helpInfo => 'Your phone becomes a Snowflake, a volunteer bridge for the Tor network. People in countries that block Tor connect through it to reach the open internet. They cannot see your traffic or your address book, and you cannot see what they open. By default it only runs on Wi-Fi without a data cap and while charging, and stops at your monthly data limit. Helped counts people who connected through your phone; nothing else about them is kept.';
+
+	/// en: 'Helping now'
+	String get helpOnNow => 'Helping now';
+
+	/// en: 'Waiting for Wi-Fi'
+	String get helpWaitingWifi => 'Waiting for Wi-Fi';
+
+	/// en: 'Waiting for charging'
+	String get helpWaitingCharging => 'Waiting for charging';
+
+	/// en: 'Monthly limit reached'
+	String get helpLimitReached => 'Monthly limit reached';
+
+	/// en: 'Starting'
+	String get helpStarting => 'Starting';
+
+	/// en: 'Helped today'
+	String get helpedToday => 'Helped today';
+
+	/// en: 'This month'
+	String get helpThisMonth => 'This month';
+
+	/// en: 'Shared'
+	String get helpShared => 'Shared';
+
+	/// en: 'Only on Wi-Fi'
+	String get helpWifiOnly => 'Only on Wi-Fi';
+
+	/// en: 'Only while charging'
+	String get helpChargingOnly => 'Only while charging';
+
+	/// en: 'Data limit'
+	String get helpDataLimit => 'Data limit';
+
+	/// en: 'No limit'
+	String get helpNoLimit => 'No limit';
 }
 
 // Path: trace
@@ -2079,6 +2127,36 @@ class Translations$share$en {
 
 	/// en: 'Send'
 	String get send => 'Send';
+
+	/// en: 'Share G VPN'
+	String get appTitle => 'Share G VPN';
+
+	/// en: 'Where Google Play is hard to reach, send the app itself: it goes phone to phone over Nearby Share or Bluetooth, with no internet needed. The other phone may ask to allow installing apps from that source. Otherwise send a link, or let someone scan the code.'
+	String get appInfo => 'Where Google Play is hard to reach, send the app itself: it goes phone to phone over Nearby Share or Bluetooth, with no internet needed. The other phone may ask to allow installing apps from that source. Otherwise send a link, or let someone scan the code.';
+
+	/// en: 'Scan to open on Google Play'
+	String get appScanHint => 'Scan to open on Google Play';
+
+	/// en: 'Send the app'
+	String get appSendApp => 'Send the app';
+
+	/// en: 'No internet needed · {size}'
+	String appSendAppSub({required Object size}) => 'No internet needed · ${size}';
+
+	/// en: 'Send a download link'
+	String get appDownload => 'Send a download link';
+
+	/// en: 'Works without Google Play'
+	String get appDownloadSub => 'Works without Google Play';
+
+	/// en: 'Send a link'
+	String get appSendLink => 'Send a link';
+
+	/// en: 'Google Play link'
+	String get appSendLinkSub => 'Google Play link';
+
+	/// en: 'G VPN: free VPN and Onion mode. {url}'
+	String appMessage({required Object url}) => 'G VPN: free VPN and Onion mode. ${url}';
 }
 
 // Path: add
@@ -4389,6 +4467,12 @@ class Translations$onion$ways$en {
 
 	/// en: 'Custom ({n})'
 	String customCount({required Object n}) => 'Custom (${n})';
+
+	/// en: 'WebTunnel'
+	String get webtunnel => 'WebTunnel';
+
+	/// en: 'Looks like an ordinary website'
+	String get webtunnelSub => 'Looks like an ordinary website';
 }
 
 /// The flat map containing all translations for locale <en>.
@@ -4565,6 +4649,7 @@ extension on Translations {
 			'servers.statPing' => 'ms ping',
 			'servers.statQuality' => 'Quality',
 			'servers.proTag' => 'PRO',
+			'servers.savedList' => ({required Object ago}) => 'Saved list · ${ago}',
 			'pro.owned' => 'You have Pro',
 			'pro.waitingPlay' => 'Waiting for Google Play',
 			'pro.startTrial' => ({required Object days}) => 'Start ${days}-day free trial',
@@ -4942,6 +5027,21 @@ extension on Translations {
 			'tools.breachesDesc' => 'What leaked lately',
 			'tools.blocked' => 'What\'s blocked',
 			'tools.blockedDesc' => 'Sites blocked on this network',
+			'tools.helpTitle' => 'Help someone connect',
+			'tools.helpDesc' => 'Share a little bandwidth with people in blocked countries',
+			'tools.helpInfo' => 'Your phone becomes a Snowflake, a volunteer bridge for the Tor network. People in countries that block Tor connect through it to reach the open internet. They cannot see your traffic or your address book, and you cannot see what they open. By default it only runs on Wi-Fi without a data cap and while charging, and stops at your monthly data limit. Helped counts people who connected through your phone; nothing else about them is kept.',
+			'tools.helpOnNow' => 'Helping now',
+			'tools.helpWaitingWifi' => 'Waiting for Wi-Fi',
+			'tools.helpWaitingCharging' => 'Waiting for charging',
+			'tools.helpLimitReached' => 'Monthly limit reached',
+			'tools.helpStarting' => 'Starting',
+			'tools.helpedToday' => 'Helped today',
+			'tools.helpThisMonth' => 'This month',
+			'tools.helpShared' => 'Shared',
+			'tools.helpWifiOnly' => 'Only on Wi-Fi',
+			'tools.helpChargingOnly' => 'Only while charging',
+			'tools.helpDataLimit' => 'Data limit',
+			'tools.helpNoLimit' => 'No limit',
 			'trace.info' => 'Each stop is one router your traffic passes through on the way to the site.\n\nSilent hops: many routers never answer these probes. That is normal and not a fault.\n\nWith the VPN on: the path starts inside the tunnel, so your own network and provider are hidden.\n\nHow: it uses Android\'s own ping tool with a hop limit, since apps cannot send these packets directly.',
 			'trace.title' => 'Traceroute',
 			'trace.stop' => 'Stop',
@@ -5091,6 +5191,16 @@ extension on Translations {
 			'share.scanHint' => 'On the other phone: G VPN, Servers, Scan QR. A saved image works too.',
 			'share.saveImage' => 'Save image',
 			'share.send' => 'Send',
+			'share.appTitle' => 'Share G VPN',
+			'share.appInfo' => 'Where Google Play is hard to reach, send the app itself: it goes phone to phone over Nearby Share or Bluetooth, with no internet needed. The other phone may ask to allow installing apps from that source. Otherwise send a link, or let someone scan the code.',
+			'share.appScanHint' => 'Scan to open on Google Play',
+			'share.appSendApp' => 'Send the app',
+			'share.appSendAppSub' => ({required Object size}) => 'No internet needed · ${size}',
+			'share.appDownload' => 'Send a download link',
+			'share.appDownloadSub' => 'Works without Google Play',
+			'share.appSendLink' => 'Send a link',
+			'share.appSendLinkSub' => 'Google Play link',
+			'share.appMessage' => ({required Object url}) => 'G VPN: free VPN and Onion mode. ${url}',
 			'add.title' => 'Add a server',
 			'add.subtitle' => 'Any WireGuard server: a router, a VPS or a home server.',
 			'add.camera' => 'Scan with camera',
@@ -5584,6 +5694,8 @@ extension on Translations {
 			'onion.ways.custom' => 'Custom bridges',
 			'onion.ways.customSub' => 'Paste bridge lines you were given',
 			'onion.ways.customCount' => ({required Object n}) => 'Custom (${n})',
+			'onion.ways.webtunnel' => 'WebTunnel',
+			'onion.ways.webtunnelSub' => 'Looks like an ordinary website',
 			'onion.customHint' => 'One bridge line per line',
 			'onion.save' => 'Save',
 			'onion.failed' => 'Tor could not connect. Try another way in.',

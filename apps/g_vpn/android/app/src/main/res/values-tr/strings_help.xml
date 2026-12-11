@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Help someone connect" (Snowflake proxy) notification. -->
+<resources>
+    <string name="gvpn_help_title">Birinin bağlanmasına yardım et</string>
+    <string name="gvpn_help_on">İnsanların özgür internete ulaşmasına yardım ediliyor</string>
+    <string name="gvpn_help_paused">Kuralların izin verene kadar duraklatıldı</string>
+    <string name="gvpn_help_stop">Durdur</string>
+</resources>

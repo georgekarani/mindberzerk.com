@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'analytics/screen_observer.dart';
 import 'design/meridian.dart';
 import 'design/theme_mode.dart';
 import 'i18n/strings.g.dart';
@@ -22,5 +23,6 @@ class GVpnApp extends ConsumerWidget {
         darkTheme: meridianTheme(Brightness.dark),
         themeMode: ref.watch(themeModeProvider),
         home: const Shell(),
+        navigatorObservers: [ScreenObserver()],
       );
 }

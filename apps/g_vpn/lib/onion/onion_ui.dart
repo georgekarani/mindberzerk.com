@@ -61,6 +61,7 @@ String onionWayName(String? id) => switch (id) {
       'snowflake' => t.onion.ways.snowflake,
       'obfs4' => t.onion.ways.obfs4,
       'meek' => t.onion.ways.meek,
+      'webtunnel' => t.onion.ways.webtunnel,
       'custom' => t.onion.ways.custom,
       _ => t.onion.ways.auto,
     };
@@ -69,6 +70,7 @@ String _waySub(String id) => switch (id) {
       'direct' => t.onion.ways.directSub,
       'snowflake' => t.onion.ways.snowflakeSub,
       'obfs4' => t.onion.ways.obfs4Sub,
+      'webtunnel' => t.onion.ways.webtunnelSub,
       'meek' => t.onion.ways.meekSub,
       'custom' => t.onion.ways.customSub,
       _ => t.onion.ways.autoSub,

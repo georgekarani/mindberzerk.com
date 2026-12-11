@@ -77,7 +77,7 @@ class _BreachesScreenState extends ConsumerState<BreachesScreen> {
   String _query = '';
 
   void _open(Breach b) => Navigator.of(context)
-      .push(MaterialPageRoute<void>(builder: (_) => BreachScreen(breach: b)));
+      .push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'breach'), builder: (_) => BreachScreen(breach: b)));
 
   @override
   Widget build(BuildContext context) {
@@ -478,7 +478,7 @@ class BreachScreen extends StatelessWidget {
       color: m.pink,
       action: FilledButton.icon(
         onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => const ChecksScreen())),
+            MaterialPageRoute<void>(settings: const RouteSettings(name: 'checks'), builder: (_) => const ChecksScreen())),
         icon: const Icon(GIcons.lock),
         label: Text(t.breaches.checkPassword),
         style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),

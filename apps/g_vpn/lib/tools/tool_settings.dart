@@ -83,7 +83,7 @@ class ToolSettingsScreen extends ConsumerWidget {
   const ToolSettingsScreen({super.key});
 
   static Future<void> open(BuildContext context) =>
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ToolSettingsScreen()));
+      Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'tool_settings'), builder: (_) => const ToolSettingsScreen()));
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

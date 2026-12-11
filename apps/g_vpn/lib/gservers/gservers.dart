@@ -11,7 +11,26 @@ import '../vpn/vpn_api.g.dart';
 
 /// The G Servers broker (a Cloudflare Worker). It hands this phone's PUBLIC
 /// key to the chosen server and returns the server's half of the config.
-const _base = String.fromEnvironment('GSERVERS_URL', defaultValue: 'https://gvpn-gservers.mindberzerk.workers.dev');
+/// The broker, tried in order: workers.dev, then the same Worker on a
+/// mindberzerk.com name for networks that block workers.dev.
+const _bases = [
+  String.fromEnvironment('GSERVERS_URL', defaultValue: 'https://gvpn-gservers.mindberzerk.workers.dev'),
+  String.fromEnvironment('GSERVERS_MIRROR_URL', defaultValue: 'https://gvpn-gservers.mindberzerk.com'),
+];
+
+/// Sends [request] to each broker address until one answers with any HTTP
+/// status; only network failures move on to the next address.
+Future<http.Response> _send(Future<http.Response> Function(String base) request, {Duration timeout = const Duration(seconds: 10)}) async {
+  Exception? last;
+  for (final base in _bases) {
+    try {
+      return await request(base).timeout(timeout);
+    } on Exception catch (e) {
+      last = e;
+    }
+  }
+  throw last ?? const SocketException('No broker address');
+}
 
 class GServer {
   const GServer({
@@ -105,7 +124,7 @@ final gServersCacheProvider = FutureProvider<GServersInfo?>((ref) async {
 
 final gServersProvider = FutureProvider<GServersInfo>((ref) async {
   try {
-    final res = await http.get(Uri.parse('$_base/servers')).timeout(const Duration(seconds: 10));
+    final res = await _send((base) => http.get(Uri.parse('$base/servers')));
     if (res.statusCode != 200) return GServersInfo.none;
     final info = _parse(res.body);
     await (await SharedPreferences.getInstance()).setString(_cacheKey, res.body);
@@ -178,11 +197,12 @@ class _Identity {
 /// the WireGuard config to connect with.
 Future<SavedTunnel> registerGServer(VpnHostApi api, GServer server, {String? purchaseToken}) async {
   final id = await _Identity.load(api);
+  final deviceName = await api.deviceName();
   final http.Response res;
   try {
-    res = await http
-        .post(
-          Uri.parse('$_base/devices'),
+    res = await _send(
+      (base) => http.post(
+          Uri.parse('$base/devices'),
           headers: {
             'content-type': 'application/json',
             if (id.token != null) 'authorization': 'Bearer ${id.token}',
@@ -190,11 +210,12 @@ Future<SavedTunnel> registerGServer(VpnHostApi api, GServer server, {String? pur
           body: jsonEncode({
             'publicKey': id.publicKey,
             'serverId': server.id,
-            'name': await api.deviceName(),
+            'name': deviceName,
             'purchaseToken': purchaseToken,
           }),
-        )
-        .timeout(const Duration(seconds: 20));
+        ),
+      timeout: const Duration(seconds: 20),
+    );
   } on Exception {
     throw const GServerException('network');
   }
@@ -235,9 +256,7 @@ final gDevicesProvider = FutureProvider<({int limit, List<GDevice> devices})?>((
   final token = await _Identity.token();
   if (token == null) return null;
   try {
-    final res = await http
-        .get(Uri.parse('$_base/devices'), headers: {'authorization': 'Bearer $token'})
-        .timeout(const Duration(seconds: 10));
+    final res = await _send((base) => http.get(Uri.parse('$base/devices'), headers: {'authorization': 'Bearer $token'}));
     if (res.statusCode != 200) return null;
     final j = jsonDecode(res.body) as Map<String, dynamic>;
     return (
@@ -255,9 +274,9 @@ Future<bool> removeGDevice(String key) async {
   if (token == null) return false;
   final path = key.replaceAll('+', '-').replaceAll('/', '_');
   try {
-    final res = await http
-        .delete(Uri.parse('$_base/devices/${Uri.encodeComponent(path)}'), headers: {'authorization': 'Bearer $token'})
-        .timeout(const Duration(seconds: 10));
+    final res = await _send(
+      (base) => http.delete(Uri.parse('$base/devices/${Uri.encodeComponent(path)}'), headers: {'authorization': 'Bearer $token'}),
+    );
     return res.statusCode == 200;
   } on Exception {
     return false;

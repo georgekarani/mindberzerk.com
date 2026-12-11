@@ -48,7 +48,7 @@ class TorVpnService : VpnService() {
     private var bridges: Bridges? = null
 
     /** Stages to try, in order; Automatic has several, any other mode one. */
-    private var plan: List<BridgeStage> = emptyList()
+    @Volatile private var plan: List<BridgeStage> = emptyList()
     private var stageIndex = 0
 
     /** Relay fingerprint to country, so each circuit costs at most three lookups. */
@@ -125,6 +125,13 @@ class TorVpnService : VpnService() {
         GvpnFamily.changed(this)
         // Off the main thread: starting a transport opens a local port.
         background {
+            // Tor's advice for this country can reorder Automatic (and is
+            // where WebTunnel bridges come from), so fetch it first.
+            if (o.bridgeMode == MODE_AUTO || o.bridgeMode == BridgeStage.WEBTUNNEL.id) {
+                b.refreshRecommended()
+                plan = planFor(o, b)
+                TorEngine.bridge = plan.first().id
+            }
             try {
                 writeTorrc(o, plan.first())
             } catch (e: Exception) {
@@ -144,10 +151,12 @@ class TorVpnService : VpnService() {
     private fun planFor(o: TorEngine.Options, b: Bridges): List<BridgeStage> {
         if (o.bridgeMode == MODE_CUSTOM && o.customBridges.isNotEmpty()) return listOf(BridgeStage.CUSTOM)
         // Test of the fallback itself: always from DIRECT, nothing remembered.
-        if (simulatingBlock(o)) return BridgeStage.auto
+        if (simulatingBlock(o)) return BridgeStage.auto.filter { b.usable(it, o.customBridges) }
         if (o.bridgeMode != MODE_AUTO) return listOf(BridgeStage.fromId(o.bridgeMode) ?: BridgeStage.DIRECT)
-        val first = b.remembered() ?: BridgeStage.DIRECT
-        return listOf(first) + BridgeStage.auto.filter { it != first }
+        val order = if (b.recommended()?.censored == true) BridgeStage.censored else BridgeStage.auto
+        val usable = order.filter { b.usable(it, o.customBridges) }
+        val first = b.remembered()?.takeIf { b.usable(it, o.customBridges) } ?: usable.first()
+        return listOf(first) + usable.filter { it != first }
     }
 
     /** Worker: waits for tor's SOCKS port, then raises the interface and the tunnel. */

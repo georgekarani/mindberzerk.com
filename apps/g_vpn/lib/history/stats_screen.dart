@@ -36,7 +36,7 @@ class _StatsCardState extends ConsumerState<StatsCard> {
     // One slim strip: the week's protected time and data, its bars, a way in.
     return MerCard(
       child: InkWell(
-        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const StatsScreen())),
+        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'stats'), builder: (_) => const StatsScreen())),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
@@ -149,7 +149,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
         actions: [
           IconButton(
             tooltip: t.report.title,
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ReportScreen())),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'report'), builder: (_) => const ReportScreen())),
             icon: Icon(GIcons.chartBar, color: m.text),
           ),
           Padding(
