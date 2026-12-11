@@ -38,6 +38,13 @@ abstract final class Events {
         if (done != null) 'done': done ? 1 : 0,
       });
 
+  /// The G Servers connection mode was changed to [mode].
+  static void stealthMode(String mode) => _log('stealth_mode', {'mode': mode});
+
+  /// Free servers did not connect and a G Server over Stealth did; [way] is
+  /// `reality`, `amneziawg` or `wireguard`.
+  static void stealthFallback(String way) => _log('stealth_fallback', {'way': way});
+
   /// Free servers did not connect and Onion mode was started instead.
   static void onionFallback() => _log('onion_fallback', const {});
 

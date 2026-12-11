@@ -88,8 +88,11 @@ class RulesState {
       );
 
   /// The exact text handed to the backend, here and in auto-connect.
-  String render(SavedTunnel tunnel) => applyRules(
-        tunnel.configText,
+  String render(SavedTunnel tunnel) => renderText(tunnel.configText);
+
+  /// [render] for config text that is not a saved tunnel (Stealth's).
+  String renderText(String configText) => applyRules(
+        configText,
         excludedApps: excluded,
         dns: dnsServers.isEmpty ? null : dnsServers,
       );

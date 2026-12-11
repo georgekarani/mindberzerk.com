@@ -884,7 +884,16 @@
     "eachKey": "Cada teléfono tiene su propia clave",
     "connected": "Conectado",
     "bestNow": "LO MEJOR PARA TI AHORA",
-    "logsShort": "REGISTROS"
+    "logsShort": "REGISTROS",
+    "howConnects": "Cómo se conecta",
+    "howConnectsInfo": "Estándar es WireGuard normal: el más rápido.\n\nSigilo oculta que es una VPN, para redes que bloquean las VPN. Prueba primero Reality, que parece HTTPS normal hacia un sitio conocido, y luego AmneziaWG, que es WireGuard sin sus huellas.\n\nAuto usa Sigilo primero donde las VPN suelen estar bloqueadas, y Estándar en otros lugares, pasando a Sigilo por sí solo si Estándar no pasa.",
+    "modeAuto": "Auto",
+    "modeAutoSub": "Lo mejor aquí",
+    "modeStandard": "Estándar",
+    "modeStandardSub": "El más rápido",
+    "modeStealth": "Sigilo",
+    "modeStealthSub": "Difícil de bloquear",
+    "stealthVia": "Sigilo · {way}"
   },
   "map": {
     "open": "Abrir el mapa",

@@ -877,7 +877,16 @@
     "eachKey": "لكل هاتف مفتاحه الخاص",
     "connected": "متصل",
     "bestNow": "الأفضل لك الآن",
-    "logsShort": "السجلات"
+    "logsShort": "السجلات",
+    "howConnects": "طريقة الاتصال",
+    "howConnectsInfo": "القياسي هو WireGuard عادي: الأسرع.\n\nالتخفي يخفي أن هذا VPN، للشبكات التي تحجب VPN. يجرب Reality أولًا، الذي يبدو كاتصال HTTPS عادي بموقع معروف، ثم AmneziaWG، وهو WireGuard بلا بصماته المميزة.\n\nالتلقائي يستخدم التخفي أولًا حيث تُحجب VPN على نطاق واسع، والقياسي في غير ذلك، وينتقل إلى التخفي وحده إذا لم ينجح القياسي.",
+    "modeAuto": "تلقائي",
+    "modeAutoSub": "الأفضل هنا",
+    "modeStandard": "قياسي",
+    "modeStandardSub": "الأسرع",
+    "modeStealth": "تخفٍّ",
+    "modeStealthSub": "يصعب حجبه",
+    "stealthVia": "تخفٍّ · {way}"
   },
   "map": {
     "open": "فتح الخريطة",

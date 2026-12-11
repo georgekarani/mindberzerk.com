@@ -1039,6 +1039,15 @@ class _Translations$gs$fa extends Translations$gs$en {
 	@override String get connected => 'متصل';
 	@override String get bestNow => 'بهترین برای شما الان';
 	@override String get logsShort => 'گزارش';
+	@override String get howConnects => 'روش اتصال';
+	@override String get howConnectsInfo => 'استاندارد همان WireGuard معمولی است: سریع‌ترین.\n\nپنهان این را که VPN است مخفی می‌کند، برای شبکه‌هایی که VPN را مسدود می‌کنند. اول Reality را امتحان می‌کند که شبیه HTTPS معمولی به یک سایت شناخته‌شده است، بعد AmneziaWG که WireGuard بدون نشانه‌هایش است.\n\nخودکار جایی که VPN به‌طور گسترده مسدود است اول از حالت پنهان استفاده می‌کند و جاهای دیگر از استاندارد، و اگر استاندارد رد نشود خودش به پنهان می‌رود.';
+	@override String get modeAuto => 'خودکار';
+	@override String get modeAutoSub => 'بهترین برای اینجا';
+	@override String get modeStandard => 'استاندارد';
+	@override String get modeStandardSub => 'سریع‌ترین';
+	@override String get modeStealth => 'پنهان';
+	@override String get modeStealthSub => 'سخت مسدود می‌شود';
+	@override String stealthVia({required Object way}) => 'پنهان · ${way}';
 }
 
 // Path: map
@@ -2794,6 +2803,15 @@ extension on TranslationsFa {
 			'gs.connected' => 'متصل',
 			'gs.bestNow' => 'بهترین برای شما الان',
 			'gs.logsShort' => 'گزارش',
+			'gs.howConnects' => 'روش اتصال',
+			'gs.howConnectsInfo' => 'استاندارد همان WireGuard معمولی است: سریع‌ترین.\n\nپنهان این را که VPN است مخفی می‌کند، برای شبکه‌هایی که VPN را مسدود می‌کنند. اول Reality را امتحان می‌کند که شبیه HTTPS معمولی به یک سایت شناخته‌شده است، بعد AmneziaWG که WireGuard بدون نشانه‌هایش است.\n\nخودکار جایی که VPN به‌طور گسترده مسدود است اول از حالت پنهان استفاده می‌کند و جاهای دیگر از استاندارد، و اگر استاندارد رد نشود خودش به پنهان می‌رود.',
+			'gs.modeAuto' => 'خودکار',
+			'gs.modeAutoSub' => 'بهترین برای اینجا',
+			'gs.modeStandard' => 'استاندارد',
+			'gs.modeStandardSub' => 'سریع‌ترین',
+			'gs.modeStealth' => 'پنهان',
+			'gs.modeStealthSub' => 'سخت مسدود می‌شود',
+			'gs.stealthVia' => ({required Object way}) => 'پنهان · ${way}',
 			'map.open' => 'باز کردن نقشه',
 			'map.searchCountries' => 'جستجوی کشور',
 			'map.noMatch' => 'کشوری پیدا نشد',

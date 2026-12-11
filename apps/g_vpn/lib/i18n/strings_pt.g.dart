@@ -1046,6 +1046,15 @@ class _Translations$gs$pt extends Translations$gs$en {
 	@override String get connected => 'Conectado';
 	@override String get bestNow => 'O MELHOR PARA VOCÊ AGORA';
 	@override String get logsShort => 'REGISTROS';
+	@override String get howConnects => 'Como conecta';
+	@override String get howConnectsInfo => 'Padrão é o WireGuard comum: o mais rápido.\n\nFurtivo esconde que é uma VPN, para redes que bloqueiam VPNs. Tenta primeiro o Reality, que parece HTTPS comum para um site conhecido, depois o AmneziaWG, que é WireGuard sem suas marcas.\n\nAuto usa Furtivo primeiro onde VPNs costumam ser bloqueadas, e Padrão nos outros lugares, passando para Furtivo sozinho se o Padrão não passar.';
+	@override String get modeAuto => 'Auto';
+	@override String get modeAutoSub => 'Melhor aqui';
+	@override String get modeStandard => 'Padrão';
+	@override String get modeStandardSub => 'O mais rápido';
+	@override String get modeStealth => 'Furtivo';
+	@override String get modeStealthSub => 'Difícil de bloquear';
+	@override String stealthVia({required Object way}) => 'Furtivo · ${way}';
 }
 
 // Path: map
@@ -2819,6 +2828,15 @@ extension on TranslationsPt {
 			'gs.connected' => 'Conectado',
 			'gs.bestNow' => 'O MELHOR PARA VOCÊ AGORA',
 			'gs.logsShort' => 'REGISTROS',
+			'gs.howConnects' => 'Como conecta',
+			'gs.howConnectsInfo' => 'Padrão é o WireGuard comum: o mais rápido.\n\nFurtivo esconde que é uma VPN, para redes que bloqueiam VPNs. Tenta primeiro o Reality, que parece HTTPS comum para um site conhecido, depois o AmneziaWG, que é WireGuard sem suas marcas.\n\nAuto usa Furtivo primeiro onde VPNs costumam ser bloqueadas, e Padrão nos outros lugares, passando para Furtivo sozinho se o Padrão não passar.',
+			'gs.modeAuto' => 'Auto',
+			'gs.modeAutoSub' => 'Melhor aqui',
+			'gs.modeStandard' => 'Padrão',
+			'gs.modeStandardSub' => 'O mais rápido',
+			'gs.modeStealth' => 'Furtivo',
+			'gs.modeStealthSub' => 'Difícil de bloquear',
+			'gs.stealthVia' => ({required Object way}) => 'Furtivo · ${way}',
 			'map.open' => 'Abrir o mapa',
 			'map.searchCountries' => 'Buscar países',
 			'map.noMatch' => 'Nenhum país encontrado',

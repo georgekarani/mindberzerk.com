@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../vpn/secrets.dart';
 import '../vpn/tunnel_store.dart';
 import '../vpn/vpn_api.g.dart';
+import 'stealth.dart';
 
 /// The G Servers broker (a Cloudflare Worker). It hands this phone's PUBLIC
 /// key to the chosen server and returns the server's half of the config.
@@ -237,6 +238,7 @@ Future<SavedTunnel> registerGServer(VpnHostApi api, GServer server, {String? pur
   final config = [
     '[Interface]',
     '# Name = ${server.name}',
+    kCheckHandshake,
     'PrivateKey = ${id.privateKey}',
     'Address = ${j['address']}',
     'DNS = ${j['dns']}',
@@ -248,7 +250,10 @@ Future<SavedTunnel> registerGServer(VpnHostApi api, GServer server, {String? pur
     'PersistentKeepalive = 25',
     '',
   ].join('\n');
-  return SavedTunnel(id: '$gserverPrefix${server.id}', name: server.city.isEmpty ? server.name : server.city, configText: config);
+  final tunnelId = '$gserverPrefix${server.id}';
+  // Stealth ways, when the server runs them; kept beside the WireGuard config.
+  await saveGStealth(tunnelId, stealthFromRegistration(j, privateKey: id.privateKey, name: server.name));
+  return SavedTunnel(id: tunnelId, name: server.city.isEmpty ? server.name : server.city, configText: config);
 }
 
 /// The phones in this phone's group (one plan), newest first.

@@ -877,7 +877,16 @@
     "eachKey": "Setiap ponsel punya kuncinya sendiri",
     "connected": "Tersambung",
     "bestNow": "TERBAIK UNTUK ANDA SEKARANG",
-    "logsShort": "LOG"
+    "logsShort": "LOG",
+    "howConnects": "Cara terhubung",
+    "howConnectsInfo": "Standar adalah WireGuard biasa: paling cepat.\n\nSiluman menyembunyikan bahwa ini VPN, untuk jaringan yang memblokir VPN. Mencoba Reality dulu, yang tampak seperti HTTPS biasa ke situs terkenal, lalu AmneziaWG, yaitu WireGuard tanpa ciri khasnya.\n\nOtomatis memakai Siluman dulu di tempat VPN banyak diblokir, dan Standar di tempat lain, lalu pindah ke Siluman sendiri jika Standar tidak tembus.",
+    "modeAuto": "Otomatis",
+    "modeAutoSub": "Terbaik di sini",
+    "modeStandard": "Standar",
+    "modeStandardSub": "Paling cepat",
+    "modeStealth": "Siluman",
+    "modeStealthSub": "Sulit diblokir",
+    "stealthVia": "Siluman · {way}"
   },
   "map": {
     "open": "Buka peta",

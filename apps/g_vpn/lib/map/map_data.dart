@@ -76,17 +76,27 @@ LatLon? placeOf({double? latitude, double? longitude, String? country}) {
 final homePlaceProvider = NotifierProvider<HomePlace, ({LatLon? at, String? country})>(HomePlace.new);
 
 class HomePlace extends Notifier<({LatLon? at, String? country})> {
+  /// The last country seen while unprotected, for code that must not depend
+  /// on this provider (the VPN controller, which this provider reads).
+  static String? lastCountry;
+
   @override
   ({LatLon? at, String? country}) build() {
     ref.listen(identityProvider, (_, next) {
       final id = next.value;
       if (id == null || next.isLoading || ref.read(vpnProvider).phase != VpnPhase.off) return;
-      state = (at: placeOf(latitude: id.latitude, longitude: id.longitude, country: id.country), country: isoOf(id.country));
+      state = _place(id.latitude, id.longitude, id.country);
     });
     final id = ref.read(identityProvider).value;
     final exposed = ref.read(vpnProvider).phase == VpnPhase.off;
     if (id == null || !exposed) return (at: null, country: null);
-    return (at: placeOf(latitude: id.latitude, longitude: id.longitude, country: id.country), country: isoOf(id.country));
+    return _place(id.latitude, id.longitude, id.country);
+  }
+
+  ({LatLon? at, String? country}) _place(double? latitude, double? longitude, String? country) {
+    final iso = isoOf(country);
+    if (iso != null) lastCountry = iso;
+    return (at: placeOf(latitude: latitude, longitude: longitude, country: country), country: iso);
   }
 }
 

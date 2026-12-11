@@ -43,3 +43,6 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Xray-core binaries, fetched by tool/fetch_xray.sh (too large for git).
+/android/app/src/main/jniLibs/*/libxray.so

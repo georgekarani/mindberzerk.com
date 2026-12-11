@@ -884,7 +884,16 @@
     "eachKey": "Cada telefone tem sua própria chave",
     "connected": "Conectado",
     "bestNow": "O MELHOR PARA VOCÊ AGORA",
-    "logsShort": "REGISTROS"
+    "logsShort": "REGISTROS",
+    "howConnects": "Como conecta",
+    "howConnectsInfo": "Padrão é o WireGuard comum: o mais rápido.\n\nFurtivo esconde que é uma VPN, para redes que bloqueiam VPNs. Tenta primeiro o Reality, que parece HTTPS comum para um site conhecido, depois o AmneziaWG, que é WireGuard sem suas marcas.\n\nAuto usa Furtivo primeiro onde VPNs costumam ser bloqueadas, e Padrão nos outros lugares, passando para Furtivo sozinho se o Padrão não passar.",
+    "modeAuto": "Auto",
+    "modeAutoSub": "Melhor aqui",
+    "modeStandard": "Padrão",
+    "modeStandardSub": "O mais rápido",
+    "modeStealth": "Furtivo",
+    "modeStealthSub": "Difícil de bloquear",
+    "stealthVia": "Furtivo · {way}"
   },
   "map": {
     "open": "Abrir o mapa",

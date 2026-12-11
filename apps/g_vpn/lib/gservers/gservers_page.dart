@@ -14,6 +14,7 @@ import '../tools/probe.dart';
 import '../vpn/tunnel_store.dart';
 import '../vpn/vpn_controller.dart';
 import 'gservers.dart';
+import 'stealth.dart';
 
 /// Connects to a G Server: registers this phone's key (or confirms it is
 /// still there), selects it and connects. Problems become a sheet or a bar.
@@ -309,9 +310,13 @@ class GServerRow extends ConsumerWidget {
               ),
             ]),
           ),
-          if (connected)
-            Tag(t.gs.connected, color: m.good)
-          else if (s.online)
+          if (connected) ...[
+            if (ref.watch(vpnProvider.select((v) => v.stealth)) case GProtocol.reality || GProtocol.amneziawg) ...[
+              Tag(t.gs.modeStealth, color: m.brand),
+              const SizedBox(width: 6),
+            ],
+            Tag(t.gs.connected, color: m.good),
+          ] else if (s.online)
             OutlinedButton(
               onPressed: connecting ? null : () => connectGServer(context, ref, s),
               style: OutlinedButton.styleFrom(

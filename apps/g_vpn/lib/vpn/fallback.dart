@@ -1,16 +1,20 @@
-/// When a free server will not connect: try the next best ones, then Onion.
+/// When a free server will not connect: try the next best ones, then a
+/// G Server over Stealth, then Onion.
 ///
 /// Most failed connects come from networks that block VPN protocols, where
-/// one more free server rarely helps but Tor with bridges usually does. So a
-/// connect from Home walks a short list of free servers and, if none comes
-/// up, starts Onion mode with automatic bridges instead of leaving the user
-/// on an error.
+/// one more free server rarely helps but a disguised connection usually
+/// does. So a connect from Home walks a short list of free servers, then a
+/// G Server with Stealth first (when G Servers are open to this phone), then
+/// starts Onion mode with automatic bridges instead of leaving the user on
+/// an error.
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../analytics/events.dart';
+import '../gservers/gservers.dart';
 import '../i18n/strings.g.dart';
+import '../pro/billing.dart';
 import '../servers/community.dart';
 import 'community_server.dart';
 import 'tunnel_store.dart';
@@ -58,7 +62,31 @@ Future<void> connectFreeWithFallback(WidgetRef ref, CommunityServer first) async
     if (s.error == null || s.error == t.errors.notAuthorized) return;
   }
 
+  if (await _tryStealth(ref)) return;
+
   Events.onionFallback();
   fallback.mark();
   await vpn.connectTor(bridgeMode: 'auto');
+}
+
+/// Connects to the least busy G Server with Stealth first. True when it
+/// came up; false when G Servers are closed to this phone or it failed too.
+Future<bool> _tryStealth(WidgetRef ref) async {
+  final info = ref.read(gServersProvider).value;
+  final billing = ref.read(billingProvider);
+  final server = info?.best;
+  if (info == null || !info.available || server == null || (info.proOnly && !billing.owned)) return false;
+  try {
+    final tunnel = await registerGServer(ref.read(vpnApiProvider), server, purchaseToken: billing.purchaseToken);
+    await ref.read(tunnelsProvider.notifier).selectGServer(tunnel);
+    await ref.read(vpnProvider.notifier).connect(OwnServer(tunnel), preferStealth: true);
+  } on GServerException {
+    return false;
+  }
+  final s = ref.read(vpnProvider);
+  if (s.phase == VpnPhase.on) {
+    Events.stealthFallback(s.stealth?.name ?? 'wireguard');
+    return true;
+  }
+  return false;
 }

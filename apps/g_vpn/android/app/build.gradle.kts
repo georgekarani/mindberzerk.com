@@ -143,6 +143,15 @@ dependencies {
     // WebTunnel (IPtProxy, MIT, by Guardian Project's Benjamin Erhart).
     implementation("com.netzarchitekten:IPtProxy:5.10.0")
 
+    // Stealth: AmneziaWG (Apache-2.0), WireGuard with junk packets and changed
+    // headers so DPI does not recognise it. Its own Go library (libam-go.so)
+    // and VpnService, separate from the WireGuard backend. Its proxy mode
+    // brings a second hev-socks5-tunnel build, which would clash with ours
+    // and is never used here, so it is left out.
+    implementation("com.zaneschepke:amneziawg-android:2.3.7") {
+        exclude(group = "com.zaneschepke", module = "hevtunnel")
+    }
+
     // Alerts' background checks (ChecksWorker.kt): Android's own scheduler,
     // which batches work with the rest of the phone to spare the battery.
     implementation("androidx.work:work-runtime-ktx:2.10.1")

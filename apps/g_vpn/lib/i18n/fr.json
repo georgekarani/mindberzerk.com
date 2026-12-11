@@ -884,7 +884,16 @@
     "eachKey": "Chaque téléphone a sa propre clé",
     "connected": "Connecté",
     "bestNow": "LE MEILLEUR POUR VOUS",
-    "logsShort": "JOURNAUX"
+    "logsShort": "JOURNAUX",
+    "howConnects": "Mode de connexion",
+    "howConnectsInfo": "Standard, c'est WireGuard simple : le plus rapide.\n\nFurtif cache qu'il s'agit d'un VPN, pour les réseaux qui bloquent les VPN. Il essaie d'abord Reality, qui ressemble à du HTTPS ordinaire vers un site connu, puis AmneziaWG, un WireGuard sans ses signes distinctifs.\n\nAuto utilise d'abord Furtif là où les VPN sont souvent bloqués, et Standard ailleurs, en passant seul en Furtif si Standard ne passe pas.",
+    "modeAuto": "Auto",
+    "modeAutoSub": "Le mieux ici",
+    "modeStandard": "Standard",
+    "modeStandardSub": "Le plus rapide",
+    "modeStealth": "Furtif",
+    "modeStealthSub": "Difficile à bloquer",
+    "stealthVia": "Furtif · {way}"
   },
   "map": {
     "open": "Ouvrir la carte",

@@ -21,3 +21,9 @@
 # IPtProxy is a gomobile binding: Go calls back into these by name.
 -keep class IPtProxy.** { *; }
 -keep class go.** { *; }
+
+# Stealth. AmneziaWG's Go library calls back into its Java classes by name.
+-keep class org.amnezia.awg.** { *; }
+# Its proxy backend (unused, its hev module left out) refers to classes that
+# are not packaged.
+-dontwarn org.amnezia.awg.hevtunnel.**

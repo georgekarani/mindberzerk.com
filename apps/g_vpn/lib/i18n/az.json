@@ -884,7 +884,16 @@
     "eachKey": "Hər telefonun öz açarı var",
     "connected": "Qoşulub",
     "bestNow": "İNDİ SİZİN ÜÇÜN ƏN YAXŞISI",
-    "logsShort": "QEYDLƏR"
+    "logsShort": "QEYDLƏR",
+    "howConnects": "Necə qoşulur",
+    "howConnectsInfo": "Standart adi WireGuard-dır: ən sürətlisi.\n\nGizli bunun VPN olduğunu VPN-i bloklayan şəbəkələrdən gizlədir. Əvvəlcə məşhur sayta adi HTTPS kimi görünən Reality-ni, sonra izləri silinmiş WireGuard olan AmneziaWG-ni sınayır.\n\nAvto VPN-in geniş bloklandığı yerlərdə əvvəlcə Gizli, başqa yerlərdə Standart istifadə edir və Standart keçməsə özü Gizli rejimə keçir.",
+    "modeAuto": "Avto",
+    "modeAutoSub": "Burada ən yaxşı",
+    "modeStandard": "Standart",
+    "modeStandardSub": "Ən sürətli",
+    "modeStealth": "Gizli",
+    "modeStealthSub": "Bloklamaq çətindir",
+    "stealthVia": "Gizli · {way}"
   },
   "map": {
     "open": "Xəritəni aç",

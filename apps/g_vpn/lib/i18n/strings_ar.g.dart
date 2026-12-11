@@ -1039,6 +1039,15 @@ class _Translations$gs$ar extends Translations$gs$en {
 	@override String get connected => 'متصل';
 	@override String get bestNow => 'الأفضل لك الآن';
 	@override String get logsShort => 'السجلات';
+	@override String get howConnects => 'طريقة الاتصال';
+	@override String get howConnectsInfo => 'القياسي هو WireGuard عادي: الأسرع.\n\nالتخفي يخفي أن هذا VPN، للشبكات التي تحجب VPN. يجرب Reality أولًا، الذي يبدو كاتصال HTTPS عادي بموقع معروف، ثم AmneziaWG، وهو WireGuard بلا بصماته المميزة.\n\nالتلقائي يستخدم التخفي أولًا حيث تُحجب VPN على نطاق واسع، والقياسي في غير ذلك، وينتقل إلى التخفي وحده إذا لم ينجح القياسي.';
+	@override String get modeAuto => 'تلقائي';
+	@override String get modeAutoSub => 'الأفضل هنا';
+	@override String get modeStandard => 'قياسي';
+	@override String get modeStandardSub => 'الأسرع';
+	@override String get modeStealth => 'تخفٍّ';
+	@override String get modeStealthSub => 'يصعب حجبه';
+	@override String stealthVia({required Object way}) => 'تخفٍّ · ${way}';
 }
 
 // Path: map
@@ -2799,6 +2808,15 @@ extension on TranslationsAr {
 			'gs.connected' => 'متصل',
 			'gs.bestNow' => 'الأفضل لك الآن',
 			'gs.logsShort' => 'السجلات',
+			'gs.howConnects' => 'طريقة الاتصال',
+			'gs.howConnectsInfo' => 'القياسي هو WireGuard عادي: الأسرع.\n\nالتخفي يخفي أن هذا VPN، للشبكات التي تحجب VPN. يجرب Reality أولًا، الذي يبدو كاتصال HTTPS عادي بموقع معروف، ثم AmneziaWG، وهو WireGuard بلا بصماته المميزة.\n\nالتلقائي يستخدم التخفي أولًا حيث تُحجب VPN على نطاق واسع، والقياسي في غير ذلك، وينتقل إلى التخفي وحده إذا لم ينجح القياسي.',
+			'gs.modeAuto' => 'تلقائي',
+			'gs.modeAutoSub' => 'الأفضل هنا',
+			'gs.modeStandard' => 'قياسي',
+			'gs.modeStandardSub' => 'الأسرع',
+			'gs.modeStealth' => 'تخفٍّ',
+			'gs.modeStealthSub' => 'يصعب حجبه',
+			'gs.stealthVia' => ({required Object way}) => 'تخفٍّ · ${way}',
 			'map.open' => 'فتح الخريطة',
 			'map.searchCountries' => 'ابحث عن دولة',
 			'map.noMatch' => 'لا توجد دولة مطابقة',

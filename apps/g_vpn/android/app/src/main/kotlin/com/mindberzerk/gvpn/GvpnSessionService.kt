@@ -16,10 +16,6 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.mindberzerk.gvpn.tor.TorEngine
-import com.wireguard.android.backend.Tunnel
-import com.wireguard.config.Config
-import java.io.BufferedReader
-import java.io.StringReader
 import java.text.DateFormat
 import java.util.Date
 import java.util.concurrent.Executors
@@ -108,10 +104,8 @@ class GvpnSessionService : Service() {
         val session = LastSession.load(this) ?: return finish()
         when (session) {
             is LastSession.WireGuard -> worker.execute {
-                val ok = runCatching {
-                    val config = Config.parse(BufferedReader(StringReader(session.config)))
-                    WireGuard.backend(this).setState(GTunnel, Tunnel.State.UP, config)
-                }.isSuccess
+                // WireGuard, or Stealth's AmneziaWG or Reality: the config says which.
+                val ok = runCatching { ConfigTunnels.start(this, session.config) }.isSuccess
                 main.post { if (ok) showLive() else finish() }
             }
             is LastSession.OpenVpn -> {
@@ -166,7 +160,7 @@ class GvpnSessionService : Service() {
      * SSTP run their own notifications, so only these two count here.
      */
     private fun liveEngine(): TunnelEngine? =
-        listOf(Engines.wireGuard, Engines.tor).firstOrNull { it.isActive(this) }
+        listOf(Engines.wireGuard, Engines.amnezia, Engines.reality, Engines.tor).firstOrNull { it.isActive(this) }
 
     // ── notifications ──────────────────────────────────────────────────────
 

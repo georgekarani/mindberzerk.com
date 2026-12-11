@@ -1039,6 +1039,15 @@ class _Translations$gs$my extends Translations$gs$en {
 	@override String get connected => 'ချိတ်ထားသည်';
 	@override String get bestNow => 'ယခု သင့်အတွက် အကောင်းဆုံး';
 	@override String get logsShort => 'မှတ်တမ်း';
+	@override String get howConnects => 'ချိတ်ဆက်ပုံ';
+	@override String get howConnectsInfo => 'စံ သည် ရိုးရိုး WireGuard ဖြစ်ပြီး အမြန်ဆုံးဖြစ်သည်။\n\nလျှို့ဝှက် သည် VPN ကို ပိတ်ဆို့သော ကွန်ရက်များအတွက် ဤသည် VPN ဖြစ်ကြောင်း ဖုံးကွယ်ပေးသည်။ လူသိများသော ဆိုက်သို့ သာမန် HTTPS နှင့်တူသော Reality ကို အရင်စမ်းပြီး၊ ထို့နောက် အမှတ်အသားများ ဖယ်ထားသော WireGuard ဖြစ်သည့် AmneziaWG ကို စမ်းသည်။\n\nအလိုအလျောက် သည် VPN ကို ကျယ်ကျယ်ပြန့်ပြန့် ပိတ်ဆို့ထားသည့်နေရာတွင် လျှို့ဝှက်ကို အရင်သုံးပြီး အခြားနေရာများတွင် စံကို သုံးကာ စံ မဖြတ်ကျော်နိုင်ပါက လျှို့ဝှက်သို့ ကိုယ်တိုင်ပြောင်းသည်။';
+	@override String get modeAuto => 'အလိုအလျောက်';
+	@override String get modeAutoSub => 'ဤနေရာအတွက် အကောင်းဆုံး';
+	@override String get modeStandard => 'စံ';
+	@override String get modeStandardSub => 'အမြန်ဆုံး';
+	@override String get modeStealth => 'လျှို့ဝှက်';
+	@override String get modeStealthSub => 'ပိတ်ဆို့ရခက်';
+	@override String stealthVia({required Object way}) => 'လျှို့ဝှက် · ${way}';
 }
 
 // Path: map
@@ -2794,6 +2803,15 @@ extension on TranslationsMy {
 			'gs.connected' => 'ချိတ်ထားသည်',
 			'gs.bestNow' => 'ယခု သင့်အတွက် အကောင်းဆုံး',
 			'gs.logsShort' => 'မှတ်တမ်း',
+			'gs.howConnects' => 'ချိတ်ဆက်ပုံ',
+			'gs.howConnectsInfo' => 'စံ သည် ရိုးရိုး WireGuard ဖြစ်ပြီး အမြန်ဆုံးဖြစ်သည်။\n\nလျှို့ဝှက် သည် VPN ကို ပိတ်ဆို့သော ကွန်ရက်များအတွက် ဤသည် VPN ဖြစ်ကြောင်း ဖုံးကွယ်ပေးသည်။ လူသိများသော ဆိုက်သို့ သာမန် HTTPS နှင့်တူသော Reality ကို အရင်စမ်းပြီး၊ ထို့နောက် အမှတ်အသားများ ဖယ်ထားသော WireGuard ဖြစ်သည့် AmneziaWG ကို စမ်းသည်။\n\nအလိုအလျောက် သည် VPN ကို ကျယ်ကျယ်ပြန့်ပြန့် ပိတ်ဆို့ထားသည့်နေရာတွင် လျှို့ဝှက်ကို အရင်သုံးပြီး အခြားနေရာများတွင် စံကို သုံးကာ စံ မဖြတ်ကျော်နိုင်ပါက လျှို့ဝှက်သို့ ကိုယ်တိုင်ပြောင်းသည်။',
+			'gs.modeAuto' => 'အလိုအလျောက်',
+			'gs.modeAutoSub' => 'ဤနေရာအတွက် အကောင်းဆုံး',
+			'gs.modeStandard' => 'စံ',
+			'gs.modeStandardSub' => 'အမြန်ဆုံး',
+			'gs.modeStealth' => 'လျှို့ဝှက်',
+			'gs.modeStealthSub' => 'ပိတ်ဆို့ရခက်',
+			'gs.stealthVia' => ({required Object way}) => 'လျှို့ဝှက် · ${way}',
 			'map.open' => 'မြေပုံဖွင့်ရန်',
 			'map.searchCountries' => 'နိုင်ငံ ရှာရန်',
 			'map.noMatch' => 'ကိုက်ညီသော နိုင်ငံ မရှိ',

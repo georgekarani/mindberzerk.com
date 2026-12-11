@@ -1039,6 +1039,15 @@ class _Translations$gs$tr extends Translations$gs$en {
 	@override String get connected => 'Bağlı';
 	@override String get bestNow => 'ŞU AN SİZİN İÇİN EN İYİSİ';
 	@override String get logsShort => 'KAYIT';
+	@override String get howConnects => 'Nasıl bağlanır';
+	@override String get howConnectsInfo => 'Standart, düz WireGuard\'dır: en hızlısı.\n\nGizli, bunun bir VPN olduğunu VPN engelleyen ağlardan saklar. Önce bilinen bir siteye sıradan HTTPS gibi görünen Reality\'yi, sonra izleri silinmiş WireGuard olan AmneziaWG\'yi dener.\n\nOtomatik, VPN\'lerin yaygın engellendiği yerlerde önce Gizli\'yi, diğer yerlerde Standart\'ı kullanır; Standart geçemezse kendiliğinden Gizli\'ye geçer.';
+	@override String get modeAuto => 'Otomatik';
+	@override String get modeAutoSub => 'Burası için en iyi';
+	@override String get modeStandard => 'Standart';
+	@override String get modeStandardSub => 'En hızlı';
+	@override String get modeStealth => 'Gizli';
+	@override String get modeStealthSub => 'Engellemesi zor';
+	@override String stealthVia({required Object way}) => 'Gizli · ${way}';
 }
 
 // Path: map
@@ -2794,6 +2803,15 @@ extension on TranslationsTr {
 			'gs.connected' => 'Bağlı',
 			'gs.bestNow' => 'ŞU AN SİZİN İÇİN EN İYİSİ',
 			'gs.logsShort' => 'KAYIT',
+			'gs.howConnects' => 'Nasıl bağlanır',
+			'gs.howConnectsInfo' => 'Standart, düz WireGuard\'dır: en hızlısı.\n\nGizli, bunun bir VPN olduğunu VPN engelleyen ağlardan saklar. Önce bilinen bir siteye sıradan HTTPS gibi görünen Reality\'yi, sonra izleri silinmiş WireGuard olan AmneziaWG\'yi dener.\n\nOtomatik, VPN\'lerin yaygın engellendiği yerlerde önce Gizli\'yi, diğer yerlerde Standart\'ı kullanır; Standart geçemezse kendiliğinden Gizli\'ye geçer.',
+			'gs.modeAuto' => 'Otomatik',
+			'gs.modeAutoSub' => 'Burası için en iyi',
+			'gs.modeStandard' => 'Standart',
+			'gs.modeStandardSub' => 'En hızlı',
+			'gs.modeStealth' => 'Gizli',
+			'gs.modeStealthSub' => 'Engellemesi zor',
+			'gs.stealthVia' => ({required Object way}) => 'Gizli · ${way}',
 			'map.open' => 'Haritayı aç',
 			'map.searchCountries' => 'Ülke ara',
 			'map.noMatch' => 'Eşleşen ülke yok',

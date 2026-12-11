@@ -81,8 +81,14 @@ object Engines {
     /** Onion mode: the phone's traffic through Tor. */
     val tor: TunnelEngine = TorEngine
 
+    /** Stealth on G Servers: AmneziaWG. */
+    val amnezia: TunnelEngine = com.mindberzerk.gvpn.stealth.Awg
+
+    /** Stealth on G Servers: VLESS + Reality through Xray. */
+    val reality: TunnelEngine = com.mindberzerk.gvpn.stealth.RealityEngine
+
     /** Status order: the first engine that reports a state wins. */
-    val all: List<TunnelEngine> = listOf(openVpn, sstp, tor, wireGuard)
+    val all: List<TunnelEngine> = listOf(openVpn, sstp, tor, reality, amnezia, wireGuard)
 
     fun anyActive(ctx: Context) = all.any { it.isActive(ctx) }
 

@@ -1039,6 +1039,15 @@ class _Translations$gs$id extends Translations$gs$en {
 	@override String get connected => 'Tersambung';
 	@override String get bestNow => 'TERBAIK UNTUK ANDA SEKARANG';
 	@override String get logsShort => 'LOG';
+	@override String get howConnects => 'Cara terhubung';
+	@override String get howConnectsInfo => 'Standar adalah WireGuard biasa: paling cepat.\n\nSiluman menyembunyikan bahwa ini VPN, untuk jaringan yang memblokir VPN. Mencoba Reality dulu, yang tampak seperti HTTPS biasa ke situs terkenal, lalu AmneziaWG, yaitu WireGuard tanpa ciri khasnya.\n\nOtomatis memakai Siluman dulu di tempat VPN banyak diblokir, dan Standar di tempat lain, lalu pindah ke Siluman sendiri jika Standar tidak tembus.';
+	@override String get modeAuto => 'Otomatis';
+	@override String get modeAutoSub => 'Terbaik di sini';
+	@override String get modeStandard => 'Standar';
+	@override String get modeStandardSub => 'Paling cepat';
+	@override String get modeStealth => 'Siluman';
+	@override String get modeStealthSub => 'Sulit diblokir';
+	@override String stealthVia({required Object way}) => 'Siluman · ${way}';
 }
 
 // Path: map
@@ -2794,6 +2803,15 @@ extension on TranslationsId {
 			'gs.connected' => 'Tersambung',
 			'gs.bestNow' => 'TERBAIK UNTUK ANDA SEKARANG',
 			'gs.logsShort' => 'LOG',
+			'gs.howConnects' => 'Cara terhubung',
+			'gs.howConnectsInfo' => 'Standar adalah WireGuard biasa: paling cepat.\n\nSiluman menyembunyikan bahwa ini VPN, untuk jaringan yang memblokir VPN. Mencoba Reality dulu, yang tampak seperti HTTPS biasa ke situs terkenal, lalu AmneziaWG, yaitu WireGuard tanpa ciri khasnya.\n\nOtomatis memakai Siluman dulu di tempat VPN banyak diblokir, dan Standar di tempat lain, lalu pindah ke Siluman sendiri jika Standar tidak tembus.',
+			'gs.modeAuto' => 'Otomatis',
+			'gs.modeAutoSub' => 'Terbaik di sini',
+			'gs.modeStandard' => 'Standar',
+			'gs.modeStandardSub' => 'Paling cepat',
+			'gs.modeStealth' => 'Siluman',
+			'gs.modeStealthSub' => 'Sulit diblokir',
+			'gs.stealthVia' => ({required Object way}) => 'Siluman · ${way}',
 			'map.open' => 'Buka peta',
 			'map.searchCountries' => 'Cari negara',
 			'map.noMatch' => 'Tidak ada negara yang cocok',

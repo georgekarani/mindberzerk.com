@@ -5,10 +5,11 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../analytics/events.dart';
+import '../gservers/stealth.dart';
 import '../i18n/strings.g.dart';
+import '../map/map_data.dart' show HomePlace;
 import '../onion/onion_state.dart';
 import '../rules/rules_store.dart';
-import '../map/map_data.dart' show homePlaceProvider;
 import '../servers/community.dart';
 import 'tunnel_store.dart';
 import 'vpn_api.g.dart';
@@ -26,6 +27,7 @@ class VpnState {
     this.error,
     this.reconnecting = false,
     this.pausedUntil,
+    this.stealth,
   });
 
   final VpnPhase phase;
@@ -47,6 +49,10 @@ class VpnState {
   /// then reconnects to the same server. The session still counts as "on".
   final DateTime? pausedUntil;
 
+  /// The Stealth way a G Server connection is using, or null for plain
+  /// WireGuard and every other kind of server.
+  final GProtocol? stealth;
+
   VpnState copyWith({
     VpnPhase? phase,
     int? rxBytes,
@@ -64,6 +70,7 @@ class VpnState {
         tunnelId: tunnelId ?? this.tunnelId,
         error: error ?? this.error,
         reconnecting: reconnecting ?? this.reconnecting,
+        stealth: stealth,
       );
 }
 
@@ -117,7 +124,9 @@ class VpnController extends Notifier<VpnState> {
 
   /// Connects to [choice]. A preset passes [override] to change Shield or
   /// Apps direct for this connection only.
-  Future<void> connect(ServerChoice choice, {RulesOverride? override}) async {
+  /// [preferStealth] puts the Stealth ways first on a G Server whatever
+  /// the setting says: the fallback uses it once free servers were blocked.
+  Future<void> connect(ServerChoice choice, {RulesOverride? override, bool preferStealth = false}) async {
     if (state.phase == VpnPhase.connecting || state.phase == VpnPhase.disconnecting) {
       return;
     }
@@ -125,7 +134,7 @@ class VpnController extends Notifier<VpnState> {
     _connectCancelled = false;
     state = VpnState(phase: VpnPhase.connecting, tunnelId: choice.id);
     // For the admin's analytics: what kind of connection, never where to.
-    final (kind, protocol, country) = switch (choice) {
+    var (kind, protocol, country) = switch (choice) {
       OwnServer(:final tunnel) => (tunnel.id.startsWith(gserverPrefix) ? 'gserver' : 'own', 'wireguard', null),
       CommunityChoice(:final server) => ('free', server.sstpHost != null ? 'sstp' : 'openvpn', server.countryCode),
     };
@@ -140,7 +149,35 @@ class VpnController extends Notifier<VpnState> {
       // engines; saved configs are never rewritten.
       final saved = await ref.read(rulesProvider.future);
       final rules = _override?.applyTo(saved) ?? saved;
+      GProtocol? via;
       switch (choice) {
+        // A G Server: plain WireGuard and the Stealth ways, in the order the
+        // user's setting and country call for, each tried until one works.
+        case OwnServer(:final tunnel) when tunnel.id.startsWith(gserverPrefix):
+          final attempts = gServerAttempts(
+            wireguard: tunnel.configText,
+            stealth: await loadGStealth(tunnel.id),
+            mode: preferStealth ? StealthMode.stealth : ref.read(stealthModeProvider),
+            country: HomePlace.lastCountry,
+          );
+          PlatformException? last;
+          for (final (way, text) in attempts) {
+            if (_connectCancelled) break;
+            try {
+              await _api.connect(rules.renderText(text), choice.name);
+              via = way == GProtocol.wireguard ? null : way;
+              protocol = way.name;
+              last = null;
+              break;
+            } on PlatformException catch (e) {
+              // A refused permission or a broken config will not get better
+              // with another way in.
+              if (e.code == 'not_authorized' || e.code == 'bad_config') rethrow;
+              Events.connectFailed(kind: kind, protocol: way.name, code: e.code);
+              last = e;
+            }
+          }
+          if (last != null) throw last;
         case OwnServer(:final tunnel):
           await _api.connect(rules.render(tunnel), choice.name);
         // SSTP when the server offers it: no config download, VPN Gate's
@@ -164,7 +201,7 @@ class VpnController extends Notifier<VpnState> {
           } on Exception {
             state = VpnState(error: t.errors.downloadFailed);
             Events.connectFailed(kind: kind, protocol: protocol, code: 'download');
-            reportCommunityResult(server.id, ok: false, country: ref.read(homePlaceProvider).country);
+            reportCommunityResult(server.id, ok: false, country: HomePlace.lastCountry);
             return;
           }
           await _api.connectOpenVpn(
@@ -186,12 +223,13 @@ class VpnController extends Notifier<VpnState> {
         phase: VpnPhase.on,
         connectedAt: DateTime.now(),
         tunnelId: choice.id,
+        stealth: via,
       );
       _syncPolling();
       Events.connected(kind: kind, protocol: protocol, serverCountry: country);
       // Through the tunnel the Worker sees the server's country, so a
       // success counts only when the user's own country is known.
-      final home = ref.read(homePlaceProvider).country;
+      final home = HomePlace.lastCountry;
       if (choice case CommunityChoice(:final server) when home != null) {
         reportCommunityResult(server.id, ok: true, country: home);
       }
@@ -204,7 +242,7 @@ class VpnController extends Notifier<VpnState> {
       state = VpnState(error: _describe(e, community: choice is CommunityChoice));
       Events.connectFailed(kind: kind, protocol: protocol, code: e.code);
       if (choice case CommunityChoice(:final server)) {
-        reportCommunityResult(server.id, ok: false, country: ref.read(homePlaceProvider).country);
+        reportCommunityResult(server.id, ok: false, country: HomePlace.lastCountry);
       }
     }
   }
@@ -388,6 +426,7 @@ class VpnController extends Notifier<VpnState> {
         tunnelId: tunnelId,
         reconnecting: reconnecting,
         pausedUntil: paused ? DateTime.fromMillisecondsSinceEpoch(status.pausedUntilMs) : null,
+        stealth: state.stealth,
       );
     } else if (state.phase == VpnPhase.on) {
       // Stopped from the notification or Quick Settings: the user's choice.

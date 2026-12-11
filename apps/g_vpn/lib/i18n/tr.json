@@ -877,7 +877,16 @@
     "eachKey": "Her telefonun kendi anahtarı var",
     "connected": "Bağlı",
     "bestNow": "ŞU AN SİZİN İÇİN EN İYİSİ",
-    "logsShort": "KAYIT"
+    "logsShort": "KAYIT",
+    "howConnects": "Nasıl bağlanır",
+    "howConnectsInfo": "Standart, düz WireGuard'dır: en hızlısı.\n\nGizli, bunun bir VPN olduğunu VPN engelleyen ağlardan saklar. Önce bilinen bir siteye sıradan HTTPS gibi görünen Reality'yi, sonra izleri silinmiş WireGuard olan AmneziaWG'yi dener.\n\nOtomatik, VPN'lerin yaygın engellendiği yerlerde önce Gizli'yi, diğer yerlerde Standart'ı kullanır; Standart geçemezse kendiliğinden Gizli'ye geçer.",
+    "modeAuto": "Otomatik",
+    "modeAutoSub": "Burası için en iyi",
+    "modeStandard": "Standart",
+    "modeStandardSub": "En hızlı",
+    "modeStealth": "Gizli",
+    "modeStealthSub": "Engellemesi zor",
+    "stealthVia": "Gizli · {way}"
   },
   "map": {
     "open": "Haritayı aç",

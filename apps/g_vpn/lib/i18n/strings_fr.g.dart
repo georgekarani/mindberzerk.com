@@ -1046,6 +1046,15 @@ class _Translations$gs$fr extends Translations$gs$en {
 	@override String get connected => 'Connecté';
 	@override String get bestNow => 'LE MEILLEUR POUR VOUS';
 	@override String get logsShort => 'JOURNAUX';
+	@override String get howConnects => 'Mode de connexion';
+	@override String get howConnectsInfo => 'Standard, c\'est WireGuard simple : le plus rapide.\n\nFurtif cache qu\'il s\'agit d\'un VPN, pour les réseaux qui bloquent les VPN. Il essaie d\'abord Reality, qui ressemble à du HTTPS ordinaire vers un site connu, puis AmneziaWG, un WireGuard sans ses signes distinctifs.\n\nAuto utilise d\'abord Furtif là où les VPN sont souvent bloqués, et Standard ailleurs, en passant seul en Furtif si Standard ne passe pas.';
+	@override String get modeAuto => 'Auto';
+	@override String get modeAutoSub => 'Le mieux ici';
+	@override String get modeStandard => 'Standard';
+	@override String get modeStandardSub => 'Le plus rapide';
+	@override String get modeStealth => 'Furtif';
+	@override String get modeStealthSub => 'Difficile à bloquer';
+	@override String stealthVia({required Object way}) => 'Furtif · ${way}';
 }
 
 // Path: map
@@ -2819,6 +2828,15 @@ extension on TranslationsFr {
 			'gs.connected' => 'Connecté',
 			'gs.bestNow' => 'LE MEILLEUR POUR VOUS',
 			'gs.logsShort' => 'JOURNAUX',
+			'gs.howConnects' => 'Mode de connexion',
+			'gs.howConnectsInfo' => 'Standard, c\'est WireGuard simple : le plus rapide.\n\nFurtif cache qu\'il s\'agit d\'un VPN, pour les réseaux qui bloquent les VPN. Il essaie d\'abord Reality, qui ressemble à du HTTPS ordinaire vers un site connu, puis AmneziaWG, un WireGuard sans ses signes distinctifs.\n\nAuto utilise d\'abord Furtif là où les VPN sont souvent bloqués, et Standard ailleurs, en passant seul en Furtif si Standard ne passe pas.',
+			'gs.modeAuto' => 'Auto',
+			'gs.modeAutoSub' => 'Le mieux ici',
+			'gs.modeStandard' => 'Standard',
+			'gs.modeStandardSub' => 'Le plus rapide',
+			'gs.modeStealth' => 'Furtif',
+			'gs.modeStealthSub' => 'Difficile à bloquer',
+			'gs.stealthVia' => ({required Object way}) => 'Furtif · ${way}',
 			'map.open' => 'Ouvrir la carte',
 			'map.searchCountries' => 'Rechercher un pays',
 			'map.noMatch' => 'Aucun pays ne correspond',

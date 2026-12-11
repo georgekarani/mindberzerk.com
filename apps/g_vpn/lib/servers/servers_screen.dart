@@ -13,6 +13,7 @@ import '../design/meridian.dart';
 import '../design/sheet.dart';
 import '../gservers/gservers.dart';
 import '../gservers/gservers_page.dart' show GServerRow, byLoad;
+import '../gservers/stealth.dart';
 import '../onion/onion_tab.dart';
 import '../onion/onion_ui.dart';
 import '../i18n/strings.g.dart';
@@ -1101,9 +1102,70 @@ class _GServersTab extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
           _Group(children: [for (final s in byLoad(info.servers)) GServerRow(server: s)]),
+          const SizedBox(height: 18),
+          const _HowConnects(),
         ],
       ),
     );
+  }
+}
+
+/// Auto, Standard or Stealth for G Servers, with the why behind an info button.
+class _HowConnects extends ConsumerWidget {
+  const _HowConnects();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final m = context.mer;
+    final mode = ref.watch(stealthModeProvider);
+    Widget option(StealthMode value, IconData icon, String title, String sub) {
+      final on = mode == value;
+      return Expanded(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: () {
+            Events.stealthMode(value.name);
+            ref.read(stealthModeProvider.notifier).set(value);
+          },
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+            decoration: BoxDecoration(
+              color: on ? m.brand.withValues(alpha: .12) : m.surface2,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: on ? m.brand.withValues(alpha: .6) : Colors.transparent, width: 1.4),
+            ),
+            child: Column(children: [
+              Icon(icon, size: 22, color: on ? m.brand : m.muted),
+              const SizedBox(height: 6),
+              Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: on ? m.text : m.muted)),
+              Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: m.muted)),
+            ]),
+          ),
+        ),
+      );
+    }
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        Expanded(child: Text(t.gs.howConnects, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: m.muted))),
+        InfoIcon(
+          onPressed: () => showInfoSheet(
+            context,
+            icon: GIcons.detective,
+            title: t.gs.howConnects,
+            sections: [SheetSection.text(t.gs.modeStealth, t.gs.howConnectsInfo)],
+          ),
+        ),
+      ]),
+      Row(children: [
+        option(StealthMode.auto, GIcons.shieldCheck, t.gs.modeAuto, t.gs.modeAutoSub),
+        const SizedBox(width: 8),
+        option(StealthMode.standard, GIcons.lightning, t.gs.modeStandard, t.gs.modeStandardSub),
+        const SizedBox(width: 8),
+        option(StealthMode.stealth, GIcons.detective, t.gs.modeStealth, t.gs.modeStealthSub),
+      ]),
+    ]);
   }
 }
 

@@ -13,8 +13,17 @@ PRIVACY, BY CONSTRUCTION
   * The peer store maps public key -> tunnel address. Nothing about who the
     user is, where they connect from, or what they do.
 
+STEALTH (optional, set up by install-stealth.sh)
+  * AmneziaWG on awg0: the same keys and peers as wg0, with junk packets and
+    changed headers so censors' traffic filters do not recognise WireGuard.
+    Each peer gets the address with the same host part in GVPN_AWG_NETWORK.
+  * VLESS + Reality in Xray: the connection looks like ordinary HTTPS to a
+    well-known site. Each phone gets a UUID derived from its public key, so
+    nothing new is stored about it. Users are added to the running Xray over
+    its local API and kept in a file Xray reads at start.
+
 Standard library only, so the server needs nothing beyond python3 and
-wireguard-tools.
+wireguard-tools (plus amneziawg-tools and xray when stealth is on).
 """
 
 import base64
@@ -26,8 +35,10 @@ import json
 import os
 import re
 import subprocess
+import tempfile
 import threading
 import time
+import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 SECRET = os.environ["GVPN_AGENT_SECRET"].encode()
@@ -38,6 +49,26 @@ IFACE = os.environ.get("GVPN_WG_IFACE", "wg0")
 NETWORK = ipaddress.ip_network(os.environ.get("GVPN_NETWORK", "10.66.0.0/16"))
 DNS = os.environ.get("GVPN_DNS", "9.9.9.9, 149.112.112.112")
 STORE = os.environ.get("GVPN_STORE", "/var/lib/gvpn-agent/peers.json")
+
+# AmneziaWG: on when GVPN_AWG_PORT is set (install-stealth.sh writes it).
+AWG_IFACE = os.environ.get("GVPN_AWG_IFACE", "awg0")
+AWG_PORT = os.environ.get("GVPN_AWG_PORT", "")
+AWG_NETWORK = ipaddress.ip_network(os.environ.get("GVPN_AWG_NETWORK", "10.67.0.0/16"))
+AWG_PARAMS = {k: int(os.environ[f"GVPN_AWG_{k.upper()}"])
+              for k in ("jc", "jmin", "jmax", "s1", "s2", "h1", "h2", "h3", "h4")
+              if os.environ.get(f"GVPN_AWG_{k.upper()}", "").isdigit()}
+
+# VLESS + Reality: on when GVPN_REALITY_PUBLIC_KEY is set.
+REALITY_PORT = int(os.environ.get("GVPN_REALITY_PORT", "443"))
+REALITY_PUBLIC_KEY = os.environ.get("GVPN_REALITY_PUBLIC_KEY", "")
+REALITY_PRIVATE_KEY = os.environ.get("GVPN_REALITY_PRIVATE_KEY", "")
+REALITY_SHORT_ID = os.environ.get("GVPN_REALITY_SHORT_ID", "")
+REALITY_SNI = os.environ.get("GVPN_REALITY_SNI", "www.microsoft.com")
+REALITY_USERS = os.environ.get("GVPN_REALITY_USERS", "/var/lib/gvpn-agent/xray/reality.json")
+XRAY = os.environ.get("GVPN_XRAY", "/usr/local/bin/xray")
+XRAY_API = os.environ.get("GVPN_XRAY_API", "127.0.0.1:10085")
+REALITY_TAG = "reality"
+UUID_NAMESPACE = uuid.UUID("6f1e3c2a-5b7d-4e8f-9a0b-1c2d3e4f5a6b")
 
 # A signed request older or newer than this is refused, so a captured
 # request cannot be replayed later.
@@ -93,9 +124,119 @@ def next_free_address(peers: dict) -> str:
 
 
 def restore_all() -> None:
-    """Re-apply every stored peer. wg0 starts empty after a reboot."""
+    """Re-apply every stored peer. wg0 (and awg0) start empty after a reboot."""
     for public_key, address in load_peers().items():
         apply_peer(public_key, address)
+        if AWG_PORT:
+            try:
+                apply_awg_peer(public_key, address)
+            except (subprocess.CalledProcessError, FileNotFoundError):
+                pass
+
+
+# ── AmneziaWG ─────────────────────────────────────────────────────────────
+
+def awg(*args: str) -> str:
+    return subprocess.run(["awg", *args], check=True, capture_output=True, text=True).stdout
+
+
+def awg_address(address: str) -> str:
+    """The wg0 address with the same offset inside the AmneziaWG network."""
+    offset = int(ipaddress.ip_address(address)) - int(NETWORK.network_address)
+    return str(AWG_NETWORK.network_address + offset)
+
+
+def apply_awg_peer(public_key: str, address: str) -> None:
+    awg("set", AWG_IFACE, "peer", public_key, "allowed-ips", f"{awg_address(address)}/32")
+
+
+def awg_details(address: str) -> dict:
+    return {"endpoint": f"{ENDPOINT}:{AWG_PORT}", "address": f"{awg_address(address)}/32", **AWG_PARAMS}
+
+
+# ── VLESS + Reality (Xray) ────────────────────────────────────────────────
+
+def reality_user(public_key: str) -> dict:
+    """A phone's Xray user. Derived from its WireGuard public key, so the
+    agent stores nothing new and a re-registration gets the same UUID."""
+    return {
+        "id": str(uuid.uuid5(UUID_NAMESPACE, public_key)),
+        "email": hashlib.sha256(public_key.encode()).hexdigest()[:16],
+        "flow": "xtls-rprx-vision",
+    }
+
+
+def reality_inbound(clients: list) -> dict:
+    """The whole Reality inbound, as Xray reads it at start."""
+    return {
+        "tag": REALITY_TAG,
+        "listen": "0.0.0.0",
+        "port": REALITY_PORT,
+        "protocol": "vless",
+        "settings": {"clients": clients, "decryption": "none"},
+        "streamSettings": {
+            "network": "tcp",
+            "security": "reality",
+            "realitySettings": {
+                "dest": f"{REALITY_SNI}:443",
+                "serverNames": [REALITY_SNI],
+                "privateKey": REALITY_PRIVATE_KEY,
+                "shortIds": [REALITY_SHORT_ID],
+            },
+        },
+        "sniffing": {"enabled": True, "destOverride": ["http", "tls", "quic"]},
+    }
+
+
+def write_reality_users(peers: dict) -> None:
+    """The Reality inbound with every phone as a client, for Xray's next start."""
+    inbound = {"inbounds": [reality_inbound([reality_user(k) for k in peers])]}
+    tmp = REALITY_USERS + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(inbound, f)
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, REALITY_USERS)
+
+
+def xray_api(*args: str) -> None:
+    subprocess.run([XRAY, "api", *args, f"--server={XRAY_API}"], check=True, capture_output=True, timeout=10)
+
+
+def add_reality_user(public_key: str) -> None:
+    """Adds the phone to the running Xray without a restart."""
+    payload = {"inbounds": [{"tag": REALITY_TAG, "protocol": "vless",
+                             "settings": {"clients": [reality_user(public_key)], "decryption": "none"}}]}
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+        json.dump(payload, f)
+        path = f.name
+    try:
+        # Removing first makes a re-registration idempotent.
+        try:
+            xray_api("rmu", f"-tag={REALITY_TAG}", reality_user(public_key)["email"])
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+            pass
+        xray_api("adu", path)
+    finally:
+        os.unlink(path)
+
+
+def remove_reality_user(public_key: str) -> None:
+    try:
+        xray_api("rmu", f"-tag={REALITY_TAG}", reality_user(public_key)["email"])
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired, FileNotFoundError):
+        pass
+
+
+def reality_details(public_key: str) -> dict:
+    return {
+        "host": ENDPOINT,
+        "port": REALITY_PORT,
+        "uuid": reality_user(public_key)["id"],
+        "publicKey": REALITY_PUBLIC_KEY,
+        "shortId": REALITY_SHORT_ID,
+        "serverName": REALITY_SNI,
+        "flow": "xtls-rprx-vision",
+    }
 
 
 def health() -> dict:
@@ -122,6 +263,7 @@ def health() -> dict:
     return {
         "ok": True,
         "name": os.environ.get("GVPN_SERVER_NAME", "G Server"),
+        "stealth": {"awg": bool(AWG_PORT and AWG_PARAMS), "reality": bool(REALITY_PUBLIC_KEY)},
         "peers": len(load_peers()),
         "active": active,
         "rxBytes": rx,
@@ -146,11 +288,19 @@ def activity() -> dict:
 
     For the broker's idle cleanup only. Keys, never addresses or traffic.
     """
-    peers = []
+    last = {}
     for line in wg("show", IFACE, "dump").splitlines()[1:]:
         fields = line.split("\t")
-        peers.append({"publicKey": fields[0], "lastHandshake": int(fields[4])})
-    return {"peers": peers}
+        last[fields[0]] = int(fields[4])
+    # A phone on Stealth shakes hands on awg0 instead: the later of the two counts.
+    if AWG_PORT:
+        try:
+            for line in awg("show", AWG_IFACE, "dump").splitlines()[1:]:
+                fields = line.split("\t")
+                last[fields[0]] = max(last.get(fields[0], 0), int(fields[4]))
+        except (subprocess.CalledProcessError, FileNotFoundError):
+            pass
+    return {"peers": [{"publicKey": k, "lastHandshake": v} for k, v in last.items()]}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -209,12 +359,28 @@ class Handler(BaseHTTPRequestHandler):
             peers[public_key] = address
             apply_peer(public_key, address)
             save_peers(peers)
+            stealth = {}
+            # Stealth is extra: a failure there never fails the registration.
+            if AWG_PORT and AWG_PARAMS:
+                try:
+                    apply_awg_peer(public_key, address)
+                    stealth["awg"] = awg_details(address)
+                except (subprocess.CalledProcessError, FileNotFoundError):
+                    pass
+            if REALITY_PUBLIC_KEY:
+                try:
+                    write_reality_users(peers)
+                    add_reality_user(public_key)
+                    stealth["reality"] = reality_details(public_key)
+                except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
+                    pass
         self._reply(200, {
             "address": f"{address}/32",
             "serverPublicKey": server_public_key(),
             "endpoint": f"{ENDPOINT}:{PORT}",
             "dns": DNS,
             "allowedIps": "0.0.0.0/0, ::/0",
+            **stealth,
         })
 
     def do_DELETE(self) -> None:
@@ -234,6 +400,17 @@ class Handler(BaseHTTPRequestHandler):
             if peers.pop(public_key, None) is not None:
                 wg("set", IFACE, "peer", public_key, "remove")
                 save_peers(peers)
+                if AWG_PORT:
+                    try:
+                        awg("set", AWG_IFACE, "peer", public_key, "remove")
+                    except (subprocess.CalledProcessError, FileNotFoundError):
+                        pass
+                if REALITY_PUBLIC_KEY:
+                    remove_reality_user(public_key)
+                    try:
+                        write_reality_users(peers)
+                    except OSError:
+                        pass
         self._reply(200, {"removed": True})
 
 

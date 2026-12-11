@@ -212,6 +212,17 @@
             </intent-filter>
         </service>
 
+        <!-- Stealth: VLESS + Reality. Xray (libxray.so) runs as a local SOCKS
+             proxy and this interface hands traffic to it. -->
+        <service
+            android:name=".stealth.RealityVpnService"
+            android:exported="false"
+            android:permission="android.permission.BIND_VPN_SERVICE">
+            <intent-filter>
+                <action android:name="android.net.VpnService" />
+            </intent-filter>
+        </service>
+
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />

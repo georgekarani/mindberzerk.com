@@ -884,7 +884,16 @@
     "eachKey": "Each phone has its own key",
     "connected": "Connected",
     "bestNow": "BEST FOR YOU NOW",
-    "logsShort": "LOGS"
+    "logsShort": "LOGS",
+    "howConnects": "How it connects",
+    "howConnectsInfo": "Standard is plain WireGuard: the fastest.\n\nStealth hides that this is a VPN, for networks that block VPNs. It tries Reality first, which looks like ordinary HTTPS to a well-known site, then AmneziaWG, which is WireGuard with its fingerprints removed.\n\nAuto uses Stealth first where VPNs are widely blocked, and Standard elsewhere, moving to Stealth by itself if Standard does not get through.",
+    "modeAuto": "Auto",
+    "modeAutoSub": "Best for here",
+    "modeStandard": "Standard",
+    "modeStandardSub": "Fastest",
+    "modeStealth": "Stealth",
+    "modeStealthSub": "Hard to block",
+    "stealthVia": "Stealth · {way}"
   },
   "map": {
     "open": "Open the map",

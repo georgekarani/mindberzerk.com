@@ -9,6 +9,7 @@ import '../design/flag.dart';
 import '../design/g_icons.dart';
 import '../design/meridian.dart';
 import '../design/meridian_widgets.dart';
+import '../gservers/stealth.dart';
 import '../design/sheet.dart';
 import '../i18n/strings.g.dart';
 import '../rules/rules_store.dart';
@@ -44,8 +45,13 @@ Future<void> connectFromHome(WidgetRef ref, {required VoidCallback openServers})
 }
 
 /// Protocol label for a choice, shared by both card states.
-String protocolOf(ServerChoice choice) => switch (choice) {
-      OwnServer() => t.home.card.wireguard,
+/// [stealth] is the way a G Server connection actually went, when known.
+String protocolOf(ServerChoice choice, {GProtocol? stealth}) => switch (choice) {
+      OwnServer() => switch (stealth) {
+          GProtocol.reality => t.gs.stealthVia(way: 'Reality'),
+          GProtocol.amneziawg => t.gs.stealthVia(way: 'AmneziaWG'),
+          _ => t.home.card.wireguard,
+        },
       CommunityChoice(:final server) =>
         server.sstpHost != null ? 'SSTP' : t.home.card.openvpn(proto: server.proto.toUpperCase()),
     };
@@ -379,7 +385,7 @@ class _ProtectedCard extends ConsumerWidget {
                       style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: m.text),
                     ),
                     const SizedBox(height: 2),
-                    Text('${choice.name} · ${protocolOf(choice)}', style: m.monoStyle(size: 12, color: m.muted)),
+                    Text('${choice.name} · ${protocolOf(choice, stealth: vpn.stealth)}', style: m.monoStyle(size: 12, color: m.muted)),
                   ],
                 ),
               ),

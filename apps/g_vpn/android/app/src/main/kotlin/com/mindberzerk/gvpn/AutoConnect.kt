@@ -14,10 +14,6 @@ import android.net.NetworkRequest
 import android.net.VpnService
 import android.net.wifi.WifiInfo
 import android.os.Build
-import com.wireguard.android.backend.Tunnel
-import com.wireguard.config.Config
-import java.io.BufferedReader
-import java.io.StringReader
 
 /**
  * Auto-connect on untrusted Wi-Fi, with NO service running and no Dart.
@@ -132,8 +128,7 @@ object AutoConnect {
             return
         }
         try {
-            val config = Config.parse(BufferedReader(StringReader(configText)))
-            WireGuard.backend(ctx).setState(GTunnel, Tunnel.State.UP, config)
+            ConfigTunnels.start(ctx, configText)
         } catch (e: Exception) {
             // Includes background-start restrictions on some OEM builds. The
             // notification hands the job to the user, one tap away.

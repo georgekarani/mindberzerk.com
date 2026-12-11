@@ -1060,6 +1060,15 @@ class _Translations$gs$ru extends Translations$gs$en {
 	@override String get connected => 'Подключено';
 	@override String get bestNow => 'ЛУЧШИЙ ДЛЯ ВАС СЕЙЧАС';
 	@override String get logsShort => 'ЖУРНАЛЫ';
+	@override String get howConnects => 'Способ подключения';
+	@override String get howConnectsInfo => 'Обычный режим: простой WireGuard, самый быстрый.\n\nСкрытый режим прячет то, что это VPN, для сетей, блокирующих VPN. Сначала пробует Reality, похожий на обычный HTTPS к известному сайту, затем AmneziaWG: WireGuard без узнаваемых признаков.\n\nАвто сначала включает скрытый режим там, где VPN часто блокируют, а в остальных местах обычный, и сам переходит на скрытый, если обычный не проходит.';
+	@override String get modeAuto => 'Авто';
+	@override String get modeAutoSub => 'Лучше здесь';
+	@override String get modeStandard => 'Обычный';
+	@override String get modeStandardSub => 'Самый быстрый';
+	@override String get modeStealth => 'Скрытый';
+	@override String get modeStealthSub => 'Трудно заблокировать';
+	@override String stealthVia({required Object way}) => 'Скрытый · ${way}';
 }
 
 // Path: map
@@ -2869,6 +2878,15 @@ extension on TranslationsRu {
 			'gs.connected' => 'Подключено',
 			'gs.bestNow' => 'ЛУЧШИЙ ДЛЯ ВАС СЕЙЧАС',
 			'gs.logsShort' => 'ЖУРНАЛЫ',
+			'gs.howConnects' => 'Способ подключения',
+			'gs.howConnectsInfo' => 'Обычный режим: простой WireGuard, самый быстрый.\n\nСкрытый режим прячет то, что это VPN, для сетей, блокирующих VPN. Сначала пробует Reality, похожий на обычный HTTPS к известному сайту, затем AmneziaWG: WireGuard без узнаваемых признаков.\n\nАвто сначала включает скрытый режим там, где VPN часто блокируют, а в остальных местах обычный, и сам переходит на скрытый, если обычный не проходит.',
+			'gs.modeAuto' => 'Авто',
+			'gs.modeAutoSub' => 'Лучше здесь',
+			'gs.modeStandard' => 'Обычный',
+			'gs.modeStandardSub' => 'Самый быстрый',
+			'gs.modeStealth' => 'Скрытый',
+			'gs.modeStealthSub' => 'Трудно заблокировать',
+			'gs.stealthVia' => ({required Object way}) => 'Скрытый · ${way}',
 			'map.open' => 'Открыть карту',
 			'map.searchCountries' => 'Поиск страны',
 			'map.noMatch' => 'Страна не найдена',

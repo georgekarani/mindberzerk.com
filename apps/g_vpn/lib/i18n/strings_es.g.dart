@@ -1046,6 +1046,15 @@ class _Translations$gs$es extends Translations$gs$en {
 	@override String get connected => 'Conectado';
 	@override String get bestNow => 'LO MEJOR PARA TI AHORA';
 	@override String get logsShort => 'REGISTROS';
+	@override String get howConnects => 'Cómo se conecta';
+	@override String get howConnectsInfo => 'Estándar es WireGuard normal: el más rápido.\n\nSigilo oculta que es una VPN, para redes que bloquean las VPN. Prueba primero Reality, que parece HTTPS normal hacia un sitio conocido, y luego AmneziaWG, que es WireGuard sin sus huellas.\n\nAuto usa Sigilo primero donde las VPN suelen estar bloqueadas, y Estándar en otros lugares, pasando a Sigilo por sí solo si Estándar no pasa.';
+	@override String get modeAuto => 'Auto';
+	@override String get modeAutoSub => 'Lo mejor aquí';
+	@override String get modeStandard => 'Estándar';
+	@override String get modeStandardSub => 'El más rápido';
+	@override String get modeStealth => 'Sigilo';
+	@override String get modeStealthSub => 'Difícil de bloquear';
+	@override String stealthVia({required Object way}) => 'Sigilo · ${way}';
 }
 
 // Path: map
@@ -2819,6 +2828,15 @@ extension on TranslationsEs {
 			'gs.connected' => 'Conectado',
 			'gs.bestNow' => 'LO MEJOR PARA TI AHORA',
 			'gs.logsShort' => 'REGISTROS',
+			'gs.howConnects' => 'Cómo se conecta',
+			'gs.howConnectsInfo' => 'Estándar es WireGuard normal: el más rápido.\n\nSigilo oculta que es una VPN, para redes que bloquean las VPN. Prueba primero Reality, que parece HTTPS normal hacia un sitio conocido, y luego AmneziaWG, que es WireGuard sin sus huellas.\n\nAuto usa Sigilo primero donde las VPN suelen estar bloqueadas, y Estándar en otros lugares, pasando a Sigilo por sí solo si Estándar no pasa.',
+			'gs.modeAuto' => 'Auto',
+			'gs.modeAutoSub' => 'Lo mejor aquí',
+			'gs.modeStandard' => 'Estándar',
+			'gs.modeStandardSub' => 'El más rápido',
+			'gs.modeStealth' => 'Sigilo',
+			'gs.modeStealthSub' => 'Difícil de bloquear',
+			'gs.stealthVia' => ({required Object way}) => 'Sigilo · ${way}',
 			'map.open' => 'Abrir el mapa',
 			'map.searchCountries' => 'Buscar países',
 			'map.noMatch' => 'Ningún país coincide',

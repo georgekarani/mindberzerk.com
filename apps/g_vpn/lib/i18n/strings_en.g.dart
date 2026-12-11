@@ -2370,6 +2370,33 @@ class Translations$gs$en {
 
 	/// en: 'LOGS'
 	String get logsShort => 'LOGS';
+
+	/// en: 'How it connects'
+	String get howConnects => 'How it connects';
+
+	/// en: 'Standard is plain WireGuard: the fastest.'
+	String get howConnectsInfo => 'Standard is plain WireGuard: the fastest.\n\nStealth hides that this is a VPN, for networks that block VPNs. It tries Reality first, which looks like ordinary HTTPS to a well-known site, then AmneziaWG, which is WireGuard with its fingerprints removed.\n\nAuto uses Stealth first where VPNs are widely blocked, and Standard elsewhere, moving to Stealth by itself if Standard does not get through.';
+
+	/// en: 'Auto'
+	String get modeAuto => 'Auto';
+
+	/// en: 'Best for here'
+	String get modeAutoSub => 'Best for here';
+
+	/// en: 'Standard'
+	String get modeStandard => 'Standard';
+
+	/// en: 'Fastest'
+	String get modeStandardSub => 'Fastest';
+
+	/// en: 'Stealth'
+	String get modeStealth => 'Stealth';
+
+	/// en: 'Hard to block'
+	String get modeStealthSub => 'Hard to block';
+
+	/// en: 'Stealth · {way}'
+	String stealthVia({required Object way}) => 'Stealth · ${way}';
 }
 
 // Path: map
@@ -5263,6 +5290,15 @@ extension on Translations {
 			'gs.connected' => 'Connected',
 			'gs.bestNow' => 'BEST FOR YOU NOW',
 			'gs.logsShort' => 'LOGS',
+			'gs.howConnects' => 'How it connects',
+			'gs.howConnectsInfo' => 'Standard is plain WireGuard: the fastest.\n\nStealth hides that this is a VPN, for networks that block VPNs. It tries Reality first, which looks like ordinary HTTPS to a well-known site, then AmneziaWG, which is WireGuard with its fingerprints removed.\n\nAuto uses Stealth first where VPNs are widely blocked, and Standard elsewhere, moving to Stealth by itself if Standard does not get through.',
+			'gs.modeAuto' => 'Auto',
+			'gs.modeAutoSub' => 'Best for here',
+			'gs.modeStandard' => 'Standard',
+			'gs.modeStandardSub' => 'Fastest',
+			'gs.modeStealth' => 'Stealth',
+			'gs.modeStealthSub' => 'Hard to block',
+			'gs.stealthVia' => ({required Object way}) => 'Stealth · ${way}',
 			'map.open' => 'Open the map',
 			'map.searchCountries' => 'Search countries',
 			'map.noMatch' => 'No country matches',

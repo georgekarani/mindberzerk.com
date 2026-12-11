@@ -1046,6 +1046,15 @@ class _Translations$gs$az extends Translations$gs$en {
 	@override String get connected => 'Qoşulub';
 	@override String get bestNow => 'İNDİ SİZİN ÜÇÜN ƏN YAXŞISI';
 	@override String get logsShort => 'QEYDLƏR';
+	@override String get howConnects => 'Necə qoşulur';
+	@override String get howConnectsInfo => 'Standart adi WireGuard-dır: ən sürətlisi.\n\nGizli bunun VPN olduğunu VPN-i bloklayan şəbəkələrdən gizlədir. Əvvəlcə məşhur sayta adi HTTPS kimi görünən Reality-ni, sonra izləri silinmiş WireGuard olan AmneziaWG-ni sınayır.\n\nAvto VPN-in geniş bloklandığı yerlərdə əvvəlcə Gizli, başqa yerlərdə Standart istifadə edir və Standart keçməsə özü Gizli rejimə keçir.';
+	@override String get modeAuto => 'Avto';
+	@override String get modeAutoSub => 'Burada ən yaxşı';
+	@override String get modeStandard => 'Standart';
+	@override String get modeStandardSub => 'Ən sürətli';
+	@override String get modeStealth => 'Gizli';
+	@override String get modeStealthSub => 'Bloklamaq çətindir';
+	@override String stealthVia({required Object way}) => 'Gizli · ${way}';
 }
 
 // Path: map
@@ -2819,6 +2828,15 @@ extension on TranslationsAz {
 			'gs.connected' => 'Qoşulub',
 			'gs.bestNow' => 'İNDİ SİZİN ÜÇÜN ƏN YAXŞISI',
 			'gs.logsShort' => 'QEYDLƏR',
+			'gs.howConnects' => 'Necə qoşulur',
+			'gs.howConnectsInfo' => 'Standart adi WireGuard-dır: ən sürətlisi.\n\nGizli bunun VPN olduğunu VPN-i bloklayan şəbəkələrdən gizlədir. Əvvəlcə məşhur sayta adi HTTPS kimi görünən Reality-ni, sonra izləri silinmiş WireGuard olan AmneziaWG-ni sınayır.\n\nAvto VPN-in geniş bloklandığı yerlərdə əvvəlcə Gizli, başqa yerlərdə Standart istifadə edir və Standart keçməsə özü Gizli rejimə keçir.',
+			'gs.modeAuto' => 'Avto',
+			'gs.modeAutoSub' => 'Burada ən yaxşı',
+			'gs.modeStandard' => 'Standart',
+			'gs.modeStandardSub' => 'Ən sürətli',
+			'gs.modeStealth' => 'Gizli',
+			'gs.modeStealthSub' => 'Bloklamaq çətindir',
+			'gs.stealthVia' => ({required Object way}) => 'Gizli · ${way}',
 			'map.open' => 'Xəritəni aç',
 			'map.searchCountries' => 'Ölkə axtar',
 			'map.noMatch' => 'Uyğun ölkə yoxdur',

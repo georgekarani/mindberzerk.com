@@ -26,11 +26,7 @@ import com.mindberzerk.gvpn.tor.TorVpnService
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import com.wireguard.android.backend.BackendException
-import com.wireguard.android.backend.Tunnel
 import com.wireguard.config.BadConfigException
-import com.wireguard.config.Config
-import java.io.BufferedReader
-import java.io.StringReader
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
@@ -49,8 +45,6 @@ class VpnHost(private var activity: Activity?) : VpnHostApi {
     private var pendingNotify: ((Result<Boolean>) -> Unit)? = null
     private var pendingLocation: ((Result<Boolean>) -> Unit)? = null
     private var pendingFile: ((Result<PickedConfig?>) -> Unit)? = null
-
-    private fun backend() = WireGuard.backend(app)
 
     private fun <T> onWorker(callback: (Result<T>) -> Unit, block: () -> T) {
         worker.execute {
@@ -236,18 +230,26 @@ class VpnHost(private var activity: Activity?) : VpnHostApi {
 
     override fun connect(configText: String, label: String, callback: (Result<Unit>) -> Unit) =
         onWorker(callback) {
-            // One engine at a time: every other engine down first.
-            Engines.stopAll(app, keep = Engines.wireGuard)
-            val config = try {
-                Config.parse(BufferedReader(StringReader(configText)))
+            // One engine at a time: ConfigTunnels stops every other engine
+            // first. WireGuard, or Stealth's AmneziaWG or Reality, by the text.
+            try {
+                ConfigTunnels.start(app, configText)
             } catch (e: BadConfigException) {
                 throw FlutterError("bad_config", e.message ?: "Invalid config", null)
-            }
-            try {
-                backend().setState(GTunnel, Tunnel.State.UP, config)
+            } catch (e: org.amnezia.awg.config.BadConfigException) {
+                throw FlutterError("bad_config", e.message ?: "Invalid config", null)
             } catch (e: BackendException) {
                 val code = if (e.reason == BackendException.Reason.VPN_NOT_AUTHORIZED) "not_authorized" else "connect_failed"
                 throw FlutterError(code, e.reason.name, null)
+            } catch (e: org.amnezia.awg.backend.BackendException) {
+                val code = if (e.reason == org.amnezia.awg.backend.BackendException.Reason.VPN_NOT_AUTHORIZED) "not_authorized" else "connect_failed"
+                throw FlutterError(code, e.reason.name, null)
+            } catch (e: IllegalArgumentException) {
+                throw FlutterError("bad_config", e.message ?: "Invalid config", null)
+            } catch (e: IllegalStateException) {
+                // Reality: the server could not be reached, or Xray did not start.
+                val code = if (e.message == "no_consent") "not_authorized" else "connect_failed"
+                throw FlutterError(code, e.message ?: "Stealth failed", null)
             }
             // A deliberate connect lifts any "paused on this Wi-Fi" from an
             // earlier manual disconnect.
