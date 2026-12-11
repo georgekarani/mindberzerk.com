@@ -85,7 +85,7 @@ android {
 
     // Extract native libraries on install. OpenVPN runs as a native
     // executable shipped as libovpnexec.so, which only works as a real file
-    // on disk; wireguard-go's libraries load fine either way.
+    // on disk; the AmneziaWG Go library loads fine either way.
     packaging {
         jniLibs {
             useLegacyPackaging = true
@@ -105,11 +105,6 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
-
-    // The official WireGuard Android tunnel library (Apache 2.0): GoBackend,
-    // its VpnService, and the wg-quick config parser. This replaces the
-    // template's OneConnect SDK and OpenVPN engine entirely.
-    implementation("com.wireguard.android:tunnel:1.0.20260102")
 
     // QR import. Google's code scanner runs INSIDE Play services and hands
     // back only the decoded text, so this app needs no CAMERA permission and
@@ -143,9 +138,11 @@ dependencies {
     // WebTunnel (IPtProxy, MIT, by Guardian Project's Benjamin Erhart).
     implementation("com.netzarchitekten:IPtProxy:5.10.0")
 
-    // Stealth: AmneziaWG (Apache-2.0), WireGuard with junk packets and changed
-    // headers so DPI does not recognise it. Its own Go library (libam-go.so)
-    // and VpnService, separate from the WireGuard backend. Its proxy mode
+    // WireGuard, plain and Stealth's AmneziaWG (Apache-2.0): WireGuard with junk
+    // packets and changed headers so DPI does not recognise it, and plain
+    // WireGuard when a config has none. GoBackend, its VpnService and the
+    // wg-quick parser. The only WireGuard library: a second Go WireGuard
+    // runtime in the same process corrupts the Go heap. Its proxy mode
     // brings a second hev-socks5-tunnel build, which would clash with ours
     // and is never used here, so it is left out.
     implementation("com.zaneschepke:amneziawg-android:2.3.7") {

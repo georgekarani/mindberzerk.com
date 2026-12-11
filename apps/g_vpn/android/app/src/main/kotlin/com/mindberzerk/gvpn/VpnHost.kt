@@ -25,8 +25,6 @@ import com.mindberzerk.gvpn.tor.TorStartException
 import com.mindberzerk.gvpn.tor.TorVpnService
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
-import com.wireguard.android.backend.BackendException
-import com.wireguard.config.BadConfigException
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
@@ -132,7 +130,7 @@ class VpnHost(private var activity: Activity?) : VpnHostApi {
     override fun unseal(stored: String): String? = SecretBox.open(stored)
 
     override fun generateWgKeyPair(): WgKeyPair {
-        val pair = com.wireguard.crypto.KeyPair()
+        val pair = org.amnezia.awg.crypto.KeyPair()
         return WgKeyPair(pair.privateKey.toBase64(), pair.publicKey.toBase64())
     }
 
@@ -234,13 +232,8 @@ class VpnHost(private var activity: Activity?) : VpnHostApi {
             // first. WireGuard, or Stealth's AmneziaWG or Reality, by the text.
             try {
                 ConfigTunnels.start(app, configText)
-            } catch (e: BadConfigException) {
-                throw FlutterError("bad_config", e.message ?: "Invalid config", null)
             } catch (e: org.amnezia.awg.config.BadConfigException) {
                 throw FlutterError("bad_config", e.message ?: "Invalid config", null)
-            } catch (e: BackendException) {
-                val code = if (e.reason == BackendException.Reason.VPN_NOT_AUTHORIZED) "not_authorized" else "connect_failed"
-                throw FlutterError(code, e.reason.name, null)
             } catch (e: org.amnezia.awg.backend.BackendException) {
                 val code = if (e.reason == org.amnezia.awg.backend.BackendException.Reason.VPN_NOT_AUTHORIZED) "not_authorized" else "connect_failed"
                 throw FlutterError(code, e.reason.name, null)

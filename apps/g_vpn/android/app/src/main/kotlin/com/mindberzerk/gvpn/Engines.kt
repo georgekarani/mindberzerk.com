@@ -2,7 +2,6 @@ package com.mindberzerk.gvpn
 
 import android.content.Context
 import com.mindberzerk.gvpn.tor.TorEngine
-import com.wireguard.android.backend.Tunnel
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
@@ -36,22 +35,13 @@ interface TunnelEngine {
 }
 
 object Engines {
-    /** The official WireGuard backend: the user's own servers and G Servers. */
-    val wireGuard: TunnelEngine = object : TunnelEngine {
-        private fun up(ctx: Context) =
-            runCatching { WireGuard.backend(ctx).getState(GTunnel) == Tunnel.State.UP }.getOrDefault(false)
-
-        override fun isActive(ctx: Context) = up(ctx)
-
-        override fun isConnected(ctx: Context) = up(ctx)
-
-        override fun traffic(ctx: Context): Pair<Long, Long>? =
-            runCatching { WireGuard.backend(ctx).getStatistics(GTunnel) }.getOrNull()?.let { it.totalRx() to it.totalTx() }
-
-        override fun stop(ctx: Context, force: Boolean) {
-            runCatching { WireGuard.backend(ctx).setState(GTunnel, Tunnel.State.DOWN, null) }
-        }
-    }
+    /**
+     * WireGuard, plain or with Stealth's obfuscation: both run on the
+     * AmneziaWG backend, which reads plain wg-quick files unchanged. One Go
+     * WireGuard runtime per process: loading the official WireGuard library
+     * beside AmneziaWG's corrupts the Go heap ("found bad pointer").
+     */
+    val wireGuard: TunnelEngine get() = amnezia
 
     /** OpenVPN for Android: VPN Gate servers without SSTP. */
     val openVpn: TunnelEngine = object : TunnelEngine {
@@ -88,7 +78,7 @@ object Engines {
     val reality: TunnelEngine = com.mindberzerk.gvpn.stealth.RealityEngine
 
     /** Status order: the first engine that reports a state wins. */
-    val all: List<TunnelEngine> = listOf(openVpn, sstp, tor, reality, amnezia, wireGuard)
+    val all: List<TunnelEngine> = listOf(openVpn, sstp, tor, reality, amnezia)
 
     fun anyActive(ctx: Context) = all.any { it.isActive(ctx) }
 

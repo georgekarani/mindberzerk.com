@@ -10,14 +10,16 @@ import java.io.BufferedReader
 import java.io.StringReader
 
 /**
- * Stealth over AmneziaWG: WireGuard with junk packets before the handshake,
+ * Every WireGuard tunnel: plain WireGuard (your own servers and G Servers)
+ * and Stealth's AmneziaWG, WireGuard with junk packets before the handshake,
  * padded handshake messages and changed headers, so traffic filters that
  * spot WireGuard by its fixed sizes and headers let it through.
  *
- * The config is a wg-quick file with the extra Jc, Jmin, Jmax, S1, S2 and
- * H1 to H4 lines; G Servers hand them out (see backend/gvpn-server). Like
- * [com.mindberzerk.gvpn.WireGuard], one backend per process, made from the
- * application context.
+ * A plain wg-quick file runs as standard WireGuard; Stealth's adds Jc, Jmin,
+ * Jmax, S1, S2 and H1 to H4 (G Servers hand them out, see
+ * backend/gvpn-server). ONE backend per process, made from the APPLICATION
+ * context: GoBackend hands itself to its VpnService, and an Activity-scoped
+ * backend would leak the Activity and lose the running tunnel.
  */
 object Awg : TunnelEngine {
     @Volatile

@@ -92,12 +92,13 @@
             tools:remove="android:screenOrientation" />
 
         <!--
-          WireGuard's own VpnService. The tunnel library declares it too; this
+          The WireGuard VpnService, from the AmneziaWG tunnel library (plain
+          WireGuard and Stealth's AmneziaWG). The library declares it too; this
           copy merges with it and keeps the declaration visible here, next to
           the permission that Play's VpnService policy review looks for.
         -->
         <service
-            android:name="com.wireguard.android.backend.GoBackend$VpnService"
+            android:name="org.amnezia.awg.backend.AbstractBackend$VpnService"
             android:exported="false"
             android:permission="android.permission.BIND_VPN_SERVICE">
             <intent-filter>

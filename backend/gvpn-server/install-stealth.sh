@@ -11,6 +11,8 @@
 #
 # Safe to re-run: keys, obfuscation values and users are kept.
 set -euo pipefail
+# Name the command and line if anything stops the script.
+trap 'echo "ERROR: line $LINENO: $BASH_COMMAND (exit $?)" >&2' ERR
 
 [[ $EUID -eq 0 ]] || { echo "Run with sudo."; exit 1; }
 [[ -f /etc/gvpn-agent.env ]] || { echo "Run install.sh first."; exit 1; }
@@ -22,12 +24,14 @@ AWG_NETWORK=10.67.0.0/16
 AWG_ADDR=10.67.0.1/16
 REALITY_PORT=443
 XRAY_API=127.0.0.1:10085
-SNI="${GVPN_REALITY_SNI:-$(grep -s '^GVPN_REALITY_SNI=' $ENVF | cut -d= -f2-)}"
+SNI="${GVPN_REALITY_SNI:-$(grep -s '^GVPN_REALITY_SNI=' $ENVF | cut -d= -f2- || true)}"
 SNI="${SNI:-www.microsoft.com}"
 
 # Sets KEY=VALUE in the agent's env file, replacing any earlier value.
 setenv() { sed -i "/^$1=/d" $ENVF; echo "$1=$2" >> $ENVF; }
-getenv() { grep -s "^$1=" $ENVF | cut -d= -f2-; }
+# Prints the value, or nothing when unset. Always succeeds, so `set -e`
+# does not stop the script on a key that is not there yet.
+getenv() { grep -s "^$1=" $ENVF | cut -d= -f2- || true; }
 
 WAN_IF=$(ip -4 route show default | awk '{print $5; exit}')
 export DEBIAN_FRONTEND=noninteractive
@@ -94,6 +98,7 @@ if [[ -z "$(getenv GVPN_REALITY_PRIVATE_KEY)" ]]; then
   KEYS=$(/usr/local/bin/xray x25519)
   PRIV=$(echo "$KEYS" | grep -i '^private' | awk -F': *' '{print $2}')
   PUB=$(echo "$KEYS" | grep -iE '^(public key|password)' | awk -F': *' '{print $2}')
+  [[ -n "$PRIV" && -n "$PUB" ]] || { echo "Could not read xray x25519 output:"; echo "$KEYS"; exit 1; }
   setenv GVPN_REALITY_PRIVATE_KEY "$PRIV"
   setenv GVPN_REALITY_PUBLIC_KEY "$PUB"
   setenv GVPN_REALITY_SHORT_ID "$(head -c 8 /dev/urandom | od -An -tx1 | tr -d ' \n')"

@@ -160,7 +160,7 @@ class GvpnSessionService : Service() {
      * SSTP run their own notifications, so only these two count here.
      */
     private fun liveEngine(): TunnelEngine? =
-        listOf(Engines.wireGuard, Engines.amnezia, Engines.reality, Engines.tor).firstOrNull { it.isActive(this) }
+        listOf(Engines.amnezia, Engines.reality, Engines.tor).firstOrNull { it.isActive(this) }
 
     // ── notifications ──────────────────────────────────────────────────────
 

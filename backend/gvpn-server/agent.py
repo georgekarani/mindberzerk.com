@@ -35,6 +35,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -198,8 +199,14 @@ def write_reality_users(peers: dict) -> None:
     os.replace(tmp, REALITY_USERS)
 
 
-def xray_api(*args: str) -> None:
-    subprocess.run([XRAY, "api", *args, f"--server={XRAY_API}"], check=True, capture_output=True, timeout=10)
+def xray_api(command: str, *args: str) -> None:
+    """Runs `xray api <command>`. Flags go before the positional arguments:
+    Go's flag parsing stops at the first one, so a --server after them would
+    be ignored and the call would go to the default port."""
+    flags = [a for a in args if a.startswith("-")]
+    rest = [a for a in args if not a.startswith("-")]
+    subprocess.run([XRAY, "api", command, f"--server={XRAY_API}", *flags, *rest],
+                   check=True, capture_output=True, timeout=10)
 
 
 def add_reality_user(public_key: str) -> None:
@@ -225,6 +232,14 @@ def remove_reality_user(public_key: str) -> None:
         xray_api("rmu", f"-tag={REALITY_TAG}", reality_user(public_key)["email"])
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired, FileNotFoundError):
         pass
+
+
+def stealth_failed(way: str, error: Exception) -> None:
+    """Notes in the journal why a Stealth way was left out of a registration."""
+    detail = getattr(error, "stderr", None) or b""
+    if isinstance(detail, bytes):
+        detail = detail.decode(errors="replace")
+    print(f"stealth {way} skipped: {error} {detail.strip()}", file=sys.stderr, flush=True)
 
 
 def reality_details(public_key: str) -> dict:
@@ -365,15 +380,15 @@ class Handler(BaseHTTPRequestHandler):
                 try:
                     apply_awg_peer(public_key, address)
                     stealth["awg"] = awg_details(address)
-                except (subprocess.CalledProcessError, FileNotFoundError):
-                    pass
+                except (subprocess.CalledProcessError, FileNotFoundError) as e:
+                    stealth_failed("awg", e)
             if REALITY_PUBLIC_KEY:
                 try:
                     write_reality_users(peers)
                     add_reality_user(public_key)
                     stealth["reality"] = reality_details(public_key)
-                except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
-                    pass
+                except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as e:
+                    stealth_failed("reality", e)
         self._reply(200, {
             "address": f"{address}/32",
             "serverPublicKey": server_public_key(),
