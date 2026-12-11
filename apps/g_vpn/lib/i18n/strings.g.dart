@@ -3,7 +3,7 @@
 /// Source: lib/i18n
 /// To regenerate, run: `dart run slang`
 ///
-/// Locales: 8
+/// Locales: 11
 /// Strings: 9035 (1129 per locale)
 ///
 /// Built on 2026-10-26 at 16:24 UTC
@@ -19,9 +19,12 @@ import 'package:slang_flutter/slang_flutter.dart';
 export 'package:slang_flutter/slang_flutter.dart';
 
 import 'strings_ar.g.dart' deferred as l_ar;
+import 'strings_az.g.dart' deferred as l_az;
 import 'strings_es.g.dart' deferred as l_es;
 import 'strings_fa.g.dart' deferred as l_fa;
+import 'strings_fr.g.dart' deferred as l_fr;
 import 'strings_id.g.dart' deferred as l_id;
+import 'strings_my.g.dart' deferred as l_my;
 import 'strings_pt.g.dart' deferred as l_pt;
 import 'strings_ru.g.dart' deferred as l_ru;
 import 'strings_tr.g.dart' deferred as l_tr;
@@ -36,9 +39,12 @@ part 'strings_en.g.dart';
 enum AppLocale with BaseAppLocale<AppLocale, Translations> {
 	en(languageCode: 'en'),
 	ar(languageCode: 'ar'),
+	az(languageCode: 'az'),
 	es(languageCode: 'es'),
 	fa(languageCode: 'fa'),
+	fr(languageCode: 'fr'),
 	id(languageCode: 'id'),
+	my(languageCode: 'my'),
 	pt(languageCode: 'pt'),
 	ru(languageCode: 'ru'),
 	tr(languageCode: 'tr');
@@ -73,6 +79,13 @@ enum AppLocale with BaseAppLocale<AppLocale, Translations> {
 					cardinalResolver: cardinalResolver,
 					ordinalResolver: ordinalResolver,
 				);
+			case AppLocale.az:
+				await l_az.loadLibrary();
+				return l_az.TranslationsAz(
+					overrides: overrides,
+					cardinalResolver: cardinalResolver,
+					ordinalResolver: ordinalResolver,
+				);
 			case AppLocale.es:
 				await l_es.loadLibrary();
 				return l_es.TranslationsEs(
@@ -87,9 +100,23 @@ enum AppLocale with BaseAppLocale<AppLocale, Translations> {
 					cardinalResolver: cardinalResolver,
 					ordinalResolver: ordinalResolver,
 				);
+			case AppLocale.fr:
+				await l_fr.loadLibrary();
+				return l_fr.TranslationsFr(
+					overrides: overrides,
+					cardinalResolver: cardinalResolver,
+					ordinalResolver: ordinalResolver,
+				);
 			case AppLocale.id:
 				await l_id.loadLibrary();
 				return l_id.TranslationsId(
+					overrides: overrides,
+					cardinalResolver: cardinalResolver,
+					ordinalResolver: ordinalResolver,
+				);
+			case AppLocale.my:
+				await l_my.loadLibrary();
+				return l_my.TranslationsMy(
 					overrides: overrides,
 					cardinalResolver: cardinalResolver,
 					ordinalResolver: ordinalResolver,
@@ -137,6 +164,12 @@ enum AppLocale with BaseAppLocale<AppLocale, Translations> {
 					cardinalResolver: cardinalResolver,
 					ordinalResolver: ordinalResolver,
 				);
+			case AppLocale.az:
+				return l_az.TranslationsAz(
+					overrides: overrides,
+					cardinalResolver: cardinalResolver,
+					ordinalResolver: ordinalResolver,
+				);
 			case AppLocale.es:
 				return l_es.TranslationsEs(
 					overrides: overrides,
@@ -149,8 +182,20 @@ enum AppLocale with BaseAppLocale<AppLocale, Translations> {
 					cardinalResolver: cardinalResolver,
 					ordinalResolver: ordinalResolver,
 				);
+			case AppLocale.fr:
+				return l_fr.TranslationsFr(
+					overrides: overrides,
+					cardinalResolver: cardinalResolver,
+					ordinalResolver: ordinalResolver,
+				);
 			case AppLocale.id:
 				return l_id.TranslationsId(
+					overrides: overrides,
+					cardinalResolver: cardinalResolver,
+					ordinalResolver: ordinalResolver,
+				);
+			case AppLocale.my:
+				return l_my.TranslationsMy(
 					overrides: overrides,
 					cardinalResolver: cardinalResolver,
 					ordinalResolver: ordinalResolver,

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gvpn_pause_15">15 dəq fasilə</string>
+    <string name="gvpn_pause_60">1 saat fasilə</string>
+    <string name="gvpn_disconnect">Ayrıl</string>
+    <string name="gvpn_resume_now">İndi davam et</string>
+    <string name="gvpn_paused_title">%1$s radələrinədək fasilədə</string>
+    <string name="gvpn_paused_text">İnternetiniz qorunmur</string>
+    <string name="gvpn_channel_session">VPN bağlantısı</string>
+    <string name="gvpn_onion_starting">Onion rejimi başlayır · %1$d%%</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gvpn_pause_15">၁၅ မိနစ် ခဏရပ်</string>
+    <string name="gvpn_pause_60">၁ နာရီ ခဏရပ်</string>
+    <string name="gvpn_disconnect">ချိတ်ဆက်မှုဖြုတ်ရန်</string>
+    <string name="gvpn_resume_now">ယခု ပြန်စရန်</string>
+    <string name="gvpn_paused_title">%1$s အထိ ခဏရပ်ထားသည်</string>
+    <string name="gvpn_paused_text">သင့်အင်တာနက် မကာကွယ်ထားပါ</string>
+    <string name="gvpn_channel_session">VPN ချိတ်ဆက်မှု</string>
+    <string name="gvpn_onion_starting">Onion မုဒ် စတင်နေသည် · %1$d%%</string>
+</resources>

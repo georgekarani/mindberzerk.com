@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gvpn_pause_15">Pause 15 min</string>
+    <string name="gvpn_pause_60">Pause 1 h</string>
+    <string name="gvpn_disconnect">Se déconnecter</string>
+    <string name="gvpn_resume_now">Reprendre</string>
+    <string name="gvpn_paused_title">En pause jusqu\'à %1$s</string>
+    <string name="gvpn_paused_text">Votre internet n\'est pas protégé</string>
+    <string name="gvpn_channel_session">Connexion VPN</string>
+    <string name="gvpn_onion_starting">Démarrage du mode Onion · %1$d%%</string>
+</resources>
