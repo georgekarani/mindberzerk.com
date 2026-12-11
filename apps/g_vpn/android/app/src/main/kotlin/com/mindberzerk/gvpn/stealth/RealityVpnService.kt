@@ -134,11 +134,11 @@ class RealityVpnService : VpnService() {
         c.connectTimeout = PROBE_TIMEOUT_MS
         c.readTimeout = PROBE_TIMEOUT_MS
         try {
-            c.responseCode in 200..399
+            c.responseCode.also { Log.d(TAG, "probe: HTTP $it") } in 200..399
         } finally {
             c.disconnect()
         }
-    }.getOrDefault(false)
+    }.onFailure { Log.w(TAG, "probe failed: $it") }.getOrDefault(false)
 
     private fun builder(o: RealityEngine.Options): Builder = Builder().apply {
         setSession(SESSION_NAME)

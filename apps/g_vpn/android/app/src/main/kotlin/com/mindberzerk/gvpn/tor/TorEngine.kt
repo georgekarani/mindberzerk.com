@@ -122,9 +122,9 @@ object TorEngine : TunnelEngine {
         if (phase != Phase.ON) return null
         val s = runCatching { TProxy.TProxyGetStats() }.getOrNull() ?: return null
         if (s.size < 4) return null
-        // Counted at the VPN interface: what it wrote to the phone's apps
-        // (tx) is the download, what it read from them (rx) is the upload.
-        return s[1] to s[3]
+        // hev counts at the VPN interface: rx is what it wrote to the phone's
+        // apps (the download), tx what it read from them (the upload).
+        return s[3] to s[1]
     }
 
     override fun stop(ctx: Context, force: Boolean) {

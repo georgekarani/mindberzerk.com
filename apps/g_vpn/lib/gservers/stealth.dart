@@ -166,16 +166,26 @@ final stealthModeProvider = NotifierProvider<StealthModeController, StealthMode>
 class StealthModeController extends Notifier<StealthMode> {
   static const _key = 'gvpn.stealthMode';
 
+  /// Set once the user picks, so a slow first read cannot undo their choice.
+  bool _picked = false;
+
   @override
   StealthMode build() {
-    SharedPreferences.getInstance().then((p) {
-      final saved = StealthMode.values.where((m) => m.name == p.getString(_key)).firstOrNull;
-      if (saved != null && saved != state) state = saved;
+    saved().then((mode) {
+      if (!_picked && mode != state) state = mode;
     });
     return StealthMode.auto;
   }
 
+  /// The stored choice. Connect reads this rather than [state], which is
+  /// still the default until storage answers after a cold start.
+  Future<StealthMode> saved() async {
+    final p = await SharedPreferences.getInstance();
+    return StealthMode.values.where((m) => m.name == p.getString(_key)).firstOrNull ?? StealthMode.auto;
+  }
+
   Future<void> set(StealthMode mode) async {
+    _picked = true;
     state = mode;
     await (await SharedPreferences.getInstance()).setString(_key, mode.name);
   }

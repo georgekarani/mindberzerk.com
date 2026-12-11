@@ -27,7 +27,10 @@ object TProxy {
     @JvmStatic
     external fun TProxyIsRunning(): Boolean
 
-    /** [txPackets, txBytes, rxPackets, rxBytes], counted at the TUN device. */
+    /**
+     * [txPackets, txBytes, rxPackets, rxBytes], counted at the TUN device:
+     * tx is read from the device (apps' upload), rx written to it (download).
+     */
     @JvmStatic
     external fun TProxyGetStats(): LongArray?
 }

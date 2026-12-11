@@ -157,7 +157,7 @@ class VpnController extends Notifier<VpnState> {
           final attempts = gServerAttempts(
             wireguard: tunnel.configText,
             stealth: await loadGStealth(tunnel.id),
-            mode: preferStealth ? StealthMode.stealth : ref.read(stealthModeProvider),
+            mode: preferStealth ? StealthMode.stealth : await ref.read(stealthModeProvider.notifier).saved(),
             country: HomePlace.lastCountry,
           );
           PlatformException? last;

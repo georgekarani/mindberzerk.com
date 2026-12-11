@@ -199,20 +199,24 @@ def write_reality_users(peers: dict) -> None:
     os.replace(tmp, REALITY_USERS)
 
 
-def xray_api(command: str, *args: str) -> None:
-    """Runs `xray api <command>`. Flags go before the positional arguments:
-    Go's flag parsing stops at the first one, so a --server after them would
-    be ignored and the call would go to the default port."""
+def xray_api(command: str, *args: str) -> str:
+    """Runs `xray api <command>` and returns its output. Flags go before the
+    positional arguments: Go's flag parsing stops at the first one, so a
+    --server after them would be ignored and the call would go to the
+    default port."""
     flags = [a for a in args if a.startswith("-")]
     rest = [a for a in args if not a.startswith("-")]
-    subprocess.run([XRAY, "api", command, f"--server={XRAY_API}", *flags, *rest],
-                   check=True, capture_output=True, timeout=10)
+    done = subprocess.run([XRAY, "api", command, f"--server={XRAY_API}", *flags, *rest],
+                          check=True, capture_output=True, timeout=10, text=True)
+    return done.stdout
 
 
 def add_reality_user(public_key: str) -> None:
     """Adds the phone to the running Xray without a restart."""
-    payload = {"inbounds": [{"tag": REALITY_TAG, "protocol": "vless",
-                             "settings": {"clients": [reality_user(public_key)], "decryption": "none"}}]}
+    # adu builds the whole inbound before it reads the users, so it needs the
+    # same port and stream settings as the real one; a partial inbound fails
+    # to build, and Xray only prints that and still exits 0.
+    payload = {"inbounds": [reality_inbound([reality_user(public_key)])]}
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
         json.dump(payload, f)
         path = f.name
@@ -222,7 +226,9 @@ def add_reality_user(public_key: str) -> None:
             xray_api("rmu", f"-tag={REALITY_TAG}", reality_user(public_key)["email"])
         except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
             pass
-        xray_api("adu", path)
+        out = xray_api("adu", path)
+        if "Added 1 user" not in out:
+            raise subprocess.CalledProcessError(0, "xray api adu", output=out, stderr=out)
     finally:
         os.unlink(path)
 

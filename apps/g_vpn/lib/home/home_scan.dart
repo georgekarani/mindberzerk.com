@@ -3,10 +3,13 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:g_network/g_network.dart';
 
+import '../gservers/gservers.dart';
+import '../gservers/stealth.dart';
 import '../i18n/strings.g.dart';
 import '../onion/onion_state.dart';
 import '../rules/rules_store.dart';
 import '../tools/tools_providers.dart';
+import '../vpn/tunnel_store.dart' show gserverPrefix;
 import '../vpn/vpn_controller.dart';
 
 /// Fires on every network change (debounced). Watching this re-runs a
@@ -192,6 +195,18 @@ final identityProvider = FutureProvider<PublicIdentity>((ref) async {
     final exit = ref.watch(onionExitProvider);
     if (exit == null) return Completer<PublicIdentity>().future;
     return PublicIdentity(ip: exit.ip, country: exit.country);
+  }
+  // Stealth over Reality: the app's own requests bypass the tunnel (Xray runs
+  // as the app), so a lookup would show the phone's own address. The exit is
+  // always the G Server itself, so name it directly.
+  final reality = ref.watch(vpnProvider.select(
+    (s) => s.phase == VpnPhase.on && s.stealth == GProtocol.reality ? s.tunnelId : null,
+  ));
+  if (reality != null) {
+    final server = ref.read(gServersProvider).value?.servers.where((g) => '$gserverPrefix${g.id}' == reality).firstOrNull;
+    final config = (await loadGStealth(reality))?.reality ?? '';
+    final host = RegExp(r'^Address = (\S+)$', multiLine: true).firstMatch(config)?.group(1);
+    if (host != null) return PublicIdentity(ip: host, country: server?.country, city: server?.city);
   }
   return lookupIdentity();
 });
