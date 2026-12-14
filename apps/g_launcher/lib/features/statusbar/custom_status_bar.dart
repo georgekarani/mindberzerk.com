@@ -62,14 +62,14 @@ class StatusStickerLayer extends ConsumerWidget {
     // height; this layer then only keeps the strip and its swipe.
     final native = pack != null && ref.watch(nativeHomeBarProvider);
 
+    // Android's own height, so every desktop lays out exactly as it does
+    // under Android's bar; the rider fits above the battery inside it.
     double barHeight = 0;
     if (pack != null) {
-      final px = ref.watch(stickerCatalogueProvider).value?.barHeightPx ?? 0;
-      final system = px > 0 ? px / mq.devicePixelRatio : 28.0;
-      barHeight = native
-          ? system
-          : customBarHeight(
-              system: system, sticker: prefs.size, rider: prefs.showRider);
+      final catalogue = ref.watch(stickerCatalogueProvider).value;
+      final android = catalogue?.androidBar?.heightPx ?? 0;
+      final px = android > 0 ? android : (catalogue?.barHeightPx ?? 0).toDouble();
+      barHeight = px > 0 ? px / mq.devicePixelRatio : 28.0;
     }
 
     // Native renders notification icons only while a bar shows them.
@@ -198,9 +198,25 @@ class CustomStatusBar extends ConsumerWidget {
     final family = ref.watch(guideDeviceProvider).value?.family ?? 'android';
     final skin = resolveBatterySkin(pack, prefs, family);
 
+    // Android's own bar on this phone (read natively from System UI): the
+    // row sits on its centre line, between its paddings, at its sizes.
+    // Previews have none and keep the designed defaults.
+    final android =
+        onScreen ? ref.watch(stickerCatalogueProvider).value?.androidBar : null;
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final padStart = android == null ? 16.0 : android.padStartPx / dpr;
+    final padEnd = android == null ? 14.0 : android.padEndPx / dpr;
+    final glyph = android == null ? 15.0 : android.iconPx / dpr * 0.85;
+    final clockSize = android == null ? 14.0 : android.clockPx / dpr;
+    final hidden = android?.hidden ?? const <String>{};
+    final rowHeight = glyph > batteryHeight ? glyph + 2 : batteryHeight + 2;
+    final sound = feed != null
+        ? feed.ringer != StatusFeedState.ringerNormal
+        : (stats?.muted ?? false);
+
     final clockStyle = TextStyle(
       color: clockInk ?? ink,
-      fontSize: 14,
+      fontSize: clockSize,
       // The person's weight and font win over the pack's, as on the native bar.
       fontWeight: switch (prefs.clockWeight) {
         ClockWeight.light => FontWeight.w300,
@@ -220,14 +236,11 @@ class CustomStatusBar extends ConsumerWidget {
     );
 
     final row = Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 14, bottomGap),
+      padding: EdgeInsets.fromLTRB(padStart, 0, padEnd, 0),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(bottom: 1),
-            child: Text(_time(now, use24), style: clockStyle),
-          ),
+          Text(_time(now, use24), style: clockStyle),
           // Notification icons take what the clock and the right side leave,
           // and are clipped rather than overflowing on a narrow phone or a
           // wide battery skin.
@@ -236,7 +249,7 @@ class CustomStatusBar extends ConsumerWidget {
               scrollDirection: Axis.horizontal,
               physics: const NeverScrollableScrollPhysics(),
               child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   if (prefs.noteStyle == NoteStyle.dot && notes.apps > 0)
                     Padding(
@@ -286,15 +299,17 @@ class CustomStatusBar extends ConsumerWidget {
               ),
             ),
           ),
-          if (prefs.showSound && (stats?.muted ?? false))
+          if (prefs.showSound && sound && !hidden.contains('volume'))
             _BarIcon(
               image: file(StickerRole.mute),
-              icon: _muteGlyph(bar.icons.style),
+              icon: feed?.ringer == StatusFeedState.ringerVibrate
+                  ? Icons.vibration_rounded
+                  : _muteGlyph(bar.icons.style),
               color: iconInk,
               shadows: iconShadow,
             ),
           if (feed != null)
-            ..._radioRow(feed, file, bar.icons.style, iconInk, iconShadow)
+            ..._radioRow(feed, file, bar.icons.style, iconInk, iconShadow, hidden)
           else if (stats?.transport == 'cellular' ? prefs.showSignal : prefs.showWifi)
             _TransportIcon(
               image: file(stats?.transport == 'cellular'
@@ -316,8 +331,13 @@ class CustomStatusBar extends ConsumerWidget {
                 ? file(StickerRole.battery)
                 : null,
             rider: riderPath,
-            riderSize: s,
+            // Standing on the battery inside Android's height: no taller than
+            // the room above it on the desktop.
+            riderSize: android == null
+                ? s
+                : (android.midPx / dpr - batteryHeight / 2).clamp(8.0, s),
             motion: prefs.motion,
+            lowLevel: android?.lowLevel,
           ),
         ],
       ),
@@ -355,7 +375,22 @@ class CustomStatusBar extends ConsumerWidget {
                     ),
                   ),
           ),
-        row,
+        if (android != null)
+          Positioned(
+            left: 0,
+            right: 0,
+            top: android.midPx / dpr - rowHeight / 2,
+            height: rowHeight,
+            child: _BarScale(glyph: glyph, child: row),
+          )
+        else
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: bottomGap,
+            height: rowHeight,
+            child: _BarScale(glyph: glyph, child: row),
+          ),
         if (buddyPath != null)
           _Buddy(path: buddyPath, size: s * 1.1, onScreen: onScreen),
       ],
@@ -370,18 +405,24 @@ class CustomStatusBar extends ConsumerWidget {
     BarIconStyle style,
     Color ink,
     List<Shadow>? shadows,
+    Set<String> hidden,
   ) {
     Widget glyph(IconData icon) =>
         _BarIcon(image: null, icon: icon, color: ink, shadows: shadows);
-    final cell = prefs.showSignal && f.cellLevel >= 0 && !f.airplane;
+    final sims = f.cellLevels.isNotEmpty
+        ? f.cellLevels
+        : (f.cellLevel >= 0 ? [f.cellLevel] : const <int>[]);
+    final cell = prefs.showSignal && sims.isNotEmpty && !f.airplane;
     return [
-      if (prefs.showVpn && f.vpn) glyph(Icons.vpn_key_rounded),
-      if (prefs.showLocation && f.location) glyph(Icons.location_on_rounded),
-      if (prefs.showAlarm && f.alarm) glyph(Icons.alarm_rounded),
-      if (prefs.showDnd && f.dnd) glyph(Icons.do_not_disturb_on_rounded),
-      if (prefs.showBluetooth && f.bluetooth) glyph(Icons.bluetooth_rounded),
-      if (prefs.showHotspot && f.hotspot) glyph(Icons.wifi_tethering_rounded),
-      if (prefs.showAirplane && f.airplane) glyph(Icons.airplanemode_active_rounded),
+      if (prefs.showVpn && f.vpn && !hidden.contains('vpn')) glyph(Icons.vpn_key_rounded),
+      if (prefs.showAlarm && f.alarm && !hidden.contains('alarm_clock')) glyph(Icons.alarm_rounded),
+      if (prefs.showDnd && f.dnd && !hidden.contains('zen')) glyph(Icons.do_not_disturb_on_rounded),
+      if (prefs.showBluetooth && f.bluetooth && !hidden.contains('bluetooth'))
+        glyph(Icons.bluetooth_rounded),
+      if (prefs.showHotspot && f.hotspot && !hidden.contains('hotspot'))
+        glyph(Icons.wifi_tethering_rounded),
+      if (prefs.showAirplane && f.airplane && !hidden.contains('airplane'))
+        glyph(Icons.airplanemode_active_rounded),
       if (prefs.showWifi && f.transport == 'wifi')
         _TransportIcon(
           image: file(StickerRole.wifi),
@@ -392,7 +433,7 @@ class CustomStatusBar extends ConsumerWidget {
           color: ink,
           shadows: shadows,
         ),
-      if (cell && f.mobileData && prefs.showNetworkType && f.networkType.isNotEmpty)
+      if (cell && f.transport == 'cellular' && prefs.showNetworkType && f.networkType.isNotEmpty)
         Padding(
           padding: const EdgeInsets.only(right: 2, bottom: 2),
           child: Text(
@@ -405,7 +446,7 @@ class CustomStatusBar extends ConsumerWidget {
                 shadows: shadows),
           ),
         ),
-      if (cell && f.mobileData)
+      if (cell && f.transport == 'cellular')
         Padding(
           padding: const EdgeInsets.only(right: 2, bottom: 1),
           child: CustomPaint(
@@ -414,16 +455,18 @@ class CustomStatusBar extends ConsumerWidget {
                 up: f.dataOut, down: f.dataIn, color: ink),
           ),
         ),
+      // One signal per SIM, slot 1 first, as Android shows them.
       if (cell)
-        _TransportIcon(
-          image: file(StickerRole.cell),
-          set: prefs.iconSet,
-          cellular: true,
-          level: f.cellLevel,
-          fallback: _transportGlyph('cellular', style),
-          color: ink,
-          shadows: shadows,
-        ),
+        for (final level in sims)
+          _TransportIcon(
+            image: file(StickerRole.cell),
+            set: prefs.iconSet,
+            cellular: true,
+            level: level,
+            fallback: _transportGlyph('cellular', style),
+            color: ink,
+            shadows: shadows,
+          ),
     ];
   }
 
@@ -469,11 +512,12 @@ class _BarIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final path = image;
+    final size = _BarScale.of(context);
     return Padding(
-      padding: const EdgeInsets.only(right: 6, bottom: 1),
+      padding: EdgeInsets.only(right: size * 0.3),
       child: path != null
-          ? StickerImage(path: path, size: 15)
-          : Icon(icon, size: 15, color: color, shadows: shadows),
+          ? StickerImage(path: path, size: size)
+          : Icon(icon, size: size, color: color, shadows: shadows),
     );
   }
 }
@@ -491,10 +535,14 @@ class BatteryWithRider extends StatelessWidget {
     required this.rider,
     required this.riderSize,
     this.motion = false,
+    this.lowLevel,
   });
 
   /// The rider bobs (Phase 5, opt in).
   final bool motion;
+
+  /// Android's own low battery level; null keeps the sleepy threshold.
+  final int? lowLevel;
 
   final BatterySkin skin;
   final int? percent;
@@ -512,7 +560,7 @@ class BatteryWithRider extends StatelessWidget {
   Widget build(BuildContext context) {
     final pct = percent;
     final level = ((pct ?? 0) / 100).clamp(0.0, 1.0);
-    final low = pct != null && pct < StickerRole.sleepyBelow && !charging;
+    final low = pct != null && pct <= (lowLevel ?? StickerRole.sleepyBelow - 1) && !charging;
     final fill = low ? (skin.low ?? _lowRed) : (skin.fill ?? accent);
     final frame = skin.frame ?? ink;
     final text = skin.text ?? ink;
@@ -913,10 +961,11 @@ class _TransportIcon extends StatelessWidget {
     if (path != null || (set == IconSet.android && level < 0)) {
       return _BarIcon(image: path, icon: fallback, color: color, shadows: shadows);
     }
+    final size = _BarScale.of(context);
     return Padding(
-      padding: const EdgeInsets.only(right: 6, bottom: 1),
+      padding: EdgeInsets.only(right: size * 0.3),
       child: CustomPaint(
-        size: const Size(16, 15),
+        size: Size(size * 16 / 15, size),
         painter: _SetPainter(
             set: set, cellular: cellular, color: color, level: level),
       ),
@@ -1097,4 +1146,17 @@ class _NoteBadge extends ConsumerWidget {
       opacity: badgeOpacityFor(theme),
     );
   }
+}
+
+/// The bar's glyph size, Android's own on this phone, for every icon in it.
+class _BarScale extends InheritedWidget {
+  const _BarScale({required this.glyph, required super.child});
+
+  final double glyph;
+
+  static double of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_BarScale>()?.glyph ?? 15;
+
+  @override
+  bool updateShouldNotify(_BarScale old) => old.glyph != glyph;
 }

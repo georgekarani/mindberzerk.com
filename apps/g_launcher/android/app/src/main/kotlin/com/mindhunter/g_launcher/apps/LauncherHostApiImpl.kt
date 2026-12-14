@@ -641,14 +641,12 @@ class LauncherHostApiImpl(
 
     /**
      * Android's status bar height in pixels, for the custom bar to take the
-     * same row. Read from the framework dimension rather than from insets,
-     * because the custom bar is drawn exactly when the real one is hidden and
-     * its inset has gone to zero.
+     * same row. The insets are read ignoring visibility (the real bar is
+     * hidden exactly while the custom one shows) and include a tall camera
+     * cutout, which the framework dimension alone misses.
      */
     private val statusBarHeightPx: Int by lazy {
-        val res = appContext.resources
-        val id = res.getIdentifier("status_bar_height", "dimen", "android")
-        if (id > 0) res.getDimensionPixelSize(id) else 0
+        com.mindhunter.g_launcher.status.SystemBarMetrics.height(appContext)
     }
 
     override fun statusStickers(refresh: Boolean, callback: (Result<String>) -> Unit) {
@@ -657,7 +655,11 @@ class LauncherHostApiImpl(
             if (refresh) {
                 StatusStickers.refresh(CdnClient(CdnConfig.baseUrl(packsRoot)), packsRoot, PackKeys.accepted, versionCode)
             }
-            val json = StatusStickers.toJson(packsRoot, statusBarHeightPx)
+            val json = StatusStickers.toJson(
+                packsRoot,
+                statusBarHeightPx,
+                runCatching { com.mindhunter.g_launcher.status.SystemBarMetrics.toJson(appContext) }.getOrNull(),
+            )
             main.post { callback(Result.success(json)) }
         }
     }

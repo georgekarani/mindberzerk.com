@@ -155,6 +155,11 @@
 
     <queries>
         <!--
+          System UI, so the themed status bar can read Android's own bar sizes
+          (padding, icon and clock size) from its resources and copy them.
+        -->
+        <package android:name="com.android.systemui" />
+        <!--
           The package installer, so ACTION_DELETE can be RESOLVED and not only
           fired. Without this, `resolveActivity` on the delete intent returns
           null on Android 11+ even though the installer is present, which is the

@@ -10,7 +10,10 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.database.ContentObserver
-import android.location.LocationManager
+import android.bluetooth.BluetoothProfile
+import android.media.AudioDeviceCallback
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
@@ -133,6 +136,8 @@ object StatusFeed : EventChannel.StreamHandler {
             "airplane" to (slow["airplane"] ?: false),
             "hotspot" to hotspot,
             "location" to (slow["location"] ?: false),
+            "ringer" to (slow["ringer"] ?: AudioManager.RINGER_MODE_NORMAL),
+            "cellLevels" to (slow["cellLevels"] ?: emptyList<Int>()),
         )
         if (state == last) return
         last = state
@@ -162,15 +167,28 @@ object StatusFeed : EventChannel.StreamHandler {
     private fun readSlow(c: Context, tm: TelephonyManager?): Map<String, Any> = mapOf(
         "mobileData" to mobileDataOn(c, tm),
         "networkType" to networkType(c, tm),
-        "bluetooth" to bluetoothOn(c),
+        "bluetooth" to bluetoothConnected(c),
         "dnd" to dndOn(c),
         "alarm" to (c.getSystemService(AlarmManager::class.java)?.nextAlarmClock != null),
         "airplane" to (Settings.Global.getInt(c.contentResolver, Settings.Global.AIRPLANE_MODE_ON, 0) == 1),
-        "location" to (
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
-                c.getSystemService(LocationManager::class.java)?.isLocationEnabled == true
-            ),
+        // Android draws no icon while location is merely on, only while an
+        // app uses it, which no app may see. Never shown.
+        "location" to false,
+        "ringer" to (c.getSystemService(AudioManager::class.java)?.ringerMode ?: AudioManager.RINGER_MODE_NORMAL),
+        "cellLevels" to simLevels(c),
     )
+
+    /** One level per ready SIM, slot order, as Android draws one signal each. */
+    private fun simLevels(c: Context): List<Int> = try {
+        val base = c.getSystemService(TelephonyManager::class.java)
+        if (base == null || !simReady(base) || Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+            emptyList()
+        } else {
+            simPhones(c, base).map { it.signalStrength?.level ?: 0 }
+        }
+    } catch (_: Exception) {
+        emptyList()
+    }
 
     // ── Registration ───────────────────────────────────────────────────────
 
@@ -193,11 +211,12 @@ object StatusFeed : EventChannel.StreamHandler {
         val c = context ?: return
         val filter = IntentFilter().apply {
             addAction(BluetoothAdapter.ACTION_STATE_CHANGED)
+            addAction(BluetoothAdapter.ACTION_CONNECTION_STATE_CHANGED)
             addAction(NotificationManager.ACTION_INTERRUPTION_FILTER_CHANGED)
             addAction(AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED)
             addAction(Intent.ACTION_AIRPLANE_MODE_CHANGED)
-            addAction(LocationManager.MODE_CHANGED_ACTION)
             addAction(HOTSPOT_CHANGED)
+            addAction(AudioManager.RINGER_MODE_CHANGED_ACTION)
         }
         ContextCompat.registerReceiver(c, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
         // The hotspot broadcast is sticky: a null receiver returns its last value.
@@ -210,8 +229,15 @@ object StatusFeed : EventChannel.StreamHandler {
             c.contentResolver.registerContentObserver(Settings.Global.getUriFor(key), false, settingsObserver)
         }
 
+        c.getSystemService(AudioManager::class.java)?.registerAudioDeviceCallback(audioRoutes, main)
         registerNetwork(c)
         registerPhone(c)
+    }
+
+    /** A Bluetooth headset, speaker or car coming and going. */
+    private val audioRoutes = object : AudioDeviceCallback() {
+        override fun onAudioDevicesAdded(added: Array<out AudioDeviceInfo>) = refreshSlow()
+        override fun onAudioDevicesRemoved(removed: Array<out AudioDeviceInfo>) = refreshSlow()
     }
 
     private fun registerNetwork(c: Context) {
@@ -309,6 +335,7 @@ object StatusFeed : EventChannel.StreamHandler {
             main.post {
                 cellLevel = if (ready) level else -1
                 send()
+                refreshSlow()
             }
         }
     }
@@ -341,6 +368,10 @@ object StatusFeed : EventChannel.StreamHandler {
             }
         }
         networkCallback = null
+        try {
+            c.getSystemService(AudioManager::class.java)?.unregisterAudioDeviceCallback(audioRoutes)
+        } catch (_: Exception) {
+        }
         val tm = phone
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -427,10 +458,34 @@ object StatusFeed : EventChannel.StreamHandler {
         }
     }
 
-    private fun bluetoothOn(c: Context): Boolean = try {
-        c.getSystemService(BluetoothManager::class.java)?.adapter?.isEnabled == true
-    } catch (_: SecurityException) {
-        false
+    /**
+     * A Bluetooth device connected, which is when Android draws the icon.
+     * Audio routes need no permission (headsets, speakers, cars); the
+     * profile check adds the rest where the connect permission is granted.
+     */
+    private fun bluetoothConnected(c: Context): Boolean {
+        val types = buildSet {
+            add(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP)
+            add(AudioDeviceInfo.TYPE_BLUETOOTH_SCO)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                add(AudioDeviceInfo.TYPE_BLE_HEADSET)
+                add(AudioDeviceInfo.TYPE_BLE_SPEAKER)
+            }
+        }
+        val routed = c.getSystemService(AudioManager::class.java)
+            ?.getDevices(AudioManager.GET_DEVICES_OUTPUTS or AudioManager.GET_DEVICES_INPUTS)
+            ?.any { it.type in types } == true
+        if (routed) return true
+        return try {
+            val adapter = c.getSystemService(BluetoothManager::class.java)?.adapter
+            adapter != null && adapter.isEnabled &&
+                listOf(BluetoothProfile.HEADSET, BluetoothProfile.A2DP).any {
+                    @Suppress("MissingPermission")
+                    adapter.getProfileConnectionState(it) == BluetoothProfile.STATE_CONNECTED
+                }
+        } catch (_: SecurityException) {
+            false
+        }
     }
 
     private fun dndOn(c: Context): Boolean {

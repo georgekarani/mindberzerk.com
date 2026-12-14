@@ -30,9 +30,9 @@ import '../permissions/permission_guide.dart' show guideDeviceProvider;
 import 'status_stickers.dart';
 
 /// The bar over other apps, drawn natively through the gestures service.
-/// Off for now: the home screen's Flutter bar is the one bar, and other apps
-/// keep Android's. The native side stays in place for a later release.
-const kBarOverApps = false;
+/// On: one native drawing on the home screen and in every app, an exact copy
+/// of the phone's own bar with the theme on top (spec, 11 Dec).
+const kBarOverApps = true;
 
 /// True while the native bar is drawing the desktop's bar too (Full bar
 /// mode with the gestures service on). The Flutter bar then leaves its strip

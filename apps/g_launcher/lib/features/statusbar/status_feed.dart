@@ -24,7 +24,14 @@ class StatusFeedState {
     this.airplane = false,
     this.hotspot = false,
     this.location = false,
+    this.ringer = ringerNormal,
+    this.cellLevels = const [],
   });
+
+  /// Android's ringer modes, as `AudioManager` numbers them.
+  static const ringerSilent = 0;
+  static const ringerVibrate = 1;
+  static const ringerNormal = 2;
 
   /// `wifi`, `cellular` or `none`: what the phone is online through.
   final String transport;
@@ -53,6 +60,12 @@ class StatusFeedState {
   final bool hotspot;
   final bool location;
 
+  /// Sound mode: [ringerSilent], [ringerVibrate] or [ringerNormal].
+  final int ringer;
+
+  /// One level per ready SIM, in slot order; empty with no SIM.
+  final List<int> cellLevels;
+
   factory StatusFeedState.fromMap(Map<Object?, Object?> m) => StatusFeedState(
         transport: m['transport'] as String? ?? 'none',
         wifiLevel: m['wifiLevel'] as int? ?? -1,
@@ -68,6 +81,11 @@ class StatusFeedState {
         airplane: m['airplane'] as bool? ?? false,
         hotspot: m['hotspot'] as bool? ?? false,
         location: m['location'] as bool? ?? false,
+        ringer: m['ringer'] as int? ?? ringerNormal,
+        cellLevels: [
+          for (final v in (m['cellLevels'] as List<Object?>? ?? const []))
+            if (v is int) v,
+        ],
       );
 }
 

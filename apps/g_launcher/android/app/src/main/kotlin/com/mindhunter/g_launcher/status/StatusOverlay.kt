@@ -427,6 +427,18 @@ object StatusOverlay {
                 (view as OverlayView).cutoutRight =
                     insets.displayCutout?.boundingRects
                         ?.firstOrNull { it.top == 0 }?.right?.toFloat()
+                // Android's bar is never shorter than the camera cutout; match
+                // its height so the row sits on Android's own centre line.
+                val safeTop = insets.displayCutout?.safeInsetTop ?: 0
+                val lp = view.layoutParams as? WindowManager.LayoutParams
+                if (lp != null && safeTop > lp.height) {
+                    lp.height = safeTop
+                    try {
+                        wm.updateViewLayout(view, lp)
+                    } catch (_: Exception) {
+                        // Window already gone with the service.
+                    }
+                }
                 view.invalidate()
             }
             insets
@@ -454,12 +466,8 @@ object StatusOverlay {
         }
     }
 
-    private fun statusBarHeight(context: Context): Int {
-        val res = context.resources
-        val id = res.getIdentifier("status_bar_height", "dimen", "android")
-        return if (id > 0) res.getDimensionPixelSize(id)
-        else (24 * res.displayMetrics.density).toInt()
-    }
+    /** Android's real bar height, cutout included (see [SystemBarMetrics]). */
+    private fun statusBarHeight(context: Context): Int = SystemBarMetrics.height(context)
 
     // ── Events ──────────────────────────────────────────────────────────────
 
@@ -572,12 +580,15 @@ object StatusOverlay {
             addAction(AudioManager.RINGER_MODE_CHANGED_ACTION)
             // The indicators: each is Android's own broadcast, no permission.
             addAction(android.bluetooth.BluetoothAdapter.ACTION_STATE_CHANGED)
+            // Connections, for phones that grant them; audio routes cover the rest.
+            addAction(android.bluetooth.BluetoothAdapter.ACTION_CONNECTION_STATE_CHANGED)
             addAction(android.app.NotificationManager.ACTION_INTERRUPTION_FILTER_CHANGED)
             addAction(android.app.AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED)
             addAction(Intent.ACTION_AIRPLANE_MODE_CHANGED)
-            addAction(android.location.LocationManager.MODE_CHANGED_ACTION)
             addAction(HOTSPOT_CHANGED)
         }
+        context.getSystemService(AudioManager::class.java)
+            ?.registerAudioDeviceCallback(audioRoutes, main)
         // The battery broadcast is sticky, so registering returns the level now.
         ContextCompat.registerReceiver(
             context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED,
@@ -639,6 +650,7 @@ object StatusOverlay {
                 )
             }
             listenDataActivity(context, true)
+            listenSignals(context, true)
         } catch (_: Exception) {
             // Too many callbacks registered app-wide; the glyph stays as it was.
         }
@@ -663,7 +675,95 @@ object StatusOverlay {
         } catch (_: Exception) {
         }
         listenDataActivity(context, false)
+        listenSignals(context, false)
+        try {
+            context.getSystemService(AudioManager::class.java)?.unregisterAudioDeviceCallback(audioRoutes)
+        } catch (_: Exception) {
+        }
     }
+
+    /** A Bluetooth headset, speaker or car coming and going shows or hides the icon. */
+    private val audioRoutes = object : android.media.AudioDeviceCallback() {
+        override fun onAudioDevicesAdded(added: Array<out android.media.AudioDeviceInfo>) {
+            view?.readToggles()
+        }
+
+        override fun onAudioDevicesRemoved(removed: Array<out android.media.AudioDeviceInfo>) {
+            view?.readToggles()
+        }
+    }
+
+    /** One signal listener per active SIM, so each SIM's bars move live. */
+    private val signalCallbacks = ArrayList<Pair<android.telephony.TelephonyManager, Any>>()
+
+    @Suppress("DEPRECATION")
+    private fun listenSignals(context: Context, on: Boolean) {
+        for ((tm, cb) in signalCallbacks) {
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    (cb as? android.telephony.TelephonyCallback)?.let { tm.unregisterTelephonyCallback(it) }
+                } else {
+                    (cb as? android.telephony.PhoneStateListener)
+                        ?.let { tm.listen(it, android.telephony.PhoneStateListener.LISTEN_NONE) }
+                }
+            } catch (_: Exception) {
+            }
+        }
+        signalCallbacks.clear()
+        if (!on) return
+        val base = context.getSystemService(android.telephony.TelephonyManager::class.java) ?: return
+        for (tm in simPhones(context, base)) {
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    val cb = object : android.telephony.TelephonyCallback(),
+                        android.telephony.TelephonyCallback.SignalStrengthsListener {
+                        override fun onSignalStrengthsChanged(s: android.telephony.SignalStrength) {
+                            view?.readCell()
+                        }
+                    }
+                    tm.registerTelephonyCallback(context.mainExecutor, cb)
+                    signalCallbacks += tm to cb
+                } else {
+                    val l = object : android.telephony.PhoneStateListener() {
+                        override fun onSignalStrengthsChanged(s: android.telephony.SignalStrength) {
+                            view?.readCell()
+                        }
+                    }
+                    tm.listen(l, android.telephony.PhoneStateListener.LISTEN_SIGNAL_STRENGTHS)
+                    signalCallbacks += tm to l
+                }
+            } catch (_: Exception) {
+                // This SIM will not report; its bars move with the other events.
+            }
+        }
+    }
+}
+
+/**
+ * One TelephonyManager per ready SIM slot, in slot order, as Android shows
+ * one signal per SIM. No permission: the subscription ids per slot and the
+ * signal level are both open. Falls back to the data SIM alone.
+ */
+@Suppress("DEPRECATION")
+internal fun simPhones(
+    context: Context,
+    base: android.telephony.TelephonyManager,
+): List<android.telephony.TelephonyManager> {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        try {
+            val sm = context.getSystemService(android.telephony.SubscriptionManager::class.java)
+            val slots = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) base.activeModemCount else base.phoneCount
+            val phones = (0 until slots)
+                .filter { base.getSimState(it) == android.telephony.TelephonyManager.SIM_STATE_READY }
+                .mapNotNull { slot -> sm?.getSubscriptionIds(slot)?.firstOrNull() }
+                .filter { it != android.telephony.SubscriptionManager.INVALID_SUBSCRIPTION_ID }
+                .map { base.createForSubscriptionId(it) }
+            if (phones.isNotEmpty()) return phones
+        } catch (_: Exception) {
+            // Fall through to the data SIM.
+        }
+    }
+    return listOf(dataPhone(base))
 }
 
 internal enum class Transport { WIFI, CELL, NONE }
@@ -823,10 +923,30 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
         const val BOB_FRAME_MS = 66L
         const val DARK_INK = 0xFF1F1F1F.toInt() // theme-exempt: Android's dark status icons
         const val BOB_PERIOD_MS = 2800L
+        /** Air between system icons, measured on Android's own bar. */
+        const val ICON_GAP_DP = 4.5f
     }
 
     private val density = resources.displayMetrics.density
     private fun dp(v: Float) = v * density
+
+    /** Android's bar sizes on this phone, read once (see [SystemBarMetrics]). */
+    private val metrics: SystemBarMetrics
+        get() = SystemBarMetrics.of(context)
+
+    private enum class IconStyle { AOSP, ONE_UI, HYPER, IOS }
+
+    /**
+     * The person's set, where "android" means this phone's own Android: One
+     * UI's arcs and bars on Samsung, HyperOS's on Xiaomi, AOSP elsewhere.
+     */
+    private fun iconStyle(c: OverlayConfig) = when {
+        c.ios -> IconStyle.IOS
+        c.hyperos -> IconStyle.HYPER
+        c.family == "samsung" -> IconStyle.ONE_UI
+        c.family == "xiaomi" -> IconStyle.HYPER
+        else -> IconStyle.AOSP
+    }
 
     private var cfg = config
     private val stickers = HashMap<String, Bitmap>()
@@ -854,8 +974,11 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
     /** 0 to 4, as Android counts them; -1 while not on Wi-Fi. */
     var wifiLevel = -1
 
-    /** 0 to 4; -1 when there is no ready SIM. */
+    /** 0 to 4; -1 when there is no ready SIM. The data SIM's, for the rules below. */
     var cellLevel = -1
+
+    /** One level per ready SIM, in slot order, as Android draws them. */
+    var cellLevels: IntArray = IntArray(0)
 
     var bluetooth = false
     var dnd = false
@@ -888,6 +1011,13 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
 
     init {
         applyConfig(config)
+    }
+
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        // Display size or font size moved Android's own bar: measure again.
+        SystemBarMetrics.invalidate()
+        invalidate()
     }
 
     fun applyConfig(config: OverlayConfig) {
@@ -945,12 +1075,7 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
 
     /** Background thread only. */
     private fun togglesNow(): Toggles {
-        val bluetooth = try {
-            context.getSystemService(android.bluetooth.BluetoothManager::class.java)
-                ?.adapter?.isEnabled == true
-        } catch (_: SecurityException) {
-            false
-        }
+        val bluetooth = bluetoothConnected()
         val filter = context.getSystemService(android.app.NotificationManager::class.java)
             ?.currentInterruptionFilter
         val dnd = filter != null && filter != android.app.NotificationManager.INTERRUPTION_FILTER_ALL &&
@@ -961,9 +1086,42 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
         val airplane = android.provider.Settings.Global.getInt(
             context.contentResolver, android.provider.Settings.Global.AIRPLANE_MODE_ON, 0,
         ) == 1
-        val location = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
-            context.getSystemService(android.location.LocationManager::class.java)?.isLocationEnabled == true
-        return Toggles(bluetooth, dnd, alarm, mobileData, airplane, location)
+        // Android shows no icon while location is merely switched on, only
+        // while an app uses it, and no app may see that use. Never drawn.
+        return Toggles(bluetooth, dnd, alarm, mobileData, airplane, location = false)
+    }
+
+    /**
+     * A Bluetooth device connected, which is when Android draws the icon;
+     * Bluetooth merely switched on shows nothing. Audio routes need no
+     * permission and cover headsets, speakers and cars; the profile check
+     * adds watches and keyboards where the connect permission is granted.
+     */
+    private fun bluetoothConnected(): Boolean {
+        val audio = context.getSystemService(AudioManager::class.java)
+        val btTypes = buildSet {
+            add(android.media.AudioDeviceInfo.TYPE_BLUETOOTH_A2DP)
+            add(android.media.AudioDeviceInfo.TYPE_BLUETOOTH_SCO)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                add(android.media.AudioDeviceInfo.TYPE_BLE_HEADSET)
+                add(android.media.AudioDeviceInfo.TYPE_BLE_SPEAKER)
+            }
+        }
+        val routed = audio?.getDevices(AudioManager.GET_DEVICES_OUTPUTS or AudioManager.GET_DEVICES_INPUTS)
+            ?.any { it.type in btTypes } == true
+        if (routed) return true
+        return try {
+            val adapter = context.getSystemService(android.bluetooth.BluetoothManager::class.java)?.adapter
+            adapter != null && adapter.isEnabled && listOf(
+                android.bluetooth.BluetoothProfile.HEADSET,
+                android.bluetooth.BluetoothProfile.A2DP,
+            ).any {
+                @Suppress("MissingPermission")
+                adapter.getProfileConnectionState(it) == android.bluetooth.BluetoothProfile.STATE_CONNECTED
+            }
+        } catch (_: SecurityException) {
+            false
+        }
     }
 
     /**
@@ -1026,6 +1184,26 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
             if (type != null) networkType = type
             invalidate()
         }
+        StatusOverlay.offMain(simsKey, ::simLevelsNow) { levels ->
+            if (!levels.contentEquals(cellLevels)) {
+                cellLevels = levels
+                invalidate()
+            }
+        }
+    }
+
+    private val simsKey = Any()
+
+    /** Every ready SIM's bars, slot order. Background only. */
+    private fun simLevelsNow(): IntArray = try {
+        val tm = context.getSystemService(android.telephony.TelephonyManager::class.java)
+        if (tm == null || !simReady(tm) || Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+            IntArray(0)
+        } else {
+            simPhones(context, tm).map { it.signalStrength?.level ?: 0 }.toIntArray()
+        }
+    } catch (_: Exception) {
+        IntArray(0)
     }
 
     /** The bars and, when the radio answers, the generation. Background only. */
@@ -1105,8 +1283,11 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
             canvas.drawColor(appBar?.color ?: c.background)
         }
 
-        val mid = h / 2
-        val textSize = (h * 0.5f).coerceAtMost(dp(14f))
+        // Android's own measurements on this phone: the row sits on its
+        // centre line, between its side paddings, at its icon and clock size.
+        val m = metrics
+        val mid = m.mid.coerceAtMost(h - m.iconSize / 2)
+        val textSize = m.clockSize
 
         // ── Clock ──
         textPaint.color = c.clock
@@ -1116,63 +1297,70 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
             if (DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm",
             Calendar.getInstance(),
         ).toString()
-        var x = dp(16f)
+        var x = m.padStart
         val baseline = mid - (textPaint.descent() + textPaint.ascent()) / 2
         canvas.drawText(time, x, baseline, textPaint)
         x += textPaint.measureText(time) + dp(6f)
 
-        // ── Right side, laid out from the edge inwards ──
-        var right = w - dp(14f)
-        val iconSize = (h * 0.55f).coerceAtMost(dp(15f))
+        // ── Right side, laid out from the edge inwards, in Android's order ──
+        // Only what Android itself would show right now is drawn: an icon for
+        // a switch that is on but idle (Bluetooth with nothing connected,
+        // mobile data while on Wi-Fi) is not.
+        var right = w - m.padEnd
+        val glyph = m.iconSize * SystemBarMetrics.GLYPH_INK
+        val gap = dp(ICON_GAP_DP)
+        val style = iconStyle(c)
         right = drawBattery(canvas, right, mid, h)
-        if (c.showSignal && cellLevel >= 0 && !airplane) {
-            right -= dp(5f)
-            right = when {
-                c.ios -> drawSignalIos(canvas, right, mid, iconSize, cellLevel)
-                c.hyperos -> drawSignalHyper(canvas, right, mid, iconSize, cellLevel)
-                else -> drawSignal(canvas, right, mid, iconSize, cellLevel)
+        val sims = if (cellLevels.isNotEmpty()) cellLevels else if (cellLevel >= 0) intArrayOf(cellLevel) else IntArray(0)
+        if (c.showSignal && sims.isNotEmpty() && !airplane) {
+            // Slot 1 sits left of slot 2, so draw from the last inwards.
+            for (level in sims.reversed()) {
+                right -= gap
+                right = when (style) {
+                    IconStyle.IOS -> drawSignalIos(canvas, right, mid, glyph, level)
+                    IconStyle.HYPER, IconStyle.ONE_UI -> drawSignalHyper(canvas, right, mid, glyph, level)
+                    IconStyle.AOSP -> drawSignal(canvas, right, mid, glyph, level)
+                }
             }
-            // Mobile data on: its arrows, lit while data moves, as Android
-            // shows them. The generation (4G, 5G) joins them when known.
-            // Online over the SIM is the surest sign; the switch covers the
-            // moments before the connection settles.
-            if (transport == Transport.CELL || mobileData) {
-                right = drawDataArrows(canvas, right - dp(2f), mid, iconSize)
+            // Mobile data carrying the connection: its arrows and generation,
+            // as Android shows them. On Wi-Fi Android hides both.
+            if (transport == Transport.CELL) {
+                right = drawDataArrows(canvas, right - dp(1.5f), mid, glyph)
                 if (c.showNetworkType && networkType.isNotEmpty()) {
                     right = drawLabel(canvas, right - dp(1f), mid, textSize * 0.72f, networkType)
                 }
             }
         }
         if (c.showWifi && transport == Transport.WIFI) {
-            right -= dp(5f)
+            right -= gap
             val lvl = wifiLevel.coerceAtLeast(0)
-            right = when {
-                c.ios -> drawWifiIos(canvas, right, mid, iconSize, lvl)
-                c.hyperos -> drawWifiHyper(canvas, right, mid, iconSize, lvl)
-                else -> drawWifi(canvas, right, mid, iconSize, lvl)
+            right = when (style) {
+                IconStyle.IOS, IconStyle.ONE_UI -> drawWifiIos(canvas, right, mid, glyph, lvl)
+                IconStyle.HYPER -> drawWifiHyper(canvas, right, mid, glyph, lvl)
+                IconStyle.AOSP -> drawWifi(canvas, right, mid, glyph, lvl)
             }
-        } else if (c.showWifi && transport == Transport.NONE && cellLevel < 0) {
-            right -= dp(5f)
-            right = drawOffline(canvas, right, mid, iconSize)
+        } else if (c.showWifi && transport == Transport.NONE && sims.isEmpty() && !airplane) {
+            right -= gap
+            right = drawOffline(canvas, right, mid, glyph)
         }
         // Indicators, in Android's order from the Wi-Fi inwards.
-        val glyph = iconSize * 0.92f
-        if (c.showHotspot && hotspot) right = drawHotspot(canvas, right - dp(5f), mid, glyph)
-        if (c.showVpn && vpn) right = drawVpn(canvas, right - dp(5f), mid, glyph)
-        if (c.showAirplane && airplane) right = drawAirplane(canvas, right - dp(5f), mid, glyph)
-        if (c.showBluetooth && bluetooth) right = drawBluetooth(canvas, right - dp(5f), mid, glyph)
-        if (c.showLocation && location) right = drawLocation(canvas, right - dp(5f), mid, glyph)
-        if (c.showAlarm && alarm) right = drawAlarm(canvas, right - dp(5f), mid, glyph)
-        if (c.showDnd && dnd) right = drawDnd(canvas, right - dp(5f), mid, glyph)
-        if (c.showSound && ringer != AudioManager.RINGER_MODE_NORMAL) {
-            right -= dp(5f)
+        val hidden = m.hiddenSlots
+        if (c.showHotspot && hotspot && "hotspot" !in hidden) right = drawHotspot(canvas, right - gap, mid, glyph)
+        if (c.showVpn && vpn && "vpn" !in hidden) right = drawVpn(canvas, right - gap, mid, glyph)
+        if (c.showAirplane && airplane && "airplane" !in hidden) right = drawAirplane(canvas, right - gap, mid, glyph)
+        if (c.showBluetooth && bluetooth && "bluetooth" !in hidden) right = drawBluetooth(canvas, right - gap, mid, glyph)
+        if (c.showAlarm && alarm && "alarm_clock" !in hidden) right = drawAlarm(canvas, right - gap, mid, glyph)
+        if (c.showDnd && dnd && "zen" !in hidden) right = drawDnd(canvas, right - gap, mid, glyph)
+        if (c.showSound && ringer != AudioManager.RINGER_MODE_NORMAL && "volume" !in hidden) {
+            right -= gap
             right = if (ringer == AudioManager.RINGER_MODE_VIBRATE) {
-                drawVibrate(canvas, right, mid, iconSize)
+                drawVibrate(canvas, right, mid, glyph)
             } else {
-                drawMute(canvas, right, mid, iconSize)
+                drawMute(canvas, right, mid, glyph)
             }
         }
-
+        // Notification icons: Android's icon box, a touch inside it.
+        val iconSize = m.iconSize * 0.85f
         // ── Notification icons, clipped before the right side ──
         if (c.notifications && c.noteStyle == "badge") {
             if (apps > 0) drawBadge(canvas, c, x, mid, textSize, apps)
@@ -1247,7 +1435,7 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
         val centerX = w - dp(fromRight)
         // The rider perches on the battery's top edge and must fit inside
         // the bar's own height, so it never covers the level or the number.
-        val batteryTop = h / 2 - dp(6f)
+        val batteryTop = metrics.mid - dp(6f)
         val size = (batteryTop + dp(4f)).coerceAtLeast(dp(12f))
         val bob = if (c.motion) bobOffset() else 0f
         val bottom = batteryTop + dp(4f) + bob
@@ -1264,7 +1452,7 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
         val c = cfg
         val pct = level
         val fraction = if (pct < 0) 0f else pct / 100f
-        val low = pct in 0 until 20 && !charging
+        val low = pct in 0 until metrics.lowLevel + 1 && !charging
         val fill = if (low) c.low else c.fill
         val label = if (pct < 0) "" else "$pct"
 
@@ -1287,9 +1475,12 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
             stickers["battery"]?.let { return drawBatteryImage(canvas, it, right, mid, h, fraction, fill, label) }
         }
 
-        val bh = (h * 0.5f).coerceAtMost(dp(14f))
-        val bw = bh * 2.1f
-        val nub = dp(2.5f)
+        // Android's battery: a wide pill when the number sits inside (One UI),
+        // a slimmer one otherwise; both sized from the system icon box.
+        val inside = c.percent == "inside" && label.isNotEmpty()
+        val bh = metrics.iconSize * if (inside) 0.9f else 0.72f
+        val bw = bh * if (inside) 1.6f else 1.9f
+        val nub = dp(2f)
         val left = right - bw - nub
         val top = mid - bh / 2
         val capsule = c.battery == "capsule"
@@ -1331,9 +1522,10 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
             canvas.drawRoundRect(rect, r, r, paint)
         }
 
-        // The rider covers the number inside, so with a rider it goes beside.
+        // The number goes where the person put it; the rider stands on the
+        // battery's top edge, clear of it.
         val riderOn = c.showRider && riderBitmap() != null
-        val place = if (riderOn && c.percent == "inside") "beside" else c.percent
+        val place = c.percent
         var start = left
         if (label.isNotEmpty()) {
             textPaint.typeface = Typeface.DEFAULT_BOLD
@@ -1341,9 +1533,11 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
             when (place) {
                 "inside" -> {
                     textPaint.textSize = bh * 0.68f
-                    val t = label + if (charging) "+" else ""
-                    val tw = textPaint.measureText(t)
-                    canvas.drawText(t, left + (bw - tw) / 2,
+                    val tw = textPaint.measureText(label)
+                    val bolt = if (charging) bh * 0.42f else 0f
+                    val tx = left + (bw - tw - bolt) / 2 + bolt
+                    if (charging) drawBolt(canvas, tx - bolt * 0.55f, mid, bh * 0.62f, c.text)
+                    canvas.drawText(label, tx,
                         mid - (textPaint.descent() + textPaint.ascent()) / 2, textPaint)
                 }
                 "beside" -> {
@@ -1371,7 +1565,7 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
         label: String,
     ): Float {
         val c = cfg
-        val bh = (h * 0.46f).coerceAtMost(dp(13f))
+        val bh = metrics.iconSize * 0.75f
         val bw = bh * 2.05f
         val nub = dp(2f)
         val left = right - bw - nub
@@ -1399,9 +1593,7 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
         var start = left
         if (label.isNotEmpty() && c.percent != "none") {
             textPaint.typeface = Typeface.DEFAULT_BOLD
-            if (riderOn) {
-                // The rider sits on top, so the number goes beside, as iOS
-                // does on phones that show it outside.
+            if (c.percent == "beside") {
                 textPaint.textSize = bh * 0.9f
                 textPaint.color = c.ink
                 val t = "$label%"
@@ -1421,14 +1613,15 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
     }
 
     /**
-     * The rider perched on a battery whose top edge is [batteryTop]: its feet
-     * overlap the top third of the battery, so the level and the shape stay
-     * visible below it, and it never runs above the bar.
+     * The rider standing on a battery whose top edge is [batteryTop]: feet on
+     * the frame, body in the room above, so the level and the number inside
+     * stay fully visible and it never runs above the bar.
      */
     private fun perchRider(canvas: Canvas, centerX: Float, batteryTop: Float, bh: Float) {
         val b = riderBitmap() ?: return
-        val bottom = batteryTop + bh * 0.35f
-        val size = bottom.coerceAtMost(dp(18f))
+        // Feet on the frame's top line, body in the room above it.
+        val bottom = batteryTop + dp(1f)
+        val size = (bottom - dp(1f)).coerceIn(dp(8f), dp(18f))
         val bob = if (cfg.motion) bobOffset() else 0f
         rect.set(centerX - size / 2, bottom - size + bob, centerX + size / 2, bottom + bob)
         canvas.drawBitmap(b, null, rect, bitmapPaint)
@@ -1574,6 +1767,23 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
     }
 
     private fun faint(color: Int) = (color and 0x00FFFFFF) or 0x4D000000
+
+    /** Android's charging bolt, [size] tall, centred on [cx]. */
+    private fun drawBolt(canvas: Canvas, cx: Float, mid: Float, size: Float, color: Int) {
+        val w = size * 0.6f
+        val top = mid - size / 2
+        paint.style = Paint.Style.FILL
+        paint.color = color
+        path.reset()
+        path.moveTo(cx + w * 0.15f, top)
+        path.lineTo(cx - w / 2, top + size * 0.58f)
+        path.lineTo(cx - w * 0.02f, top + size * 0.58f)
+        path.lineTo(cx - w * 0.15f, top + size)
+        path.lineTo(cx + w / 2, top + size * 0.42f)
+        path.lineTo(cx + w * 0.02f, top + size * 0.42f)
+        path.close()
+        canvas.drawPath(path, paint)
+    }
 
     /**
      * The launcher's badge, drawn after the clock with the number of apps
@@ -1909,24 +2119,6 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
             canvas.drawArc(rect, 200f, 140f, false, paint)
         }
         paint.style = Paint.Style.FILL
-        return left
-    }
-
-    private fun drawLocation(canvas: Canvas, right: Float, mid: Float, size: Float): Float {
-        val w = size * 0.7f
-        val left = right - w
-        val cx = left + w / 2
-        val r = w / 2
-        val top = mid - size / 2
-        strokeInk(size * 0.1f)
-        path.reset()
-        rect.set(cx - r, top, cx + r, top + r * 2)
-        path.arcTo(rect, 150f, 240f)
-        path.lineTo(cx, top + size)
-        path.close()
-        canvas.drawPath(path, paint)
-        paint.style = Paint.Style.FILL
-        canvas.drawCircle(cx, top + r, r * 0.3f, paint)
         return left
     }
 

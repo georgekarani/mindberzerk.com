@@ -190,7 +190,7 @@ object StatusStickers {
      * its current version is already on the phone. [barHeightPx] travels with
      * it so the custom bar can sit exactly where Android's did.
      */
-    fun toJson(packsRoot: File, barHeightPx: Int): String {
+    fun toJson(packsRoot: File, barHeightPx: Int, androidBar: JSONObject? = null): String {
         val arr = JSONArray()
         for (p in loaded?.packs.orEmpty()) {
             val dir = readyDir(packsRoot, p)
@@ -212,6 +212,7 @@ object StatusStickers {
             )
         }
         return JSONObject().put("barHeightPx", barHeightPx).put("packs", arr)
+            .put("androidBar", androidBar ?: JSONObject.NULL)
             .put("studio", loaded?.studio ?: JSONObject.NULL).toString()
     }
 

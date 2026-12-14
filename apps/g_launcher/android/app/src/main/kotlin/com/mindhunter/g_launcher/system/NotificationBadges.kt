@@ -2,6 +2,7 @@ package com.mindhunter.g_launcher.system
 
 import com.mindhunter.g_launcher.status.StatusOverlay
 import android.app.Notification
+import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Context
 import android.os.Build
@@ -70,6 +71,7 @@ class NotificationBadgeService : NotificationListenerService() {
     override fun onListenerConnected() {
         super.onListenerConnected()
         connected = true
+        readHideSilentIcons()
         BadgeBridge.attachService(this)
         scheduleRecount(delayMs = 0L)
         // Just switched on from the guide: back to the launcher.
@@ -103,7 +105,9 @@ class NotificationBadgeService : NotificationListenerService() {
     // twelve group-chat messages costs one recount, not twelve. A badge
     // appearing 750 ms late is invisible; a recount per second is not.
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
-        if (sbn?.isOngoing == true) return
+        // An ongoing one never moves a badge, but the status bar shows it
+        // like Android does, so while the bar wants icons it still counts.
+        if (sbn?.isOngoing == true && !statusIconsWanted()) return
         scheduleRecount()
         // PHASE 9. Kept only when the person turned history on; the check is
         // inside `record`, on the worker, so the binder thread never touches
@@ -115,9 +119,19 @@ class NotificationBadgeService : NotificationListenerService() {
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification?) {
-        if (sbn?.isOngoing == true) return
+        // Without this the bar kept counting a finished download, a stopped
+        // song or an ended call: its removal never triggered a recount.
+        if (sbn?.isOngoing == true && !statusIconsWanted()) return
         scheduleRecount()
     }
+
+    override fun onNotificationRankingUpdate(rankingMap: NotificationListenerService.RankingMap?) {
+        // Importance, silencing and Do not disturb change what the bar shows
+        // without any post or removal.
+        if (statusIconsWanted()) scheduleRecount()
+    }
+
+    private fun statusIconsWanted() = BadgeBridge.iconsWanted || StatusOverlay.wantsIcons
 
     // ─── WHY THE RECOUNT RUNS OFF THE MAIN THREAD ──────────────────────────
     //
@@ -240,7 +254,41 @@ class NotificationBadgeService : NotificationListenerService() {
         val n = sbn.notification ?: return false
         if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0) return false
         val r = NotificationListenerService.Ranking()
-        return !(ranking?.getRanking(sbn.key, r) == true && r.isAmbient)
+        // No ranking means we cannot tell what Android does with it: leave it
+        // out rather than count something the real bar does not show.
+        if (ranking?.getRanking(sbn.key, r) != true) return false
+        if (r.isAmbient) return false
+        // Do not disturb hiding status bar icons for this one.
+        if (r.suppressedVisualEffects and
+            NotificationManager.Policy.SUPPRESSED_EFFECT_STATUS_BAR != 0
+        ) return false
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && r.isSuspended) return false
+        // Silent notifications (importance low) stay out of the bar when the
+        // person's "hide silent notifications in status bar" is on, Android's
+        // default on most phones.
+        if (r.importance <= NotificationManager.IMPORTANCE_LOW && hideSilentIcons) return false
+        return true
+    }
+
+    /** Android's own "hide silent notifications in the status bar" switch. */
+    @Volatile
+    private var hideSilentIcons = true
+
+    private fun readHideSilentIcons() {
+        hideSilentIcons = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            try {
+                getSystemService(NotificationManager::class.java)?.shouldHideSilentStatusBarIcons() ?: true
+            } catch (_: Exception) {
+                true
+            }
+        } else {
+            false
+        }
+    }
+
+    override fun onSilentStatusBarIconsVisibilityChanged(hideSilentStatusIcons: Boolean) {
+        hideSilentIcons = hideSilentStatusIcons
+        scheduleRecount(delayMs = 0L)
     }
 
     /**

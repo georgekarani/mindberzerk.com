@@ -17,6 +17,8 @@ library;
 import 'dart:convert';
 import 'dart:ui' show Color;
 
+import 'package:flutter/foundation.dart' show immutable;
+
 import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -303,11 +305,66 @@ class ClockSkin {
       );
 }
 
-/// The verified list plus the one device fact the bar needs.
+/// Android's own status bar on this phone, read natively from System UI
+/// (`SystemBarMetrics.kt`), in physical pixels. The bar starts as an exact
+/// copy of it: same height, centre line, side padding and icon size.
+@immutable
+class AndroidBar {
+  const AndroidBar({
+    required this.heightPx,
+    required this.padTopPx,
+    required this.padStartPx,
+    required this.padEndPx,
+    required this.iconPx,
+    required this.clockPx,
+    required this.lowLevel,
+    required this.hidden,
+    this.measuredMidPx,
+  });
+
+  /// The row's centre as Android places it, when the phone reports one.
+  final double? measuredMidPx;
+
+  final double heightPx;
+  final double padTopPx;
+  final double padStartPx;
+  final double padEndPx;
+  final double iconPx;
+  final double clockPx;
+
+  /// Android's low battery level, percent.
+  final int lowLevel;
+
+  /// Icons this phone keeps out of its bar, by Android's slot names.
+  final Set<String> hidden;
+
+  /// Centre of the row, physical pixels from the top.
+  double get midPx => measuredMidPx ?? padTopPx + (heightPx - padTopPx) / 2;
+
+  static AndroidBar? fromJson(Object? j) {
+    if (j is! Map) return null;
+    double n(String k) => (j[k] as num?)?.toDouble() ?? 0;
+    if (n('height') <= 0) return null;
+    return AndroidBar(
+      heightPx: n('height'),
+      padTopPx: n('padTop'),
+      padStartPx: n('padStart'),
+      padEndPx: n('padEnd'),
+      iconPx: n('icon'),
+      clockPx: n('clock'),
+      lowLevel: (j['low'] as num?)?.toInt() ?? 15,
+      hidden: {for (final v in (j['hidden'] as List? ?? const [])) if (v is String) v},
+      measuredMidPx: (j['mid'] as num?)?.toDouble(),
+    );
+  }
+}
+
+/// The verified list plus the device facts the bar needs.
 class StickerCatalogue {
   const StickerCatalogue({
     required this.barHeightPx,
     required this.packs,
+    this.androidBar,
     this.studioIconSets = defaultStudioIconSets,
     this.studioBatteryShapes = const {},
   });
@@ -323,6 +380,9 @@ class StickerCatalogue {
 
   /// Android's status bar height in physical pixels; 0 when unknown.
   final int barHeightPx;
+
+  /// Android's own bar measurements; null on builds that do not send them.
+  final AndroidBar? androidBar;
   final List<StickerPack> packs;
 
   static Set<String>? _names(Object? studio, String key) {
@@ -336,6 +396,7 @@ class StickerCatalogue {
       final j = jsonDecode(raw) as Map<String, dynamic>;
       return StickerCatalogue(
         barHeightPx: (j['barHeightPx'] as num?)?.toInt() ?? 0,
+        androidBar: AndroidBar.fromJson(j['androidBar']),
         studioIconSets: _names(j['studio'], 'iconSets') ?? defaultStudioIconSets,
         studioBatteryShapes: _names(j['studio'], 'batteryShapes') ?? const {},
         packs: [
