@@ -36,6 +36,7 @@ import 'drawer_pager.dart';
 import 'drawer_state.dart';
 import 'folder_overlay.dart';
 import 'library_view.dart';
+import '../search/search_highlight.dart';
 
 /// The Activities drawer.
 ///
@@ -414,7 +415,10 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
     // folder, which the most-used row cannot change.
     _openFolderForLocate(base);
 
-    return _clearLocateOnTouch(
+    return SearchHighlight(
+      theme: theme,
+      query: filtering ? _query : '',
+      child: _clearLocateOnTouch(
       child: LayoutBuilder(
         builder: (context, constraints) {
           // The user's explicit choice wins; otherwise the screen decides. A fixed
@@ -1131,6 +1135,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
           );
         },
       ),
+    ),
     );
   }
 }
@@ -1404,7 +1409,7 @@ Widget _tileContent({
       icon,
       const SizedBox(width: 16),
       Expanded(
-        child: Text(
+        child: HighlightedText(
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
@@ -1461,6 +1466,7 @@ class _TileLabel extends StatelessWidget {
       // name mid-letters ("KenyaHomesHu" / "b") or ended it in an ellipsis.
       child: FitLabel(
         text,
+        spans: highlightSpans(context, text),
         maxLines: labelLines,
         style: TextStyle(
           fontSize: fontSize,

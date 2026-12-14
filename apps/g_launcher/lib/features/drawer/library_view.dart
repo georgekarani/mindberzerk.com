@@ -19,6 +19,7 @@ import 'drawer_actions.dart';
 import '../home/jiggle.dart';
 import 'drawer_items.dart';
 import 'folder_overlay.dart';
+import '../search/search_highlight.dart';
 
 /// ─── THE LIBRARY'S GEOMETRY, AT FILE LEVEL ─────────────────────────────────
 ///
@@ -359,7 +360,10 @@ class _LibraryViewState extends ConsumerState<LibraryView>
       }
     }
 
-    return LayoutBuilder(
+    return SearchHighlight(
+      theme: theme,
+      query: _query,
+      child: LayoutBuilder(
       builder: (context, box) {
         final cell =
             (box.maxWidth - _side * 2 - _gutter * (_columns - 1)) / _columns;
@@ -518,6 +522,7 @@ class _LibraryViewState extends ConsumerState<LibraryView>
           ],
         );
       },
+    ),
     );
   }
 
@@ -961,7 +966,7 @@ class _AzList extends ConsumerWidget {
                   AppIcon(entry: entry, size: 34),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(
+                    child: HighlightedText(
                       entry.label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

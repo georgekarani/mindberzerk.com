@@ -23,6 +23,7 @@ import '../drawer/app_shortcuts.dart';
 import '../drawer/drawer_actions.dart';
 import '../drawer/drawer_items.dart';
 import '../settings/hide_apps_screen.dart';
+import 'search_highlight.dart';
 
 /// The drawer search page — the One UI layout, dressed in the active theme.
 ///
@@ -247,7 +248,10 @@ class _SearchPageState extends ConsumerState<SearchPage> {
 
   @override
   Widget build(BuildContext context) {
-    return PopScope(
+    return SearchHighlight(
+      theme: widget.theme,
+      query: _query,
+      child: PopScope(
       // FALSE, then popped by hand in [_dismiss].
       //
       // Letting the framework pop leaves the field focused on a route that is
@@ -281,6 +285,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
           ),
         ),
       ),
+    ),
     );
   }
 
@@ -1070,7 +1075,7 @@ class _AppCell extends StatelessWidget {
                       ),
                     ),
                   ),
-                TextSpan(text: entry.label),
+                ...highlightSpans(context, entry.label),
               ],
             ),
             // TWO LINES, so the whole app name reads.

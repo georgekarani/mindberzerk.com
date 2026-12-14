@@ -14,6 +14,7 @@ import 'app_icon.dart';
 import 'drawer_actions.dart';
 import 'drawer_items.dart';
 import 'package:g_launcher/i18n/i18n.dart';
+import '../search/search_highlight.dart';
 
 /// Cinnamon's menu: favourites, categories and apps, side by side.
 ///
@@ -170,7 +171,10 @@ class CinnamonDrawer extends ConsumerWidget {
         if (byKey[k] != null) byKey[k]!,
     ];
 
-    return Stack(
+    return SearchHighlight(
+      theme: theme,
+      query: ref.watch(_queryProvider),
+      child: Stack(
       children: [
         Positioned.fill(
           child: GestureDetector(
@@ -198,6 +202,7 @@ class CinnamonDrawer extends ConsumerWidget {
           ),
         ),
       ],
+    ),
     );
   }
 
@@ -749,7 +754,7 @@ class _Apps extends ConsumerWidget {
                 AppIcon(entry: a, size: 30),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text(
+                  child: HighlightedText(
                     a.label,
                     // ─── TWO LINES, BECAUSE ONE CUT THE NAME ────────────
                     //

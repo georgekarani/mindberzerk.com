@@ -21,7 +21,12 @@ class FitLabel extends StatelessWidget {
     this.maxLines = 1,
     this.minFontSize = 9,
     this.textAlign = TextAlign.center,
+    this.spans,
   });
+
+  /// The same text split into styled runs (search letters lit). Sized as the
+  /// plain [text]; only the drawing uses them.
+  final List<InlineSpan>? spans;
 
   final String text;
   final TextStyle style;
@@ -62,6 +67,16 @@ class FitLabel extends StatelessWidget {
             if (_sizes.length >= _cacheMax) _sizes.remove(_sizes.keys.first);
             _sizes[key] = size;
           }
+        }
+        final runs = spans;
+        if (runs != null && runs.length > 1) {
+          return Text.rich(
+            TextSpan(children: runs),
+            maxLines: maxLines,
+            overflow: TextOverflow.clip,
+            textAlign: textAlign,
+            style: style.copyWith(fontSize: size),
+          );
         }
         return Text(
           text,

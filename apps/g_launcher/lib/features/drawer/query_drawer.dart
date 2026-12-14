@@ -15,6 +15,7 @@ import '../palette/palette_controller.dart';
 import 'app_icon.dart';
 import 'drawer_actions.dart';
 import 'drawer_items.dart';
+import '../search/search_highlight.dart';
 
 /// Pop's launcher: a line you type into.
 ///
@@ -133,7 +134,10 @@ class _QueryDrawerState extends ConsumerState<QueryDrawer> {
 
     final palette = theme.palette;
 
-    return Stack(
+    return SearchHighlight(
+      theme: theme,
+      query: query,
+      child: Stack(
       children: [
         Positioned.fill(
           child: GestureDetector(
@@ -274,6 +278,7 @@ class _QueryDrawerState extends ConsumerState<QueryDrawer> {
           ),
         ),
       ],
+    ),
     );
   }
 }
@@ -393,7 +398,7 @@ class _Result extends ConsumerWidget {
             AppIcon(entry: entry, size: 30),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(
+              child: HighlightedText(
                 entry.label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,

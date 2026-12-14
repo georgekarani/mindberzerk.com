@@ -20,6 +20,7 @@ import 'app_icon.dart';
 import 'drawer_actions.dart';
 import 'drawer_drag.dart';
 import 'drawer_items.dart';
+import '../search/search_highlight.dart';
 
 /// Which rail tab Kickoff is showing. Session state, not a preference: Kickoff
 /// opens on Favorites every time, exactly like the real thing.
@@ -308,7 +309,10 @@ class KickoffDrawer extends ConsumerWidget {
     // and a shell overlay has no Scaffold above it to supply the Material
     // ancestor they require. Same crash the desktop bar hit; fixed here before
     // it can fire, since it only shows on a KDE theme.
-    return Material(
+    return SearchHighlight(
+      theme: theme,
+      query: query,
+      child: Material(
       // Kickoff is the plasma shell's drawer, so it takes the DRAWER setting,
       // not the bar one, even though it is painted in the panel colour: what
       // the user is adjusting is the app list, and `palette.bar` is only where
@@ -390,6 +394,7 @@ class KickoffDrawer extends ConsumerWidget {
           ],
         ),
       ),
+    ),
     );
   }
 
@@ -945,7 +950,7 @@ class _RowState extends ConsumerState<_Row> {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(
+              child: HighlightedText(
                 item.label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,

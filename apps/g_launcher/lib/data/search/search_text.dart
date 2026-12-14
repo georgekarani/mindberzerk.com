@@ -130,6 +130,70 @@ abstract final class SearchText {
     return 2;
   }
 
+  /// Where [query] matches [label], as `(start, end)` ranges of [label]'s own
+  /// code units, end exclusive, for drawing the typed letters lit.
+  ///
+  /// The same hit [rank] scores: the prefix, else the first word start, else
+  /// the first match anywhere, so the lit letters are the ones that put the
+  /// app where it sits in the list. Separators are skipped exactly as
+  /// [contains] skips them, so "gvpn" lights "G" and "VPN" in "G VPN" and
+  /// never the space; a match split by one comes back as two ranges. Empty
+  /// when nothing matches or the query has nothing to light.
+  static List<(int, int)> matchRanges(String label, String query) {
+    final q = compact(query);
+    if (q.isEmpty) return const [];
+
+    // [fold] keeps one unit per unit, so each folded letter remembers where
+    // it sits in the label.
+    final at = <int>[];
+    final starts = <int>{};
+    final b = StringBuffer();
+    var prevSep = true;
+    var prevLower = false;
+    for (var i = 0; i < label.length; i++) {
+      final u = label.codeUnitAt(i);
+      if (isSeparator(u)) {
+        prevSep = true;
+        prevLower = false;
+        continue;
+      }
+      final isUpper = u >= 0x41 && u <= 0x5A;
+      if (prevSep || (isUpper && prevLower)) starts.add(b.length);
+      at.add(i);
+      b.writeCharCode(foldUnit(u));
+      prevSep = false;
+      prevLower = u >= 0x61 && u <= 0x7A;
+    }
+    final l = b.toString();
+
+    var hit = l.indexOf(q);
+    if (hit < 0) return const [];
+    if (hit != 0) {
+      for (var k = hit; k >= 0; k = l.indexOf(q, k + 1)) {
+        if (starts.contains(k)) {
+          hit = k;
+          break;
+        }
+      }
+    }
+
+    final ranges = <(int, int)>[];
+    var from = at[hit];
+    var to = from + 1;
+    for (var k = hit + 1; k < hit + q.length; k++) {
+      final i = at[k];
+      if (i == to) {
+        to++;
+      } else {
+        ranges.add((from, to));
+        from = i;
+        to = i + 1;
+      }
+    }
+    ranges.add((from, to));
+    return ranges;
+  }
+
   /// How many typos separate [query] from the closest stretch of [label], or
   /// null when it is further than the query's length allows.
   ///
