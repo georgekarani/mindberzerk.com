@@ -125,8 +125,8 @@ class _StatusOverlaySyncState extends ConsumerState<StatusOverlaySync> {
     };
 
     if (enabled && folder != null) {
-      config.addAll(_resolve(prefs, pack!, family));
-      config['files'] = await _rasterise(pack!, folder);
+      config.addAll(_resolve(prefs, pack, family));
+      config['files'] = await _rasterise(pack, folder);
     } else if (enabled) {
       // Files still downloading: wait for the folder rather than show a bar
       // without its stickers.

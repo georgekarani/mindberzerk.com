@@ -452,6 +452,10 @@ object StatusOverlay {
         trace("overlay window added")
         view = v
         register(s)
+        // The badge listener only recounts on a notification change, so a bar
+        // that appears (gestures just switched on, a reboot) would show no
+        // notifications until the next one arrived. Ask for the count now.
+        if (wantsIcons) com.mindhunter.g_launcher.system.BadgeBridge.recountSoon()
     }
 
     private fun remove() {
