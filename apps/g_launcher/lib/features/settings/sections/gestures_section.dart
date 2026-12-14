@@ -56,7 +56,7 @@ class _GestureRow extends ConsumerWidget {
     final String? subtitle;
     final Color? tint;
     if (dormant) {
-      subtitle = context.t('gestures.turnOnToUse');
+      subtitle = context.t('gestures.paused');
       tint = s.acc;
     } else if (warn) {
       subtitle = tr('settings.overridesWorkspaceScrolling');

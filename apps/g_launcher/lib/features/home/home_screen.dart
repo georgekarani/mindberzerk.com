@@ -27,6 +27,7 @@ import '../boot/grub_screen.dart';
 import '../boot/splash_sequence.dart';
 import '../desklets/desklet_edit.dart';
 import '../desklets/widget_stage.dart';
+import '../gestures/gesture_reminder.dart';
 import '../drawer/auto_folders.dart';
 import '../statusbar/custom_status_bar.dart';
 import '../update/update_prompt.dart';
@@ -302,6 +303,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 // Renders nothing. Mounted inside the shell's own subtree so it
                 // lives and dies with the desktop.
                 const WidgetStageSync(),
+                // Renders nothing; slides up the reminder when features the
+                // person set up are paused because gestures are off.
+                GestureReminder(theme: t),
               ],
             ),
           );

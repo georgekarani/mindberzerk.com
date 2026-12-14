@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:g_launcher/i18n/i18n.dart';
 
+import '../../data/prefs/prefs_repository.dart';
 import '../../data/repositories/app_repository.dart';
 import '../../design/components/chrome_theme.dart';
 import '../../design/components/themed_button.dart';
@@ -36,6 +37,9 @@ import '../permissions/permission_guide.dart';
 /// back resolves to null, which this file treats as a decline. There is no
 /// path off this screen that fires the intent except the primary button.
 
+/// Set once the person accepts the disclosure; see [requestGestureService].
+const _kConsentKey = 'gestures.disclosureAccepted';
+
 /// Whether the gesture service is on, re-read every time the app resumes.
 ///
 /// The user grants the service on Android's own settings page, so the only
@@ -58,24 +62,36 @@ final gestureServiceEnabledProvider = FutureProvider.autoDispose<bool>((ref) {
 /// real answer on resume for every other watcher.
 Future<bool> requestGestureService(BuildContext context, WidgetRef ref) async {
   final api = ref.read(launcherHostApiProvider);
+  final store = ref.read(prefsStoreProvider);
 
   if (await api.isGestureServiceEnabled()) return true;
 
-  // The await above crossed a platform channel. The desktop can be torn down
-  // and rebuilt in that window (a theme switch, a home press), so the context
-  // has to be re-checked before it is used to push.
+  // ─── CONSENT IS ASKED ONCE ────────────────────────────────────────────
+  //
+  // Someone who already accepted this screen goes straight to the phone
+  // guide: a reinstall or Android switching the service off is not a reason
+  // to make them read and accept the same promise again. The disclosure still
+  // comes before the first request on this phone, which is what Play asks.
+  final consented = await store.read(_kConsentKey) == 'yes';
+
+  // The awaits above crossed a platform channel. The desktop can be torn
+  // down and rebuilt in that window (a theme switch, a home press), so the
+  // context has to be re-checked before it is used to push.
   if (!context.mounted) return false;
 
-  final accepted = await Navigator.of(context).push<bool>(
-    MaterialPageRoute<bool>(
-      builder: (_) => const AccessibilityDisclosureScreen(),
-      fullscreenDialog: true,
-    ),
-  );
+  if (!consented) {
+    final accepted = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => const AccessibilityDisclosureScreen(),
+        fullscreenDialog: true,
+      ),
+    );
 
-  // NULL IS A DECLINE. System back and the close button both pop with no
-  // result. Only an explicit true here is consent.
-  if (accepted != true) return false;
+    // NULL IS A DECLINE. System back and the close button both pop with no
+    // result. Only an explicit true here is consent.
+    if (accepted != true) return false;
+    await store.write(_kConsentKey, 'yes');
+  }
 
   // Not a bare settings page: the guide shows the path on this phone, opens
   // it scrolled to our row, and comes back when the switch is on.
@@ -83,41 +99,39 @@ Future<bool> requestGestureService(BuildContext context, WidgetRef ref) async {
   return showPermissionGuide(context, GuideKind.accessibility);
 }
 
-/// The five capabilities the service exists for, in the order the disclosure
-/// lists them. Kept beside the copy so a fifth capability cannot be added to
-/// the service without someone editing the screen that discloses it.
+/// The uses the service exists for, in the order the disclosure lists them.
+/// Kept beside the copy so a use cannot be added to the service without
+/// someone editing the screen that discloses it.
 ///
 /// Keys are passed to `context.t` as literals, not stored in a const list, so
 /// tools/i18n_audit.py can see them and never offers them up as unused.
 List<(IconData, String)> _capabilities(BuildContext context) => [
-      (
-        Icons.notifications_none_rounded,
-        context.t('gestures.actionNotifications')
-      ),
-      (Icons.toggle_on_outlined, context.t('gestures.actionQuickSettings')),
-      (Icons.filter_none_rounded, context.t('gestures.actionRecents')),
-      (Icons.lock_outline_rounded, context.t('gestures.actionLock')),
-      (Icons.emoji_emotions_outlined, context.t('gestures.actionStatusBar')),
+      (Icons.web_asset_rounded, context.t('gestures.useStatusBar')),
+      (Icons.south_rounded, context.t('gestures.useNotifications')),
+      (Icons.view_carousel_outlined, context.t('gestures.useQuickRecents')),
+      (Icons.lock_outline_rounded, context.t('gestures.useLock')),
     ];
 
 /// The privacy promises. Every line is checkable against
-/// accessibility_service_config.xml, which requests no event types, no
-/// package list and no canRetrieveWindowContent.
-List<String> _promises(BuildContext context) => [
-      context.t('gestures.privacyNoRead'),
-      context.t('gestures.privacyNoData'),
-      context.t('gestures.privacyOnlyGestures'),
+/// accessibility_service_config.xml (no canRetrieveWindowContent) and
+/// `StatusOverlay.kt` (package and class names only, for the bar's colour).
+List<(IconData, String)> _promises(BuildContext context) => [
+      (Icons.visibility_off_outlined, context.t('gestures.promiseNoRead')),
+      (Icons.palette_outlined, context.t('gestures.promiseAppOpen')),
+      (Icons.cloud_off_outlined, context.t('gestures.privacyNoData')),
     ];
 
-/// The disclosure itself: one screen, no scrolling at default text scale, the
-/// five actions as a list and the privacy promise as its own card.
+/// The disclosure itself: one screen, no scrolling at default text scale.
+/// A glyph and a short title, the uses as one card, the promises under it,
+/// and the decision pinned at the bottom. Drawn in the distro's chrome, so
+/// its colours and buttons are the distro's own.
 class AccessibilityDisclosureScreen extends StatelessWidget {
   const AccessibilityDisclosureScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    // No title: a bar repeating the headline is noise. The close button is
-    // drawn in the body instead, so the screen is still escapable by touch.
+    // No title bar: a bar repeating the headline is noise. The close button
+    // is drawn in the body instead, so the screen is still escapable by touch.
     return const ThemedScaffold(body: _DisclosureBody());
   }
 }
@@ -135,46 +149,35 @@ class _DisclosureBody extends StatelessWidget {
         children: [
           Align(
             alignment: AlignmentDirectional.centerEnd,
-            child: IconButton(
-              icon: Icon(Icons.close_rounded, color: c.textMuted),
-              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-              // Pops null, which [requestGestureService] reads as a decline.
-              onPressed: () => Navigator.of(context).pop(),
+            child: Padding(
+              padding: const EdgeInsets.all(GSpace.sm),
+              child: IconButton(
+                icon: Icon(Icons.close_rounded, color: c.textMuted),
+                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                // Pops null, which [requestGestureService] reads as a decline.
+                onPressed: () => Navigator.of(context).pop(),
+              ),
             ),
           ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(
-                GSpace.xl,
-                0,
-                GSpace.xl,
-                GSpace.lg,
-              ),
+              padding: const EdgeInsets.fromLTRB(GSpace.xl, 0, GSpace.xl, GSpace.lg),
               children: [
+                Icon(Icons.swipe_down_alt_rounded, size: 56, color: c.accent),
+                const SizedBox(height: GSpace.lg),
                 Text(
-                  context.t('gestures.disclosureTitle'),
-                  style: d.text.display.copyWith(color: c.text, height: 1.25),
+                  context.t('gestures.turnOnTitle'),
+                  style: d.text.display.copyWith(color: c.text, height: 1.15),
                 ),
                 const SizedBox(height: GSpace.sm),
                 Text(
-                  context.t('gestures.disclosureLede'),
+                  context.t('gestures.oneSwitch'),
                   style: d.text.body.copyWith(color: c.textMuted),
                 ),
                 const SizedBox(height: GSpace.xl),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: GSpace.sm),
-                  child: Text(
-                    context.t('gestures.usedForTheseFour').toUpperCase(),
-                    style: d.text.label.copyWith(
-                      color: c.textMuted,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.6,
-                    ),
-                  ),
-                ),
                 const _CapabilityList(),
-                const SizedBox(height: GSpace.md),
-                const _PrivacyCard(),
+                const SizedBox(height: GSpace.lg),
+                const _Promises(),
               ],
             ),
           ),
@@ -183,19 +186,14 @@ class _DisclosureBody extends StatelessWidget {
           //
           // Pinned outside the scroll view so the choice is reachable without
           // reading to the end. Full width and stacked, the pattern for a
-          // full-screen consent page; the primary label names where it goes.
+          // full-screen consent page.
           Padding(
-            padding: const EdgeInsets.fromLTRB(
-              GSpace.xl,
-              GSpace.sm,
-              GSpace.xl,
-              GSpace.lg,
-            ),
+            padding: const EdgeInsets.fromLTRB(GSpace.xl, GSpace.sm, GSpace.xl, GSpace.lg),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 ThemedButton(
-                  label: context.t('gestures.openAccessibilitySettings'),
+                  label: context.t('gestures.continue'),
                   expand: true,
                   onPressed: () => Navigator.of(context).pop(true),
                 ),
@@ -215,7 +213,8 @@ class _DisclosureBody extends StatelessWidget {
   }
 }
 
-/// The five actions as one grouped card with hairline dividers.
+/// The uses as one grouped card with hairline dividers, each with its glyph
+/// in an accent tile.
 class _CapabilityList extends StatelessWidget {
   const _CapabilityList();
 
@@ -232,18 +231,23 @@ class _CapabilityList extends StatelessWidget {
           for (var i = 0; i < items.length; i++) ...[
             if (i > 0) Divider(height: 0.5, thickness: 0.5, color: c.line),
             Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: GSpace.lg,
-                vertical: GSpace.md,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: GSpace.lg, vertical: GSpace.md),
               child: Row(
                 children: [
-                  Icon(items[i].$1, size: 20, color: c.accent),
+                  Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: c.accent.withValues(alpha: 0.16),
+                      borderRadius: GRadius.mdAll,
+                    ),
+                    child: Icon(items[i].$1, size: 18, color: c.accent),
+                  ),
                   const SizedBox(width: GSpace.md),
                   Expanded(
                     child: Text(
                       items[i].$2,
-                      style: d.text.body.copyWith(color: c.text),
+                      style: d.text.body.copyWith(color: c.text, fontWeight: FontWeight.w600),
                     ),
                   ),
                 ],
@@ -256,10 +260,11 @@ class _CapabilityList extends StatelessWidget {
   }
 }
 
-/// What the service does not do. The load-bearing part of the disclosure, so
-/// it gets its own surface rather than a paragraph.
-class _PrivacyCard extends StatelessWidget {
-  const _PrivacyCard();
+/// What the service does and does not do: three lines under the uses, each
+/// with a glyph for what it is about (not a tick: these are promises, not a
+/// checklist). The load-bearing half of the disclosure, always on screen.
+class _Promises extends StatelessWidget {
+  const _Promises();
 
   @override
   Widget build(BuildContext context) {
@@ -267,26 +272,11 @@ class _PrivacyCard extends StatelessWidget {
     final c = d.colors;
     final promises = _promises(context);
 
-    return Container(
-      padding: const EdgeInsets.all(GSpace.lg),
-      decoration: BoxDecoration(color: c.surface, borderRadius: GRadius.lgAll),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: GSpace.xs),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(Icons.shield_outlined, size: 20, color: c.accent),
-              const SizedBox(width: GSpace.sm),
-              Text(
-                context.t('gestures.yourPrivacy'),
-                style: d.text.body.copyWith(
-                  color: c.text,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: GSpace.md),
           for (var i = 0; i < promises.length; i++)
             Padding(
               padding: EdgeInsets.only(top: i == 0 ? 0 : GSpace.sm),
@@ -295,16 +285,13 @@ class _PrivacyCard extends StatelessWidget {
                 children: [
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
-                    child: Icon(Icons.check_rounded, size: 16, color: c.ok),
+                    child: Icon(promises[i].$1, size: 16, color: c.textMuted),
                   ),
                   const SizedBox(width: GSpace.sm),
                   Expanded(
                     child: Text(
-                      promises[i],
-                      style: d.text.body.copyWith(
-                        color: c.textMuted,
-                        height: 1.4,
-                      ),
+                      promises[i].$2,
+                      style: d.text.body.copyWith(color: c.textMuted, height: 1.4),
                     ),
                   ),
                 ],

@@ -910,9 +910,21 @@ class _OverAppsRow extends ConsumerWidget {
           Text(context.t('statusBar.overApps'),
               style: TextStyle(color: c.text, fontWeight: FontWeight.w700)),
           if (needsService) ...[
-            const SizedBox(height: 2),
-            Text(context.t('statusBar.overAppsNeedsService'),
-                style: TextStyle(color: c.textMuted, fontSize: 12.5)),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Icon(Icons.pause_circle_outline_rounded, size: 20, color: c.accent),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(context.t('gestures.inOtherAppsPaused'),
+                      style: TextStyle(color: c.text, fontSize: 13.5, fontWeight: FontWeight.w600)),
+                ),
+                ThemedButton(
+                  label: context.t('gestures.turnOn'),
+                  onPressed: () => unawaited(requestGestureService(context, ref)),
+                ),
+              ],
+            ),
           ],
           const SizedBox(height: 10),
           Segmented<String>(
@@ -1144,11 +1156,6 @@ class _BarStylePage extends ConsumerWidget {
               label: context.t('statusBar.show.hotspot'),
               value: prefs.showHotspot,
               onChanged: (v) => put(prefs.copyWith(showHotspot: v)),
-            ),
-            _SwitchLine(
-              label: context.t('statusBar.show.location'),
-              value: prefs.showLocation,
-              onChanged: (v) => put(prefs.copyWith(showLocation: v)),
             ),
           ]),
         ],

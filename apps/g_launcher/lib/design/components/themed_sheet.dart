@@ -39,6 +39,9 @@ class ThemedSheet {
     // it the sheet fell back to the bootstrap chrome and wore the wrong
     // distro's accent (orange buttons on KDE).
     ChromeData? chrome,
+    // False for a sheet that holds a decision: a tap outside or a drag down
+    // is not one, so only its own buttons (and system back) close it.
+    bool dismissible = true,
   }) {
     // Capture the live chrome from the screen that's opening the sheet.
     final data = chrome ?? ChromeScope.of(context);
@@ -53,7 +56,7 @@ class ThemedSheet {
     final hostTheme = Theme.of(context);
     final look = SettingsLook.resolve(context);
     if (look != null && !look.sheetSlidesUp) {
-      return _window<T>(context, data, look, title, builder);
+      return _window<T>(context, data, look, title, builder, dismissible);
     }
     final c = data.colors;
 
@@ -72,6 +75,8 @@ class ThemedSheet {
     return showModalBottomSheet<T>(
       context: context,
       isScrollControlled: isScrollControlled,
+      isDismissible: dismissible,
+      enableDrag: dismissible,
       backgroundColor: Colors.transparent,
       barrierColor: Colors.black.withValues(alpha: 0.38),
       shape: RoundedRectangleBorder(borderRadius: top),
@@ -104,6 +109,7 @@ class ThemedSheet {
     SettingsLook look,
     String? title,
     WidgetBuilder builder,
+    bool dismissible,
   ) {
     final c = data.colors;
     final shape = switch (look) {
@@ -123,6 +129,7 @@ class ThemedSheet {
     };
     return showDialog<T>(
       context: context,
+      barrierDismissible: dismissible,
       barrierColor: Colors.black.withValues(alpha: 0.45),
       builder: (ctx) => ChromeScope(
         data: data,
