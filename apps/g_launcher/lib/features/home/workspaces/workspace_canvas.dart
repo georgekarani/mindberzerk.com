@@ -11,6 +11,7 @@ import '../home_grid.dart';
 import 'edge_paging.dart';
 import '../../../system/wallpaper_pan.dart';
 import 'workspace_controller.dart';
+import 'workspace_looks.dart';
 
 /// The vertical-workspace surface shared by the non-GNOME shells.
 ///
@@ -65,6 +66,14 @@ class WorkspaceCanvas extends ConsumerWidget {
           controller: controller,
           pages: pages,
           enabled: theme.wallpaperFollowsPages,
+        ),
+        // Each workspace's own wallpaper, over Android's, under the pages.
+        Positioned.fill(
+          child: WorkspaceWallpaper(
+            theme: theme,
+            controller: controller,
+            count: count,
+          ),
         ),
         PageView.builder(
           controller: controller,

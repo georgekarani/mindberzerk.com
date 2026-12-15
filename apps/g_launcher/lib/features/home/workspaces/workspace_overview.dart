@@ -46,6 +46,7 @@ import '../../../engine/effective_theme.dart';
 import '../../../engine/theme_spec.dart' show WorkspaceAxis;
 import '../../../platform/launcher_api.g.dart' show AppEntry;
 import '../../desklets/desklet_edit.dart';
+import '../../desklets/desklet_picker.dart';
 import '../../desklets/desklet_surface.dart';
 import '../../drawer/app_icon.dart';
 import '../../settings/wallpaper_screen.dart'
@@ -54,6 +55,8 @@ import '../gnome/desktop_menu.dart';
 import '../home_grid.dart';
 import 'workspace_controller.dart';
 import 'workspace_dots.dart';
+import 'workspace_looks.dart';
+import 'workspace_sheet.dart';
 import '../../gestures/vertical_swipe.dart';
 import '../../desklets/layout_lock.dart';
 
@@ -305,10 +308,24 @@ class _WorkspaceOverviewState extends ConsumerState<WorkspaceOverview> {
                       height: cardH,
                       width: cardW,
                       glass: true,
+                      // Only a workspace's own wallpaper: the glass card
+                      // otherwise lets Android's show through, as before.
+                      wallpaper: workspaceWallpaperImage(theme, page),
+                      onLongPress: () =>
+                          showWorkspaceSheet(context, ref, theme, page),
+                      onAddWidget: () {
+                        // Picker first: it pushes before returning, and this
+                        // context is gone once the overview closes.
+                        ref.read(activeWorkspaceProvider.notifier).goTo(page);
+                        showDeskletPicker(context, ref, theme, page: page);
+                        ref.read(workspaceOverviewProvider.notifier).close();
+                      },
                       head: _CardHead(
                         theme: theme,
                         page: page,
                         count: count,
+                        onCustomize: () =>
+                            showWorkspaceSheet(context, ref, theme, page),
                         onMadeHome: () => _pages?.animateToPage(
                           0,
                           duration: const Duration(milliseconds: 320),
@@ -559,7 +576,32 @@ class _GnomeOverviewState extends ConsumerState<_GnomeOverview> {
                               theme: theme,
                               page: page,
                               height: cardHeight,
-                              wallpaper: wallpaper,
+                              // This workspace's own wallpaper, else the
+                              // shared one.
+                              wallpaper:
+                                  workspaceWallpaperImage(theme, page) ??
+                                      wallpaper,
+                              onLongPress: () => showWorkspaceSheet(
+                                context,
+                                ref,
+                                theme,
+                                page,
+                              ),
+                              onAddWidget: () {
+                                // Picker first: it pushes before returning,
+                                // and the overview's context is gone once
+                                // it closes.
+                                ref
+                                    .read(activeWorkspaceProvider.notifier)
+                                    .goTo(page);
+                                showDeskletPicker(
+                                  context,
+                                  ref,
+                                  theme,
+                                  page: page,
+                                );
+                                _close();
+                              },
                               onTap: () {
                                 HapticFeedback.selectionClick();
                                 ref
@@ -823,11 +865,19 @@ class _Card extends StatelessWidget {
     required this.page,
     required this.height,
     required this.onTap,
+    this.onLongPress,
+    this.onAddWidget,
     this.wallpaper,
     this.head,
     this.width,
     this.glass = false,
   });
+
+  /// Opens this workspace's sheet (name, wallpaper, widgets).
+  final VoidCallback? onLongPress;
+
+  /// Adds a widget to this workspace. Shown as a plus only while it is empty.
+  final VoidCallback? onAddWidget;
 
   /// The card's width. Null keeps the GNOME overview's share of the screen.
   final double? width;
@@ -853,6 +903,14 @@ class _Card extends StatelessWidget {
 
   final VoidCallback onTap;
 
+  /// Nothing on this workspace yet, so the card offers the plus.
+  bool get _isEmpty =>
+      !theme.prefs.desklets.any((d) => d.page == page) &&
+      !(theme.desktopIcons &&
+          theme.prefs.homeItems.any((i) => i.page == page));
+
+  String? get _name => workspaceNameFor(theme, page);
+
   @override
   Widget build(BuildContext context) {
     final palette = theme.palette;
@@ -870,6 +928,12 @@ class _Card extends StatelessWidget {
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
+          onLongPress: onLongPress == null
+              ? null
+              : () {
+                  HapticFeedback.mediumImpact();
+                  onLongPress!();
+                },
           child: DecoratedBox(
             decoration: BoxDecoration(
               // Glass: the real wallpaper shows through, lifted by a thin
@@ -897,6 +961,71 @@ class _Card extends StatelessWidget {
                   ),
                   if (head != null)
                     Positioned(top: 0, left: 0, right: 0, child: head!),
+                  if (onAddWidget != null && _isEmpty)
+                    Center(
+                      child: Semantics(
+                        button: true,
+                        label: context.t('home.addWidgetHere'),
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: onAddWidget,
+                          child: SizedBox(
+                            width: 48,
+                            height: 48,
+                            child: Center(
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color:
+                                        palette.onDark.withValues(alpha: 0.7),
+                                    width: 1.5,
+                                  ),
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(6),
+                                  child: Icon(
+                                    Icons.add,
+                                    size: 20,
+                                    color: palette.onDark,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  if (_name != null)
+                    Positioned(
+                      left: 10,
+                      right: 10,
+                      bottom: 10,
+                      child: Center(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color:
+                                const Color(0xFF000000).withValues(alpha: 0.45),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            child: Text(
+                              _name!,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: palette.onDark,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -1103,7 +1232,11 @@ class _CardHead extends ConsumerStatefulWidget {
     required this.page,
     required this.count,
     required this.onMadeHome,
+    required this.onCustomize,
   });
+
+  /// Opens this workspace's sheet.
+  final VoidCallback onCustomize;
 
   final EffectiveTheme theme;
   final int page;
@@ -1226,6 +1359,26 @@ class _CardHeadState extends ConsumerState<_CardHead> {
                           size: 20,
                           color: palette.onDark.withValues(alpha: 0.85),
                         ),
+                ),
+              ),
+            ),
+          ),
+          Semantics(
+            button: true,
+            label: context.t('home.customizeWorkspace'),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () {
+                HapticFeedback.selectionClick();
+                widget.onCustomize();
+              },
+              child: SizedBox(
+                width: 44,
+                height: 44,
+                child: Icon(
+                  Icons.tune_rounded,
+                  size: 19,
+                  color: palette.onDark.withValues(alpha: 0.85),
                 ),
               ),
             ),

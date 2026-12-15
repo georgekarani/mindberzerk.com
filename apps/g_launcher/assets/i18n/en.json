@@ -1965,5 +1965,13 @@
   "gestures.stopUsing": "Stop using these",
   "gestures.barInOtherApps": "{name} bar in other apps",
   "gestures.inOtherAppsPaused": "In other apps: paused",
-  "gestures.turnOn": "Turn on"
+  "gestures.turnOn": "Turn on",
+  "home.addWidgetHere": "Add a widget",
+  "home.customizeWorkspace": "Customize workspace",
+  "home.workspaceName": "Name",
+  "home.workspaceWallpaper": "Wallpaper",
+  "home.wallpaperSame": "Same",
+  "home.wallpaperPhotos": "Photos",
+  "home.wallpaperThisWorkspace": "This workspace",
+  "home.wallpaperAllWorkspaces": "All workspaces"
 }

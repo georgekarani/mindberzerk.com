@@ -42,6 +42,7 @@ import '../features/home/gnome/gnome_top_bar.dart';
 import '../features/home/workspaces/workspace_controller.dart';
 import '../features/home/workspaces/workspace_overview.dart';
 import '../features/home/workspaces/workspace_dots.dart';
+import '../features/home/workspaces/workspace_looks.dart';
 import '../platform/launcher_api.g.dart';
 import 'safe_page.dart';
 import '../data/prefs/chrome_icons.dart';
@@ -678,6 +679,15 @@ class _GnomeShellState extends ConsumerState<GnomeShell> {
                       controller: _pages,
                       pages: count,
                       enabled: theme.wallpaperFollowsPages,
+                    ),
+                    // Each workspace's own wallpaper, over Android's and
+                    // under the pages. Draws nothing when none has one.
+                    Positioned.fill(
+                      child: WorkspaceWallpaper(
+                        theme: theme,
+                        controller: _pages,
+                        count: count,
+                      ),
                     ),
                     // ── Workspaces: VERTICAL, and empty on purpose ──────
                     // Their content is the wallpaper, which WindowManager

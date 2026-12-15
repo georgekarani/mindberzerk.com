@@ -14,7 +14,10 @@ import '../pocket/customize_sheet.dart';
 import '../../settings/settings_screen.dart';
 import '../../settings/wallpaper_screen.dart';
 import '../../themes/themes_screen.dart';
+import '../../../data/prefs/prefs_repository.dart';
 import '../workspaces/workspace_controller.dart';
+import '../workspaces/workspace_looks.dart';
+import '../workspaces/workspace_sheet.dart';
 import '../../desklets/layout_lock.dart';
 
 /// The desktop long-press menu — GNOME's "right-click the desktop", mobile
@@ -159,7 +162,13 @@ List<DesktopAction> desktopActions({
     DesktopAction(
       icon: Icons.image_outlined,
       label: context.t('settings.wallpaper'),
-      onTap: () => open(WallpaperScreen(theme: theme)),
+      onTap: () => _chooseWallpaper(
+        context: context,
+        ref: ref,
+        theme: theme,
+        navigator: navigator,
+        dismiss: dismiss,
+      ),
     ),
     // iOS 26's Customize, on a theme that authors icon looks.
     if (theme.spec.iconLooks.isNotEmpty)
@@ -541,4 +550,78 @@ class DesktopAction extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The desktop menu's Wallpaper: for this workspace, or for all of them.
+///
+/// With one workspace there is nothing to choose and the wallpaper screen
+/// opens as it always did. With several, a two-row sheet asks first: This
+/// workspace opens its own sheet, All workspaces opens the wallpaper screen
+/// and, if a new wallpaper is picked there, returns every workspace to it.
+void _chooseWallpaper({
+  required BuildContext context,
+  required WidgetRef ref,
+  required EffectiveTheme theme,
+  required NavigatorState navigator,
+  required VoidCallback dismiss,
+}) {
+  final count = ref.read(workspaceCountProvider);
+  final page = ref.read(activeWorkspaceProvider);
+  final container = ProviderScope.containerOf(context, listen: false);
+  final prefsKey = prefsProvider(theme.spec.id);
+  dismiss();
+
+  Future<void> allWorkspaces() async {
+    final before = container.read(prefsKey).value?.wallpaperCurrent;
+    await navigator.push(
+      MaterialPageRoute<void>(builder: (_) => WallpaperScreen(theme: theme)),
+    );
+    final after = container.read(prefsKey).value;
+    if (after == null || after.wallpaperCurrent == before) return;
+    if (!after.workspaceLooks.any((l) => (l.wallpaper ?? '').isNotEmpty)) {
+      return;
+    }
+    await clearWorkspaceWallpapers(container.read(prefsKey.notifier));
+  }
+
+  // The apps page is not a workspace, so it has no wallpaper of its own.
+  if (count <= 1 || page >= count) {
+    allWorkspaces();
+    return;
+  }
+
+  ThemedSheet.show<void>(
+    context,
+    builder: (sheet) => Padding(
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ThemedListRow(
+            icon: Icons.crop_portrait_rounded,
+            title: context.t('home.wallpaperThisWorkspace'),
+            trailing: Text(
+              workspaceNameFor(theme, page) ?? '${page + 1}',
+              style: ChromeScope.of(sheet).text.body.copyWith(
+                    color: ChromeScope.of(sheet).colors.textMuted,
+                  ),
+            ),
+            onTap: () {
+              Navigator.pop(sheet);
+              showWorkspaceSheet(context, ref, theme, page);
+            },
+          ),
+          ThemedListRow(
+            icon: Icons.layers_outlined,
+            title: context.t('home.wallpaperAllWorkspaces'),
+            onTap: () {
+              Navigator.pop(sheet);
+              allWorkspaces();
+            },
+          ),
+        ],
+      ),
+    ),
+  );
 }

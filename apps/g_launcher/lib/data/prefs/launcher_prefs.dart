@@ -135,6 +135,7 @@ class LauncherPrefs {
     this.folders = const [],
     this.drawerFolders = const [],
     this.desklets = const [],
+    this.workspaceLooks = const [],
     this.dismissedSuggestions = const {},
     this.folderCols,
     this.folderRows,
@@ -965,6 +966,14 @@ class LauncherPrefs {
   /// grid surface the order is irrelevant and `col`/`row` carry the position.
   final List<Desklet> desklets;
 
+  /// Each workspace's own name and wallpaper, by page. Only workspaces the
+  /// person changed are listed; a page with no entry shares Android's
+  /// wallpaper and shows its number, as every workspace did before.
+  ///
+  /// Remapped with [desklets] and [homeItems] whenever pages are removed,
+  /// inserted or made home, so a look stays with its workspace.
+  final List<WorkspaceLook> workspaceLooks;
+
   /// Folder suggestions the user said no to, by suggestion id.
   ///
   /// Without this, "ignore" means "ask me again on every rebuild", which is how
@@ -1285,6 +1294,7 @@ class LauncherPrefs {
     List<AppFolder>? folders,
     List<AppFolder>? drawerFolders,
     List<Desklet>? desklets,
+    List<WorkspaceLook>? workspaceLooks,
     Set<String>? dismissedSuggestions,
     int? folderCols,
     int? folderRows,
@@ -1408,6 +1418,7 @@ class LauncherPrefs {
       wallpaperFraming: wallpaperFraming ?? this.wallpaperFraming,
       wallpaperOrder: wallpaperOrder ?? this.wallpaperOrder,
       desklets: desklets ?? this.desklets,
+      workspaceLooks: workspaceLooks ?? this.workspaceLooks,
       wallpaperInitialized: wallpaperInitialized ?? this.wallpaperInitialized,
       deskletsInitialized: deskletsInitialized ?? this.deskletsInitialized,
       deskletSeedMark: deskletSeedMark ?? this.deskletSeedMark,
@@ -1611,6 +1622,7 @@ class LauncherPrefs {
       folders: folders,
       drawerFolders: drawerFolders,
       desklets: desklets,
+      workspaceLooks: workspaceLooks,
       dismissedSuggestions: dismissedSuggestions,
       folderCols: folderCols ? null : this.folderCols,
       folderRows: folderRows ? null : this.folderRows,
@@ -1747,6 +1759,8 @@ class LauncherPrefs {
         'folders': folders.map((e) => e.toJson()).toList(),
         'drawerFolders': drawerFolders.map((e) => e.toJson()).toList(),
         'desklets': desklets.map((e) => e.toJson()).toList(),
+        if (workspaceLooks.isNotEmpty)
+          'workspaceLooks': workspaceLooks.map((e) => e.toJson()).toList(),
         'dismissedSuggestions': dismissedSuggestions.toList(),
         if (folderCols != null) 'folderCols': folderCols,
         if (folderRows != null) 'folderRows': folderRows,
@@ -1898,6 +1912,11 @@ class LauncherPrefs {
           .toList(),
       desklets: ((j['desklets'] as List?) ?? const [])
           .map((e) => Desklet.fromJson((e as Map).cast<String, dynamic>()))
+          .toList(),
+      workspaceLooks: ((j['workspaceLooks'] as List?) ?? const [])
+          .map(
+            (e) => WorkspaceLook.fromJson((e as Map).cast<String, dynamic>()),
+          )
           .toList(),
       dismissedSuggestions: ((j['dismissedSuggestions'] as List?) ?? const [])
           .map((e) => e as String)
@@ -2073,6 +2092,8 @@ class LauncherPrefs {
           drawerFolders,
         ) &&
         const ListEquality<Desklet>().equals(other.desklets, desklets) &&
+        const ListEquality<WorkspaceLook>()
+            .equals(other.workspaceLooks, workspaceLooks) &&
         const SetEquality<String>().equals(
           other.dismissedSuggestions,
           dismissedSuggestions,
@@ -2192,6 +2213,7 @@ class LauncherPrefs {
         const ListEquality<AppFolder>().hash(folders),
         const ListEquality<AppFolder>().hash(drawerFolders),
         const ListEquality<Desklet>().hash(desklets),
+        const ListEquality<WorkspaceLook>().hash(workspaceLooks),
         const SetEquality<String>().hash(dismissedSuggestions),
         folderCols,
         folderRows,
@@ -2264,6 +2286,49 @@ class HomeItem {
 
   @override
   int get hashCode => Object.hash(page, index, componentKey, folderId);
+}
+
+/// One workspace's own name and wallpaper.
+///
+/// Both optional: a look with neither is never stored (the workspace looks
+/// controller drops it). [wallpaper] is a wallpaper source in the same three
+/// shapes as `wallpaperCurrent`: a theme reference, an absolute path, or a URL.
+class WorkspaceLook {
+  const WorkspaceLook({required this.page, this.name, this.wallpaper});
+
+  final int page;
+  final String? name;
+  final String? wallpaper;
+
+  bool get isEmpty =>
+      (name == null || name!.trim().isEmpty) &&
+      (wallpaper == null || wallpaper!.isEmpty);
+
+  WorkspaceLook atPage(int to) =>
+      WorkspaceLook(page: to, name: name, wallpaper: wallpaper);
+
+  Map<String, dynamic> toJson() => {
+        'page': page,
+        if (name != null) 'name': name,
+        if (wallpaper != null) 'wallpaper': wallpaper,
+      };
+
+  static WorkspaceLook fromJson(Map<String, dynamic> j) => WorkspaceLook(
+        page: (j['page'] as num).toInt(),
+        name: j['name'] as String?,
+        wallpaper: j['wallpaper'] as String?,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is WorkspaceLook &&
+          other.page == page &&
+          other.name == name &&
+          other.wallpaper == wallpaper;
+
+  @override
+  int get hashCode => Object.hash(page, name, wallpaper);
 }
 
 /// One CUSTOM-ORDER drawer slot. Either an app or a folder, never both.

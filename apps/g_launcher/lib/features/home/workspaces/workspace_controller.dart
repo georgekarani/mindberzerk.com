@@ -131,6 +131,11 @@ class WorkspaceCount extends Notifier<int> {
                   else
                     i,
             ],
+            workspaceLooks: [
+              for (final l in p.workspaceLooks)
+                if (l.page != page)
+                  l.page > page ? l.atPage(l.page - 1) : l,
+            ],
             workspaceCount: state - 1,
           ),
         );
@@ -145,8 +150,12 @@ class WorkspaceCount extends Notifier<int> {
     if (specId == null) return false;
     final prefs = ref.read(prefsProvider(specId)).value;
     if (prefs == null) return false;
+    // A named or wallpapered workspace is not empty: removing it without the
+    // confirm step would lose what the person set up, and undo only brings
+    // back a blank page.
     return !prefs.desklets.any((d) => d.page == page) &&
-        !prefs.homeItems.any((i) => i.page == page);
+        !prefs.homeItems.any((i) => i.page == page) &&
+        !prefs.workspaceLooks.any((l) => l.page == page);
   }
 
   /// Make [page] the home page.
@@ -196,6 +205,11 @@ class WorkspaceCount extends Notifier<int> {
                     componentKey: i.componentKey,
                     folderId: i.folderId,
                   ),
+            ],
+            // Names and wallpapers travel with their workspace.
+            workspaceLooks: [
+              for (final l in p.workspaceLooks)
+                to(l.page) == l.page ? l : l.atPage(to(l.page)),
             ],
             workspaceCount: count,
           ),
