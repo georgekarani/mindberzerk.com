@@ -127,8 +127,65 @@ WorkspaceLook? _lookIn(LauncherPrefs p, int page) {
   return null;
 }
 
-/// Draws each workspace's own wallpaper behind its page, cross-faded with the
-/// pager.
+/// Where the desktop pager is right now, as a fractional page.
+///
+/// Written by [WorkspacePageReporter] inside each shell, read by
+/// [WorkspaceWallpaper] at the home screen. The two are split because the
+/// pager lives inside the shell, below its top bar and side panels, while the
+/// wallpaper has to cover the whole screen, panels and status row included.
+/// Null until a pager has reported.
+final workspacePagePosition = ValueNotifier<double?>(null);
+
+/// Reports a shell's workspace pager position to [workspacePagePosition].
+///
+/// Paints nothing and claims no gesture. Mounted beside the PageView it
+/// watches, in every shell that pages workspaces.
+class WorkspacePageReporter extends StatefulWidget {
+  const WorkspacePageReporter({super.key, required this.controller});
+
+  final PageController controller;
+
+  @override
+  State<WorkspacePageReporter> createState() => _WorkspacePageReporterState();
+}
+
+class _WorkspacePageReporterState extends State<WorkspacePageReporter> {
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_report);
+    // The first value arrives once the PageView has attached.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _report());
+  }
+
+  @override
+  void didUpdateWidget(WorkspacePageReporter old) {
+    super.didUpdateWidget(old);
+    if (old.controller != widget.controller) {
+      old.controller.removeListener(_report);
+      widget.controller.addListener(_report);
+      _report();
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_report);
+    super.dispose();
+  }
+
+  void _report() {
+    if (!mounted) return;
+    final page = widget.controller.pageOrNull;
+    if (page != null) workspacePagePosition.value = page;
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
+
+/// Draws each workspace's own wallpaper behind the whole home screen,
+/// cross-faded with the pager.
 ///
 /// ─── WHY FLUTTER DRAWS IT, NOT ANDROID ─────────────────────────────────────
 ///
@@ -139,22 +196,14 @@ WorkspaceLook? _lookIn(LauncherPrefs p, int page) {
 /// Android's, and only on workspaces that have one. Workspaces without one
 /// paint nothing and Android's wallpaper shows through as before.
 ///
-/// Static images only, decoded once at screen width, so an idle desktop costs
-/// no frames at all: the layer rebuilds only while the pager moves.
+/// Mounted once, under the shell in `home_screen`, so it reaches behind the
+/// status row and every panel. Static images only, decoded once at screen
+/// width, so an idle desktop costs no frames: it rebuilds only while the pager
+/// moves.
 class WorkspaceWallpaper extends ConsumerWidget {
-  const WorkspaceWallpaper({
-    super.key,
-    required this.theme,
-    required this.controller,
-    required this.count,
-  });
+  const WorkspaceWallpaper({super.key, required this.theme});
 
   final EffectiveTheme theme;
-  final PageController controller;
-
-  /// Desktop workspaces only. Pages at or past this (the apps page) never
-  /// carry a workspace wallpaper.
-  final int count;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -162,6 +211,8 @@ class WorkspaceWallpaper extends ConsumerWidget {
     if (!anyWorkspaceWallpaper(theme)) return const SizedBox.shrink();
 
     final active = ref.watch(activeWorkspaceProvider);
+    // Desktop workspaces only: the apps page past them has no wallpaper.
+    final count = ref.watch(workspaceCountProvider);
     final size = MediaQuery.sizeOf(context);
     final dpr = MediaQuery.devicePixelRatioOf(context);
     final decodeWidth = (size.width * dpr).round();
@@ -175,10 +226,10 @@ class WorkspaceWallpaper extends ConsumerWidget {
     }
 
     return IgnorePointer(
-      child: AnimatedBuilder(
-        animation: controller,
-        builder: (context, _) {
-          final position = controller.pageOrNull ?? active.toDouble();
+      child: ValueListenableBuilder<double?>(
+        valueListenable: workspacePagePosition,
+        builder: (context, reported, _) {
+          final position = reported ?? active.toDouble();
           final from = position.floor();
           final t = position - from;
           final a = imageAt(from);

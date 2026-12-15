@@ -67,14 +67,8 @@ class WorkspaceCanvas extends ConsumerWidget {
           pages: pages,
           enabled: theme.wallpaperFollowsPages,
         ),
-        // Each workspace's own wallpaper, over Android's, under the pages.
-        Positioned.fill(
-          child: WorkspaceWallpaper(
-            theme: theme,
-            controller: controller,
-            count: count,
-          ),
-        ),
+        // Feeds the home screen's per-workspace wallpaper.
+        WorkspacePageReporter(controller: controller),
         PageView.builder(
           controller: controller,
           // ─── THE DISTRO'S AXIS, WHICH THIS CANVAS WAS IGNORING ────────

@@ -680,15 +680,8 @@ class _GnomeShellState extends ConsumerState<GnomeShell> {
                       pages: count,
                       enabled: theme.wallpaperFollowsPages,
                     ),
-                    // Each workspace's own wallpaper, over Android's and
-                    // under the pages. Draws nothing when none has one.
-                    Positioned.fill(
-                      child: WorkspaceWallpaper(
-                        theme: theme,
-                        controller: _pages,
-                        count: count,
-                      ),
-                    ),
+                    // Feeds the home screen's per-workspace wallpaper.
+                    WorkspacePageReporter(controller: _pages),
                     // ── Workspaces: VERTICAL, and empty on purpose ──────
                     // Their content is the wallpaper, which WindowManager
                     // draws behind Flutter. Vertical drags fall through the

@@ -34,6 +34,7 @@ import '../update/update_prompt.dart';
 import 'quick_settings.dart';
 import '../drawer/library_view.dart' show librarySearchingProvider;
 import 'workspaces/workspace_controller.dart';
+import 'workspaces/workspace_looks.dart';
 import 'workspaces/workspace_overview.dart';
 
 /// Resolves the effective theme (distro defaults + user overrides), then hands
@@ -264,6 +265,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             },
             child: Stack(
               children: [
+                // Each workspace's own wallpaper, under the whole shell so it
+                // reaches behind the status row and the panels.
+                Positioned.fill(child: WorkspaceWallpaper(theme: t)),
                 // ─── THE DESKTOP STEPS OFF WHILE THE OVERVIEW IS UP ─────
                 //
                 // The overview used to cover the shell with a 98% wash, and
