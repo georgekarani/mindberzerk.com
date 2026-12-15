@@ -33,6 +33,7 @@ import '../features/desklets/desklet_surface.dart';
 import '../features/drawer/drawer_state.dart';
 import '../features/drawer/shell_drawer.dart';
 import '../features/gestures/gesture_layer.dart';
+import '../features/gestures/vertical_swipe.dart';
 import '../features/home/desktop_hold.dart';
 import '../features/home/home_grid.dart';
 import '../features/dock/favourites_list.dart';
@@ -76,6 +77,9 @@ class GnomeShell extends ConsumerStatefulWidget {
 }
 
 class _GnomeShellState extends ConsumerState<GnomeShell> {
+  /// Travel and speed of the desktop's vertical drag, for the swipe up.
+  final _swipe = VerticalSwipe();
+
   late final PageController _pages = PageController(
     initialPage: ref.read(activeWorkspaceProvider),
   );
@@ -503,9 +507,15 @@ class _GnomeShellState extends ConsumerState<GnomeShell> {
       Positioned.fill(
         child: GestureDetector(
           behavior: HitTestBehavior.translucent,
+          // Speed OR distance, see VerticalSwipe: fling-only made an
+          // unhurried swipe up do nothing.
+          onVerticalDragStart:
+              _swipeUpOpensOverview(theme) ? _swipe.start : null,
+          onVerticalDragUpdate:
+              _swipeUpOpensOverview(theme) ? _swipe.update : null,
           onVerticalDragEnd: _swipeUpOpensOverview(theme)
               ? (d) {
-                  if ((d.primaryVelocity ?? 0) < -400) _openActivities();
+                  if (_swipe.end(d) == SwipeDirection.up) _openActivities();
                 }
               : null,
           child: GestureLayer(

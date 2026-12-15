@@ -54,6 +54,7 @@ import '../gnome/desktop_menu.dart';
 import '../home_grid.dart';
 import 'workspace_controller.dart';
 import 'workspace_dots.dart';
+import '../../gestures/vertical_swipe.dart';
 import '../../desklets/layout_lock.dart';
 
 /// ─── EVERY POSITION IS A FRACTION OF THE SCREEN ────────────────────────────
@@ -420,6 +421,9 @@ class _GnomeOverview extends ConsumerStatefulWidget {
 }
 
 class _GnomeOverviewState extends ConsumerState<_GnomeOverview> {
+  /// Travel and speed of the overview's vertical drag.
+  final _swipe = VerticalSwipe();
+
   final _search = TextEditingController();
   final _focus = FocusNode();
   String _query = '';
@@ -480,10 +484,17 @@ class _GnomeOverviewState extends ConsumerState<_GnomeOverview> {
       child: GestureDetector(
         // GNOME's touch gestures: up again is the app grid, down is back to
         // the desktop. Horizontal drags belong to the pager.
+        onVerticalDragStart: _swipe.start,
+        onVerticalDragUpdate: _swipe.update,
         onVerticalDragEnd: (d) {
-          final v = d.primaryVelocity ?? 0;
-          if (v < -400) _openGrid();
-          if (v > 400) _close();
+          switch (_swipe.end(d)) {
+            case SwipeDirection.up:
+              _openGrid();
+            case SwipeDirection.down:
+              _close();
+            case SwipeDirection.none:
+              break;
+          }
         },
         child: Stack(
           children: [

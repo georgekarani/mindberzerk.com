@@ -32,6 +32,7 @@ import '../features/drawer/library_view.dart' show openSearch;
 import '../features/drawer/shell_drawer.dart';
 import '../features/gestures/gesture_actions.dart';
 import '../features/gestures/gesture_layer.dart';
+import '../features/gestures/vertical_swipe.dart';
 import '../features/home/aqua/aqua_dock.dart';
 import '../features/home/aqua/aqua_menu_bar.dart';
 import '../features/home/gnome/desktop_menu.dart';
@@ -78,6 +79,9 @@ class AquaShell extends ConsumerStatefulWidget {
 }
 
 class _AquaShellState extends ConsumerState<AquaShell> {
+  /// Travel and speed of the desktop's vertical drag.
+  final _vertical = VerticalSwipe();
+
   late final PageController _pages = PageController(
     initialPage: ref.read(activeWorkspaceProvider),
   );
@@ -710,12 +714,25 @@ class _AquaShellState extends ConsumerState<AquaShell> {
                     HapticFeedback.mediumImpact();
                     showDesktopMenu(context, ref, theme);
                   },
+                  onVerticalDragStart:
+                      theme.workspaceAxis == WorkspaceAxis.horizontal
+                          ? _vertical.start
+                          : null,
+                  onVerticalDragUpdate:
+                      theme.workspaceAxis == WorkspaceAxis.horizontal
+                          ? _vertical.update
+                          : null,
                   onVerticalDragEnd:
                       theme.workspaceAxis == WorkspaceAxis.horizontal
                           ? (d) {
-                              final v = d.primaryVelocity ?? 0;
-                              if (v < -400) _swipe(Gesture.swipeUp);
-                              if (v > 400) _swipe(Gesture.swipeDown);
+                              switch (_vertical.end(d)) {
+                                case SwipeDirection.up:
+                                  _swipe(Gesture.swipeUp);
+                                case SwipeDirection.down:
+                                  _swipe(Gesture.swipeDown);
+                                case SwipeDirection.none:
+                                  break;
+                              }
                             }
                           : null,
                   child: WorkspaceCanvas(
