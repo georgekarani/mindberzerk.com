@@ -26,6 +26,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../design/terminal_tokens.dart';
+import '../../../design/tokens/script_fallback.dart';
 import '../../drawer/app_edit_sheet.dart';
 import '../../../engine/effective_theme.dart';
 import '../../../system/system_stats.dart';
@@ -391,7 +392,9 @@ class _StatusLine extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(18, 15, 18, 12),
       child: DefaultTextStyle(
-        style: skin.style(role: TermInk.dim, size: 12),
+        style: skin
+            .style(role: TermInk.dim, size: 12)
+            .copyWith(fontFamilyFallback: kScriptFallback),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: <Widget>[

@@ -96,7 +96,12 @@ class GLauncherApp extends ConsumerWidget {
         children: [
           ExcludeSemantics(
             excluding: !MediaQuery.accessibleNavigationOf(context),
-            child: child ?? const SizedBox.shrink(),
+            // Persian, Arabic and Urdu glyphs come from one bundled font on
+            // every distro instead of the phone's. See `kScriptFallback`.
+            child: DefaultTextStyle.merge(
+              style: const TextStyle(fontFamilyFallback: kScriptFallback),
+              child: child ?? const SizedBox.shrink(),
+            ),
           ),
           const _StatusBarBridge(),
         ],

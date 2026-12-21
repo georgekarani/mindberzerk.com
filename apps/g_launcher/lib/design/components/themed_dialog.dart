@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../tokens/script_fallback.dart';
 import '../tokens/spacing.dart';
 import 'chrome_theme.dart';
 import 'glass_panel.dart';
@@ -92,7 +93,9 @@ class ThemedDialog {
                         Flexible(
                           child: SingleChildScrollView(
                             child: DefaultTextStyle(
-                              style: data.text.body,
+                              style: data.text.body.copyWith(
+                                fontFamilyFallback: kScriptFallback,
+                              ),
                               child: content,
                             ),
                           ),

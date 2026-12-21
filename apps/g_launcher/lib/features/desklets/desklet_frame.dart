@@ -4,6 +4,7 @@ import '../../engine/desklet_skin.dart';
 import '../../engine/effective_theme.dart';
 // parseColor, for a per-widget accent override. See _accentOf.
 import '../../design/liquid_glass.dart';
+import '../../design/tokens/script_fallback.dart';
 import '../../engine/theme_spec.dart' show ThemePalette, parseColor;
 
 /// The shape almost every desklet actually is. PHASE D5.
@@ -199,6 +200,7 @@ class _Bare extends StatelessWidget {
         // Mono unless the theme says otherwise: aligned digits are most of what
         // makes a conky read as a conky, and a proportional font undoes it.
         fontFamily: theme.typography.mono,
+        fontFamilyFallback: kScriptFallback,
         fontSize: size,
         height: 1.55,
         color: p.onDark.withValues(alpha: 0.78),

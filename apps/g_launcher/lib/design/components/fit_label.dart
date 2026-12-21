@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import '../tokens/script_fallback.dart';
+
 /// An app or folder name, shrunk to fit its lines rather than cut off.
 ///
 /// ─── NO ELLIPSIS ON A NAME ──────────────────────────────────────────────────
@@ -95,7 +97,12 @@ class FitLabel extends StatelessWidget {
     TextScaler scaler,
     TextDirection direction,
   ) {
-    final sized = style.copyWith(fontSize: size);
+    // Measured with the same fallback the painted Text inherits, or a Persian
+    // name is sized against the system font and drawn in Vazirmatn.
+    final sized = style.copyWith(
+      fontSize: size,
+      fontFamilyFallback: style.fontFamilyFallback ?? kScriptFallback,
+    );
     final whole = TextPainter(
       text: TextSpan(text: text, style: sized),
       maxLines: maxLines,

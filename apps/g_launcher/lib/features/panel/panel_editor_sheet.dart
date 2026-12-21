@@ -35,6 +35,7 @@ import 'package:g_launcher/i18n/i18n.dart';
 
 import '../../data/prefs/prefs_repository.dart';
 import '../../data/repositories/shell_apps.dart';
+import '../../design/tokens/script_fallback.dart';
 import '../../engine/effective_theme.dart';
 import '../../engine/theme_spec.dart'
     show PanelItem, PanelModule, TopBarSide, ThemePalette;
@@ -180,6 +181,7 @@ class _PanelEditor extends ConsumerWidget {
         child: DefaultTextStyle(
           style: TextStyle(
             fontFamily: live.typography.display,
+            fontFamilyFallback: kScriptFallback,
             color: p.onDark,
           ),
           child: Column(

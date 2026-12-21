@@ -136,6 +136,11 @@ void _registerFontLicences() {
     );
     yield LicenseEntryWithLineBreaks(const ['Ubuntu', 'UbuntuMono'], ubuntu);
 
+    final vazirmatn = await rootBundle.loadString(
+      'assets/fonts/licences/Vazirmatn-OFL.txt',
+    );
+    yield LicenseEntryWithLineBreaks(const ['Vazirmatn'], vazirmatn);
+
     // Read from the catalogue rather than hardcoded, so adding a family to
     // assets/fonts/catalogue.json cannot leave its licence unlisted.
     final catalogue = await FontCatalogue.load();

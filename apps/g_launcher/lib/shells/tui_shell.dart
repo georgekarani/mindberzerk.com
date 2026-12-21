@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/repositories/app_repository.dart';
 import '../data/repositories/shell_apps.dart';
 import '../design/terminal_tokens.dart';
+import '../design/tokens/script_fallback.dart';
 import '../engine/effective_theme.dart';
 import '../features/command/command_rows.dart';
 import '../features/search/unified_search.dart';
@@ -327,6 +328,7 @@ class _StatusLine extends ConsumerWidget {
       child: DefaultTextStyle(
         style: const TextStyle(
           fontFamily: Term.mono,
+          fontFamilyFallback: kScriptFallback,
           fontSize: 12,
           color: Term.dim,
         ),
