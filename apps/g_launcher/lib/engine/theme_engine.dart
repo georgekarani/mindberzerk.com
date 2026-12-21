@@ -3,7 +3,8 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../data/billing/trials.dart' show distroTrialLockProvider;
+import '../data/billing/trials.dart'
+    show distroTrialLockProvider, paidPackLockedProvider;
 import '../data/prefs/prefs_repository.dart';
 import '../platform/pack_api.g.dart';
 import 'theme_registry.dart';
@@ -99,6 +100,17 @@ final activeThemeSpecProvider = FutureProvider<ThemeSpec>((ref) async {
   final lock = ref.watch(distroTrialLockProvider);
   if (lock != null && selectedId == lock.specId) {
     selectedId = lock.previousThemeId;
+  }
+
+  // ─── A PAID DISTRO THIS PHONE NO LONGER OWNS FALLS TO UBUNTU ────────────
+  //
+  // A refund or a chargeback. The pack stays on disk, so without this it
+  // stayed applied for good. Ubuntu rather than a remembered previous distro:
+  // unlike a trial, nothing recorded what was worn before the purchase.
+  if (selectedId != null &&
+      selectedId.isNotEmpty &&
+      ref.watch(paidPackLockedProvider(selectedId))) {
+    selectedId = null;
   }
 
   // 1. An installed pack, INCLUDING one that supersedes a bundled id. Also

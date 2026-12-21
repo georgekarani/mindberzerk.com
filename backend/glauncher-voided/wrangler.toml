@@ -1,0 +1,21 @@
+name = "glauncher-voided"
+main = "worker.js"
+compatibility_date = "2026-10-01"
+workers_dev = true
+
+# Secrets (wrangler secret put):
+#   PLAY_SERVICE_ACCOUNT  service account JSON with "View financial data" on
+#                         G Launcher in Play Console
+#   ADMIN_TOKEN           the same one the panel uses
+
+[[d1_databases]]
+binding = "DB"
+database_name = "glauncher-voided"
+database_id = "REPLACE_WITH_ID"
+
+# Daily. Play keeps voided purchases for 30 days, so a missed day loses nothing.
+[triggers]
+crons = ["17 3 * * *"]
+
+[observability]
+enabled = false

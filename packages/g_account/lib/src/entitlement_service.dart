@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 
 /// PHASE C3 — which Play products this user owns.
 ///
@@ -118,6 +120,23 @@ class EntitlementService {
 
   /// Whether a restore has been run for this instance. See [start].
   bool _restored = false;
+
+  /// When ownership was last checked against Play's full list. See [reconcile].
+  DateTime? _reconciledAt;
+
+  /// SKUs granted by [_handle] while a [reconcile] query was in flight. Play's
+  /// list was read before they landed, so their absence from it proves nothing.
+  final _grantedDuringReconcile = <String>{};
+  bool _reconciling = false;
+
+  /// True once Play has answered with its full list at least once.
+  ///
+  /// The owned set is empty both when the user owns nothing and when Play has
+  /// not answered yet (no network, Play Services updating). Anything that takes
+  /// something AWAY on the strength of that set must wait for this, or a
+  /// buyer's distro is pulled the first time their phone boots offline.
+  bool get confirmed => _confirmed;
+  bool _confirmed = false;
 
   bool _disposed = false;
 
@@ -241,6 +260,70 @@ class EntitlementService {
       await _iap.restorePurchases();
     } catch (e) {
       _emitError(e.toString());
+    }
+    // A person asking to restore gets Play's current answer, refunds included.
+    await reconcile(maxAge: Duration.zero);
+  }
+
+  /// Drop SKUs Play no longer reports, at most once per [maxAge].
+  ///
+  /// ─── THE ONE PLACE THE OWNED SET SHRINKS ─────────────────────────────────
+  ///
+  /// [_handle] only ever adds: the purchase stream reports what was bought,
+  /// never what was taken back. A refund, a chargeback or a revoked order just
+  /// stops appearing, so a launcher process that lives for days kept a
+  /// refunded pack unlocked until Android happened to kill it.
+  /// `queryPastPurchases` is Play's whole current list, so anything held here
+  /// and missing there has been taken back.
+  ///
+  /// REMOVES ONLY. A purchase new to this list still arrives through [_handle],
+  /// which acknowledges it; granting it here would skip that and start the
+  /// three-day refund clock with nobody watching it.
+  ///
+  /// A failed query changes nothing. Pulling a paying user's packs because the
+  /// billing connection blinked is worse than honouring a refund a few hours
+  /// late.
+  Future<void> reconcile({Duration maxAge = const Duration(hours: 6)}) async {
+    if (_disposed || !_available || _reconciling) return;
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    final last = _reconciledAt;
+    if (last != null && DateTime.now().difference(last) < maxAge) return;
+
+    _reconciling = true;
+    _grantedDuringReconcile.clear();
+    try {
+      final response = await _iap
+          .getPlatformAddition<InAppPurchaseAndroidPlatformAddition>()
+          .queryPastPurchases();
+      if (_disposed) return;
+      final error = response.error;
+      if (error != null) {
+        _emitError(error.message);
+        return;
+      }
+      _reconciledAt = DateTime.now();
+
+      final current = <String>{
+        for (final p in response.pastPurchases)
+          if (p.status == PurchaseStatus.purchased ||
+              p.status == PurchaseStatus.restored)
+            p.productID,
+      };
+      final taken = _owned
+          .difference(current)
+          .difference(_grantedDuringReconcile);
+      _owned.removeAll(taken);
+
+      // Emitted on the first confirmation even when nothing was taken, so
+      // anything gated on [confirmed] hears that Play has now answered.
+      final firstAnswer = !_confirmed;
+      _confirmed = true;
+      if (taken.isNotEmpty || firstAnswer) _emitOwned();
+    } catch (e) {
+      _emitError(e.toString());
+    } finally {
+      _reconciling = false;
+      _grantedDuringReconcile.clear();
     }
   }
 
@@ -387,6 +470,7 @@ class EntitlementService {
         case PurchaseStatus.purchased:
         case PurchaseStatus.restored:
           if (_owned.add(purchase.productID)) changed = true;
+          if (_reconciling) _grantedDuringReconcile.add(purchase.productID);
           if (purchase.status == PurchaseStatus.purchased &&
               !_disposed &&
               !_purchasedController.isClosed) {

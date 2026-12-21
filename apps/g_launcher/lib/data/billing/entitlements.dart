@@ -234,6 +234,18 @@ final ownedSkusProvider = StreamProvider<Set<String>>((ref) {
   })();
 });
 
+/// Whether Play has answered with its full purchase list in this process.
+///
+/// Gates that TAKE something away read this first. An empty owned set before
+/// Play answers means "not known yet", and treating it as "owns nothing" would
+/// pull a buyer's distro the first time their phone boots offline.
+final playConfirmedProvider = Provider<bool>((ref) {
+  // Watched so this re-reads when the service emits; the service emits once on
+  // its first confirmation precisely so this provider hears it.
+  ref.watch(ownedSkusProvider);
+  return ref.read(entitlementServiceProvider).confirmed;
+});
+
 /// Product prices for the storefront, keyed by SKU.
 ///
 /// LOCALISED STRINGS FROM PLAY, never a formatted number of our own. Play
@@ -534,8 +546,13 @@ final billingWarmupProvider = Provider<void>((ref) {
   void warm() {
     final service = ref.read(entitlementServiceProvider);
 
-    // Connected already. Every home press lands here and stops.
-    if (service.available) return;
+    // Connected already. Every home press lands here and stops, after asking
+    // Play for refunds at most every few hours. `reconcile` keeps its own
+    // clock, so the common press is one DateTime comparison.
+    if (service.available) {
+      unawaited(service.reconcile());
+      return;
+    }
 
     final now = DateTime.now();
     final since = lastAttempt;

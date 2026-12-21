@@ -1,0 +1,6 @@
+{
+  "name": "glauncher-voided",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test" }
+}

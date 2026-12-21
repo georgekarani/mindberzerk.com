@@ -21,6 +21,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/icons/studio_styles.dart';
+import '../../platform/pack_api.g.dart';
 import '../cdn/pack_repository.dart';
 import '../prefs/prefs_repository.dart';
 import '../repositories/app_repository.dart';
@@ -543,13 +544,72 @@ final distroTrialLockProvider = Provider<DistroTrialInfo?>((ref) {
   final ended =
       ref.watch(trialProvider.select((t) => t.distroTrialEnded(info.packId)));
   if (!ended) return null;
-  if (ref
-      .watch(trialProvider.select((t) => t.converted.contains(kDistroTrial)))) {
-    return null;
-  }
   final owned = ref.watch(ownedSkusProvider).asData?.value ?? const <String>{};
   if (owned.contains(info.sku) || owned.contains(kAllDistrosSku)) return null;
+
+  // ─── CONVERTED MEANS BOUGHT ONCE, NOT OWNED NOW ─────────────────────────
+  //
+  // The flag is a sales figure for the panel and is never cleared, so it used
+  // to keep the distro unlocked for good, refund or not. It only bridges the
+  // moments before Play answers (a cold start offline), so a buyer is never
+  // dropped back to their old distro by a missing network. Once Play has
+  // answered, the owned set above is the only judge.
+  final converted = ref.watch(
+    trialProvider.select((t) => t.converted.contains(kDistroTrial)),
+  );
+  if (converted && !ref.watch(playConfirmedProvider)) return null;
   return info;
+});
+
+/// Whether [packId] is an installed PAID pack this phone no longer owns.
+///
+/// ─── WHY A REFUND USED TO KEEP THE DISTRO ───────────────────────────────────
+///
+/// Ownership is checked before the bytes are handed over, and nowhere after.
+/// The theme engine loads whatever is installed, so a buyer who was refunded,
+/// or charged back, kept the distro on disk and applied for good. This is the
+/// second gate beside [distroTrialLockProvider], and the theme engine reads
+/// both where every route to a distro passes through.
+///
+/// ─── IT LOCKS ONLY WHEN BOTH SIDES AGREE ───────────────────────────────────
+///
+/// Native decides availability (`PackInfo.unlocked`, from
+/// `CdnIndex.isAvailable`, bundles included) and that rule is not re-derived
+/// here. But the catalogue is
+/// a snapshot: it can be read before the first entitlement push lands, and then
+/// says "locked" for something the user owns. So the owned set is consulted as
+/// well, and it can only ever VETO a lock, never cause one. A disagreement
+/// therefore errs toward the paying user, and the next catalogue read settles
+/// it.
+///
+/// Nothing is locked before Play has answered ([playConfirmedProvider]): an
+/// empty set then means "not known yet", not "owns nothing".
+final paidPackLockedProvider = Provider.family<bool, String>((ref, packId) {
+  if (!ref.watch(playConfirmedProvider)) return false;
+
+  final packs = ref.watch(catalogueProvider).value ?? const <PackInfo>[];
+  PackInfo? pack;
+  for (final p in packs) {
+    if (p.packId == packId) pack = p;
+  }
+  final sku = pack?.sku;
+  if (pack == null || sku == null || sku.isEmpty) return false;
+  if (pack.installedVersion <= 0 || pack.unlocked) return false;
+
+  final owned = {
+    ...?ref.watch(ownedSkusProvider).value,
+    if (ref.watch(trialProvider.select((t) => t.activeDistroSku)) case final s?)
+      s,
+  };
+  if (owned.contains(sku)) return false;
+  final bundles = ref.watch(bundlesProvider).value ?? const <BundleInfo>[];
+  for (final b in bundles) {
+    if (owned.contains(b.sku) &&
+        (b.grantsAll || b.grantedPackIds.contains(packId))) {
+      return false;
+    }
+  }
+  return true;
 });
 
 /// Everything native must treat as owned: what Play says, debug unlocks, and
