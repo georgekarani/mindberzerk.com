@@ -235,6 +235,12 @@ class NotificationBadgeService : NotificationListenerService() {
         } catch (_: SecurityException) {
             null
         }
+        // TEMP-PROBE: what the bar counts, drawn on the bar in debug builds; remove after.
+        BadgeBridge.probe = active.filter { inStatusBar(it, ranking) }.joinToString(" | ") { n ->
+            val r = NotificationListenerService.Ranking()
+            ranking?.getRanking(n.key, r)
+            "${n.packageName} u${n.user.hashCode()} imp${r.importance} og${n.isOngoing} fl${n.notification?.flags} ch${n.notification?.channelId}"
+        }
         for (sbn in active.filter { inStatusBar(it, ranking) }.sortedByDescending { it.postTime }) {
             apps.add(sbn.packageName)
             if (shown.size < BadgeBridge.MAX_STATUS_ICONS) shown.putIfAbsent(sbn.packageName, sbn)
@@ -253,6 +259,11 @@ class NotificationBadgeService : NotificationListenerService() {
     private fun inStatusBar(sbn: StatusBarNotification, ranking: NotificationListenerService.RankingMap?): Boolean {
         val n = sbn.notification ?: return false
         if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0) return false
+        // A conversation shown only as a bubble: Android keeps it out of the
+        // shade and the bar, though it stays in the active list.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
+            n.bubbleMetadata?.isNotificationSuppressed == true
+        ) return false
         val r = NotificationListenerService.Ranking()
         // No ranking means we cannot tell what Android does with it: leave it
         // out rather than count something the real bar does not show.
@@ -490,6 +501,10 @@ object BadgeBridge {
     }
 
     // ─── STATUS BAR ICONS ───────────────────────────────────────────────────
+
+    /** TEMP-PROBE: what the last recount put in the bar; remove after. */
+    @Volatile
+    var probe: String = ""
 
     const val MAX_STATUS_ICONS = 5
     private const val ICON_PX = 48

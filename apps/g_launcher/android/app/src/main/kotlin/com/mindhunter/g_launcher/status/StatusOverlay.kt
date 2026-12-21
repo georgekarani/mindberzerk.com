@@ -1365,6 +1365,15 @@ internal class OverlayView(context: Context, config: OverlayConfig) : View(conte
         }
         // Notification icons: Android's icon box, a touch inside it.
         val iconSize = m.iconSize * 0.85f
+        // TEMP-PROBE: the counted notifications, debug builds only; remove after.
+        if ((context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+            textPaint.typeface = Typeface.MONOSPACE
+            textPaint.textSize = dp(6.5f)
+            textPaint.color = 0xFFFF3B30.toInt()
+            canvas.drawText(com.mindhunter.g_launcher.system.BadgeBridge.probe.take(140), dp(4f), h - dp(1f), textPaint)
+            textPaint.typeface = clockTypeface(c)
+            textPaint.textSize = textSize
+        }
         // ── Notification icons, clipped before the right side ──
         if (c.notifications && c.noteStyle == "badge") {
             if (apps > 0) drawBadge(canvas, c, x, mid, textSize, apps)
