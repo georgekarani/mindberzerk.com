@@ -85,8 +85,8 @@ export const viewport: Viewport = {
  * that one element: a genuine mismatch anywhere inside the app still reports.
  */
 // A stored choice wins everywhere. With none, the panel opens dark; the public
-// pages ('/' and '/gvpn') keep following the system.
-const THEME_REPLAY = `try{var t=localStorage.getItem('mb-theme');var p=location.pathname;if(t!=='light'&&t!=='dark'&&p!=='/'&&p.indexOf('/gvpn')!==0){t='dark'}if(t==='light'||t==='dark'){document.documentElement.dataset.theme=t}}catch(e){}`;
+// pages ('/', '/gvpn' and '/delete-account') keep following the system.
+const THEME_REPLAY = `try{var t=localStorage.getItem('mb-theme');var p=location.pathname;if(t!=='light'&&t!=='dark'&&p!=='/'&&p.indexOf('/gvpn')!==0&&p.indexOf('/delete-account')!==0){t='dark'}if(t==='light'||t==='dark'){document.documentElement.dataset.theme=t}}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

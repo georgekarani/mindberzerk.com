@@ -70,3 +70,5 @@ iconlab/
 
 # Emulator bridge scratch (tool/emu_bridge.sh): screenshots and logs
 apps/g_launcher/tool/.emu-bridge/
+
+.rollout_site.log

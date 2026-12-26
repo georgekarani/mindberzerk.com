@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { DELETION_PATHS } from '@/lib/studio/deletion';
 
 /**
  * PHASE C4 - a redirect, NOT a security boundary.
@@ -65,7 +66,7 @@ const CONSOLE = '/dashboard';
  * Exact matches only. A prefix rule here would be one careless entry away from
  * exposing a console route that merely starts with the same characters.
  */
-const PUBLIC = new Set<string>(['/', '/gvpn']);
+const PUBLIC = new Set<string>(['/', '/gvpn', ...DELETION_PATHS]);
 
 /**
  * Public addresses that moved. Permanent (308) so search engines carry the

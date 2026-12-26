@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { APP_STORE_DEV_URL, PLAY_DEV_URL } from '@/lib/studio/site-apps';
 import { ThemeToggle } from './theme-toggle';
 
@@ -104,6 +105,7 @@ export function Footer() {
         <a className="transition hover:text-site-ink" href={PLAY_DEV_URL}>Google Play</a>
         <a className="transition hover:text-site-ink" href={APP_STORE_DEV_URL}>App Store</a>
         <a className="transition hover:text-site-ink" href="#contact">Contact</a>
+        <Link className="transition hover:text-site-ink" href="/delete-account">Delete account</Link>
       </div>
     </footer>
   );
