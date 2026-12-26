@@ -34,12 +34,12 @@ export const DELETION: DeletionInfo[] = [
     email: STUDIO_EMAIL,
     identify: 'the phone number or email you sign in with, and the name of your water project',
     deleted: [
-      'Your sign-in and user profile, including your name, phone number and email',
-      'Your link to the water project and its member record',
+      'Your sign-in and app profile, including your name, phone number and email',
+      'The link between you and your water project in the app',
       'Your notifications and inbox',
     ],
     kept: [
-      'Bills, contributions, receipts and ledger entries, for up to 7 years. They are the financial record of your water project.',
+      'Your water project\'s own records, for up to 7 years: its member register, bills, contributions, receipts and ledger.',
     ],
     partial: 'your phone number, profile details or notifications',
   },
