@@ -38,7 +38,7 @@ fi
 
 echo "== Checking the site"
 OK=1
-for path in / /gvpn /delete-account /delete-account/kaaga /delete-account/culicars /delete-account/wob /delete-account/trystdate /delete-account/trystme; do
+for path in / /gvpn /delete-account /kaaga/delete-account /culicars/delete-account /wob/delete-account /trystdate/delete-account /trystme/delete-account; do
   c=000
   for _ in $(seq 1 40); do
     c=$(curl -s -o /dev/null -m 25 -w '%{http_code}' "https://mindberzerk.com$path")

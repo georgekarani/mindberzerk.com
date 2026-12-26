@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { DeletionShell } from '@/components/site/deletion-shell';
-import { DELETION } from '@/lib/studio/deletion';
+import { DELETION, deletionPath } from '@/lib/studio/deletion';
 
 /**
  * mindberzerk.com/delete-account. Google Play's Data safety form links here and
@@ -23,7 +23,7 @@ export default function DeleteAccountIndex() {
         {DELETION.map((d) => (
           <li key={d.slug} className="border-b border-site-line last:border-b-0">
             <Link
-              href={`/delete-account/${d.slug}`}
+              href={deletionPath(d.slug)}
               className="flex min-h-[60px] items-center justify-between gap-4 px-5 py-4 text-[16px] font-semibold text-site-ink transition hover:bg-site-lav"
             >
               {d.name}

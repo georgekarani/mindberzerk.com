@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { DELETION_PATHS } from '@/lib/studio/deletion';
+import { DELETION_MOVED, DELETION_PATHS } from '@/lib/studio/deletion';
 
 /**
  * PHASE C4 - a redirect, NOT a security boundary.
@@ -73,7 +73,7 @@ const PUBLIC = new Set<string>(['/', '/gvpn', ...DELETION_PATHS]);
  * old page's standing over, and checked before the allowlist so an old link
  * never lands on the sign-in page.
  */
-const MOVED = new Map<string, string>([['/g-vpn', '/gvpn']]);
+const MOVED = new Map<string, string>([['/g-vpn', '/gvpn'], ...DELETION_MOVED]);
 
 export default function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;

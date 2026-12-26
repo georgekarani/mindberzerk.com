@@ -105,8 +105,19 @@ export const DELETION: DeletionInfo[] = [
   },
 ];
 
+/** mindberzerk.com/<app>/delete-account */
+export function deletionPath(slug: string): string {
+  return `/${slug}/delete-account`;
+}
+
 /** Exact paths, for the proxy's public allowlist. */
 export const DELETION_PATHS = [
   '/delete-account',
-  ...DELETION.map((d) => `/delete-account/${d.slug}`),
+  ...DELETION.map((d) => deletionPath(d.slug)),
 ];
+
+/** The first addresses these pages had. proxy.ts redirects them. */
+export const DELETION_MOVED: [string, string][] = DELETION.map((d) => [
+  `/delete-account/${d.slug}`,
+  deletionPath(d.slug),
+]);

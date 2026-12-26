@@ -86,7 +86,7 @@ export const viewport: Viewport = {
  */
 // A stored choice wins everywhere. With none, the panel opens dark; the public
 // pages ('/', '/gvpn' and '/delete-account') keep following the system.
-const THEME_REPLAY = `try{var t=localStorage.getItem('mb-theme');var p=location.pathname;if(t!=='light'&&t!=='dark'&&p!=='/'&&p.indexOf('/gvpn')!==0&&p.indexOf('/delete-account')!==0){t='dark'}if(t==='light'||t==='dark'){document.documentElement.dataset.theme=t}}catch(e){}`;
+const THEME_REPLAY = `try{var t=localStorage.getItem('mb-theme');var p=location.pathname;if(t!=='light'&&t!=='dark'&&p!=='/'&&p.indexOf('/gvpn')!==0&&p.indexOf('/delete-account')<0){t='dark'}if(t==='light'||t==='dark'){document.documentElement.dataset.theme=t}}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
