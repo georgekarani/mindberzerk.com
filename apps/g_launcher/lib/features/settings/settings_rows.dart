@@ -504,7 +504,11 @@ class SettingsRow extends StatelessWidget {
     final navigates = isNavigationTrailing(trailing);
 
     if (look == SettingsLook.form) {
-      final control = navigates ? _FormButton(text: value) : trailing;
+      final control = navigates
+          ? _FormButton(text: value)
+          : trailing is Seg
+              ? FittedBox(fit: BoxFit.scaleDown, child: trailing)
+              : trailing;
       return InkWell(
         onTap: onTap,
         child: ConstrainedBox(
@@ -563,11 +567,11 @@ class SettingsRow extends StatelessWidget {
               if (value != null) ...[
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 150),
-                  child: Text(
+                  child: FitLabel.line(
                     value,
-                    maxLines: 1,
-                    overflow: TextOverflow.fade,
-                    softWrap: false,
+                    maxLines: 2,
+                    minFontSize: 11,
+                    textAlign: TextAlign.end,
                     style: TextStyle(
                       color: c.textMuted,
                       fontSize: look == SettingsLook.grouped ? 16 : 14,
@@ -586,6 +590,7 @@ class SettingsRow extends StatelessWidget {
       SettingsLook.cinnamon => 14.0,
       _ => 14.5,
     };
+    final below = _below();
     final side = switch (look) {
       SettingsLook.dialog => 0.0,
       SettingsLook.grouped => 16.0,
@@ -597,19 +602,50 @@ class SettingsRow extends StatelessWidget {
         constraints: BoxConstraints(minHeight: look.rowHeight),
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: side),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: TextStyle(color: c.text, fontSize: titleSize),
+          child: below != null
+              // Full width, or the group centres it out of line with the rest.
+              ? Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: TextStyle(color: c.text, fontSize: titleSize),
+                      ),
+                      below,
+                    ],
+                  ),
+                )
+              : Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: TextStyle(color: c.text, fontSize: titleSize),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    shown,
+                  ],
                 ),
-              ),
-              const SizedBox(width: 12),
-              shown,
-            ],
-          ),
         ),
+      ),
+    );
+  }
+
+  /// Four or more choices do not fit beside a title on a phone, so they sit
+  /// under it, scaled down if a translation is longer still.
+  Widget? _below() {
+    final control = trailing;
+    if (control is! Seg || control.options.length < 4) return null;
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: control,
       ),
     );
   }
@@ -619,6 +655,7 @@ class SettingsRow extends StatelessWidget {
     final look = SettingsLookScope.of(context);
     if (look != null) return _immersive(context, look);
     final s = SettingsSkin.of(context);
+    final below = _below();
     return InkWell(
       onTap: onTap,
       child: Padding(
@@ -667,11 +704,11 @@ class SettingsRow extends StatelessWidget {
                         ),
                       ),
                     ),
+                  if (below != null) below,
                 ],
               ),
             ),
-            const SizedBox(width: 12),
-            trailing,
+            if (below == null) ...[const SizedBox(width: 12), trailing],
           ],
         ),
       ),
@@ -945,10 +982,10 @@ class ValueLabel extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Flexible(
-          child: Text(
+          child: FitLabel.line(
             text,
-            overflow: TextOverflow.ellipsis,
             style: TextStyle(color: s.mut, fontSize: 12.5),
+            maxLines: 2,
           ),
         ),
         const SizedBox(width: 6),
@@ -1610,11 +1647,8 @@ class _FormButton extends StatelessWidget {
         children: [
           if (text != null) ...[
             Flexible(
-              child: Text(
+              child: FitLabel.line(
                 text!,
-                maxLines: 1,
-                overflow: TextOverflow.fade,
-                softWrap: false,
                 style: TextStyle(color: c.text, fontSize: 13),
               ),
             ),

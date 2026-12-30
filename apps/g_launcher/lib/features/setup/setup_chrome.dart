@@ -368,12 +368,10 @@ class SetupChoice extends StatelessWidget {
                   ),
                   borderRadius: BorderRadius.circular(mono ? 0 : 10),
                 ),
-                child: Text(
+                child: FitLabel.line(
                   mono && entries[i].key == selected
                       ? '[${entries[i].value}]'
                       : entries[i].value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: d.text.body.copyWith(
                     color: entries[i].key == selected ? c.text : c.textMuted,
                   ),

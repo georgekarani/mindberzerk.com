@@ -7,7 +7,7 @@
 # writes screenshots back beside it. Only the verbs below are accepted, so
 # nothing else can reach the shell:
 #   tap X Y | hold X Y [ms] | swipe X1 Y1 X2 Y2 [ms] | key KEYCODE
-#   text WORD | sleep SECONDS | shot NAME
+#   text WORD | sleep SECONDS | shot NAME | font SCALE | density DPI | stop
 #   analyze   flutter analyze, output in analyze.txt
 #   install   debug build installed on the emulator and opened, output in build.txt
 #   release   signed Play bundle (key.properties), output in release.txt
@@ -53,6 +53,13 @@ while true; do
         text)  [[ $a =~ ^[A-Za-z0-9]+$ ]] && $ADB shell input text "$a" ;;
         sleep) [[ $a =~ ^[0-9.]+$ ]] && sleep "$a" ;;
         shot)  [[ $a =~ ^[A-Za-z0-9_-]+$ ]] && $ADB exec-out screencap -p > "$DIR/$a.png" ;;
+        # density DPI | reset: how wide the screen is in dp. 569 on a 1280px
+        # emulator is 360dp, a typical budget phone.
+        density) [[ $a =~ ^([0-9]{3}|reset)$ ]] && $ADB shell wm density "$a" ;;
+        # stop: end the bridge.
+        stop)  date +%s > "$DIR/done.txt"; exit 0 ;;
+        # font SCALE: the phone's own font size, 1.0 is the default.
+        font)  [[ $a =~ ^[012]\.[0-9]+$ ]] && $ADB shell settings put system font_scale "$a" ;;
         analyze) (cd "$APP" && flutter analyze > "$DIR/analyze.txt" 2>&1 < /dev/null) ;;
         test)  (cd "$APP" && flutter test > "$DIR/test.txt" 2>&1 < /dev/null) ;;
         pigeon) (cd "$APP" && dart run pigeon --input pigeons/launcher_api.dart > "$DIR/pigeon.txt" 2>&1 < /dev/null) ;;

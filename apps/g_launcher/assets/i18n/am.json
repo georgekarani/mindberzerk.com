@@ -590,5 +590,7 @@
   "gestures.stopUsing": "መጠቀም አቁም",
   "gestures.barInOtherApps": "በሌሎች መተግበሪያዎች {name} አሞሌ",
   "gestures.inOtherAppsPaused": "በሌሎች መተግበሪያዎች: ቆሟል",
-  "gestures.turnOn": "አብራ"
+  "gestures.turnOn": "አብራ",
+  "settings.edgeHandle.middle": "መሃል",
+  "setup.choice.middle": "መሃል"
 }

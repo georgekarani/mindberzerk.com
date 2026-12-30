@@ -1172,7 +1172,9 @@ class _DockStrip extends StatelessWidget {
 
           children.addAll([
             if (gridButton == 'start') grid,
-            ...pins,
+            ...pins.take(pins.length ~/ 2),
+            if (gridButton == 'middle') grid,
+            ...pins.skip(pins.length ~/ 2),
             if (gridButton == 'end') grid,
           ]);
         }

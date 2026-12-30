@@ -43,6 +43,7 @@ import '../drawer/app_icon.dart';
 import 'panel_edit.dart';
 import 'panel_module_names.dart';
 import 'panel_skin.dart';
+import '../../design/components/fit_label.dart';
 
 /// Every module the editor can offer, in the order it lists them.
 ///
@@ -431,8 +432,6 @@ class _PanelRow extends StatelessWidget {
                   item.kind == PanelModule.app
                       ? (item.package ?? '')
                       : context.t(panelModuleNote(item.kind)),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 12,
                     color: p.onDark.withValues(alpha: 0.45),
@@ -485,8 +484,6 @@ class _AddRow extends ConsumerWidget {
                 Text(label, style: const TextStyle(fontSize: 15)),
                 Text(
                   context.t(panelModuleNote(module)),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 12,
                     color: p.onDark.withValues(alpha: 0.45),
@@ -814,11 +811,8 @@ void _pickPanelApp(
                         children: [
                           AppIcon(entry: entry, size: 40),
                           const SizedBox(height: 4),
-                          Text(
+                          FitLabel(
                             entry.label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 10,
                               color: p.onDark.withValues(alpha: 0.80),

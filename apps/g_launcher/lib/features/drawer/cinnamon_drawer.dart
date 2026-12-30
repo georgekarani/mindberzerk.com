@@ -15,6 +15,7 @@ import 'drawer_actions.dart';
 import 'drawer_items.dart';
 import 'package:g_launcher/i18n/i18n.dart';
 import '../search/search_highlight.dart';
+import '../../design/components/fit_label.dart';
 
 /// Cinnamon's menu: favourites, categories and apps, side by side.
 ///
@@ -175,34 +176,34 @@ class CinnamonDrawer extends ConsumerWidget {
       theme: theme,
       query: ref.watch(_queryProvider),
       child: Stack(
-      children: [
-        Positioned.fill(
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () => closeApps(ref),
-            child: const SizedBox.expand(),
+        children: [
+          Positioned.fill(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => closeApps(ref),
+              child: const SizedBox.expand(),
+            ),
           ),
-        ),
-        Positioned(
-          // Bottom left, against the menu button, which on Cinnamon has been at
-          // the left end of the bottom panel since 2011. It now runs to the
-          // right edge as well, because three columns of readable text do not
-          // fit in two thirds of a phone.
-          left: _inset,
-          right: _inset,
-          bottom: _inset,
-          child: _Menu(
-            theme: theme,
-            favourites: favourites,
-            categories: named,
-            active: active,
-            apps: listed,
-            height: _colsHeight(context),
-            onCategory: (n) => ref.read(_categoryProvider.notifier).state = n,
+          Positioned(
+            // Bottom left, against the menu button, which on Cinnamon has been at
+            // the left end of the bottom panel since 2011. It now runs to the
+            // right edge as well, because three columns of readable text do not
+            // fit in two thirds of a phone.
+            left: _inset,
+            right: _inset,
+            bottom: _inset,
+            child: _Menu(
+              theme: theme,
+              favourites: favourites,
+              categories: named,
+              active: active,
+              apps: listed,
+              height: _colsHeight(context),
+              onCategory: (n) => ref.read(_categoryProvider.notifier).state = n,
+            ),
           ),
-        ),
-      ],
-    ),
+        ],
+      ),
     );
   }
 
@@ -607,14 +608,13 @@ class _Categories extends StatelessWidget {
           color: on ? palette.accent : Colors.transparent,
           child: withChevron(
             on,
-            Text(
+            FitLabel.line(
               label,
               // TWO lines before anything is cut. A category name that does not
               // fit is a category you cannot identify, and German and Portuguese
               // both have one that will not fit on one line at any width this
               // column can afford.
               maxLines: 2,
-              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontFamily: theme.typography.display,
                 fontSize: 13 * theme.textScale,
@@ -754,8 +754,9 @@ class _Apps extends ConsumerWidget {
                 AppIcon(entry: a, size: 30),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: HighlightedText(
+                  child: FitLabel.line(
                     a.label,
+                    spans: highlightSpans(context, a.label),
                     // ─── TWO LINES, BECAUSE ONE CUT THE NAME ────────────
                     //
                     // At 246dp wide this column had about 130dp for a label and
@@ -763,7 +764,6 @@ class _Apps extends ConsumerWidget {
                     // costs a row its second line only when the name needs it,
                     // and almost every app name fits two lines at this width.
                     maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontFamily: theme.typography.display,
                       fontSize: 13 * theme.textScale,

@@ -35,7 +35,7 @@
   "clock.fuzzy.t3": "kvartal för {h}",
   "clock.fuzzy.t4": "Tjugo förbi {h}",
   "clock.fuzzy.t5": "Tjugofem förbi {h}",
-  "clock.fuzzy.t6": "hälften förbi {h}",
+  "clock.fuzzy.t6": "halv {n}",
   "clock.fuzzy.t7": "25 till {n}",
   "clock.fuzzy.t8": "20 till {n}",
   "clock.fuzzy.t9": "kvartal till {n}",

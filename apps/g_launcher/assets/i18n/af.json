@@ -590,5 +590,7 @@
   "gestures.stopUsing": "Hou op om dit te gebruik",
   "gestures.barInOtherApps": "{name}-balk in ander apps",
   "gestures.inOtherAppsPaused": "In ander apps: onderbreek",
-  "gestures.turnOn": "Skakel aan"
+  "gestures.turnOn": "Skakel aan",
+  "settings.edgeHandle.middle": "Middel",
+  "setup.choice.middle": "Middel"
 }

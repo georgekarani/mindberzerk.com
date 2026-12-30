@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../design/settings_look.dart';
 import '../../engine/theme_spec.dart';
+import '../../design/components/fit_label.dart';
 
 /// Shared building blocks for the immersive setup flow.
 ///
@@ -486,11 +487,16 @@ class SetupChoiceRow extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.subtitle,
+    this.sample,
   });
 
   final SetupInk ink;
   final String title;
   final String? subtitle;
+
+  /// Shows the choice under its title, where a picture says it better than a
+  /// description.
+  final Widget? sample;
   final bool selected;
   final VoidCallback onTap;
 
@@ -529,6 +535,11 @@ class SetupChoiceRow extends StatelessWidget {
                               color: ink.textMuted,
                             ),
                           ),
+                        ],
+                        if (sample != null) ...[
+                          const SizedBox(height: 10),
+                          sample!,
+                          const SizedBox(height: 6),
                         ],
                       ],
                     ),
@@ -578,11 +589,9 @@ class SetupValueRow extends StatelessWidget {
                   Text(title, style: TextStyle(fontSize: 15, color: ink.text)),
                   const SizedBox(width: 16),
                   Expanded(
-                    child: Text(
+                    child: FitLabel.line(
                       value,
                       textAlign: TextAlign.end,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontSize: 14, color: ink.textMuted),
                     ),
                   ),
@@ -646,8 +655,6 @@ class SetupSwitchRow extends StatelessWidget {
                           const SizedBox(height: 2),
                           Text(
                             subtitle!,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 12.5,
                               color: ink.textMuted,
@@ -946,6 +953,7 @@ Widget _rowFrame({
   required String title,
   String? subtitle,
   Widget? leading,
+  Widget? sample,
   required Widget trailing,
   double minHeight = 56,
 }) {
@@ -976,12 +984,15 @@ Widget _rowFrame({
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                     style: config
                         ? ink.monoStyle(11.5, ink.textMuted)
                         : TextStyle(fontSize: 12.5, color: ink.textMuted),
                   ),
+                ],
+                if (sample != null) ...[
+                  const SizedBox(height: 10),
+                  sample,
+                  const SizedBox(height: 6),
                 ],
               ],
             ),
@@ -1019,6 +1030,7 @@ Widget _lookChoice(SetupChoiceRow w) {
       onTap: w.onTap,
       title: w.title,
       subtitle: w.subtitle,
+      sample: w.sample,
       trailing: mark,
     ),
   );

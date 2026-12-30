@@ -2,6 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
 import 'components/chrome_theme.dart';
+import 'components/fit_label.dart';
 
 /// Charts, dressed as the active distro.
 ///
@@ -439,18 +440,14 @@ class BarsChart extends StatelessWidget {
                     // on it asks the eye to estimate against an axis that a
                     // 116dp box has no room for.
                     if (labelFor != null)
-                      Text(
+                      FitLabel.line(
                         labelFor!(b.value),
                         textAlign: TextAlign.center,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: d.text.value.copyWith(color: b.color),
                       ),
-                    Text(
+                    FitLabel.line(
                       b.label,
                       textAlign: TextAlign.center,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       style: d.text.caption.copyWith(color: d.colors.textMuted),
                     ),
                   ],

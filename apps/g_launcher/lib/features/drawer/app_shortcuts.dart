@@ -24,6 +24,7 @@ import '../../data/repositories/app_repository.dart';
 import '../../design/components/press_pop.dart';
 import '../../engine/effective_theme.dart';
 import '../../platform/launcher_api.g.dart';
+import '../../design/components/fit_label.dart';
 
 /// The shortcuts one app publishes, or empty.
 ///
@@ -243,10 +244,8 @@ class _ChipState extends State<_Chip> {
             color: p.accent.withValues(alpha: widget.disabled ? 0.07 : 0.16),
             borderRadius: BorderRadius.circular(20),
           ),
-          child: Text(
+          child: FitLabel.line(
             widget.label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w500,
@@ -328,10 +327,8 @@ class _Transport extends ConsumerWidget {
         if (line.isNotEmpty) ...[
           const SizedBox(width: 10),
           Expanded(
-            child: Text(
+            child: FitLabel.line(
               line,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: 13,
                 fontFamily: theme.typography.display,

@@ -18,6 +18,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../design/text_caps.dart';
 import '../../engine/effective_theme.dart';
 import '../../engine/theme_spec.dart' show PanelModule, TopBarSide;
 import '../desklets/desklet_edit.dart';
@@ -97,77 +98,80 @@ class PanelBar extends ConsumerWidget {
               await showPanelEditor(context, theme);
               edit.exit();
             },
-      child: Material(
-        color: theme.palette.bar.withValues(
-          alpha: panelBaseOpacity * theme.barOpacity,
-        ),
-        // The ONLY thing edit mode does to the panel: a rule on its inner edge
-        // saying which panel the sheet is about. A phone has one, but the
-        // MATE layout has two and the sheet has to be attributable to one.
-        shape: editing
-            ? Border(
-                bottom: side == TopBarSide.top
-                    ? BorderSide(color: theme.palette.accent, width: 2)
-                    : BorderSide.none,
-                top: side == TopBarSide.top
-                    ? BorderSide.none
-                    : BorderSide(color: theme.palette.accent, width: 2),
-              )
-            : null,
-        child: Padding(
-          // ─── ONLY THE EDGES THIS PANEL DOES NOT OCCUPY ─────────────────
-          //
-          // A bottom panel clears the gesture bar beneath it and nothing else.
-          // A LEFT panel has to clear the notch above it and the gesture bar
-          // below it, along the whole length of its strip.
-          padding: EdgeInsets.only(
-            bottom: side == TopBarSide.top ? 0 : insets.bottom,
-            top: side == TopBarSide.bottom ? 0 : insets.top,
-            left: side == TopBarSide.right ? insets.left : 0,
-            right: side == TopBarSide.left ? insets.right : 0,
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: TextCaps.names,
+        child: Material(
+          color: theme.palette.bar.withValues(
+            alpha: panelBaseOpacity * theme.barOpacity,
           ),
-          child: SizedBox(
-            // The stepper writes ONE number and it means thickness either way:
-            // a vertical panel's height is its width. Two prefs would reset the
-            // panel every time it changed orientation, which is the opposite of
-            // what someone who just set it expects.
-            height: vertical ? null : height,
-            width: vertical ? height : null,
-            child: Flex(
-              direction: vertical ? Axis.vertical : Axis.horizontal,
-              children: [
-                // ─── NO EDIT AFFORDANCE ON THE PANEL ITSELF ────────────
-                //
-                // `PanelSlot` used to dim each module, wash it in accent, hang
-                // a minus on it and carry a drag. All four are gone, and with
-                // them the file: at 44dp the badges landed 30dp apart and
-                // overlapped their neighbours, and the sideways drag past
-                // targets that also accepted the drop was the hardest gesture
-                // in the app. The sheet does all of it on 56dp rows.
-                //
-                // What is left is the flex, which is one line and belongs to
-                // the bar anyway: the task strip is an Expanded and an Expanded
-                // must be a direct child of this Flex.
-                for (final item in items)
-                  if (item.kind == PanelModule.tasks)
-                    Expanded(child: panelModuleWidget(ref, item, host))
-                  // A spacer beside a task strip split the free width with
-                  // it, so Plasma's task manager got half the panel: the
-                  // fourth app was cut in two with empty panel after it. The
-                  // strip already pushes what follows to the far end, as
-                  // Plasma's own task manager does, so the spacer stands down.
-                  else if (item.kind == PanelModule.spacer && hasTasks)
-                    const SizedBox.shrink()
-                  else
-                    panelModuleWidget(ref, item, host),
-                // The trailing gutter turns with the panel: on a vertical strip
-                // a WIDTH would do nothing at all and the clock would sit
-                // against the bottom edge.
-                SizedBox(
-                  width: vertical ? 0 : panelTrailingGutter,
-                  height: vertical ? panelTrailingGutter : 0,
-                ),
-              ],
+          // The ONLY thing edit mode does to the panel: a rule on its inner edge
+          // saying which panel the sheet is about. A phone has one, but the
+          // MATE layout has two and the sheet has to be attributable to one.
+          shape: editing
+              ? Border(
+                  bottom: side == TopBarSide.top
+                      ? BorderSide(color: theme.palette.accent, width: 2)
+                      : BorderSide.none,
+                  top: side == TopBarSide.top
+                      ? BorderSide.none
+                      : BorderSide(color: theme.palette.accent, width: 2),
+                )
+              : null,
+          child: Padding(
+            // ─── ONLY THE EDGES THIS PANEL DOES NOT OCCUPY ─────────────────
+            //
+            // A bottom panel clears the gesture bar beneath it and nothing else.
+            // A LEFT panel has to clear the notch above it and the gesture bar
+            // below it, along the whole length of its strip.
+            padding: EdgeInsets.only(
+              bottom: side == TopBarSide.top ? 0 : insets.bottom,
+              top: side == TopBarSide.bottom ? 0 : insets.top,
+              left: side == TopBarSide.right ? insets.left : 0,
+              right: side == TopBarSide.left ? insets.right : 0,
+            ),
+            child: SizedBox(
+              // The stepper writes ONE number and it means thickness either way:
+              // a vertical panel's height is its width. Two prefs would reset the
+              // panel every time it changed orientation, which is the opposite of
+              // what someone who just set it expects.
+              height: vertical ? null : height,
+              width: vertical ? height : null,
+              child: Flex(
+                direction: vertical ? Axis.vertical : Axis.horizontal,
+                children: [
+                  // ─── NO EDIT AFFORDANCE ON THE PANEL ITSELF ────────────
+                  //
+                  // `PanelSlot` used to dim each module, wash it in accent, hang
+                  // a minus on it and carry a drag. All four are gone, and with
+                  // them the file: at 44dp the badges landed 30dp apart and
+                  // overlapped their neighbours, and the sideways drag past
+                  // targets that also accepted the drop was the hardest gesture
+                  // in the app. The sheet does all of it on 56dp rows.
+                  //
+                  // What is left is the flex, which is one line and belongs to
+                  // the bar anyway: the task strip is an Expanded and an Expanded
+                  // must be a direct child of this Flex.
+                  for (final item in items)
+                    if (item.kind == PanelModule.tasks)
+                      Expanded(child: panelModuleWidget(ref, item, host))
+                    // A spacer beside a task strip split the free width with
+                    // it, so Plasma's task manager got half the panel: the
+                    // fourth app was cut in two with empty panel after it. The
+                    // strip already pushes what follows to the far end, as
+                    // Plasma's own task manager does, so the spacer stands down.
+                    else if (item.kind == PanelModule.spacer && hasTasks)
+                      const SizedBox.shrink()
+                    else
+                      panelModuleWidget(ref, item, host),
+                  // The trailing gutter turns with the panel: on a vertical strip
+                  // a WIDTH would do nothing at all and the clock would sit
+                  // against the bottom edge.
+                  SizedBox(
+                    width: vertical ? 0 : panelTrailingGutter,
+                    height: vertical ? panelTrailingGutter : 0,
+                  ),
+                ],
+              ),
             ),
           ),
         ),

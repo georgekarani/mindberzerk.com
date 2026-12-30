@@ -7,8 +7,8 @@ import '../../data/prefs/prefs_repository.dart';
 import '../../data/repositories/shell_apps.dart';
 import '../../engine/effective_theme.dart';
 import '../../i18n/i18n.dart';
-import '../../platform/launcher_api.g.dart' show AppEntry;
 import '../drawer/folder_glyph.dart';
+import 'setup_icon_samples.dart';
 import 'setup_live_preview.dart';
 import 'setup_sheet.dart';
 
@@ -270,14 +270,14 @@ class _SetupReadyState extends ConsumerState<SetupReady> {
           SetupChoiceRow(
             ink: ink,
             title: ref.t('setup.ready.iconsDistro', {'name': _theme.spec.name}),
-            subtitle: ref.t('setup.ready.iconsDistroSub'),
+            sample: SetupIconSamples(theme: _theme, distro: true),
             selected: widget.distroIcons,
             onTap: () => widget.onDistroIcons(true),
           ),
           SetupChoiceRow(
             ink: ink,
             title: ref.t('setup.ready.iconsPhone'),
-            subtitle: ref.t('setup.ready.iconsPhoneSub'),
+            sample: SetupIconSamples(theme: _theme, distro: false),
             selected: !widget.distroIcons,
             onTap: () => widget.onDistroIcons(false),
           ),
@@ -287,31 +287,25 @@ class _SetupReadyState extends ConsumerState<SetupReady> {
 
   Widget _dockSheet(SetupInk ink) {
     final side = _theme.dock.name;
-    Widget row(String value, String sub) => SetupChoiceRow(
+    Widget row(String value) => SetupChoiceRow(
           ink: ink,
           title: _dockLabel(value),
-          subtitle: sub,
           selected: side == value,
           onTap: () => _edit((p) => p.copyWith(dockSide: value)),
         );
     return _frame(
       ink,
       title: ref.t('setup.ready.dock'),
-      children: [
-        row('left', ref.t('setup.ready.dockLeftSub')),
-        row('bottom', ref.t('setup.ready.dockBottomSub')),
-        row('off', ref.t('setup.ready.dockOffSub')),
-      ],
+      children: [row('left'), row('bottom'), row('off')],
       actions: [_done(ink)],
     );
   }
 
   Widget _drawerSheet(SetupInk ink) {
     final layout = _layout;
-    Widget row(_DrawerLayout v, String sub) => SetupChoiceRow(
+    Widget row(_DrawerLayout v) => SetupChoiceRow(
           ink: ink,
           title: _layoutLabel(v),
-          subtitle: sub,
           selected: layout == v,
           onTap: () => _setLayout(v),
         );
@@ -319,9 +313,9 @@ class _SetupReadyState extends ConsumerState<SetupReady> {
       ink,
       title: ref.t('setup.ready.drawer'),
       children: [
-        row(_DrawerLayout.pages, ref.t('setup.ready.drawerPagesSub')),
-        row(_DrawerLayout.list, ref.t('setup.ready.drawerListSub')),
-        row(_DrawerLayout.az, ref.t('setup.ready.drawerAzSub')),
+        row(_DrawerLayout.pages),
+        row(_DrawerLayout.list),
+        row(_DrawerLayout.az),
         Container(height: 1, color: ink.line),
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
@@ -370,7 +364,6 @@ class _SetupReadyState extends ConsumerState<SetupReady> {
               return SetupSwitchRow(
                 ink: ink,
                 title: sg.name,
-                subtitle: _memberLine(members),
                 value: !widget.skippedFolders.contains(sg.name),
                 onChanged: (_) => widget.onToggleFolder(sg.name),
                 leading: FolderGlyph(theme: _theme, size: 40, members: members),
@@ -380,17 +373,5 @@ class _SetupReadyState extends ConsumerState<SetupReady> {
       ],
       actions: [_done(ink)],
     );
-  }
-
-  /// "Chrome, Gmail, Maps and 4 more": the members, by name.
-  String _memberLine(List<AppEntry> members) {
-    final names = [for (final m in members.take(3)) m.label];
-    final rest = members.length - names.length;
-    return rest > 0
-        ? ref.t('setup.ready.membersMore', {
-            'names': names.join(', '),
-            'n': '$rest',
-          })
-        : names.join(', ');
   }
 }

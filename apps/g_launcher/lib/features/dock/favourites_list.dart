@@ -35,6 +35,7 @@ import '../../design/components/press_pop.dart';
 import '../../engine/theme_spec.dart' show ThemePalette;
 import '../home/gnome/gnome_dock.dart' show DockEntry;
 import 'dock_extent.dart';
+import '../../design/components/fit_label.dart';
 
 /// How wide the list runs.
 ///
@@ -190,10 +191,8 @@ class _FavouriteRowState extends State<_FavouriteRow> {
             ),
             const SizedBox(width: _kIconGap),
             Expanded(
-              child: Text(
+              child: FitLabel.line(
                 e.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w500,

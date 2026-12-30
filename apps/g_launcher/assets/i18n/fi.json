@@ -35,7 +35,7 @@
   "clock.fuzzy.t3": "neljänneksen yli {h}",
   "clock.fuzzy.t4": "kaksikymmentä yli {h}",
   "clock.fuzzy.t5": "25 yli {h}",
-  "clock.fuzzy.t6": "puoliksi {h}",
+  "clock.fuzzy.t6": "puoli {n}",
   "clock.fuzzy.t7": "25 - {n}",
   "clock.fuzzy.t8": "kaksikymmentä {n}",
   "clock.fuzzy.t9": "neljännes-{n}",

@@ -740,12 +740,18 @@ class _BuyAreaState extends ConsumerState<_BuyArea> {
     final trying = !bought && trial.tryingDistro(packId);
     final locked = card.status == CardStatus.locked;
 
-    final body = _buyBody(card, offer, price,
-        sellable: locked || trying, trying: trying);
+    final body = _buyBody(
+      card,
+      offer,
+      price,
+      sellable: locked || trying,
+      trying: trying,
+    );
 
     final note = trying
-        ? context.t('icons.trial.left',
-            {'time': _timeLeft(context, trial.left(kDistroTrial))})
+        ? context.t('icons.trial.left', {
+            'time': _timeLeft(context, trial.left(kDistroTrial)),
+          })
         : locked && trial.distroTrialEnded(packId)
             ? context.t('themes.trial.ended', {'name': card.name})
             : null;
@@ -774,8 +780,10 @@ class _BuyAreaState extends ConsumerState<_BuyArea> {
                 ? context.t('themes.trial.back', {'name': _previousName(trial)})
                 : trial.hours == 24
                     ? context.t('themes.trial.try', {'name': card.name})
-                    : context.t('themes.trial.tryHours',
-                        {'name': card.name, 'n': '${trial.hours}'}),
+                    : context.t('themes.trial.tryHours', {
+                        'name': card.name,
+                        'n': '${trial.hours}',
+                      }),
             expand: true,
             kind: ThemedButtonKind.text,
             onPressed: () => unawaited(
@@ -803,8 +811,9 @@ class _BuyAreaState extends ConsumerState<_BuyArea> {
   static String _timeLeft(BuildContext context, Duration left) =>
       left.inHours >= 1
           ? context.t('icons.trial.hours', {'n': '${left.inHours}'})
-          : context.t(
-              'icons.trial.minutes', {'n': '${left.inMinutes.clamp(1, 59)}'});
+          : context.t('icons.trial.minutes', {
+              'n': '${left.inMinutes.clamp(1, 59)}',
+            });
 
   /// The buy choice and its button, as before trials existed. [sellable] is a
   /// locked card or one on trial; [trying] sends the single Buy to Play
@@ -928,10 +937,8 @@ class _ChoiceTile extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        FitLabel.line(
                           title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 14.5,
                             fontWeight: FontWeight.w600,

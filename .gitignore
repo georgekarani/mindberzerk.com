@@ -72,3 +72,4 @@ iconlab/
 apps/g_launcher/tool/.emu-bridge/
 
 .rollout_site.log
+.check_g_launcher.log

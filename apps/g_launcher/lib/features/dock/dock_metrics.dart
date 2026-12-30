@@ -49,11 +49,15 @@ enum DockSide {
 /// still reachable by gesture (swipe right) so hiding it orphans nothing.
 enum GridButtonPosition {
   start,
+
+  /// Among the apps, as Android's own docks used to have it.
+  middle,
   end,
   off;
 
   static GridButtonPosition parse(String? raw) => switch (raw) {
         'start' => GridButtonPosition.start,
+        'middle' => GridButtonPosition.middle,
         'off' => GridButtonPosition.off,
         _ => GridButtonPosition.end, // Ubuntu default
       };

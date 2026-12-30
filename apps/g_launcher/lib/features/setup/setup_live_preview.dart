@@ -40,7 +40,9 @@ class SetupLivePreview extends StatelessWidget {
   final SetupPreviewMode mode;
 
   Widget _surface() {
-    if (mode == SetupPreviewMode.drawer) return ShellDrawer(theme: theme);
+    if (mode == SetupPreviewMode.drawer) {
+      return ShellDrawer(theme: theme, preview: true);
+    }
     return switch (theme.shell) {
       ShellKind.gnome => GnomeShell(theme: theme),
       ShellKind.plasma => PlasmaShell(theme: theme),

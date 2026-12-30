@@ -4,6 +4,7 @@ import '../../engine/desklet_skin.dart';
 import '../../engine/effective_theme.dart';
 // parseColor, for a per-widget accent override. See _accentOf.
 import '../../design/liquid_glass.dart';
+import '../../design/text_caps.dart';
 import '../../design/tokens/script_fallback.dart';
 import '../../engine/theme_spec.dart' show ThemePalette, parseColor;
 
@@ -120,16 +121,19 @@ class DeskletFrame extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    return switch (skin.surface) {
-      DeskletSurface.bare => _Bare(theme: theme, skin: skin, body: body),
-      DeskletSurface.card => _Card(theme: theme, skin: skin, body: body),
-      DeskletSurface.panel => _Panel(theme: theme, skin: skin, body: body),
-      DeskletSurface.terminal => _Terminal(
-          theme: theme,
-          skin: skin,
-          body: body,
-        ),
-    };
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: TextCaps.names,
+      child: switch (skin.surface) {
+        DeskletSurface.bare => _Bare(theme: theme, skin: skin, body: body),
+        DeskletSurface.card => _Card(theme: theme, skin: skin, body: body),
+        DeskletSurface.panel => _Panel(theme: theme, skin: skin, body: body),
+        DeskletSurface.terminal => _Terminal(
+            theme: theme,
+            skin: skin,
+            body: body,
+          ),
+      },
+    );
   }
 }
 
@@ -400,11 +404,16 @@ class _CardRow extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: Text(
-                row.label,
-                style: TextStyle(
-                  fontSize: size,
-                  color: p.onDark.withValues(alpha: 0.62),
+              // One word shrinks rather than splitting: "disk" beside a long
+              // reading came out as "dis" over "k".
+              child: _OneWord(
+                text: row.label,
+                child: Text(
+                  row.label,
+                  style: TextStyle(
+                    fontSize: size,
+                    color: p.onDark.withValues(alpha: 0.62),
+                  ),
                 ),
               ),
             ),
@@ -671,4 +680,21 @@ class _Bar extends StatelessWidget {
 
     return width == null ? bar : SizedBox(width: width, child: bar);
   }
+}
+
+/// Scales a one-word label down to its width. A longer label wraps as it is.
+class _OneWord extends StatelessWidget {
+  const _OneWord({required this.text, required this.child});
+
+  final String text;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => text.trim().contains(' ')
+      ? child
+      : FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: child,
+        );
 }

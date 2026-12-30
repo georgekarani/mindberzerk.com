@@ -590,5 +590,7 @@
   "gestures.stopUsing": "వీటిని వాడటం ఆపండి",
   "gestures.barInOtherApps": "ఇతర యాప్‌లలో {name} బార్",
   "gestures.inOtherAppsPaused": "ఇతర యాప్‌లలో: పాజ్ చేయబడింది",
-  "gestures.turnOn": "ఆన్ చేయండి"
+  "gestures.turnOn": "ఆన్ చేయండి",
+  "settings.edgeHandle.middle": "మధ్య",
+  "setup.choice.middle": "మధ్య"
 }

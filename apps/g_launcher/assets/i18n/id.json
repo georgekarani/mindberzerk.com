@@ -35,7 +35,7 @@
   "clock.fuzzy.t3": "{h} lewat seperempat",
   "clock.fuzzy.t4": "{h} lewat dua puluh",
   "clock.fuzzy.t5": "{h} lewat dua puluh lima",
-  "clock.fuzzy.t6": "Setengah masa lalu {h}",
+  "clock.fuzzy.t6": "setengah {n}",
   "clock.fuzzy.t7": "{n} kurang dua puluh lima",
   "clock.fuzzy.t8": "{n} kurang dua puluh",
   "clock.fuzzy.t9": "{n} kurang seperempat",

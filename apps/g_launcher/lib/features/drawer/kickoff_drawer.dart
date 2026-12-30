@@ -21,6 +21,7 @@ import 'drawer_actions.dart';
 import 'drawer_drag.dart';
 import 'drawer_items.dart';
 import '../search/search_highlight.dart';
+import '../../design/components/fit_label.dart';
 
 /// Which rail tab Kickoff is showing. Session state, not a preference: Kickoff
 /// opens on Favorites every time, exactly like the real thing.
@@ -313,88 +314,90 @@ class KickoffDrawer extends ConsumerWidget {
       theme: theme,
       query: query,
       child: Material(
-      // Kickoff is the plasma shell's drawer, so it takes the DRAWER setting,
-      // not the bar one, even though it is painted in the panel colour: what
-      // the user is adjusting is the app list, and `palette.bar` is only where
-      // the colour comes from. Breeze's Kickoff is near-solid by design, so
-      // this scales an opaque base rather than an authored alpha.
-      color: theme.palette.bar.withValues(alpha: theme.drawerOpacity),
-      child: SafeArea(
-        // The footer draws its own bottom inset, so the menu meets the panel.
-        bottom: false,
-        child: Column(
-          children: [
-            if (showSearch && !searchAtBottom) search,
-            Expanded(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _Rail(theme: theme, slots: slots, active: active),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        // The categories rail is icon-only, so the label has to
-                        // land somewhere or the user cannot tell Travel from
-                        // Utilities. Heading the list is where Cinnamon puts it
-                        // and it costs no rail width.
-                        if (theme.kickoffRail == 'categories')
-                          _ListHeading(theme: theme, slot: active),
-                        // KRunner's answers: sums, units, bangs, web.
-                        PaletteCommandBlock(
-                          query: query,
-                          hasApps: shown.isNotEmpty,
-                          style: rowStyle,
-                          onClose: () => closeApps(ref),
-                          fillQuery: (v) {
-                            ref.read(_kickoffQueryProvider.notifier).state = v;
-                            ref.read(paletteQueryProvider.notifier).state = v;
-                          },
-                        ),
-                        Expanded(
-                          child: shown.isEmpty && query.isEmpty
-                              ? _Empty(theme: theme, slot: active)
-                              : ListView.builder(
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 10,
+        // Kickoff is the plasma shell's drawer, so it takes the DRAWER setting,
+        // not the bar one, even though it is painted in the panel colour: what
+        // the user is adjusting is the app list, and `palette.bar` is only where
+        // the colour comes from. Breeze's Kickoff is near-solid by design, so
+        // this scales an opaque base rather than an authored alpha.
+        color: theme.palette.bar.withValues(alpha: theme.drawerOpacity),
+        child: SafeArea(
+          // The footer draws its own bottom inset, so the menu meets the panel.
+          bottom: false,
+          child: Column(
+            children: [
+              if (showSearch && !searchAtBottom) search,
+              Expanded(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _Rail(theme: theme, slots: slots, active: active),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          // The categories rail is icon-only, so the label has to
+                          // land somewhere or the user cannot tell Travel from
+                          // Utilities. Heading the list is where Cinnamon puts it
+                          // and it costs no rail width.
+                          if (theme.kickoffRail == 'categories')
+                            _ListHeading(theme: theme, slot: active),
+                          // KRunner's answers: sums, units, bangs, web.
+                          PaletteCommandBlock(
+                            query: query,
+                            hasApps: shown.isNotEmpty,
+                            style: rowStyle,
+                            onClose: () => closeApps(ref),
+                            fillQuery: (v) {
+                              ref.read(_kickoffQueryProvider.notifier).state =
+                                  v;
+                              ref.read(paletteQueryProvider.notifier).state = v;
+                            },
+                          ),
+                          Expanded(
+                            child: shown.isEmpty && query.isEmpty
+                                ? _Empty(theme: theme, slot: active)
+                                : ListView.builder(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 10,
+                                    ),
+                                    // While searching, one more row after the
+                                    // apps: KRunner's other runners (shortcuts,
+                                    // settings), below the apps they must not
+                                    // push down. PHASE 5.
+                                    itemCount:
+                                        shown.length + (query.isEmpty ? 0 : 1),
+                                    itemBuilder: (context, i) =>
+                                        i == shown.length
+                                            ? UnifiedExtraRows(
+                                                theme: theme,
+                                                query: query,
+                                                style: rowStyle,
+                                                commands: false,
+                                                onClose: () => closeApps(ref),
+                                              )
+                                            : _Row(
+                                                // Stable identity so switching tabs
+                                                // or creating a folder reuses rows
+                                                // instead of re-requesting every
+                                                // icon from native.
+                                                key: ValueKey(_idOf(shown[i])),
+                                                theme: theme,
+                                                item: shown[i],
+                                              ),
                                   ),
-                                  // While searching, one more row after the
-                                  // apps: KRunner's other runners (shortcuts,
-                                  // settings), below the apps they must not
-                                  // push down. PHASE 5.
-                                  itemCount:
-                                      shown.length + (query.isEmpty ? 0 : 1),
-                                  itemBuilder: (context, i) => i == shown.length
-                                      ? UnifiedExtraRows(
-                                          theme: theme,
-                                          query: query,
-                                          style: rowStyle,
-                                          commands: false,
-                                          onClose: () => closeApps(ref),
-                                        )
-                                      : _Row(
-                                          // Stable identity so switching tabs
-                                          // or creating a folder reuses rows
-                                          // instead of re-requesting every
-                                          // icon from native.
-                                          key: ValueKey(_idOf(shown[i])),
-                                          theme: theme,
-                                          item: shown[i],
-                                        ),
-                                ),
-                        ),
-                      ],
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            if (showSearch && searchAtBottom) search,
-            _Footer(theme: theme),
-          ],
+              if (showSearch && searchAtBottom) search,
+              _Footer(theme: theme),
+            ],
+          ),
         ),
       ),
-    ),
     );
   }
 
@@ -950,10 +953,9 @@ class _RowState extends ConsumerState<_Row> {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: HighlightedText(
+              child: FitLabel.line(
                 item.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                spans: highlightSpans(context, item.label),
                 style: TextStyle(
                   fontSize: 13.5 * theme.textScale,
                   color: onDark,
@@ -1287,10 +1289,8 @@ class _FooterButton extends StatelessWidget {
             Icon(icon, size: 20, color: ink),
             const SizedBox(width: 6),
             Flexible(
-              child: Text(
+              child: FitLabel.line(
                 label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 12 * theme.textScale,
                   color: ink,

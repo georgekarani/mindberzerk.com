@@ -27,7 +27,8 @@ import '../../system/notification_badges.dart' show statusIconsProvider;
 import '../../system/status_bar_mode.dart';
 import '../gestures/accessibility_disclosure.dart';
 import '../../data/billing/entitlements.dart' show buyProvider;
-import '../icons/studio_styles.dart' show kIconsStudioSku, studioUnlockedProvider;
+import '../icons/studio_styles.dart'
+    show kIconsStudioSku, studioUnlockedProvider;
 import 'custom_status_bar.dart';
 import 'status_overlay_sync.dart' show kBarOverApps;
 import 'status_stickers.dart';
@@ -37,9 +38,9 @@ enum BarMode { android, hidden, stickers }
 
 /// Open the page from Settings.
 void openStatusBarPage(BuildContext context) {
-  Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (_) => const StatusBarPage()),
-  );
+  Navigator.of(
+    context,
+  ).push(MaterialPageRoute<void>(builder: (_) => const StatusBarPage()));
 }
 
 class StatusBarPage extends ConsumerStatefulWidget {
@@ -60,12 +61,11 @@ class _StatusBarPageState extends ConsumerState<StatusBarPage> {
   void initState() {
     super.initState();
     // The signed list once per visit; packs added in the admin show up here.
-    unawaited(ref
-        .read(stickerCatalogueProvider.notifier)
-        .refresh()
-        .whenComplete(() {
-      if (mounted) setState(() => _fetching = false);
-    }));
+    unawaited(
+      ref.read(stickerCatalogueProvider.notifier).refresh().whenComplete(() {
+        if (mounted) setState(() => _fetching = false);
+      }),
+    );
   }
 
   @override
@@ -122,9 +122,7 @@ class _StatusBarPageState extends ConsumerState<StatusBarPage> {
               sliver: SliverToBoxAdapter(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _OverAppsRow(prefs: prefs),
-                  ],
+                  children: [_OverAppsRow(prefs: prefs)],
                 ),
               ),
             ),
@@ -205,11 +203,13 @@ class _StatusBarPageState extends ConsumerState<StatusBarPage> {
 
   void _openPack(BuildContext context, StickerPack pack, bool studio) {
     HapticFeedback.selectionClick();
-    unawaited(ThemedSheet.show<void>(
-      context,
-      isScrollControlled: true,
-      builder: (_) => PackSheet(pack: pack, locked: !pack.free && !studio),
-    ));
+    unawaited(
+      ThemedSheet.show<void>(
+        context,
+        isScrollControlled: true,
+        builder: (_) => PackSheet(pack: pack, locked: !pack.free && !studio),
+      ),
+    );
   }
 }
 
@@ -223,20 +223,28 @@ BarMode barModeOf(EffectiveTheme theme, StickerPrefs prefs) {
 /// Hand the row to [mode]: the theme's status bar switch and the sticker
 /// switch move together, so the two can never disagree.
 void setBarMode(
-    WidgetRef ref, EffectiveTheme theme, StickerPrefs prefs, BarMode mode) {
+  WidgetRef ref,
+  EffectiveTheme theme,
+  StickerPrefs prefs,
+  BarMode mode,
+) {
   HapticFeedback.selectionClick();
   final show = mode != BarMode.hidden;
   if (theme.statusBar != show) {
-    unawaited(ref
-        .read(prefsProvider(theme.spec.id).notifier)
-        .edit((p) => p.copyWith(statusBar: show)));
+    unawaited(
+      ref
+          .read(prefsProvider(theme.spec.id).notifier)
+          .edit((p) => p.copyWith(statusBar: show)),
+    );
   }
   final stickers = mode == BarMode.stickers;
   ref.read(statusIconsProvider.notifier).want(stickers && prefs.notifications);
   if (prefs.enabled != stickers) {
-    unawaited(ref
-        .read(stickerPrefsProvider.notifier)
-        .set(prefs.copyWith(enabled: stickers)));
+    unawaited(
+      ref
+          .read(stickerPrefsProvider.notifier)
+          .set(prefs.copyWith(enabled: stickers)),
+    );
   }
 }
 
@@ -261,7 +269,10 @@ class _Hero extends StatelessWidget {
     final palette = theme.spec.palette;
     final top = MediaQuery.paddingOf(context).top;
     final barHeight = customBarHeight(
-        system: 28, sticker: prefs.size, rider: prefs.showRider);
+      system: 28,
+      sticker: prefs.size,
+      rider: prefs.showRider,
+    );
     final current = pack;
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -281,7 +292,10 @@ class _Hero extends StatelessWidget {
               child: current == null
                   ? const SizedBox.shrink()
                   : CustomStatusBar(
-                      pack: current, prefs: prefs, onScreen: false),
+                      pack: current,
+                      prefs: prefs,
+                      onScreen: false,
+                    ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(4, 8, 8, 0),
@@ -289,7 +303,9 @@ class _Hero extends StatelessWidget {
                 children: [
                   IconButton(
                     icon: const Icon(Icons.arrow_back, color: _ink),
-                    tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                    tooltip: MaterialLocalizations.of(
+                      context,
+                    ).backButtonTooltip,
                     onPressed: () => Navigator.of(context).maybePop(),
                   ),
                   const Spacer(),
@@ -297,7 +313,9 @@ class _Hero extends StatelessWidget {
                     icon: const Icon(Icons.tune_rounded, color: _ink),
                     tooltip: context.t('statusBar.style.title'),
                     onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(builder: (_) => const _BarStylePage()),
+                      MaterialPageRoute<void>(
+                        builder: (_) => const _BarStylePage(),
+                      ),
                     ),
                   ),
                 ],
@@ -311,13 +329,18 @@ class _Hero extends StatelessWidget {
                   Text(
                     context.t('statusBar.title'),
                     style: const TextStyle(
-                        color: _ink, fontSize: 30, fontWeight: FontWeight.w800),
+                      color: _ink,
+                      fontSize: 30,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     subtitle,
                     style: TextStyle(
-                        color: _ink.withValues(alpha: 0.72), fontSize: 14),
+                      color: _ink.withValues(alpha: 0.72),
+                      fontSize: 14,
+                    ),
                   ),
                 ],
               ),
@@ -356,8 +379,11 @@ class _PackCard extends StatelessWidget {
     final name = pack.name(Localizations.localeOf(context).languageCode);
     // Cards show each pack as it ships, so they can be compared fairly.
     const look = StickerPrefs(size: 26, notifications: false);
-    final barHeight =
-        customBarHeight(system: 28, sticker: look.size, rider: true);
+    final barHeight = customBarHeight(
+      system: 28,
+      sticker: look.size,
+      rider: true,
+    );
     return Semantics(
       button: true,
       selected: worn,
@@ -367,8 +393,10 @@ class _PackCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
-          side:
-              BorderSide(color: worn ? c.accent : c.line, width: worn ? 2 : 1),
+          side: BorderSide(
+            color: worn ? c.accent : c.line,
+            width: worn ? 2 : 1,
+          ),
         ),
         child: InkWell(
           onTap: onTap,
@@ -393,7 +421,10 @@ class _PackCard extends StatelessWidget {
                           height: barHeight,
                           child: IgnorePointer(
                             child: CustomStatusBar(
-                                pack: pack, prefs: look, onScreen: false),
+                              pack: pack,
+                              prefs: look,
+                              onScreen: false,
+                            ),
                           ),
                         ),
                       ),
@@ -406,17 +437,18 @@ class _PackCard extends StatelessWidget {
                 child: Row(
                   children: [
                     Expanded(
-                      child: Text(
+                      child: FitLabel.line(
                         name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                            color: c.text, fontWeight: FontWeight.w700),
+                          color: c.text,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                     _Tag(
-                      label: context
-                          .t(pack.free ? 'statusBar.free' : 'statusBar.studio'),
+                      label: context.t(
+                        pack.free ? 'statusBar.free' : 'statusBar.studio',
+                      ),
                       strong: !pack.free,
                       locked: locked,
                     ),
@@ -455,9 +487,14 @@ class _Tag extends StatelessWidget {
             Icon(Icons.lock_outline, size: 10, color: fg),
             const SizedBox(width: 3),
           ],
-          Text(label,
-              style: TextStyle(
-                  color: fg, fontSize: 10, fontWeight: FontWeight.w800)),
+          Text(
+            label,
+            style: TextStyle(
+              color: fg,
+              fontSize: 10,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
         ],
       ),
     );
@@ -465,8 +502,11 @@ class _Tag extends StatelessWidget {
 }
 
 class _Chip extends StatelessWidget {
-  const _Chip(
-      {required this.label, required this.selected, required this.onTap});
+  const _Chip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
   final String label;
   final bool selected;
@@ -529,61 +569,71 @@ class Segmented<T> extends StatelessWidget {
       // Every segment takes the tallest one's height.
       child: IntrinsicHeight(
         child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final e in options.entries)
-            Expanded(
-              child: Semantics(
-                button: true,
-                selected: e.key == value,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => onChanged(e.key),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 160),
-                    padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 6),
-                    decoration: BoxDecoration(
-                      color: e.key == value ? c.accent : null,
-                      borderRadius: BorderRadius.circular(11),
-                    ),
-                    alignment: Alignment.center,
-                    // One line that shrinks to fit: a long translation
-                    // gets smaller rather than broken mid-word.
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text.rich(
-                        TextSpan(children: [
-                          if (locked.contains(e.key))
-                            WidgetSpan(
-                              alignment: PlaceholderAlignment.middle,
-                              child: Padding(
-                                padding: const EdgeInsets.only(right: 3),
-                                child: Icon(Icons.lock_outline_rounded, size: 12,
-                                    color: e.key == value ? c.onAccent : c.textMuted),
-                              ),
-                            ),
-                          TextSpan(text: e.value),
-                        ]),
-                        maxLines: 1,
-                        style: TextStyle(
-                          height: 1.15,
-                          color: e.key == value ? c.onAccent : c.text,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 13,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final e in options.entries)
+              Expanded(
+                child: Semantics(
+                  button: true,
+                  selected: e.key == value,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => onChanged(e.key),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 160),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 9,
+                        horizontal: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: e.key == value ? c.accent : null,
+                        borderRadius: BorderRadius.circular(11),
+                      ),
+                      alignment: Alignment.center,
+                      // One line that shrinks to fit: a long translation
+                      // gets smaller rather than broken mid-word.
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text.rich(
+                          TextSpan(
+                            children: [
+                              if (locked.contains(e.key))
+                                WidgetSpan(
+                                  alignment: PlaceholderAlignment.middle,
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(right: 3),
+                                    child: Icon(
+                                      Icons.lock_outline_rounded,
+                                      size: 12,
+                                      color: e.key == value
+                                          ? c.onAccent
+                                          : c.textMuted,
+                                    ),
+                                  ),
+                                ),
+                              TextSpan(text: e.value),
+                            ],
+                          ),
+                          maxLines: 1,
+                          style: TextStyle(
+                            height: 1.15,
+                            color: e.key == value ? c.onAccent : c.text,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-        ],
+          ],
         ),
       ),
     );
   }
-
 }
+
 /// One pack: its live bar with the person's choices, four tabs, and Wear.
 class PackSheet extends ConsumerStatefulWidget {
   const PackSheet({super.key, required this.pack, required this.locked});
@@ -631,9 +681,14 @@ class _PackSheetState extends ConsumerState<PackSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(name,
-                style: TextStyle(
-                    color: c.text, fontSize: 20, fontWeight: FontWeight.w800)),
+            Text(
+              name,
+              style: TextStyle(
+                color: c.text,
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
             const SizedBox(height: 12),
             ClipRRect(
               borderRadius: BorderRadius.circular(16),
@@ -643,11 +698,15 @@ class _PackSheetState extends ConsumerState<PackSheet> {
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   child: SizedBox(
                     height: customBarHeight(
-                        system: 28,
-                        sticker: prefs.size,
-                        rider: prefs.showRider),
+                      system: 28,
+                      sticker: prefs.size,
+                      rider: prefs.showRider,
+                    ),
                     child: CustomStatusBar(
-                        pack: pack, prefs: prefs, onScreen: false),
+                      pack: pack,
+                      prefs: prefs,
+                      onScreen: false,
+                    ),
                   ),
                 ),
               ),
@@ -666,8 +725,10 @@ class _PackSheetState extends ConsumerState<PackSheet> {
                   if (prefs.overAppsMode == OverAppsMode.stickers) ...[
                     Padding(
                       padding: const EdgeInsets.only(top: 12),
-                      child: Text(context.t('statusBar.riderNudge'),
-                          style: TextStyle(color: c.textMuted, fontSize: 12.5)),
+                      child: Text(
+                        context.t('statusBar.riderNudge'),
+                        style: TextStyle(color: c.textMuted, fontSize: 12.5),
+                      ),
                     ),
                     ThemedSlider(
                       value: prefs.riderNudge,
@@ -686,9 +747,11 @@ class _PackSheetState extends ConsumerState<PackSheet> {
                       'beside': context.t('statusBar.percent.beside'),
                       'none': context.t('statusBar.percent.none'),
                     },
-                    onChanged: (v) => put(v == 'pack'
-                        ? prefs.copyWith(clearPercent: true)
-                        : prefs.copyWith(percent: v)),
+                    onChanged: (v) => put(
+                      v == 'pack'
+                          ? prefs.copyWith(clearPercent: true)
+                          : prefs.copyWith(percent: v),
+                    ),
                   ),
                 ],
               'icons' => [
@@ -705,9 +768,11 @@ class _PackSheetState extends ConsumerState<PackSheet> {
               'alerts' => [
                   _Choice<String>(
                     label: context.t('statusBar.notifications'),
-                    value: prefs.notifications ? prefs.noteStyle : NoteStyle.none,
+                    value:
+                        prefs.notifications ? prefs.noteStyle : NoteStyle.none,
                     options: {
-                      for (final k in NoteStyle.all) k: context.t('statusBar.noteStyle.$k'),
+                      for (final k in NoteStyle.all)
+                        k: context.t('statusBar.noteStyle.$k'),
                     },
                     onChanged: (v) {
                       final on = v != NoteStyle.none;
@@ -719,7 +784,8 @@ class _PackSheetState extends ConsumerState<PackSheet> {
                   ),
                   // Access granted but not connected by Android: say so, since
                   // the bar would otherwise just show no icons.
-                  if (prefs.notifications && !ref.watch(statusIconsProvider).bound)
+                  if (prefs.notifications &&
+                      !ref.watch(statusIconsProvider).bound)
                     Padding(
                       padding: const EdgeInsets.only(top: 4),
                       child: Text(
@@ -727,7 +793,8 @@ class _PackSheetState extends ConsumerState<PackSheet> {
                         style: TextStyle(color: c.textMuted, fontSize: 12.5),
                       ),
                     ),
-                  if (prefs.notifications && prefs.noteStyle == NoteStyle.icons) ...[
+                  if (prefs.notifications &&
+                      prefs.noteStyle == NoteStyle.icons) ...[
                     _Choice<bool>(
                       label: context.t('statusBar.look'),
                       value: prefs.appColours,
@@ -741,7 +808,7 @@ class _PackSheetState extends ConsumerState<PackSheet> {
                       label: context.t('statusBar.showUpTo'),
                       value: prefs.maxIcons,
                       options: {
-                        for (final n in StickerPrefs.iconLimits) n: '$n',
+                        for (final n in StickerPrefs.iconLimits) n: '$n'
                       },
                       onChanged: (v) => put(prefs.copyWith(maxIcons: v)),
                     ),
@@ -806,9 +873,11 @@ class _PackSheetState extends ConsumerState<PackSheet> {
     final next = prefs.copyWith(packId: widget.pack.id, enabled: true);
     unawaited(ref.read(stickerPrefsProvider.notifier).set(next));
     if (!theme.statusBar) {
-      unawaited(ref
-          .read(prefsProvider(theme.spec.id).notifier)
-          .edit((p) => p.copyWith(statusBar: true)));
+      unawaited(
+        ref
+            .read(prefsProvider(theme.spec.id).notifier)
+            .edit((p) => p.copyWith(statusBar: true)),
+      );
     }
     Navigator.of(context).maybePop();
   }
@@ -839,7 +908,12 @@ class _Choice<T> extends StatelessWidget {
         children: [
           Text(label, style: TextStyle(color: c.textMuted, fontSize: 12.5)),
           const SizedBox(height: 6),
-          Segmented<T>(value: value, options: options, onChanged: onChanged, locked: locked),
+          Segmented<T>(
+            value: value,
+            options: options,
+            onChanged: onChanged,
+            locked: locked,
+          ),
         ],
       ),
     );
@@ -847,8 +921,11 @@ class _Choice<T> extends StatelessWidget {
 }
 
 class _SwitchLine extends StatelessWidget {
-  const _SwitchLine(
-      {required this.label, required this.value, required this.onChanged});
+  const _SwitchLine({
+    required this.label,
+    required this.value,
+    required this.onChanged,
+  });
 
   final String label;
   final bool value;
@@ -862,8 +939,10 @@ class _SwitchLine extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(label,
-                style: TextStyle(color: c.text, fontWeight: FontWeight.w600)),
+            child: Text(
+              label,
+              style: TextStyle(color: c.text, fontWeight: FontWeight.w600),
+            ),
           ),
           ThemedToggle(value: value, onChanged: onChanged),
         ],
@@ -890,7 +969,9 @@ class _OverAppsRow extends ConsumerWidget {
 
     Future<void> set(String mode) async {
       HapticFeedback.selectionClick();
-      await ref.read(stickerPrefsProvider.notifier).set(prefs.copyWith(overAppsMode: mode));
+      await ref
+          .read(stickerPrefsProvider.notifier)
+          .set(prefs.copyWith(overAppsMode: mode));
       if (mode != OverAppsMode.off && !serviceOn && context.mounted) {
         await requestGestureService(context, ref);
       }
@@ -907,21 +988,34 @@ class _OverAppsRow extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(context.t('statusBar.overApps'),
-              style: TextStyle(color: c.text, fontWeight: FontWeight.w700)),
+          Text(
+            context.t('statusBar.overApps'),
+            style: TextStyle(color: c.text, fontWeight: FontWeight.w700),
+          ),
           if (needsService) ...[
             const SizedBox(height: 8),
             Row(
               children: [
-                Icon(Icons.pause_circle_outline_rounded, size: 20, color: c.accent),
+                Icon(
+                  Icons.pause_circle_outline_rounded,
+                  size: 20,
+                  color: c.accent,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(context.t('gestures.inOtherAppsPaused'),
-                      style: TextStyle(color: c.text, fontSize: 13.5, fontWeight: FontWeight.w600)),
+                  child: Text(
+                    context.t('gestures.inOtherAppsPaused'),
+                    style: TextStyle(
+                      color: c.text,
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
                 ThemedButton(
                   label: context.t('gestures.turnOn'),
-                  onPressed: () => unawaited(requestGestureService(context, ref)),
+                  onPressed: () =>
+                      unawaited(requestGestureService(context, ref)),
                 ),
               ],
             ),
@@ -930,7 +1024,8 @@ class _OverAppsRow extends ConsumerWidget {
           Segmented<String>(
             value: prefs.overAppsMode,
             options: {
-              for (final m in OverAppsMode.all) m: context.t('statusBar.overApps.$m'),
+              for (final m in OverAppsMode.all)
+                m: context.t('statusBar.overApps.$m'),
             },
             onChanged: (m) => unawaited(set(m)),
           ),
@@ -947,10 +1042,12 @@ class _BarStylePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final prefs = ref.watch(stickerPrefsProvider).value ?? const StickerPrefs();
     final c = ChromeScope.of(context).colors;
-    final catalogue = ref.watch(stickerCatalogueProvider).value ?? StickerCatalogue.empty;
+    final catalogue =
+        ref.watch(stickerCatalogueProvider).value ?? StickerCatalogue.empty;
     final unlocked = ref.watch(studioUnlockedProvider);
     final lockedSets = unlocked ? const <String>{} : catalogue.studioIconSets;
-    final lockedShapes = unlocked ? const <String>{} : catalogue.studioBatteryShapes;
+    final lockedShapes =
+        unlocked ? const <String>{} : catalogue.studioBatteryShapes;
 
     void put(StickerPrefs next) {
       HapticFeedback.selectionClick();
@@ -968,7 +1065,8 @@ class _BarStylePage extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(4, 24, 4, 8),
           child: Text(
             context.t(key).toUpperCase(),
-            style: TextStyle(color: c.textMuted, fontSize: 11, letterSpacing: 0.8),
+            style:
+                TextStyle(color: c.textMuted, fontSize: 11, letterSpacing: 0.8),
           ),
         );
 
@@ -993,31 +1091,41 @@ class _BarStylePage extends ConsumerWidget {
           label('statusBar.background'),
           card([
             if (kBarOverApps)
-            _Choice<String>(
-              label: context.t('statusBar.style.inApps'),
-              value: prefs.background,
-              options: {
-                for (final k in BarColourChoice.all) k: context.t('statusBar.background.$k'),
-              },
-              onChanged: (v) => put(prefs.copyWith(background: v)),
-            ),
+              _Choice<String>(
+                label: context.t('statusBar.style.inApps'),
+                value: prefs.background,
+                options: {
+                  for (final k in BarColourChoice.all)
+                    k: context.t('statusBar.background.$k'),
+                },
+                onChanged: (v) => put(prefs.copyWith(background: v)),
+              ),
             Padding(
               padding: const EdgeInsets.only(top: kBarOverApps ? 16 : 0),
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(context.t('statusBar.transparency'),
-                        style: TextStyle(color: c.text, fontWeight: FontWeight.w600)),
+                    child: Text(
+                      context.t('statusBar.transparency'),
+                      style: TextStyle(
+                        color: c.text,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                   if (prefs.barOpacity != null)
                     GestureDetector(
                       onTap: () => put(prefs.copyWith(clearBarOpacity: true)),
-                      child: Text(context.t('statusBar.transparency.reset'),
-                          style: TextStyle(color: c.accent, fontSize: 12.5)),
+                      child: Text(
+                        context.t('statusBar.transparency.reset'),
+                        style: TextStyle(color: c.accent, fontSize: 12.5),
+                      ),
                     )
                   else
-                    Text(context.t('statusBar.transparency.pack'),
-                        style: TextStyle(color: c.textMuted, fontSize: 12.5)),
+                    Text(
+                      context.t('statusBar.transparency.pack'),
+                      style: TextStyle(color: c.textMuted, fontSize: 12.5),
+                    ),
                 ],
               ),
             ),
@@ -1026,7 +1134,9 @@ class _BarStylePage extends ConsumerWidget {
               value: 1 - (prefs.barOpacity ?? 1),
               divisions: 10,
               onChanged: (v) => unawaited(
-                ref.read(stickerPrefsProvider.notifier).set(prefs.copyWith(barOpacity: 1 - v)),
+                ref
+                    .read(stickerPrefsProvider.notifier)
+                    .set(prefs.copyWith(barOpacity: 1 - v)),
               ),
             ),
           ]),
@@ -1038,7 +1148,8 @@ class _BarStylePage extends ConsumerWidget {
               label: context.t('statusBar.iconSet'),
               value: prefs.iconSet,
               options: {
-                for (final k in IconSet.all) k: context.t('statusBar.iconSet.$k'),
+                for (final k in IconSet.all)
+                  k: context.t('statusBar.iconSet.$k'),
               },
               locked: lockedSets,
               onChanged: (v) {
@@ -1068,7 +1179,8 @@ class _BarStylePage extends ConsumerWidget {
               label: context.t('statusBar.clock.font'),
               value: prefs.clockFont,
               options: {
-                for (final k in ClockFont.all) k: context.t('statusBar.clock.font.$k'),
+                for (final k in ClockFont.all)
+                  k: context.t('statusBar.clock.font.$k'),
               },
               onChanged: (v) => put(prefs.copyWith(clockFont: v)),
             ),
@@ -1076,7 +1188,8 @@ class _BarStylePage extends ConsumerWidget {
               label: context.t('statusBar.clock.weight'),
               value: prefs.clockWeight,
               options: {
-                for (final k in ClockWeight.all) k: context.t('statusBar.clock.weight.$k'),
+                for (final k in ClockWeight.all)
+                  k: context.t('statusBar.clock.weight.$k'),
               },
               onChanged: (v) => put(prefs.copyWith(clockWeight: v)),
             ),
@@ -1089,7 +1202,8 @@ class _BarStylePage extends ConsumerWidget {
               label: context.t('statusBar.style.afterClock'),
               value: prefs.notifications ? prefs.noteStyle : NoteStyle.none,
               options: {
-                for (final k in NoteStyle.all) k: context.t('statusBar.noteStyle.$k'),
+                for (final k in NoteStyle.all)
+                  k: context.t('statusBar.noteStyle.$k'),
               },
               onChanged: (v) {
                 final on = v != NoteStyle.none;

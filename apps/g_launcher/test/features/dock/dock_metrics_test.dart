@@ -30,13 +30,14 @@ void main() {
   group('GridButtonPosition.parse', () {
     test('maps the known strings', () {
       expect(GridButtonPosition.parse('start'), GridButtonPosition.start);
+      expect(GridButtonPosition.parse('middle'), GridButtonPosition.middle);
       expect(GridButtonPosition.parse('off'), GridButtonPosition.off);
       expect(GridButtonPosition.parse('end'), GridButtonPosition.end);
     });
 
     test('null and anything unknown default to end (Ubuntu default)', () {
       expect(GridButtonPosition.parse(null), GridButtonPosition.end);
-      expect(GridButtonPosition.parse('middle'), GridButtonPosition.end);
+      expect(GridButtonPosition.parse('sideways'), GridButtonPosition.end);
     });
   });
 

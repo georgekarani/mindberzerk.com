@@ -12,6 +12,7 @@ import '../search/search_page.dart';
 import 'app_icon.dart';
 import 'drawer_actions.dart';
 import 'drawer_items.dart';
+import '../../design/components/fit_label.dart';
 
 /// Whisker: Xfce's menu, anchored at the panel.
 ///
@@ -341,10 +342,8 @@ class _Row extends ConsumerWidget {
             AppIcon(entry: entry, size: theme.iconSizeDp * 0.72),
             const SizedBox(width: 9),
             Expanded(
-              child: Text(
+              child: FitLabel.line(
                 entry.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontFamily: theme.typography.display,
                   fontSize: 13 * theme.textScale,

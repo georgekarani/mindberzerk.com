@@ -590,5 +590,7 @@
   "gestures.stopUsing": "Dẹ́kun lílò wọn",
   "gestures.barInOtherApps": "Ọ̀pá {name} nínú àwọn áàpù míràn",
   "gestures.inOtherAppsPaused": "Nínú àwọn áàpù míràn: ti dánudúró",
-  "gestures.turnOn": "Tan"
+  "gestures.turnOn": "Tan",
+  "settings.edgeHandle.middle": "Àárín",
+  "setup.choice.middle": "Àárín"
 }

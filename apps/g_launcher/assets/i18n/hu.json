@@ -35,7 +35,7 @@
   "clock.fuzzy.t3": "negyedéve: {h}",
   "clock.fuzzy.t4": "20 perccel múlt {h}",
   "clock.fuzzy.t5": "Huszonöt az {h} után",
-  "clock.fuzzy.t6": "{h} után",
+  "clock.fuzzy.t6": "fél {n}",
   "clock.fuzzy.t7": "Twenty- 5 {n}",
   "clock.fuzzy.t8": "20-tól {n}-ig",
   "clock.fuzzy.t9": "negyedéves {n}",

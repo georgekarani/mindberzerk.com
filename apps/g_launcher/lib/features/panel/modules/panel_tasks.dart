@@ -20,6 +20,8 @@
 /// same providers, so it moves in with the widget that needs it.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -114,12 +116,28 @@ class PanelTaskStrip extends ConsumerWidget {
         // The panel's thickness decides the icon, so it is read here rather
         // than assumed: a horizontal strip's height and a vertical one's width.
         child: LayoutBuilder(
-          builder: (context, box) => _strip(
-            ref,
-            taskKeys,
-            byKey,
-            panelIconSize(vertical ? box.maxWidth : box.maxHeight),
-          ),
+          builder: (context, box) {
+            final icon = panelIconSize(vertical ? box.maxWidth : box.maxHeight);
+            final strip = _strip(ref, taskKeys, byKey, icon);
+
+            // Ends on a whole icon. A crowded panel cut the last one in half,
+            // which reads as broken; the rest are still a scroll away.
+            final room = vertical ? box.maxHeight : box.maxWidth;
+            final step = icon + panelIconGap;
+            if (!room.isFinite || room >= taskKeys.length * step) return strip;
+            final run = math.max(1, room ~/ step) * step;
+            return Align(
+              alignment: vertical
+                  ? Alignment.topCenter
+                  : AlignmentDirectional.centerStart,
+              child: ConstrainedBox(
+                constraints: vertical
+                    ? BoxConstraints(maxHeight: run)
+                    : BoxConstraints(maxWidth: run),
+                child: strip,
+              ),
+            );
+          },
         ),
       ),
     );

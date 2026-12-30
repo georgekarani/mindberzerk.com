@@ -20,6 +20,7 @@ import '../home/jiggle.dart';
 import 'drawer_items.dart';
 import 'folder_overlay.dart';
 import '../search/search_highlight.dart';
+import '../../design/components/fit_label.dart';
 
 /// ─── THE LIBRARY'S GEOMETRY, AT FILE LEVEL ─────────────────────────────────
 ///
@@ -364,165 +365,168 @@ class _LibraryViewState extends ConsumerState<LibraryView>
       theme: theme,
       query: _query,
       child: LayoutBuilder(
-      builder: (context, box) {
-        final cell =
-            (box.maxWidth - _side * 2 - _gutter * (_columns - 1)) / _columns;
+        builder: (context, box) {
+          final cell =
+              (box.maxWidth - _side * 2 - _gutter * (_columns - 1)) / _columns;
 
-        // ─── NO SECTION HEADINGS ──────────────────────────────────────
-        //
-        // There were two, "Categories" and "Everything else", and both went.
-        // Categories labelled the only thing on the screen, which is a heading
-        // that earns nothing. And now that uncategorised apps have their own
-        // Other folder, the loose remainder is just the launcher's own three
-        // entries, so "Everything else" was actively wrong about what sat
-        // under it.
-        //
-        // iOS has no headings here either, for the same reason: a grid of
-        // labelled folders is already self-describing.
-        return Stack(
-          children: [
-            Column(
-              children: [
-                // ─── PINNED, ABOVE THE SCROLL ─────────────────────────────
-                //
-                // This was a sliver and it scrolled away, which put it
-                // half off the top edge the moment you moved: the one control
-                // on the screen, and the first thing to go.
-                //
-                // Outside the CustomScrollView entirely rather than a pinned
-                // SliverPersistentHeader, because a pinned header still floats
-                // OVER the content and the bubbles would slide under it. A
-                // Column takes its height out of the scroll's box instead, so
-                // nothing ever passes beneath it.
-                //
-                // Hidden while editing: the X badges are the subject then, and
-                // a sheet over a jiggling grid would be two edit modes at once.
-                if (!_editing)
-                  SafeArea(
-                    bottom: false,
-                    child: _SearchField(
-                      theme: widget.theme,
-                      controller: _controller,
-                      focus: _focus,
-                      searching: _searching,
-                      onOpen: _openSearch,
-                      onChanged: (v) => setState(() => _query = v),
-                      onCancel: _closeSearch,
-                    ),
-                  ),
-                if (_searching)
-                  // ─── ONE FLAT LIST, A TO Z ──────────────────────────
+          // ─── NO SECTION HEADINGS ──────────────────────────────────────
+          //
+          // There were two, "Categories" and "Everything else", and both went.
+          // Categories labelled the only thing on the screen, which is a heading
+          // that earns nothing. And now that uncategorised apps have their own
+          // Other folder, the loose remainder is just the launcher's own three
+          // entries, so "Everything else" was actively wrong about what sat
+          // under it.
+          //
+          // iOS has no headings here either, for the same reason: a grid of
+          // labelled folders is already self-describing.
+          return Stack(
+            children: [
+              Column(
+                children: [
+                  // ─── PINNED, ABOVE THE SCROLL ─────────────────────────────
                   //
-                  // No letter headings and no index rail. The list is short
-                  // enough to flick through on a phone, and a heading every
-                  // few rows on a list that shortens with every keystroke is
-                  // chrome that moves more than the content does.
-                  Expanded(
-                    child: _AzList(
-                      theme: widget.theme,
-                      apps: _matches(_allApps()),
-                      entries: _matchingEntries(),
-                      // Spotlight's other answers after the apps: sums
-                      // and sites, shortcuts, settings. PHASE 5.
-                      trailing: _query.trim().isEmpty
-                          ? null
-                          : UnifiedExtraRows(
-                              theme: widget.theme,
-                              query: _query,
-                              style: CommandRowStyle(
-                                text: widget.theme.palette.onDark,
-                                muted: widget.theme.palette.onDark.withValues(
-                                  alpha: 0.6,
-                                ),
-                                accent: widget.theme.palette.accent,
-                                fontFamily: widget.theme.typography.display,
-                                monoFamily: widget.theme.typography.mono,
-                                scale: widget.theme.textScale,
-                              ),
-                              fillQuery: (v) {
-                                _controller.text = v;
-                                setState(() => _query = v);
-                              },
-                              onClose: () => closeApps(ref),
-                            ),
-                    ),
-                  )
-                else
-                  Expanded(
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.deferToChild,
-                      // Hold the background to edit, tap it to leave. The grid's
-                      // own tiles handle their taps first, so this only fires on
-                      // the gaps between them, which is exactly where "nothing in
-                      // particular" means "get me out of here".
-                      onLongPress: _enterEdit,
-                      onTap: _editing ? _exitEdit : null,
-                      child: CustomScrollView(
-                        // Frozen while editing. A jiggling grid that also scrolls
-                        // makes the X a moving target, and iOS freezes for the
-                        // same reason.
-                        physics: _editing
-                            ? const NeverScrollableScrollPhysics()
-                            : null,
-                        slivers: [
-                          const SliverToBoxAdapter(child: SizedBox(height: 4)),
-                          if (folders.isNotEmpty) _grid(context, folders, cell),
-                          if (rest.isNotEmpty) _grid(context, rest, cell),
-                          // ─── ROOM FOR THE DOCK, WHEN THERE IS A DOCK ─────
-                          //
-                          // This was a literal 96, which was right while every
-                          // distro mounting this view kept its dock. Pocket does
-                          // not: `dockReveal: "desktop"` takes the dock away the
-                          // moment the library arrives, and 96dp of reserved
-                          // nothing under the last shelf reads as the grid having
-                          // stopped short.
-                          //
-                          // `drawerDockInsets` answers both cases from the dock's
-                          // own constants: zero when no dock covers this surface,
-                          // the real band when one does. The system inset stays
-                          // on top of it, because that is the gesture pill and it
-                          // is there either way.
-                          SliverToBoxAdapter(
-                            child: SizedBox(
-                              height: drawerDockInsets(theme).bottom +
-                                  MediaQuery.viewPaddingOf(context).bottom +
-                                  16,
-                            ),
-                          ),
-                        ],
+                  // This was a sliver and it scrolled away, which put it
+                  // half off the top edge the moment you moved: the one control
+                  // on the screen, and the first thing to go.
+                  //
+                  // Outside the CustomScrollView entirely rather than a pinned
+                  // SliverPersistentHeader, because a pinned header still floats
+                  // OVER the content and the bubbles would slide under it. A
+                  // Column takes its height out of the scroll's box instead, so
+                  // nothing ever passes beneath it.
+                  //
+                  // Hidden while editing: the X badges are the subject then, and
+                  // a sheet over a jiggling grid would be two edit modes at once.
+                  if (!_editing)
+                    SafeArea(
+                      bottom: false,
+                      child: _SearchField(
+                        theme: widget.theme,
+                        controller: _controller,
+                        focus: _focus,
+                        searching: _searching,
+                        onOpen: _openSearch,
+                        onChanged: (v) => setState(() => _query = v),
+                        onCancel: _closeSearch,
                       ),
                     ),
-                  ),
-              ],
-            ),
-            if (_editing)
-              Positioned(
-                top: 6,
-                right: _side,
-                child: GestureDetector(
-                  onTap: _exitEdit,
-                  behavior: HitTestBehavior.opaque,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
+                  if (_searching)
+                    // ─── ONE FLAT LIST, A TO Z ──────────────────────────
+                    //
+                    // No letter headings and no index rail. The list is short
+                    // enough to flick through on a phone, and a heading every
+                    // few rows on a list that shortens with every keystroke is
+                    // chrome that moves more than the content does.
+                    Expanded(
+                      child: _AzList(
+                        theme: widget.theme,
+                        apps: _matches(_allApps()),
+                        entries: _matchingEntries(),
+                        // Spotlight's other answers after the apps: sums
+                        // and sites, shortcuts, settings. PHASE 5.
+                        trailing: _query.trim().isEmpty
+                            ? null
+                            : UnifiedExtraRows(
+                                theme: widget.theme,
+                                query: _query,
+                                style: CommandRowStyle(
+                                  text: widget.theme.palette.onDark,
+                                  muted: widget.theme.palette.onDark.withValues(
+                                    alpha: 0.6,
+                                  ),
+                                  accent: widget.theme.palette.accent,
+                                  fontFamily: widget.theme.typography.display,
+                                  monoFamily: widget.theme.typography.mono,
+                                  scale: widget.theme.textScale,
+                                ),
+                                fillQuery: (v) {
+                                  _controller.text = v;
+                                  setState(() => _query = v);
+                                },
+                                onClose: () => closeApps(ref),
+                              ),
+                      ),
+                    )
+                  else
+                    Expanded(
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.deferToChild,
+                        // Hold the background to edit, tap it to leave. The grid's
+                        // own tiles handle their taps first, so this only fires on
+                        // the gaps between them, which is exactly where "nothing in
+                        // particular" means "get me out of here".
+                        onLongPress: _enterEdit,
+                        onTap: _editing ? _exitEdit : null,
+                        child: CustomScrollView(
+                          // Frozen while editing. A jiggling grid that also scrolls
+                          // makes the X a moving target, and iOS freezes for the
+                          // same reason.
+                          physics: _editing
+                              ? const NeverScrollableScrollPhysics()
+                              : null,
+                          slivers: [
+                            const SliverToBoxAdapter(
+                              child: SizedBox(height: 4),
+                            ),
+                            if (folders.isNotEmpty)
+                              _grid(context, folders, cell),
+                            if (rest.isNotEmpty) _grid(context, rest, cell),
+                            // ─── ROOM FOR THE DOCK, WHEN THERE IS A DOCK ─────
+                            //
+                            // This was a literal 96, which was right while every
+                            // distro mounting this view kept its dock. Pocket does
+                            // not: `dockReveal: "desktop"` takes the dock away the
+                            // moment the library arrives, and 96dp of reserved
+                            // nothing under the last shelf reads as the grid having
+                            // stopped short.
+                            //
+                            // `drawerDockInsets` answers both cases from the dock's
+                            // own constants: zero when no dock covers this surface,
+                            // the real band when one does. The system inset stays
+                            // on top of it, because that is the gesture pill and it
+                            // is there either way.
+                            SliverToBoxAdapter(
+                              child: SizedBox(
+                                height: drawerDockInsets(theme).bottom +
+                                    MediaQuery.viewPaddingOf(context).bottom +
+                                    16,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
-                    child: Text(
-                      context.t('shell.done'),
-                      style: TextStyle(
-                        color: theme.palette.accent,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        fontFamily: theme.typography.display,
+                ],
+              ),
+              if (_editing)
+                Positioned(
+                  top: 6,
+                  right: _side,
+                  child: GestureDetector(
+                    onTap: _exitEdit,
+                    behavior: HitTestBehavior.opaque,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
+                      child: Text(
+                        context.t('shell.done'),
+                        style: TextStyle(
+                          color: theme.palette.accent,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          fontFamily: theme.typography.display,
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-          ],
-        );
-      },
-    ),
+            ],
+          );
+        },
+      ),
     );
   }
 
@@ -655,11 +659,8 @@ class _Cell extends ConsumerWidget {
           const SizedBox(height: 6),
           SizedBox(
             height: 16,
-            child: Text(
+            child: FitLabel(
               label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
               style: TextStyle(
                 color: theme.palette.onDark.withValues(alpha: 0.88),
                 fontSize: 12,
@@ -966,10 +967,9 @@ class _AzList extends ConsumerWidget {
                   AppIcon(entry: entry, size: 34),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: HighlightedText(
+                    child: FitLabel.line(
                       entry.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      spans: highlightSpans(context, entry.label),
                       style: TextStyle(
                         fontFamily: theme.typography.display,
                         fontSize: 14 * theme.textScale,

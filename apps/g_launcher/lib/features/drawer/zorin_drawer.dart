@@ -48,6 +48,7 @@ import 'app_icon.dart';
 import 'drawer_actions.dart';
 import 'drawer_items.dart';
 import 'folder_glyphs.dart';
+import '../../design/components/fit_label.dart';
 
 /// One rail slot: a name and the apps behind it.
 ///
@@ -427,10 +428,8 @@ class _Apps extends ConsumerWidget {
         if (i == 0) {
           return Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
-            child: Text(
+            child: FitLabel.line(
               bucket.name.toUpperCase(),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontFamily: theme.typography.display,
                 fontSize: 13 * theme.textScale,
@@ -465,10 +464,8 @@ class _Apps extends ConsumerWidget {
                   AppIcon(entry: a, size: 40),
                   const SizedBox(width: 14),
                   Expanded(
-                    child: Text(
+                    child: FitLabel.line(
                       a.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontFamily: theme.typography.display,
                         fontSize: 14 * theme.textScale,
@@ -516,10 +513,8 @@ class _Foot extends ConsumerWidget {
                 ),
                 const SizedBox(width: 8),
                 Flexible(
-                  child: Text(
+                  child: FitLabel.line(
                     label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontFamily: theme.typography.display,
                       fontSize: 13 * theme.textScale,

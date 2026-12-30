@@ -16,6 +16,7 @@ import 'app_icon.dart';
 import 'drawer_actions.dart';
 import 'drawer_items.dart';
 import '../search/search_highlight.dart';
+import '../../design/components/fit_label.dart';
 
 /// Pop's launcher: a line you type into.
 ///
@@ -138,147 +139,147 @@ class _QueryDrawerState extends ConsumerState<QueryDrawer> {
       theme: theme,
       query: query,
       child: Stack(
-      children: [
-        Positioned.fill(
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () => closeApps(ref),
-            child: const SizedBox.expand(),
+        children: [
+          Positioned.fill(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => closeApps(ref),
+              child: const SizedBox.expand(),
+            ),
           ),
-        ),
-        Positioned(
-          left: 14,
-          right: 14,
-          // NEAR THE TOP, not centred and not at the foot. Pop's drops from the
-          // top edge, and on a phone it is also the only position that keeps
-          // the results visible above a soft keyboard.
-          top: MediaQuery.viewPaddingOf(context).top + 30,
-          child: Material(
-            color: Colors.transparent,
-            child: Container(
-              decoration: BoxDecoration(
-                color: palette.bgBottom.withValues(
-                  alpha: 0.985 * theme.drawerOpacity,
-                ),
-                borderRadius: BorderRadius.circular(8),
-                // The accent, at full strength. This is the one drawer with a
-                // coloured border, and it is doing work: a line with no frame
-                // on a dark wallpaper has no edges at all.
-                border: Border.all(
-                  color: palette.accent.withValues(alpha: 0.55),
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.5),
-                    blurRadius: 34,
-                    offset: const Offset(0, 14),
+          Positioned(
+            left: 14,
+            right: 14,
+            // NEAR THE TOP, not centred and not at the foot. Pop's drops from the
+            // top edge, and on a phone it is also the only position that keeps
+            // the results visible above a soft keyboard.
+            top: MediaQuery.viewPaddingOf(context).top + 30,
+            child: Material(
+              color: Colors.transparent,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: palette.bgBottom.withValues(
+                    alpha: 0.985 * theme.drawerOpacity,
                   ),
-                ],
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _Field(
-                    theme: theme,
-                    controller: _controller,
-                    focus: _focus,
-                    onChanged: (v) =>
-                        ref.read(paletteQueryProvider.notifier).state = v,
-                    onSubmit: () => submitPaletteQuery(
-                      context,
-                      ref,
+                  borderRadius: BorderRadius.circular(8),
+                  // The accent, at full strength. This is the one drawer with a
+                  // coloured border, and it is doing work: a line with no frame
+                  // on a dark wallpaper has no edges at all.
+                  border: Border.all(
+                    color: palette.accent.withValues(alpha: 0.55),
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.5),
+                      blurRadius: 34,
+                      offset: const Offset(0, 14),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _Field(
+                      theme: theme,
+                      controller: _controller,
+                      focus: _focus,
+                      onChanged: (v) =>
+                          ref.read(paletteQueryProvider.notifier).state = v,
+                      onSubmit: () => submitPaletteQuery(
+                        context,
+                        ref,
+                        query: query,
+                        hasApps: results.isNotEmpty,
+                        fillQuery: _fill,
+                        onClose: () => closeApps(ref),
+                        launchTopApp: () {
+                          if (results.isEmpty) return false;
+                          HapticFeedback.lightImpact();
+                          launchDrawerApp(ref, results.first);
+                          return true;
+                        },
+                      ),
+                    ),
+                    Divider(
+                      height: 1,
+                      thickness: 1,
+                      color: palette.onDark.withValues(alpha: 0.10),
+                    ),
+                    // Sums, conversions, bangs, and the web and Play rows.
+                    PaletteCommandBlock(
                       query: query,
                       hasApps: results.isNotEmpty,
-                      fillQuery: _fill,
+                      style: CommandRowStyle(
+                        text: palette.onDark,
+                        muted: palette.onDark.withValues(alpha: 0.55),
+                        accent: palette.accent,
+                        fontFamily: theme.typography.display,
+                        monoFamily: theme.typography.mono,
+                        scale: theme.textScale,
+                      ),
                       onClose: () => closeApps(ref),
-                      launchTopApp: () {
-                        if (results.isEmpty) return false;
-                        HapticFeedback.lightImpact();
-                        launchDrawerApp(ref, results.first);
-                        return true;
-                      },
+                      fillQuery: _fill,
                     ),
-                  ),
-                  Divider(
-                    height: 1,
-                    thickness: 1,
-                    color: palette.onDark.withValues(alpha: 0.10),
-                  ),
-                  // Sums, conversions, bangs, and the web and Play rows.
-                  PaletteCommandBlock(
-                    query: query,
-                    hasApps: results.isNotEmpty,
-                    style: CommandRowStyle(
-                      text: palette.onDark,
-                      muted: palette.onDark.withValues(alpha: 0.55),
-                      accent: palette.accent,
-                      fontFamily: theme.typography.display,
-                      monoFamily: theme.typography.mono,
-                      scale: theme.textScale,
-                    ),
-                    onClose: () => closeApps(ref),
-                    fillQuery: _fill,
-                  ),
-                  // No apps: the miss line is drawn by the extras below, and
-                  // only when they have nothing either.
-                  if (results.isNotEmpty)
-                    for (var i = 0; i < results.length; i++)
-                      _Result(
-                        theme: theme,
-                        entry: results[i],
-                        ordinal: i + 1,
-                        selected: i == 0,
-                      ),
-                  // rofi's other modi under the apps: shortcuts and the
-                  // settings pages, in the same colours. PHASE 5.
-                  //
-                  // Capped and scrolling: this box hangs from the top with
-                  // the keyboard up, and an uncapped list would run under it.
-                  ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxHeight: MediaQuery.sizeOf(context).height * 0.3,
-                    ),
-                    child: SingleChildScrollView(
-                      child: UnifiedExtraRows(
-                        theme: theme,
-                        query: query,
-                        commands: false,
-                        style: CommandRowStyle(
-                          text: palette.onDark,
-                          muted: palette.onDark.withValues(alpha: 0.55),
-                          accent: palette.accent,
-                          fontFamily: theme.typography.display,
-                          monoFamily: theme.typography.mono,
-                          scale: theme.textScale,
+                    // No apps: the miss line is drawn by the extras below, and
+                    // only when they have nothing either.
+                    if (results.isNotEmpty)
+                      for (var i = 0; i < results.length; i++)
+                        _Result(
+                          theme: theme,
+                          entry: results[i],
+                          ordinal: i + 1,
+                          selected: i == 0,
                         ),
-                        onClose: () => closeApps(ref),
-                        // Only for a plain search: an explicit command mode
-                        // has its answer above and no apps to miss.
-                        empty:
-                            results.isEmpty && ref.watchRoute(query).searchApps
-                                ? _Empty(theme: theme, query: query)
-                                : const SizedBox.shrink(),
+                    // rofi's other modi under the apps: shortcuts and the
+                    // settings pages, in the same colours. PHASE 5.
+                    //
+                    // Capped and scrolling: this box hangs from the top with
+                    // the keyboard up, and an uncapped list would run under it.
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: MediaQuery.sizeOf(context).height * 0.3,
+                      ),
+                      child: SingleChildScrollView(
+                        child: UnifiedExtraRows(
+                          theme: theme,
+                          query: query,
+                          commands: false,
+                          style: CommandRowStyle(
+                            text: palette.onDark,
+                            muted: palette.onDark.withValues(alpha: 0.55),
+                            accent: palette.accent,
+                            fontFamily: theme.typography.display,
+                            monoFamily: theme.typography.mono,
+                            scale: theme.textScale,
+                          ),
+                          onClose: () => closeApps(ref),
+                          // Only for a plain search: an explicit command mode
+                          // has its answer above and no apps to miss.
+                          empty: results.isEmpty &&
+                                  ref.watchRoute(query).searchApps
+                              ? _Empty(theme: theme, query: query)
+                              : const SizedBox.shrink(),
+                        ),
                       ),
                     ),
-                  ),
-                  Divider(
-                    height: 1,
-                    thickness: 1,
-                    color: palette.onDark.withValues(alpha: 0.10),
-                  ),
-                  _Foot(
-                    theme: theme,
-                    shown: results.length,
-                    total: apps.length,
-                    searching: query.trim().isNotEmpty,
-                  ),
-                ],
+                    Divider(
+                      height: 1,
+                      thickness: 1,
+                      color: palette.onDark.withValues(alpha: 0.10),
+                    ),
+                    _Foot(
+                      theme: theme,
+                      shown: results.length,
+                      total: apps.length,
+                      searching: query.trim().isNotEmpty,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
-      ],
-    ),
+        ],
+      ),
     );
   }
 }
@@ -398,10 +399,9 @@ class _Result extends ConsumerWidget {
             AppIcon(entry: entry, size: 30),
             const SizedBox(width: 10),
             Expanded(
-              child: HighlightedText(
+              child: FitLabel.line(
                 entry.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                spans: highlightSpans(context, entry.label),
                 style: TextStyle(
                   fontFamily: theme.typography.display,
                   fontSize: 13 * theme.textScale,
@@ -485,10 +485,8 @@ class _Foot extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(
+            child: FitLabel.line(
               label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontFamily: theme.typography.mono,
                 fontSize: 12 * theme.textScale,

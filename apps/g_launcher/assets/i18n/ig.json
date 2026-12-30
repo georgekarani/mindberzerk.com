@@ -590,5 +590,7 @@
   "gestures.stopUsing": "Kwụsị iji ha",
   "gestures.barInOtherApps": "Mmanya {name} n'ngwa ndị ọzọ",
   "gestures.inOtherAppsPaused": "N'ngwa ndị ọzọ: akwụsịtụrụ",
-  "gestures.turnOn": "Gbanwuo"
+  "gestures.turnOn": "Gbanwuo",
+  "settings.edgeHandle.middle": "Etiti",
+  "setup.choice.middle": "Etiti"
 }

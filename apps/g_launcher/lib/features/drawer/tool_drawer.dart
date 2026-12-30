@@ -20,6 +20,7 @@ import 'drawer_actions.dart';
 import 'drawer_drag.dart';
 import 'drawer_items.dart';
 import 'drawer_state.dart';
+import '../../design/components/fit_label.dart';
 
 /// The numbered category menu. Kali's Applications menu, generalised.
 ///
@@ -399,7 +400,7 @@ class _Rail extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(
-                          child: Text(
+                          child: FitLabel.line(
                             slot,
                             // THREE, not two. At 132dp in mono the longest
                             // authored label, "03 Web Application Analysis",
@@ -410,7 +411,6 @@ class _Rail extends StatelessWidget {
                             // ellipsis is a runtime backstop rather than a
                             // layout anyone should be seeing.
                             maxLines: 3,
-                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontFamily: theme.typography.mono ?? 'UbuntuMono',
                               fontSize: 13 * theme.textScale,
@@ -562,10 +562,8 @@ class _RowState extends ConsumerState<_Row> {
           ),
           const SizedBox(width: 11),
           Expanded(
-            child: Text(
+            child: FitLabel.line(
               item.label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontFamily: theme.typography.display,
                 fontSize: 13 * theme.textScale,
@@ -758,14 +756,11 @@ class _Footer extends ConsumerWidget {
                 children: [
                   Icon(icon, size: 22, color: ink),
                   const SizedBox(height: 5),
-                  Text(
+                  FitLabel(
                     label,
-                    textAlign: TextAlign.center,
-                    // TWO lines, so the longest of the three wraps instead of
-                    // truncating. The ellipsis stays as the runtime backstop
-                    // for a translation longer than any of these.
+                    // Two lines, so the longest of the three wraps. A longer
+                    // translation shrinks to fit them.
                     maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontFamily: theme.typography.display,
                       fontSize: 12 * theme.textScale,

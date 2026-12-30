@@ -4,6 +4,7 @@ import '../../engine/effective_theme.dart';
 import '../../platform/launcher_api.g.dart';
 import 'app_icon.dart';
 import 'folder_glyphs.dart';
+import '../../design/components/fit_label.dart';
 
 /// A folder, with its contents sitting in it.
 ///
@@ -207,11 +208,9 @@ class FolderTile extends StatelessWidget {
       children: [
         FolderGlyph(theme: theme, size: size, members: members, glyph: glyph),
         const SizedBox(height: 4),
-        Text(
+        FitLabel(
           name,
           maxLines: theme.labelLines,
-          overflow: TextOverflow.ellipsis,
-          textAlign: TextAlign.center,
           style: TextStyle(
             color: labelColor ?? theme.palette.onDark,
             fontSize: 12 * theme.textScale,

@@ -313,10 +313,8 @@ class PreviewChoice<T> extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 7),
-              Text(
+              FitLabel.line(
                 options[i].label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 12.5,
                   color: options[i].value == value ? c.accent : c.textMuted,

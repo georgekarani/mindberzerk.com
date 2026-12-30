@@ -590,5 +590,7 @@
   "gestures.stopUsing": "ഇവ ഉപയോഗിക്കുന്നത് നിർത്തുക",
   "gestures.barInOtherApps": "മറ്റ് ആപ്പുകളിൽ {name} ബാർ",
   "gestures.inOtherAppsPaused": "മറ്റ് ആപ്പുകളിൽ: നിർത്തിവെച്ചു",
-  "gestures.turnOn": "ഓണാക്കുക"
+  "gestures.turnOn": "ഓണാക്കുക",
+  "settings.edgeHandle.middle": "മധ്യം",
+  "setup.choice.middle": "മധ്യം"
 }

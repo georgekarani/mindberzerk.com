@@ -15,6 +15,7 @@ import '../../settings/settings_screen.dart';
 import '../../settings/wallpaper_screen.dart';
 import '../workspaces/workspace_controller.dart';
 import 'customize_sheet.dart';
+import '../../../design/components/fit_label.dart';
 
 /// A phone home's edit mode chrome: Edit at the top left, Done at the top
 /// right, both on glass, over a home that is NOT dimmed.
@@ -293,10 +294,9 @@ class _MenuRow extends StatelessWidget {
                 // Two lines, not an ellipsis: a menu row that hides the end
                 // of what it does (French runs past 40 characters) is a row
                 // nobody can trust.
-                child: Text(
+                child: FitLabel.line(
                   label,
                   maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontFamily: theme.typography.display,
                     fontSize: 15,

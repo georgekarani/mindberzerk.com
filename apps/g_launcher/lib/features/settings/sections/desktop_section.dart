@@ -247,6 +247,7 @@ List<Widget> desktopSection(
                 value: theme.prefs.dockGridButton ?? 'end', // Ubuntu default
                 options: {
                   'start': tr('settings.start'),
+                  'middle': tr('settings.edgeHandle.middle'),
                   'end': tr('settings.end'),
                   'off': tr('settings.backup.off'),
                 },

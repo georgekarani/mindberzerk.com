@@ -35,7 +35,7 @@
   "clock.fuzzy.t3": "kvartal forbi {h}",
   "clock.fuzzy.t4": "tyve forbi {h}",
   "clock.fuzzy.t5": "twenty- fem forbi {h}",
-  "clock.fuzzy.t6": "halv forbi {h}",
+  "clock.fuzzy.t6": "halv {n}",
   "clock.fuzzy.t7": "twenty- fem til {n}",
   "clock.fuzzy.t8": "20 til {n}",
   "clock.fuzzy.t9": "kvartal til {n}",

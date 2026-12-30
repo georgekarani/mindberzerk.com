@@ -44,6 +44,7 @@ import '../settings/backup_restore_screen.dart';
 import 'setup_chrome.dart';
 import 'setup_desktop_pager.dart';
 import 'setup_hello.dart';
+import 'setup_icon_samples.dart';
 import 'setup_permissions.dart';
 import 'setup_ready.dart';
 
@@ -2311,10 +2312,10 @@ class _StepDistro extends ConsumerWidget {
                 ),
               const SizedBox(width: 4),
               Expanded(
-                child: Text(
+                child: FitLabel.line(
                   context.t('setup.arrivesWithIcons', {'name': heroPack}),
                   style: d.text.caption.copyWith(color: c.textMuted),
-                  overflow: TextOverflow.ellipsis,
+                  maxLines: 2,
                 ),
               ),
             ],
@@ -2506,23 +2507,6 @@ class _DistroIconGrid extends StatelessWidget {
   final EffectiveTheme theme;
   final List<Uint8List> drawn;
 
-  /// Eight generic shapes standing in for eight apps.
-  ///
-  /// Deliberately not the user's own apps recoloured. A line pack draws its OWN
-  /// outline of a messaging app; silhouetting the installed artwork would be a
-  /// different picture that happens to be per-app, which is a more convincing
-  /// wrong answer than an obviously generic right one.
-  static const _glyphs = <IconData>[
-    Icons.chat_bubble_outline,
-    Icons.photo_camera_outlined,
-    Icons.public,
-    Icons.music_note_outlined,
-    Icons.mail_outline,
-    Icons.place_outlined,
-    Icons.calendar_today_outlined,
-    Icons.shopping_bag_outlined,
-  ];
-
   @override
   Widget build(BuildContext context) {
     final p = theme.palette;
@@ -2539,7 +2523,11 @@ class _DistroIconGrid extends StatelessWidget {
             borderRadius: BorderRadius.circular(radius * side / 40),
           ),
           child: Center(
-            child: Icon(_glyphs[i], size: side * 0.58, color: p.accent),
+            child: Icon(
+              setupSampleGlyphs[i],
+              size: side * 0.58,
+              color: p.accent,
+            ),
           ),
         );
       },
@@ -2571,7 +2559,7 @@ class _AppIconGrid extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final shot = ref.watch(_appIconPreviewProvider(sizePx));
+    final shot = ref.watch(setupOwnIconsProvider((sizePx: sizePx, count: 8)));
     final bytes = shot.value ?? const <Uint8List?>[];
 
     return _Eight(
@@ -2587,28 +2575,6 @@ class _AppIconGrid extends ConsumerWidget {
     );
   }
 }
-
-/// The generator tier for eight of this phone's apps. Sibling of
-/// [iconPreviewProvider], keyed only by size because there is no colour to
-/// substitute: the artwork IS the app's own.
-final _appIconPreviewProvider = FutureProvider.family<List<Uint8List?>, int>((
-  ref,
-  sizePx,
-) async {
-  final apps = ref.watch(appListProvider).asData?.value ?? const <AppEntry>[];
-  if (apps.isEmpty) return const [];
-
-  final keys = [for (final a in apps.take(8)) a.componentKey];
-  try {
-    return await ref
-        .read(launcherHostApiProvider)
-        .previewGeneratedIcons(keys, sizePx);
-  } catch (_) {
-    // The bridge is not there at all, which is exactly the state of a widget
-    // test. Empty, and the grid draws nothing rather than throwing.
-    return const [];
-  }
-});
 
 /// Four across, two down, sized from the width it is given.
 ///
@@ -2708,10 +2674,8 @@ class _IconOption extends StatelessWidget {
                 _Radio(on: selected, mono: mono),
                 const SizedBox(width: 9),
                 Expanded(
-                  child: Text(
+                  child: FitLabel.line(
                     title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                     style: d.text.body.copyWith(color: c.text),
                   ),
                 ),
@@ -2917,6 +2881,7 @@ class _StepDock extends ConsumerWidget {
             selected: grid,
             options: {
               'end': ref.t('setup.choice.end'),
+              'middle': ref.t('setup.choice.middle'),
               'start': ref.t('setup.choice.start'),
               'off': ref.t('setup.choice.hidden'),
             },
@@ -3716,10 +3681,8 @@ class _WidgetTile extends StatelessWidget {
                 ),
                 const SizedBox(width: 5),
                 Expanded(
-                  child: Text(
+                  child: FitLabel.line(
                     label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                     style: d.text.caption.copyWith(
                       color: chosen ? c.text : c.textMuted,
                     ),

@@ -590,5 +590,7 @@
   "gestures.stopUsing": "हे वापरणे थांबवा",
   "gestures.barInOtherApps": "इतर अॅप्समध्ये {name} बार",
   "gestures.inOtherAppsPaused": "इतर अॅप्समध्ये: थांबवले",
-  "gestures.turnOn": "चालू करा"
+  "gestures.turnOn": "चालू करा",
+  "settings.edgeHandle.middle": "मध्य",
+  "setup.choice.middle": "मध्य"
 }

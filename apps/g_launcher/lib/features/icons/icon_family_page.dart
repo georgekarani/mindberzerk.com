@@ -312,10 +312,8 @@ class _Swatch extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 6),
-              Text(
+              FitLabel.line(
                 label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 11,
                   color: selected ? c.text : c.textMuted,

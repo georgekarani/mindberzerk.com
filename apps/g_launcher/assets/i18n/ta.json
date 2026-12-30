@@ -590,5 +590,7 @@
   "gestures.stopUsing": "இவற்றைப் பயன்படுத்துவதை நிறுத்து",
   "gestures.barInOtherApps": "பிற ஆப்களில் {name} பட்டி",
   "gestures.inOtherAppsPaused": "பிற ஆப்களில்: இடைநிறுத்தப்பட்டது",
-  "gestures.turnOn": "இயக்கு"
+  "gestures.turnOn": "இயக்கு",
+  "settings.edgeHandle.middle": "நடு",
+  "setup.choice.middle": "நடு"
 }

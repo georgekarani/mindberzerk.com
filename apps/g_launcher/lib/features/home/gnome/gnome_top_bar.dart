@@ -22,6 +22,7 @@ import '../../panel/panel_skin.dart';
 import '../../panel/modules/panel_readouts.dart';
 import '../quick_settings.dart';
 import '../workspaces/workspace_controller.dart';
+import '../../../design/components/fit_label.dart';
 
 /// The GNOME top bar, phone-adapted.
 ///
@@ -729,10 +730,8 @@ class _ClockState extends State<_Clock> {
         horizontal: widget.stacked ? 2 : 8,
         vertical: widget.stacked ? 6 : 0,
       ),
-      child: Text(
+      child: FitLabel.line(
         label,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
         style: TextStyle(
           fontFamily: widget.fontFamily,
           // A vertical panel is 40dp wide and "10:35 pm" does not fit, so the

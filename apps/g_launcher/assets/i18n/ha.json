@@ -590,5 +590,7 @@
   "gestures.stopUsing": "Daina amfani da su",
   "gestures.barInOtherApps": "Sandar {name} a sauran manhajoji",
   "gestures.inOtherAppsPaused": "A sauran manhajoji: an dakatar",
-  "gestures.turnOn": "Kunna"
+  "gestures.turnOn": "Kunna",
+  "settings.edgeHandle.middle": "Tsakiya",
+  "setup.choice.middle": "Tsakiya"
 }

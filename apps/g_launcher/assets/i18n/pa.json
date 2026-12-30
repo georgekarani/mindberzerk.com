@@ -590,5 +590,7 @@
   "gestures.stopUsing": "ਇਹਨਾਂ ਦੀ ਵਰਤੋਂ ਬੰਦ ਕਰੋ",
   "gestures.barInOtherApps": "ਹੋਰ ਐਪਾਂ ਵਿੱਚ {name} ਬਾਰ",
   "gestures.inOtherAppsPaused": "ਹੋਰ ਐਪਾਂ ਵਿੱਚ: ਰੋਕਿਆ ਗਿਆ",
-  "gestures.turnOn": "ਚਾਲੂ ਕਰੋ"
+  "gestures.turnOn": "ਚਾਲੂ ਕਰੋ",
+  "settings.edgeHandle.middle": "ਵਿਚਕਾਰ",
+  "setup.choice.middle": "ਵਿਚਕਾਰ"
 }

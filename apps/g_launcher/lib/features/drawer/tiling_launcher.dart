@@ -14,6 +14,7 @@ import '../palette/palette_controller.dart';
 import 'app_icon.dart';
 import 'drawer_actions.dart';
 import 'drawer_items.dart';
+import '../../design/components/fit_label.dart';
 
 /// The tiling WM's launcher, in two shapes.
 ///
@@ -708,10 +709,8 @@ class _DmenuItem extends StatelessWidget {
         // Square, deliberately. A radius here would be the one rounded thing
         // on a distro whose whole authored identity is that nothing is rounded.
         color: selected ? palette.accent : Colors.transparent,
-        child: Text(
+        child: FitLabel.line(
           label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
           style: TextStyle(
             fontFamily: mono,
             fontSize: 13,
@@ -937,10 +936,8 @@ class _AllList extends ConsumerWidget {
                 ),
             },
           ),
-          label: Text(
+          label: FitLabel.line(
             item.label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontFamily: mono,
               fontSize: 13,

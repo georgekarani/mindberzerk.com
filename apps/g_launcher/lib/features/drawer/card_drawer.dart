@@ -12,6 +12,7 @@ import '../search/search_sheet.dart';
 import 'app_icon.dart';
 import 'drawer_actions.dart';
 import 'drawer_items.dart';
+import '../../design/components/fit_label.dart';
 
 /// Slingshot: a card that drops from the Applications button.
 ///
@@ -414,10 +415,8 @@ class _Categories extends ConsumerWidget {
                 ),
                 const SizedBox(width: 4),
                 Expanded(
-                  child: Text(
+                  child: FitLabel.line(
                     active,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontFamily: theme.typography.display,
                       fontSize: 12.5 * theme.textScale,
@@ -476,10 +475,8 @@ class _Categories extends ConsumerWidget {
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text(
+                  child: FitLabel.line(
                     name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontFamily: theme.typography.display,
                       fontSize: 12 * theme.textScale,
@@ -596,11 +593,8 @@ class _Tile extends ConsumerWidget {
           AppIcon(entry: entry, size: theme.iconSizeDp * 0.82),
           const SizedBox(height: 4),
           Flexible(
-            child: Text(
+            child: FitLabel(
               entry.label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: theme.typography.display,
                 fontSize: 12 * theme.textScale,

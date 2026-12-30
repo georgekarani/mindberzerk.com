@@ -270,10 +270,8 @@ class _Settings extends ConsumerWidget {
                   child: Row(
                     children: [
                       Expanded(
-                        child: Text(
+                        child: FitLabel.line(
                           label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(fontSize: 15, color: c.text),
                         ),
                       ),

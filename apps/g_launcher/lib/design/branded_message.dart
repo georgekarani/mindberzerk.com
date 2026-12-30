@@ -390,7 +390,7 @@ class _MessageCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     message.text,
-                    maxLines: 3,
+                    maxLines: 6,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: skin.foreground,
@@ -497,7 +497,7 @@ class _LookToast extends StatelessWidget {
 
     Widget line(TextStyle style) => Text(
           message.text,
-          maxLines: 2,
+          maxLines: 5,
           overflow: TextOverflow.ellipsis,
           style: style,
         );

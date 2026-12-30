@@ -522,11 +522,9 @@ class _Choices extends StatelessWidget {
                       color: i == selected ? c.accent : Colors.transparent,
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Text(
+                    child: FitLabel.line(
                       labels[i],
                       textAlign: TextAlign.center,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       style: d.text.caption.copyWith(
                         color: i == selected ? c.onAccent : c.text,
                       ),

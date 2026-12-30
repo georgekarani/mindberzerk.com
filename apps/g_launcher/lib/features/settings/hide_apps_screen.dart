@@ -451,11 +451,9 @@ class _HideCell extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 6),
-            Text(
+            FitLabel(
               entry.label,
               maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
               style: TextStyle(fontSize: 12, color: c.text),
             ),
           ],

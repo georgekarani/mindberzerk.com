@@ -172,11 +172,8 @@ class FamilyIcons extends ConsumerWidget {
         children: [
           icon,
           const SizedBox(height: 6),
-          Text(
+          FitLabel(
             i < apps.length ? apps[i].label : '',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
             style: TextStyle(fontSize: 11, color: c.textMuted),
           ),
         ],

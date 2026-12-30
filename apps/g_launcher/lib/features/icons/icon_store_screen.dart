@@ -303,10 +303,8 @@ class _FamilyCard extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
+                        FitLabel.line(
                           family.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
@@ -317,8 +315,6 @@ class _FamilyCard extends ConsumerWidget {
                           const SizedBox(height: 2),
                           Text(
                             subtitle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(fontSize: 12, color: c.textMuted),
                           ),
                         ],
@@ -437,8 +433,13 @@ class _StudioCard extends ConsumerWidget {
     final c = ChromeScope.of(context).colors;
     final dpr = MediaQuery.devicePixelRatioOf(context);
     final icons = ref
-            .watch(studioPreviewProvider(
-                (styleId: 'glass', sizePx: (_size * dpr).round(), count: 5)))
+            .watch(
+              studioPreviewProvider((
+                styleId: 'glass',
+                sizePx: (_size * dpr).round(),
+                count: 5,
+              )),
+            )
             .value ??
         const [];
     final unlocked = ref.watch(studioUnlockedProvider);
@@ -449,9 +450,9 @@ class _StudioCard extends ConsumerWidget {
       borderRadius: BorderRadius.circular(16),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => const IconStylesPage()),
-        ),
+        onTap: () => Navigator.of(
+          context,
+        ).push(MaterialPageRoute<void>(builder: (_) => const IconStylesPage())),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
@@ -505,7 +506,7 @@ class _StudioCard extends ConsumerWidget {
                               ? ref.watch(studioLookLabelProvider) ?? ''
                               : context.t('icons.studio.count', {
                                   'n':
-                                      '${ref.watch(studioStylesProvider).length}'
+                                      '${ref.watch(studioStylesProvider).length}',
                                 }),
                           style: TextStyle(fontSize: 12, color: c.textMuted),
                         ),

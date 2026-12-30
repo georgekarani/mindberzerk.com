@@ -8,6 +8,7 @@ import 'data/billing/trials.dart';
 import 'data/prefs/setup_state.dart';
 import 'data/review/review_prompt.dart';
 import 'data/update/update_repository.dart';
+import 'design/text_caps.dart';
 import 'design/theme.dart';
 import 'features/desklets/widget_stage.dart';
 import 'features/home/home_intent.dart';
@@ -91,20 +92,28 @@ class GLauncherApp extends ConsumerWidget {
       // finger. Nothing reads that tree except screen readers, which Android
       // reports as accessible navigation (touch exploration), so the tree is
       // built only then. TalkBack users keep everything.
-      builder: (context, child) => Stack(
-        fit: StackFit.expand,
-        children: [
-          ExcludeSemantics(
-            excluding: !MediaQuery.accessibleNavigationOf(context),
-            // Persian, Arabic and Urdu glyphs come from one bundled font on
-            // every distro instead of the phone's. See `kScriptFallback`.
-            child: DefaultTextStyle.merge(
-              style: const TextStyle(fontFamilyFallback: kScriptFallback),
-              child: child ?? const SizedBox.shrink(),
+      //
+      // ── AND A LIMIT ON THE PHONE'S FONT SIZE ────────────────────────────
+      //
+      // Above the Navigator, so every page, sheet and dialog has it. See
+      // [TextCaps].
+      builder: (context, child) => MediaQuery.withClampedTextScaling(
+        maxScaleFactor: TextCaps.app,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            ExcludeSemantics(
+              excluding: !MediaQuery.accessibleNavigationOf(context),
+              // Persian, Arabic and Urdu glyphs come from one bundled font on
+              // every distro instead of the phone's. See `kScriptFallback`.
+              child: DefaultTextStyle.merge(
+                style: const TextStyle(fontFamilyFallback: kScriptFallback),
+                child: child ?? const SizedBox.shrink(),
+              ),
             ),
-          ),
-          const _StatusBarBridge(),
-        ],
+            const _StatusBarBridge(),
+          ],
+        ),
       ),
     );
   }

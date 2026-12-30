@@ -5,6 +5,7 @@ import 'package:g_launcher/i18n/i18n.dart';
 import '../../engine/theme_spec.dart' show ChromeFamily;
 import '../held_app.dart';
 import 'chrome_theme.dart';
+import 'fit_label.dart';
 import 'glass_panel.dart';
 import 'themed_list_row.dart';
 
@@ -557,12 +558,11 @@ class _Header extends StatelessWidget {
         children: [
           if (leading != null) ...[leading!, const SizedBox(width: 10)],
           Expanded(
-            child: Text(
+            // Starts at the left, not centred. See the class note.
+            child: FitLabel.line(
               title,
-              // LEFT, not centre. See the class note.
-              textAlign: TextAlign.start,
               maxLines: 2,
-              overflow: TextOverflow.fade,
+              minFontSize: 14,
               style: chrome.text.title,
             ),
           ),

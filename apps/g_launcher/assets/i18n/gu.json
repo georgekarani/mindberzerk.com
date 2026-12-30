@@ -590,5 +590,7 @@
   "gestures.stopUsing": "આનો ઉપયોગ બંધ કરો",
   "gestures.barInOtherApps": "અન્ય ઍપમાં {name} બાર",
   "gestures.inOtherAppsPaused": "અન્ય ઍપમાં: થોભાવેલું",
-  "gestures.turnOn": "ચાલુ કરો"
+  "gestures.turnOn": "ચાલુ કરો",
+  "settings.edgeHandle.middle": "મધ્ય",
+  "setup.choice.middle": "મધ્ય"
 }

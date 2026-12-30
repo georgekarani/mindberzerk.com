@@ -18,6 +18,7 @@ import 'package:g_launcher/i18n/i18n.dart';
 
 import '../../../engine/effective_theme.dart';
 import '../../home/workspaces/workspace_controller.dart';
+import '../../../design/components/fit_label.dart';
 
 class PanelTitleModule extends ConsumerWidget {
   const PanelTitleModule({
@@ -39,10 +40,8 @@ class PanelTitleModule extends ConsumerWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8),
-      child: Text(
+      child: FitLabel.line(
         context.t('home.workspaceN', {'n': '${active + 1}'}),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
         style: TextStyle(
           fontFamily: theme.typography.display,
           fontSize: 13 * theme.textScale,

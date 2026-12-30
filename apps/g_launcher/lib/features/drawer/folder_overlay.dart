@@ -680,12 +680,7 @@ class _FolderOverlayState extends ConsumerState<_FolderOverlay> {
                             AppIcon(entry: a, size: 30),
                             const SizedBox(width: 14),
                             Expanded(
-                              child: Text(
-                                a.label,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: d.text.body,
-                              ),
+                              child: FitLabel.line(a.label, style: d.text.body),
                             ),
                             Icon(
                               on

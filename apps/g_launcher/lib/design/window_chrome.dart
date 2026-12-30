@@ -18,6 +18,7 @@ library;
 import 'package:flutter/material.dart';
 
 import '../engine/effective_theme.dart';
+import 'components/fit_label.dart';
 
 /// The gap between two tiled windows, and between a window and the screen.
 const double windowGap = 8;
@@ -118,10 +119,8 @@ class _TitleStrip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10),
       alignment: Alignment.centerLeft,
       color: onDark.withValues(alpha: 0.05),
-      child: Text(
+      child: FitLabel.line(
         title,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
         style: TextStyle(
           fontFamily: theme.typography.mono,
           fontSize: 11,

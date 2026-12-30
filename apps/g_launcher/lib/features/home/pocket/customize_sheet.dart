@@ -17,6 +17,7 @@ import 'package:g_launcher/i18n/i18n.dart';
 import '../../../data/prefs/prefs_repository.dart';
 import '../../../design/liquid_glass.dart';
 import '../../../engine/effective_theme.dart';
+import '../../../design/components/fit_label.dart';
 
 Future<void> showCustomizeSheet(BuildContext context, EffectiveTheme theme) {
   return showGeneralDialog<void>(
@@ -87,10 +88,8 @@ class _CustomizeSheet extends ConsumerWidget {
               color: on ? theme.palette.accent : ink.withValues(alpha: 0.10),
               borderRadius: BorderRadius.circular(14),
             ),
-            child: Text(
+            child: FitLabel.line(
               label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontFamily: theme.typography.display,
                 fontSize: 13 * theme.textScale,

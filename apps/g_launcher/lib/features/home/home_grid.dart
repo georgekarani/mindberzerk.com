@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,6 +18,7 @@ import '../../design/components/components.dart';
 import '../../design/components/press_pop.dart';
 import '../../design/grid_metrics.dart';
 import '../../design/icon_sizing.dart';
+import '../../design/text_caps.dart';
 import '../../design/window_chrome.dart';
 import '../../engine/effective_theme.dart';
 import '../../platform/launcher_api.g.dart';
@@ -168,7 +171,6 @@ class _HomeGridState extends ConsumerState<HomeGrid>
     return LayoutBuilder(
       builder: (context, constraints) {
         const pad = 12.0;
-        const crossGap = 8.0;
 
         // ONE reading, used by the measurement below AND by the GridView's own
         // padding. Two reads of the same provider in one build would be a place
@@ -178,9 +180,19 @@ class _HomeGridState extends ConsumerState<HomeGrid>
           live: ref.watch(dockExtentProvider),
         );
 
+        // ─── THE DOCK IS NOT PART OF A CELL'S WIDTH ────────────────────
+        //
+        // The cells were measured from the full width while the GridView also
+        // padded for the dock. With a dock down one side the real cells were
+        // 56dp against a measured 78, and the aspect ratio turned that into
+        // rows a third too short: a name's second line slid under the icon
+        // below it.
         final cols = theme.cols;
-        final cellW =
-            (constraints.maxWidth - pad * 2 - (cols - 1) * crossGap) / cols;
+        final sideDock = dockPad.horizontal > 0;
+        // A side dock leaves narrow columns, so half the gap goes to the names.
+        final crossGap = sideDock ? 4.0 : 8.0;
+        final openW = constraints.maxWidth - pad * 2 - (cols - 1) * crossGap;
+        final cellW = math.max(1.0, (openW - dockPad.horizontal) / cols);
 
         // Through IconSizing, so a distro's `iconScale` reaches the home grid
         // the same way it reaches the drawer and the dock. `theme.iconSizeDp`
@@ -191,7 +203,7 @@ class _HomeGridState extends ConsumerState<HomeGrid>
         // makes the measurement wrong by exactly the amount the user has turned
         // their system font up, which is the setting most likely to clip a
         // label in the first place.
-        final textScaler = MediaQuery.textScalerOf(context).scale(1.0);
+        final textScaler = TextCaps.namesOf(context).scale(1.0);
 
         // ─── THE CELL MUST FIT THE BOX, NOT JUST ITS OWN CONTENTS ──────
         //
@@ -220,7 +232,12 @@ class _HomeGridState extends ConsumerState<HomeGrid>
         // A phone home: see `IconSizing.phoneInCell`.
         var iconSize = theme.phoneHome
             ? IconSizing.phoneInCell(cellW)
-            : IconSizing.inCell(cellW, scale: theme.iconScale);
+            // From the width without the dock, so moving the dock to the side
+            // does not shrink every icon, and never wider than its own cell.
+            : math.min(
+                cellW,
+                IconSizing.inCell(openW / cols, scale: theme.iconScale),
+              );
         final natural = GridMetrics.cellHeightFor(
           iconSize: iconSize,
           labelLines: theme.labelLines,
@@ -431,7 +448,20 @@ class _HomeGridState extends ConsumerState<HomeGrid>
         // with a home grid carries the floating edit pill, whose Done is the
         // way out), and with nothing toggling there is no parent to swap, so
         // a hold that turns on edit mode mid-drag cannot remount the tiles.
-        return grid;
+        return FitLabelGroup(
+          size: FitLabelGroup.sizeFor(
+            context,
+            [
+              for (final item in prefs.homeItems)
+                if (item.page == page && item.index < capacity)
+                  if (_titleOf(item, byKey, prefs) case final name?) name,
+            ],
+            style: _labelStyle(theme),
+            width: cellW,
+            maxLines: theme.labelLines,
+          ),
+          child: grid,
+        );
       },
     );
   }
@@ -514,6 +544,17 @@ class _Removable extends StatelessWidget {
 /// The label's point size. One place, because the cell arithmetic and the
 /// TextStyle have to be the same number or the measurement is fiction.
 double _labelFontSize(EffectiveTheme theme) => 11 * theme.textScale;
+
+/// How a name on the desktop is drawn, and so how the grid measures it.
+TextStyle _labelStyle(EffectiveTheme theme) => TextStyle(
+      color: theme.palette.onDark,
+      fontSize: _labelFontSize(theme),
+      // Explicit, because the cell height assumes it. Left to the font's own
+      // default these two disagree by whatever that default happens to be.
+      height: GridMetrics.labelLineHeight,
+      fontFamily: theme.typography.display,
+      shadows: const [Shadow(blurRadius: 4, color: Colors.black54)],
+    );
 
 /// Split [box] into [count] tiles the way a tiling window manager does.
 ///
@@ -1492,22 +1533,13 @@ class _Label extends StatelessWidget {
       height: GridMetrics.labelBlockFor(
         labelLines: theme.labelLines,
         fontSize: fontSize,
-        textScaler: MediaQuery.textScalerOf(context).scale(1.0),
+        textScaler: TextCaps.namesOf(context).scale(1.0),
       ),
       // Shrinks to fit rather than ending in "…". See [FitLabel].
       child: FitLabel(
         text,
         maxLines: theme.labelLines,
-        style: TextStyle(
-          color: theme.palette.onDark,
-          fontSize: fontSize,
-          // Explicit, because the measurement above assumes it. Left to the
-          // font's own default these two disagree by whatever that default
-          // happens to be.
-          height: GridMetrics.labelLineHeight,
-          fontFamily: theme.typography.display,
-          shadows: const [Shadow(blurRadius: 4, color: Colors.black54)],
-        ),
+        style: _labelStyle(theme),
       ),
     );
   }

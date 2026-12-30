@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../design/text_caps.dart';
 import '../../engine/effective_theme.dart';
 import '../../engine/theme_spec.dart';
 import 'app_drawer.dart';
@@ -37,14 +38,25 @@ import 'zorin_drawer.dart';
 /// follow, and it did its job — see the aqua arm below, which is an INTERIM
 /// answer written down as one rather than a default that hid the gap.
 class ShellDrawer extends StatelessWidget {
-  const ShellDrawer({super.key, required this.theme});
+  const ShellDrawer({super.key, required this.theme, this.preview = false});
 
   final EffectiveTheme theme;
+
+  /// A picture of the drawer, as setup shows it. Says nothing to the user, so
+  /// the one-time Terminal tip waits for the first real opening.
+  final bool preview;
 
   /// Every drawer, wrapped once so its icons can mark newly installed apps.
   @override
   Widget build(BuildContext context) => NewAppDotScope(
-        child: TerminalTip(theme: theme, child: _drawer(context)),
+        // Names, headers and the search field stop growing together, whichever
+        // drawer the distro opens. See [TextCaps.names].
+        child: MediaQuery.withClampedTextScaling(
+          maxScaleFactor: TextCaps.names,
+          child: preview
+              ? _drawer(context)
+              : TerminalTip(theme: theme, child: _drawer(context)),
+        ),
       );
 
   Widget _drawer(BuildContext context) {

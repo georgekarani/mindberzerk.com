@@ -320,12 +320,7 @@ class _FolderCard extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Text(
-                    folder.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: d.text.body,
-                  ),
+                  FitLabel.line(folder.name, style: d.text.body),
                   Text(
                     context.t('folders.appCount', {'n': '${members.length}'}),
                     style: d.text.caption,
@@ -456,18 +451,11 @@ class _SuggestionCard extends StatelessWidget {
                   child: Center(child: Icon(icon, size: 40, color: c.accent)),
                 ),
                 const SizedBox(height: 8),
-                Text(
-                  suggestion.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: d.text.body,
-                ),
-                Text(
+                FitLabel.line(suggestion.name, style: d.text.body),
+                FitLabel.line(
                   context.t('folders.suggested', {
                     'n': '${suggestion.componentKeys.length}',
                   }),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: d.text.caption,
                 ),
                 Text(
@@ -869,11 +857,9 @@ class _PickCell extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 6),
-            Text(
+            FitLabel(
               entry.label,
               maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
               style: d.text.caption.copyWith(color: c.text),
             ),
           ],

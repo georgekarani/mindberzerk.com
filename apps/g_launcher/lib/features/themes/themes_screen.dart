@@ -510,10 +510,8 @@ class _ThemeCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
+                        FitLabel.line(
                           card.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: c.text,
                             fontSize: 15,
@@ -524,8 +522,6 @@ class _ThemeCard extends StatelessWidget {
                           const SizedBox(height: 2),
                           Text(
                             card.subtitle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(fontSize: 12, color: c.textMuted),
                           ),
                         ],

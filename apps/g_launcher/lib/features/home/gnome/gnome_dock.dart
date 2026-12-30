@@ -79,7 +79,8 @@ class DockEntry {
 ///
 /// **Axis-aware.** A left dock is a Column with the running bar to the icon's
 /// left; a bottom dock is a Row with the bar underneath. The grid button sits
-/// at [gridButton] — start, end, or absent — separated by a hairline.
+/// at [gridButton]: start or end behind a hairline, in the middle of the apps
+/// without one, or absent.
 ///
 /// Capacity is the CALLER's problem (`DockMetrics.capacityFor` from the real
 /// inset-adjusted length); this widget renders exactly what it's given and
@@ -279,6 +280,26 @@ class GnomeDock extends StatelessWidget {
       );
     }
 
+    // No hairlines here: a rule on each side would cut the apps into two docks.
+    // The button's plate already tells it apart.
+    void addGridButtonMiddle() {
+      children.add(
+        _DockSlot(
+          vertical: vertical,
+          outerEdgeIsStart: outerEdgeIsStart,
+          slotSize: slotSize,
+          entry: DockEntry(
+            id: '__activities__',
+            label: context.t('home.activities'),
+            icon: activitiesIcon(),
+            onTap: onActivities,
+          ),
+          accent: palette.accent,
+          plate: palette.onDark.withValues(alpha: 0.10),
+        ),
+      );
+    }
+
     void addGridButtonStart() {
       children.add(
         _DockSlot(
@@ -301,7 +322,14 @@ class GnomeDock extends StatelessWidget {
 
     if (gridButton == GridButtonPosition.start) addGridButtonStart();
 
+    // After this many apps. An odd count leaves the extra one after the button.
+    final middleAt = entries.length ~/ 2;
+
     for (var i = 0; i < entries.length; i++) {
+      if (gridButton == GridButtonPosition.middle && i == middleAt) {
+        if (children.isNotEmpty) children.add(_gapBox(vertical));
+        addGridButtonMiddle();
+      }
       if (children.isNotEmpty) children.add(_gapBox(vertical));
       children.add(
         _DockSlot(
@@ -327,6 +355,8 @@ class GnomeDock extends StatelessWidget {
     if (gridButton == GridButtonPosition.end && entries.isNotEmpty) {
       children.add(_gapBox(vertical));
       addGridButton();
+    } else if (gridButton == GridButtonPosition.middle && entries.isEmpty) {
+      addGridButtonMiddle();
     } else if (gridButton == GridButtonPosition.end && entries.isEmpty) {
       // A dock with nothing but the grid button still shows it — it's the only
       // way into Activities if gestures are off.

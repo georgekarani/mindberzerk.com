@@ -211,14 +211,7 @@ class _HiddenFolderOverlayState extends ConsumerState<_HiddenFolderOverlay> {
       children: [
         Icon(Icons.lock_open_outlined, size: 18, color: c.accent),
         const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            widget.title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: chrome.text.title,
-          ),
-        ),
+        Expanded(child: FitLabel.line(widget.title, style: chrome.text.title)),
         TextButton(
           onPressed: () => openHideApps(context, ref, widget.theme),
           child: Row(

@@ -419,723 +419,756 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
       theme: theme,
       query: filtering ? _query : '',
       child: _clearLocateOnTouch(
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          // The user's explicit choice wins; otherwise the screen decides. A fixed
-          // theme constant loses to responsiveness here on purpose — a 5-column
-          // grid that's right on a tablet is cramped on a 392dp phone, and no
-          // theme author can know which one they're on.
-          // Custom renders the FROZEN grid; every other mode stays responsive.
-          final mode = theme.prefs.drawerSortMode ?? 'custom';
-          final columns = mode == 'custom'
-              ? (theme.prefs.drawerSlotCols ?? 4)
-              : theme.prefs.drawerCols ??
-                  GridMetrics.drawerColumns(constraints.maxWidth);
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            // The user's explicit choice wins; otherwise the screen decides. A fixed
+            // theme constant loses to responsiveness here on purpose — a 5-column
+            // grid that's right on a tablet is cramped on a 392dp phone, and no
+            // theme author can know which one they're on.
+            // Custom renders the FROZEN grid; every other mode stays responsive.
+            final mode = theme.prefs.drawerSortMode ?? 'custom';
+            final columns = mode == 'custom'
+                ? (theme.prefs.drawerSlotCols ?? 4)
+                : theme.prefs.drawerCols ??
+                    GridMetrics.drawerColumns(constraints.maxWidth);
 
-          // The RESOLVED value, off EffectiveTheme, per the rule everything else
-          // follows. This line used to re-derive it as
-          // `prefs.labelLines ?? GridMetrics.defaultLabelLines`, which is how
-          // the drawer briefly disagreed with the home grid about row height:
-          // GridMetrics said 1 while LayoutResolver said 2, and this was the
-          // only surface reading the wrong constant.
-          // ─── THE MOST USED ROW ────────────────────────────────────────
-          //
-          // Spliced HERE rather than in `drawerItemsProvider`, and that is the
-          // whole of why this is safe. That provider is the flat order for
-          // search, the dock and the slot flattening, and the row deliberately
-          // repeats apps that also appear below it. Duplicates in the provider
-          // would mean search returning an app twice, a custom grid placing it
-          // in two slots, and `_locatePage` ringing whichever copy it found
-          // first. Here it is a rendering decision and reaches only the grid.
-          //
-          // Inside the LayoutBuilder because the count is one ROW, and how many
-          // that is depends on `columns`, which is resolved from the measured
-          // width a few lines above.
-          //
-          // Skipped in the four cases where it has nothing to add or something
-          // to break: while filtering, because the results ARE the ranking; in
-          // custom mode, because the user arranged that grid themselves; under
-          // A-Z, because a block above the first letter header belongs to no
-          // letter; and under library grouping, where the apps live in folders
-          // and `Suggestions` is already the same idea drawn as a bubble.
-          final items = (filtering ||
-                  mode == 'custom' ||
-                  (mode == 'az' && theme.drawerGrouping == 'az') ||
-                  theme.libraryGrouped)
-              ? base
-              : _withFrequent(base, ref.watch(frequentAppsProvider), columns);
-
-          final labelLines = theme.labelLines;
-
-          // ─── THE CELL IS SIZED TO ITS CONTENTS ─────────────────────────
-          //
-          // This was `labelLines > 1 ? 0.70 : 0.78`, a constant that knew nothing
-          // about the icon size, the label's font size, or the system font scale.
-          // It clipped the second line of a long name on some phones and left a
-          // band of dead space under every short name on others, which is the
-          // uneven row spacing.
-          //
-          // `textScalerOf` is the piece that was missing entirely: Flutter
-          // applies the user's Android font-size setting on top of the theme's
-          // own textScale, so any measurement that leaves it out is wrong by
-          // exactly however far they have turned their font up.
-          final labelFontSize = _tileFontSize * theme.textScale;
-          final ambientScale = MediaQuery.textScalerOf(context).scale(1);
-
-          final cellW = GridMetrics.cellWidthFor(constraints.maxWidth, columns);
-          final aspect = GridMetrics.aspectFor(
-            cellWidth: cellW,
-            iconSize: theme.iconSizeDp,
-            labelLines: labelLines,
-            fontSize: labelFontSize,
-            textScaler: ambientScale,
-          );
-
-          // How the drawer moves. Vertical is the default and the one nobody
-          // notices; paged and cube are the personalization payoff.
-          // PAGES IS THE DEFAULT, and this fallback is what changes it for
-          // everyone rather than only for new installs: the pref is nullable,
-          // and null means "the resolver decides".
-          //
-          // Applying it to existing users was a deliberate call. The alternative
-          // is writing 'vertical' into every existing profile on upgrade, which
-          // freezes them on the layout they never chose and makes the default a
-          // lie for the rest of the app's life.
-          //
-          // RESOLVED, no local fallback: since distros can author their own
-          // drawer default, `prefs ?? 'pages'` here would be only half the
-          // chain. LayoutResolver owns user-then-theme-then-engine; this widget
-          // just renders the answer.
-          final style = theme.drawerScrollStyle;
-
-          // ── THE EMPTY FIRST ROW ─────────────────────────────────────────
-          //
-          // One row of clearance above the grid. Not a reserved SLOT: padding.
-          //
-          // That distinction is the whole design. As a reserved slot it would
-          // have to be skipped by the item indexer, would cost four apps on
-          // every page of a paged drawer, and would need a rule about whether
-          // page two also gets one. As padding it is free, it applies to every
-          // page automatically, and the pager's row count absorbs it because
-          // rows are already derived from the height actually available.
-          //
-          // It exists because the drawer had twelve pixels of top padding, so
-          // on a real device the first row of icons sat jammed under the status
-          // bar with the shell's "Activities" label landing across the labels.
-          // Every drawer worth copying leaves this gap.
-          //
-          // ONLY when the search bar is at the bottom. With search at the top
-          // that row is already occupied by something, and a gap under it would
-          // be a hole rather than breathing room.
-          // HALF a row, not a whole one.
-          //
-          // A full tile height was the literal reading of "an empty first row"
-          // and it is too much on a phone: it reads as the grid having failed to
-          // start rather than as breathing room, and on a paged drawer it cost a
-          // whole row of apps on every page. Measured against the drawer this is
-          // modelled on, the gap there is a little under half a row.
-          //
-          // Still derived from the tile rather than a fixed dp, so it stays
-          // proportional across a 320dp Tecno and a tablet.
-          final tileH = cellW / aspect;
-          final topGap = searchAtBottom ? tileH * 0.5 : 0.0;
-
-          // ─── ROWS ARE A VERTICAL-ONLY SHAPE ──────────────────────────────
-          //
-          // Gated on the layout as well as the pref, because a page of rows is
-          // not a thing: the pager sizes its pages from a column count and an
-          // aspect ratio, and a full-width row has neither. Authoring
-          // `drawerListStyle: "rows"` on a paged drawer therefore does nothing,
-          // which is why `apps_section` greys the row rather than offering it.
-          //
-          // The topGap above stays derived from `tileH` in both shapes. It is
-          // half a grid row either way, and matching it to the row extent
-          // instead would make the gap shrink exactly where the rows are
-          // already densest.
-          final asRows = style == 'vertical' && theme.drawerListStyle == 'rows';
-          final rowExtent = _rowExtentFor(theme);
-          final shape = asRows ? _TileShape.row : _TileShape.cell;
-
-          // ─── ROWS THAT OPEN NEED A ROW AND A SETTING ─────────────────────
-          //
-          // Both, because the pref is meaningless without the shape and the
-          // shape is perfectly usable without the pref. `apps_section` sets the
-          // shape when somebody turns this on, so the pair cannot disagree from
-          // the settings page; this is what holds if a theme or an old profile
-          // arrives with only one of them.
-          final expandable = asRows && theme.drawerRowExpand == 'on';
-
-          Widget tileAt(int i) => _tileFor(
-                items[i],
-                theme: theme,
-                labelLines: labelLines,
-                shape: shape,
-                expandable: expandable,
-                onFolderCreated: onFolderCreated,
-              );
-
-          // Grouping only applies to the alphabetical list; letter headers over
-          // a usage ranking or a custom arrangement would label an order that
-          // is not alphabetical. See LauncherPrefs.drawerGrouping.
-          final groupAz = mode == 'az' && theme.drawerGrouping == 'az';
-
-          // ── OVERFLOW MENU, SORT SHEET, AND THE HANDLERS BEHIND THEM ─────
-          //
-          // Defined here rather than on the State because they capture layout
-          // facts (columns, tile height, constraints) that only exist inside
-          // this LayoutBuilder, and seeding Custom must freeze exactly what is
-          // on screen.
-
-          // ─── ONE ROW COUNT, SHARED ──────────────────────────────────────
-          //
-          // The rows the pager ACTUALLY rendered, falling back to an estimate on
-          // the very first frame. The estimate subtracts a nominal 66 for the
-          // search bar and is only ever an estimate; the pager measures the box
-          // it is really given.
-          //
-          // Hoisted above the handlers because `addPage` reads the same grid the
-          // body renders, and the grid provider is keyed on this number. Two
-          // derivations would mean the button counted pages against one shape
-          // while the screen drew another.
-          final rowsNow = _pagedRows ??
-              DrawerPager.rowsFor(
-                // The page-dots strip is subtracted for the same reason the
-                // search bar is: neither is part of the height the pages get.
-                // Leaving it out made this estimate one row too generous, so the
-                // grid provider seeded and keyed itself on a shape the pager
-                // could not draw, and the first frame reflowed. Shared constant,
-                // not a copied number: two derivations of this drift.
-                maxHeight: constraints.maxHeight -
-                    (showSearch ? 66 : 0) -
-                    // Same reason the search bar and the dots strip are
-                    // subtracted: none of it is height the pages get. Leaving it
-                    // out seeds the grid provider on a shape one row taller than
-                    // the pager can draw, and the first frame reflows.
-                    dockInset.vertical -
-                    (mode == 'custom' || theme.workspaceDots
-                        ? DrawerPager.dotsStripFor(withAdd: mode == 'custom')
-                        : 0),
-                tileHeight: tileH,
-                topPadding: topGap,
-              );
-
-          final gridKey = (theme: theme, cols: columns, rows: rowsNow);
-
-          void enterCustom() {
-            final live = ref.read(prefsProvider(theme.spec.id)).asData?.value ??
-                theme.prefs;
-            final notifier = ref.read(prefsProvider(theme.spec.id).notifier);
-
-            // Returning to Custom restores the old arrangement; only a first
-            // visit seeds.
-            if (live.drawerSlots.isNotEmpty) {
-              notifier.edit((p) => p.copyWith(drawerSortMode: 'custom'));
-              return;
-            }
-
-            final apps = ref.read(shellAppsProvider(theme));
-            final foldedNow = DrawerLayout.foldedKeys(live);
-            final folderIds = [
-              for (final f in DrawerLayout.orderedFolders(live)) f.id,
-            ];
-            final appKeys = [
-              for (final a in apps)
-                if (!foldedNow.contains(a.componentKey)) a.componentKey,
-            ];
-
-            notifier.edit(
-              (p) => DrawerSlots.seed(
-                p,
-                folderIds: folderIds,
-                appKeys: appKeys,
-                cols: columns,
-                rows: rowsNow,
-              ),
-            );
-          }
-
-          // ── AUTO-SEED ───────────────────────────────────────────────────
-          //
-          // Custom is the DEFAULT now, so a fresh profile arrives here with
-          // nothing stored. The grid provider displays the dense append order
-          // regardless, but drags against unstored entries degrade to append
-          // fallbacks; seeding makes the first drag behave. Post-frame because
-          // a provider cannot be written during build. Checked against LIVE
-          // prefs inside the callback, since the frame that scheduled it may be
-          // stale by the time it runs; an empty app list resets the guard so
-          // the rebuild the arriving list causes can try again.
-          if (mode == 'custom' &&
-              theme.prefs.drawerSlots.isEmpty &&
-              !_seedScheduled) {
-            _seedScheduled = true;
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (!mounted) return;
-              if (ref.read(shellAppsProvider(theme)).isEmpty) {
-                _seedScheduled = false;
-                return;
-              }
-              final live = ref.read(prefsProvider(theme.spec.id)).asData?.value;
-              if (live == null || live.drawerSlots.isNotEmpty) return;
-              enterCustom();
-            });
-          }
-
-          void openSortSheet() {
-            _showSortSheet(
-              context,
-              ref,
-              theme,
-              currentMode: mode,
-              onCustom: enterCustom,
-            );
-          }
-
-          void cleanUpPages() {
-            final live = ref.read(prefsProvider(theme.spec.id)).asData?.value ??
-                theme.prefs;
-            final apps = ref.read(shellAppsProvider(theme));
-            final foldedNow = DrawerLayout.foldedKeys(live);
-            ref.read(prefsProvider(theme.spec.id).notifier).edit(
-                  (p) => DrawerSlots.cleanUp(
-                    p,
-                    liveAppKeys: {
-                      for (final a in apps)
-                        if (!foldedNow.contains(a.componentKey)) a.componentKey,
-                    },
-                    liveFolderIds: {for (final f in live.drawerFolders) f.id},
-                  ),
-                );
-            context.showMessage(context.t('drawer.pagesCleanedUp'));
-          }
-
-          void addPage() {
-            final live = ref.read(prefsProvider(theme.spec.id)).asData?.value ??
-                theme.prefs;
-            final grid = ref.read(drawerCustomGridProvider(gridKey));
-            // Against the CURRENT page count rather than the stored one, so the
-            // first tap on an auto-sized drawer grows it by one rather than
-            // jumping to 1 and appearing to do nothing.
-            final next = grid.pageCount + 1;
-            if ((live.drawerPageCount ?? 0) >= next) return;
-            ref
-                .read(prefsProvider(theme.spec.id).notifier)
-                .edit((p) => p.copyWith(drawerPageCount: next));
-          }
-
-          void showOverflow(Offset at) {
-            _showDrawerOverflowMenu(
-              context,
-              theme,
-              at: at,
-              showCleanUp: mode == 'custom',
-              onSort: openSortSheet,
-              onCleanUp: cleanUpPages,
-              onSettings: () => openLauncherSettings(context, theme),
-            );
-          }
-
-          // ── WHY THE PAGED BRANCH NO LONGER RETURNS EARLY ────────────────
-          //
-          // It used to `return Expanded(DrawerPager(...))` from here, which
-          // skipped everything below: the search bar, the SafeArea and the
-          // drawer's own backdrop. So choosing pages or cube silently lost the
-          // search bar, which is the bug that reads as "there is no search on
-          // pages". It also returned a bare Expanded from a LayoutBuilder, with
-          // no Flex above it to give it a flex factor.
-          //
-          // Now every layout produces a `body` and falls through to the one
-          // scaffold at the bottom. A layout can change how the grid MOVES; it
-          // has no business deciding whether the drawer has a search bar.
-          final Widget body;
-
-          // ─── THE LIBRARY IS ITS OWN VIEW ──────────────────────────────────
-          //
-          // FIRST, and outside the mode chain entirely, because the library is
-          // not a variant of the pager: it has no pages, no slots, no drag, no
-          // merge and no sort mode. Two earlier attempts built it as a grouping
-          // inside `DrawerPager`, and each fix uncovered the next thing that
-          // widget assumed. Everything those attempts added here has been
-          // removed; this branch is the whole of the integration.
-          //
-          // `items` is the same list every other mode gets. `drawerItemsProvider`
-          // already emits folders then the rest under `library` grouping, and
-          // LibraryView cuts its sections out of that rather than asking for a
-          // second, differently ordered provider.
-          if (filtering) {
-            // ─── RESULTS ARE NOT A LAYOUT ──────────────────────────────────
+            // The RESOLVED value, off EffectiveTheme, per the rule everything else
+            // follows. This line used to re-derive it as
+            // `prefs.labelLines ?? GridMetrics.defaultLabelLines`, which is how
+            // the drawer briefly disagreed with the home grid about row height:
+            // GridMetrics said 1 while LayoutResolver said 2, and this was the
+            // only surface reading the wrong constant.
+            // ─── THE MOST USED ROW ────────────────────────────────────────
             //
-            // FIRST, ahead of every mode, and deliberately not routed through
-            // `DrawerPager`. A filtered list has no pages, no slots, no drag, no
-            // merge and no sort order to preserve, and the pager's whole job is
-            // to maintain those. Paging four results across three swipes would
-            // also be its own small absurdity.
+            // Spliced HERE rather than in `drawerItemsProvider`, and that is the
+            // whole of why this is safe. That provider is the flat order for
+            // search, the dock and the slot flattening, and the row deliberately
+            // repeats apps that also appear below it. Duplicates in the provider
+            // would mean search returning an app twice, a custom grid placing it
+            // in two slots, and `_locatePage` ringing whichever copy it found
+            // first. Here it is a rendering decision and reaches only the grid.
             //
-            // Not mounting it is what makes the page dots disappear while a
-            // query is live, with nothing having to hide them: they belong to
-            // the pager, and the pager is not here.
+            // Inside the LayoutBuilder because the count is one ROW, and how many
+            // that is depends on `columns`, which is resolved from the measured
+            // width a few lines above.
             //
-            // `tileAt` already closes over the filtered `items`, so every result
-            // is an ordinary drawer tile with its ordinary long-press menu.
-            final grid = items.isEmpty
-                ? null
-                : _plainGrid(
-                    items: items,
-                    columns: columns,
-                    aspect: aspect,
-                    // No empty first row here. That gap exists to clear the
-                    // status bar above a grid that starts at the top of the
-                    // drawer; with the bar at the top, the bar is what clears it.
-                    topGap: 0.0,
-                    tileAt: tileAt,
+            // Skipped in the four cases where it has nothing to add or something
+            // to break: while filtering, because the results ARE the ranking; in
+            // custom mode, because the user arranged that grid themselves; under
+            // A-Z, because a block above the first letter header belongs to no
+            // letter; and under library grouping, where the apps live in folders
+            // and `Suggestions` is already the same idea drawn as a bubble.
+            final items = (filtering ||
+                    mode == 'custom' ||
+                    (mode == 'az' && theme.drawerGrouping == 'az') ||
+                    theme.libraryGrouped)
+                ? base
+                : _withFrequent(
+                    base,
+                    ref.watch(frequentAppsProvider),
+                    columns,
                   );
 
-            // Shortcuts, Android settings and G Launcher settings under the
-            // app results, as the Activities overview lists other providers
-            // under its app row. Capped so a long list never squeezes the
-            // apps out; the whole space when no app matched. PHASE 5.
-            final extras = SingleChildScrollView(
-              child: UnifiedExtraRows(
-                theme: theme,
-                query: _query,
-                // The miss only when no app matched either.
-                empty: grid == null
-                    ? Padding(
-                        padding: const EdgeInsets.only(top: 48),
-                        child: _NoMatches(theme: theme),
-                      )
-                    : const SizedBox.shrink(),
-                style: CommandRowStyle(
-                  text: theme.palette.onDark,
-                  muted: theme.palette.onDark.withValues(alpha: 0.6),
-                  accent: theme.palette.accent,
-                  fontFamily: theme.typography.display,
-                  monoFamily: theme.typography.mono,
-                  scale: theme.textScale,
-                ),
-                fillQuery: (v) {
-                  _searchController.text = v;
-                  setState(() => _query = v);
-                },
-                onClose: () => closeApps(ref),
-              ),
+            final labelLines = theme.labelLines;
+
+            // ─── THE CELL IS SIZED TO ITS CONTENTS ─────────────────────────
+            //
+            // This was `labelLines > 1 ? 0.70 : 0.78`, a constant that knew nothing
+            // about the icon size, the label's font size, or the system font scale.
+            // It clipped the second line of a long name on some phones and left a
+            // band of dead space under every short name on others, which is the
+            // uneven row spacing.
+            //
+            // `textScalerOf` is the piece that was missing entirely: Flutter
+            // applies the user's Android font-size setting on top of the theme's
+            // own textScale, so any measurement that leaves it out is wrong by
+            // exactly however far they have turned their font up.
+            final labelFontSize = _tileFontSize * theme.textScale;
+            final ambientScale = MediaQuery.textScalerOf(context).scale(1);
+
+            final cellW = GridMetrics.cellWidthFor(
+              constraints.maxWidth,
+              columns,
+            );
+            final aspect = GridMetrics.aspectFor(
+              cellWidth: cellW,
+              iconSize: theme.iconSizeDp,
+              labelLines: labelLines,
+              fontSize: labelFontSize,
+              textScaler: ambientScale,
             );
 
-            body = grid == null
-                ? Expanded(child: extras)
-                : Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        // _plainGrid is an Expanded of its own.
-                        grid,
-                        ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxHeight: constraints.maxHeight * 0.4,
-                          ),
-                          child: extras,
-                        ),
-                      ],
-                    ),
-                  );
-          } else if (theme.libraryGrouped) {
-            body = Expanded(
-              child: LibraryView(theme: theme, items: items),
-            );
-          } else if (mode == 'custom') {
-            // ── THE GRID FOLLOWS THE SCREEN, LIKE EVERY OTHER MODE ────────
+            // How the drawer moves. Vertical is the default and the one nobody
+            // notices; paged and cube are the personalization payoff.
+            // PAGES IS THE DEFAULT, and this fallback is what changes it for
+            // everyone rather than only for new installs: the pref is nullable,
+            // and null means "the resolver decides".
             //
-            // The row count came from `drawerSlotRows`, frozen when Custom was
-            // first entered, and was handed to the pager as `rowsOverride`. Two
-            // things went wrong with that and the second was mine.
+            // Applying it to existing users was a deliberate call. The alternative
+            // is writing 'vertical' into every existing profile on upgrade, which
+            // freezes them on the layout they never chose and makes the default a
+            // lie for the rest of the app's life.
             //
-            // Custom rendered a different number of rows from alphabetical, so
-            // switching sort mode reshuffled the whole page. And once cells were
-            // sized to their contents the frozen count stopped fitting, at which
-            // point the pager's squeeze shrank the cells to make it fit, and
-            // shrinking a content-sized cell clips exactly one thing: the label
-            // on the last row.
-            //
-            // So the count is derived here with the SAME arithmetic the ordinary
-            // paged branch uses, and a stored arrangement whose shape no longer
-            // matches is re-packed onto the new one below.
-            final grid = ref.watch(drawerCustomGridProvider(gridKey));
+            // RESOLVED, no local fallback: since distros can author their own
+            // drawer default, `prefs ?? 'pages'` here would be only half the
+            // chain. LayoutResolver owns user-then-theme-then-engine; this widget
+            // just renders the answer.
+            final style = theme.drawerScrollStyle;
 
-            // Persist the new shape once, post-frame, so the stored slots agree
-            // with what is on screen. Order survives; see DrawerSlots.reflow.
-            // Post-frame because a provider cannot be written during build, and
-            // guarded on a real difference so it settles after one pass.
-            if (theme.prefs.drawerSlotCols != columns ||
-                theme.prefs.drawerSlotRows != rowsNow) {
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (!mounted) return;
-                ref.read(prefsProvider(theme.spec.id).notifier).edit(
-                      (p) => DrawerSlots.reflow(
-                        p,
-                        cols: columns,
-                        rows: rowsNow,
-                        liveAppKeys: {
-                          for (final i in items)
-                            if (i is AppDrawerItem) i.entry.componentKey,
-                        },
-                        liveFolderIds: {
-                          for (final i in items)
-                            if (i is FolderDrawerItem) i.folder.id,
-                        },
-                      ),
-                    );
-              });
-            }
+            // ── THE EMPTY FIRST ROW ─────────────────────────────────────────
+            //
+            // One row of clearance above the grid. Not a reserved SLOT: padding.
+            //
+            // That distinction is the whole design. As a reserved slot it would
+            // have to be skipped by the item indexer, would cost four apps on
+            // every page of a paged drawer, and would need a rule about whether
+            // page two also gets one. As padding it is free, it applies to every
+            // page automatically, and the pager's row count absorbs it because
+            // rows are already derived from the height actually available.
+            //
+            // It exists because the drawer had twelve pixels of top padding, so
+            // on a real device the first row of icons sat jammed under the status
+            // bar with the shell's "Activities" label landing across the labels.
+            // Every drawer worth copying leaves this gap.
+            //
+            // ONLY when the search bar is at the bottom. With search at the top
+            // that row is already occupied by something, and a gap under it would
+            // be a hole rather than breathing room.
+            // HALF a row, not a whole one.
+            //
+            // A full tile height was the literal reading of "an empty first row"
+            // and it is too much on a phone: it reads as the grid having failed to
+            // start rather than as breathing room, and on a paged drawer it cost a
+            // whole row of apps on every page. Measured against the drawer this is
+            // modelled on, the gap there is a little under half a row.
+            //
+            // Still derived from the tile rather than a fixed dp, so it stays
+            // proportional across a 320dp Tecno and a tablet.
+            final tileH = cellW / aspect;
+            final topGap = searchAtBottom ? tileH * 0.5 : 0.0;
 
-            // ── RESERVED SLOT MIGRATION ──────────────────────────────────
+            // ─── ROWS ARE A VERTICAL-ONLY SHAPE ──────────────────────────────
             //
-            // The reserved block grew from two cells to three when the Terminal
-            // entry landed, so anything stored at flat 2 is now inside it and
-            // would be skipped by the renderer: still in storage, gone from the
-            // screen. Nothing fails, an app just disappears.
+            // Gated on the layout as well as the pref, because a page of rows is
+            // not a thing: the pager sizes its pages from a column count and an
+            // aspect ratio, and a full-width row has neither. Authoring
+            // `drawerListStyle: "rows"` on a paged drawer therefore does nothing,
+            // which is why `apps_section` greys the row rather than offering it.
             //
-            // Guarded on the data rather than on a version flag, so it runs once
-            // and then never again on its own; see
-            // DrawerSlots.needsReservedMigration. Separate from the reflow above
-            // because it has to run even when the grid shape has not changed.
-            if (DrawerSlots.needsReservedMigration(theme.prefs)) {
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (!mounted) return;
-                ref.read(prefsProvider(theme.spec.id).notifier).edit(
-                      (p) => DrawerSlots.migrateReserved(
-                        p,
-                        liveAppKeys: {
-                          for (final i in items)
-                            if (i is AppDrawerItem) i.entry.componentKey,
-                        },
-                        liveFolderIds: {
-                          for (final i in items)
-                            if (i is FolderDrawerItem) i.folder.id,
-                        },
-                      ),
-                    );
-              });
-            }
+            // The topGap above stays derived from `tileH` in both shapes. It is
+            // half a grid row either way, and matching it to the row extent
+            // instead would make the gap shrink exactly where the rows are
+            // already densest.
+            final asRows =
+                style == 'vertical' && theme.drawerListStyle == 'rows';
+            final rowExtent = _rowExtentFor(theme);
+            final shape = asRows ? _TileShape.row : _TileShape.cell;
 
-            final per = grid.cols * grid.rows;
-            body = Expanded(
-              child: DrawerPager(
-                showDots: theme.workspaceDots,
-                itemCount: grid.cells.length,
-                columns: grid.cols,
-                aspectRatio: aspect,
-                // The STYLE, not a boolean derived from it. `cube: style ==
-                // 'cube'` threw away every value it did not recognise, so a
-                // distro authoring `cylinder` rendered a plain slide with
-                // nothing reporting a problem. `parse` degrades in one place.
-                transition: DrawerTransition.parse(style),
-                dragPaging: true,
-                // Reported after layout, so the grid provider and the pager agree
-                // on the row count from the second frame onward.
-                onRows: (r) {
-                  if (_pagedRows != r && mounted) {
-                    setState(() => _pagedRows = r);
-                  }
-                },
-                topPadding: topGap,
-                initialPage: ref.read(drawerPageProvider),
-                onPage: (p) => ref.read(drawerPageProvider.notifier).setPage(p),
-                onAddPage: addPage,
-                itemBuilder: (context, i) {
-                  final page = i ~/ per;
-                  final index = i % per;
-                  final item = grid.cells[i];
-                  if (item == null) {
-                    return _EmptySlot(
-                      key: ValueKey('empty-$page-$index'),
-                      theme: theme,
-                      page: page,
-                      index: index,
-                    );
-                  }
-                  return _tileFor(
-                    item,
-                    theme: theme,
-                    labelLines: labelLines,
-                    onFolderCreated: onFolderCreated,
-                    // The reserved cells are chrome: not draggable, not
-                    // reorder targets, exactly as in every other mode.
-                    slot: i < DrawerSlots.reservedSlots
-                        ? null
-                        : (page: page, index: index),
-                  );
-                },
-              ),
-            );
-            // ─── EVERYTHING EXCEPT `vertical` IS PAGED ───────────────────────
+            // ─── ROWS THAT OPEN NEED A ROW AND A SETTING ─────────────────────
             //
-            // This read `style == 'pages' || style == 'cube'`, which was an
-            // exhaustive list of the paged styles right up until it was not. The
-            // four added alongside it would have fallen through to the vertical
-            // list: the setting would appear to save, the drawer would scroll,
-            // and nothing would say why the animation never arrived.
-            //
-            // Inverted rather than extended, because `vertical` is the value with
-            // the actual meaning here. It is the one style that is a different
-            // WIDGET rather than a different transform, and it is the only thing
-            // this branch is really asking about. A style added later is paged by
-            // default, which is the safe direction: it renders, and it renders as
-            // a slide until `DrawerTransition.parse` learns its name.
-          } else if (style != 'vertical') {
-            body = Expanded(
-              child: DrawerPager(
-                showDots: theme.workspaceDots,
-                itemCount: items.length,
-                columns: columns,
-                aspectRatio: aspect,
-                // The STYLE, not a boolean derived from it. `cube: style ==
-                // 'cube'` threw away every value it did not recognise, so a
-                // distro authoring `cylinder` rendered a plain slide with
-                // nothing reporting a problem. `parse` degrades in one place.
-                transition: DrawerTransition.parse(style),
-                topPadding: topGap,
-                // Assigned without setState: the ordinary paged branch does not
-                // rebuild on it, it is only read when Custom is entered to seed
-                // the frozen count. The custom branch above DOES need a rebuild,
-                // which is why it has its own handler.
-                // ─── setState WHEN SOMETHING IS WAITING ON THIS ───────────
-                //
-                // The bare assignment here was correct while nothing read the row
-                // count during build, and it silently broke Locate. `_pagedRows`
-                // is null on a drawer's FIRST build, so `_locatePage` returns
-                // null and no jump is requested; the real count then arrives here
-                // post-layout, and without a rebuild `jumpToPage` is never
-                // recomputed. A drawer that was closed when you hit Locate would
-                // therefore open on the wrong page, forever.
-                //
-                // Rebuilding only when a target is pending keeps the original
-                // reason for the bare assignment intact: the ordinary paged
-                // drawer still does not rebuild on a row report.
-                onRows: (r) {
-                  if (_pagedRows == r) return;
-                  _pagedRows = r;
-                  if (mounted && ref.read(locateTargetProvider) != null) {
-                    setState(() {});
-                  }
-                },
-                initialPage: ref.read(drawerPageProvider),
-                onPage: (p) => ref.read(drawerPageProvider.notifier).setPage(p),
+            // Both, because the pref is meaningless without the shape and the
+            // shape is perfectly usable without the pref. `apps_section` sets the
+            // shape when somebody turns this on, so the pair cannot disagree from
+            // the settings page; this is what holds if a theme or an old profile
+            // arrives with only one of them.
+            final expandable = asRows && theme.drawerRowExpand == 'on';
 
-                // ─── ONLY THE DRAWER CAN WORK THIS OUT ────────────────────
-                //
-                // Locate knows the app; the pager knows the geometry; neither
-                // knows both. The page an item falls on is `index ~/ (rows *
-                // columns)`, and `rows` is DERIVED at layout from the available
-                // height, which is why it arrives here through `onRows` rather
-                // than being something anyone can compute in advance.
-                //
-                // Null until `_pagedRows` has been reported at least once, which
-                // is the first frame only. A jump on that frame would race the
-                // layout that produces the number it depends on.
-                jumpToPage: _locatePage(items, columns),
-                itemBuilder: (context, i) => tileAt(i),
-              ),
-            );
-          } else if (groupAz) {
-            body = Expanded(
-              child: _AzList(
-                // Null on a grid, an extent on rows. Threaded rather than read
-                // from `theme` inside the list, so the one place that decides
-                // the shape is the one place that decides the height.
-                rowExtent: asRows ? rowExtent : null,
-                items: items,
-                theme: theme,
-                columns: columns,
-                aspect: aspect,
-                topGap: topGap,
-                // MEASURED, not re-derived. `tileH` is the number the grid
-                // delegate actually produces from `cellW / aspect`, and the
-                // index's scroll offsets are arithmetic on top of it. A second
-                // derivation here is how the finger and the list would end up
-                // disagreeing by a row per section.
-                tileHeight: tileH,
-                // Resolved off EffectiveTheme like everything around it. The
-                // vertical and az preconditions are already true inside this
-                // branch, so the only question left is which style.
-                rail: IndexRail.parse(theme.drawerIndexRail),
-                tileBuilder: (item) => _tileFor(
-                  item,
+            Widget tileAt(int i) => _tileFor(
+                  items[i],
                   theme: theme,
                   labelLines: labelLines,
                   shape: shape,
                   expandable: expandable,
                   onFolderCreated: onFolderCreated,
+                );
+
+            // Grouping only applies to the alphabetical list; letter headers over
+            // a usage ranking or a custom arrangement would label an order that
+            // is not alphabetical. See LauncherPrefs.drawerGrouping.
+            final groupAz = mode == 'az' && theme.drawerGrouping == 'az';
+
+            // ── OVERFLOW MENU, SORT SHEET, AND THE HANDLERS BEHIND THEM ─────
+            //
+            // Defined here rather than on the State because they capture layout
+            // facts (columns, tile height, constraints) that only exist inside
+            // this LayoutBuilder, and seeding Custom must freeze exactly what is
+            // on screen.
+
+            // ─── ONE ROW COUNT, SHARED ──────────────────────────────────────
+            //
+            // The rows the pager ACTUALLY rendered, falling back to an estimate on
+            // the very first frame. The estimate subtracts a nominal 66 for the
+            // search bar and is only ever an estimate; the pager measures the box
+            // it is really given.
+            //
+            // Hoisted above the handlers because `addPage` reads the same grid the
+            // body renders, and the grid provider is keyed on this number. Two
+            // derivations would mean the button counted pages against one shape
+            // while the screen drew another.
+            final rowsNow = _pagedRows ??
+                DrawerPager.rowsFor(
+                  // The page-dots strip is subtracted for the same reason the
+                  // search bar is: neither is part of the height the pages get.
+                  // Leaving it out made this estimate one row too generous, so the
+                  // grid provider seeded and keyed itself on a shape the pager
+                  // could not draw, and the first frame reflowed. Shared constant,
+                  // not a copied number: two derivations of this drift.
+                  maxHeight: constraints.maxHeight -
+                      (showSearch ? 66 : 0) -
+                      // Same reason the search bar and the dots strip are
+                      // subtracted: none of it is height the pages get. Leaving it
+                      // out seeds the grid provider on a shape one row taller than
+                      // the pager can draw, and the first frame reflows.
+                      dockInset.vertical -
+                      (mode == 'custom' || theme.workspaceDots
+                          ? DrawerPager.dotsStripFor(
+                              withAdd: mode == 'custom',
+                            )
+                          : 0),
+                  tileHeight: tileH,
+                  topPadding: topGap,
+                );
+
+            final gridKey = (theme: theme, cols: columns, rows: rowsNow);
+
+            void enterCustom() {
+              final live =
+                  ref.read(prefsProvider(theme.spec.id)).asData?.value ??
+                      theme.prefs;
+              final notifier = ref.read(
+                prefsProvider(theme.spec.id).notifier,
+              );
+
+              // Returning to Custom restores the old arrangement; only a first
+              // visit seeds.
+              if (live.drawerSlots.isNotEmpty) {
+                notifier.edit((p) => p.copyWith(drawerSortMode: 'custom'));
+                return;
+              }
+
+              final apps = ref.read(shellAppsProvider(theme));
+              final foldedNow = DrawerLayout.foldedKeys(live);
+              final folderIds = [
+                for (final f in DrawerLayout.orderedFolders(live)) f.id,
+              ];
+              final appKeys = [
+                for (final a in apps)
+                  if (!foldedNow.contains(a.componentKey)) a.componentKey,
+              ];
+
+              notifier.edit(
+                (p) => DrawerSlots.seed(
+                  p,
+                  folderIds: folderIds,
+                  appKeys: appKeys,
+                  cols: columns,
+                  rows: rowsNow,
                 ),
-              ),
-            );
-          } else if (asRows) {
-            body = _plainList(
-              items: items,
-              extent: rowExtent,
-              topGap: topGap,
-              tileAt: tileAt,
-            );
-          } else {
-            body = _plainGrid(
-              items: items,
-              columns: columns,
-              aspect: aspect,
-              topGap: topGap,
-              tileAt: tileAt,
-            );
-          }
+              );
+            }
 
-          final searchBar = _DrawerSearchBar(
-            theme: theme,
-            onOverflow: showOverflow,
-            inline: inline,
-            controller: _searchController,
-            focus: _searchFocus,
-            onChanged: (v) => setState(() => _query = v),
-            onClear: _clearQuery,
-          );
+            // ── AUTO-SEED ───────────────────────────────────────────────────
+            //
+            // Custom is the DEFAULT now, so a fresh profile arrives here with
+            // nothing stored. The grid provider displays the dense append order
+            // regardless, but drags against unstored entries degrade to append
+            // fallbacks; seeding makes the first drag behave. Post-frame because
+            // a provider cannot be written during build. Checked against LIVE
+            // prefs inside the callback, since the frame that scheduled it may be
+            // stale by the time it runs; an empty app list resets the guard so
+            // the rebuild the arriving list causes can try again.
+            if (mode == 'custom' &&
+                theme.prefs.drawerSlots.isEmpty &&
+                !_seedScheduled) {
+              _seedScheduled = true;
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (!mounted) return;
+                if (ref.read(shellAppsProvider(theme)).isEmpty) {
+                  _seedScheduled = false;
+                  return;
+                }
+                final live =
+                    ref.read(prefsProvider(theme.spec.id)).asData?.value;
+                if (live == null || live.drawerSlots.isNotEmpty) return;
+                enterCustom();
+              });
+            }
 
-          // The drawer paints its OWN backdrop. GNOME's Activities is a
-          // translucent wash over the wallpaper, not an opaque page — you can see
-          // your desktop behind it, which is most of why it reads as GNOME rather
-          // than as "an app list". The shell should mount this full-bleed and add
-          // no chrome of its own (no back arrow: GNOME closes Activities with the
-          // Super key or a swipe, and Android's back gesture already does that
-          // here via the shell's PopScope).
-          return ColoredBox(
-            // The drawer's own setting, scaling the authored 0.92. This wash is
-            // what everything else on the shell is hidden behind while the
-            // drawer is open, which is exactly why it earns a separate slider.
-            // DEEPER WHILE FILTERING. The wash is what the results are read
-            // against, and at 0.92 a busy wallpaper competes with four tiles the
-            // way it never does with forty. It is also the only feedback that the
-            // grid is showing a subset, now that the dots are gone.
-            color: theme.palette.bgBottom.withValues(
-              alpha: (filtering ? 0.97 : 0.92) * theme.drawerOpacity,
-            ),
-            child: SafeArea(
-              // INSIDE the ColoredBox and outside the Column, so the wash still
-              // runs edge to edge behind a translucent dock while nothing the
-              // user has to read or tap does. A wash that stopped short of the
-              // dock would draw a seam across the bottom of the screen.
+            void openSortSheet() {
+              _showSortSheet(
+                context,
+                ref,
+                theme,
+                currentMode: mode,
+                onCustom: enterCustom,
+              );
+            }
+
+            void cleanUpPages() {
+              final live =
+                  ref.read(prefsProvider(theme.spec.id)).asData?.value ??
+                      theme.prefs;
+              final apps = ref.read(shellAppsProvider(theme));
+              final foldedNow = DrawerLayout.foldedKeys(live);
+              ref.read(prefsProvider(theme.spec.id).notifier).edit(
+                    (p) => DrawerSlots.cleanUp(
+                      p,
+                      liveAppKeys: {
+                        for (final a in apps)
+                          if (!foldedNow.contains(a.componentKey))
+                            a.componentKey,
+                      },
+                      liveFolderIds: {
+                        for (final f in live.drawerFolders) f.id,
+                      },
+                    ),
+                  );
+              context.showMessage(context.t('drawer.pagesCleanedUp'));
+            }
+
+            void addPage() {
+              final live =
+                  ref.read(prefsProvider(theme.spec.id)).asData?.value ??
+                      theme.prefs;
+              final grid = ref.read(drawerCustomGridProvider(gridKey));
+              // Against the CURRENT page count rather than the stored one, so the
+              // first tap on an auto-sized drawer grows it by one rather than
+              // jumping to 1 and appearing to do nothing.
+              final next = grid.pageCount + 1;
+              if ((live.drawerPageCount ?? 0) >= next) return;
+              ref
+                  .read(prefsProvider(theme.spec.id).notifier)
+                  .edit((p) => p.copyWith(drawerPageCount: next));
+            }
+
+            void showOverflow(Offset at) {
+              _showDrawerOverflowMenu(
+                context,
+                theme,
+                at: at,
+                showCleanUp: mode == 'custom',
+                onSort: openSortSheet,
+                onCleanUp: cleanUpPages,
+                onSettings: () => openLauncherSettings(context, theme),
+              );
+            }
+
+            // ── WHY THE PAGED BRANCH NO LONGER RETURNS EARLY ────────────────
+            //
+            // It used to `return Expanded(DrawerPager(...))` from here, which
+            // skipped everything below: the search bar, the SafeArea and the
+            // drawer's own backdrop. So choosing pages or cube silently lost the
+            // search bar, which is the bug that reads as "there is no search on
+            // pages". It also returned a bare Expanded from a LayoutBuilder, with
+            // no Flex above it to give it a flex factor.
+            //
+            // Now every layout produces a `body` and falls through to the one
+            // scaffold at the bottom. A layout can change how the grid MOVES; it
+            // has no business deciding whether the drawer has a search bar.
+            final Widget body;
+
+            // ─── THE LIBRARY IS ITS OWN VIEW ──────────────────────────────────
+            //
+            // FIRST, and outside the mode chain entirely, because the library is
+            // not a variant of the pager: it has no pages, no slots, no drag, no
+            // merge and no sort mode. Two earlier attempts built it as a grouping
+            // inside `DrawerPager`, and each fix uncovered the next thing that
+            // widget assumed. Everything those attempts added here has been
+            // removed; this branch is the whole of the integration.
+            //
+            // `items` is the same list every other mode gets. `drawerItemsProvider`
+            // already emits folders then the rest under `library` grouping, and
+            // LibraryView cuts its sections out of that rather than asking for a
+            // second, differently ordered provider.
+            if (filtering) {
+              // ─── RESULTS ARE NOT A LAYOUT ──────────────────────────────────
               //
-              // Around the whole Column rather than the grid alone, so a bar at
-              // the bottom clears the dock too. That is the arrangement this was
-              // in until an hour ago, and it did not work.
-              child: Padding(
-                padding: dockInset,
-                child: Column(
-                  children: [
-                    if (showSearch && !searchAtBottom) searchBar,
-                    body,
-                    if (showSearch && searchAtBottom) searchBar,
-                  ],
+              // FIRST, ahead of every mode, and deliberately not routed through
+              // `DrawerPager`. A filtered list has no pages, no slots, no drag, no
+              // merge and no sort order to preserve, and the pager's whole job is
+              // to maintain those. Paging four results across three swipes would
+              // also be its own small absurdity.
+              //
+              // Not mounting it is what makes the page dots disappear while a
+              // query is live, with nothing having to hide them: they belong to
+              // the pager, and the pager is not here.
+              //
+              // `tileAt` already closes over the filtered `items`, so every result
+              // is an ordinary drawer tile with its ordinary long-press menu.
+              final grid = items.isEmpty
+                  ? null
+                  : _plainGrid(
+                      items: items,
+                      columns: columns,
+                      aspect: aspect,
+                      // No empty first row here. That gap exists to clear the
+                      // status bar above a grid that starts at the top of the
+                      // drawer; with the bar at the top, the bar is what clears it.
+                      topGap: 0.0,
+                      tileAt: tileAt,
+                    );
+
+              // Shortcuts, Android settings and G Launcher settings under the
+              // app results, as the Activities overview lists other providers
+              // under its app row. Capped so a long list never squeezes the
+              // apps out; the whole space when no app matched. PHASE 5.
+              final extras = SingleChildScrollView(
+                child: UnifiedExtraRows(
+                  theme: theme,
+                  query: _query,
+                  // The miss only when no app matched either.
+                  empty: grid == null
+                      ? Padding(
+                          padding: const EdgeInsets.only(top: 48),
+                          child: _NoMatches(theme: theme),
+                        )
+                      : const SizedBox.shrink(),
+                  style: CommandRowStyle(
+                    text: theme.palette.onDark,
+                    muted: theme.palette.onDark.withValues(alpha: 0.6),
+                    accent: theme.palette.accent,
+                    fontFamily: theme.typography.display,
+                    monoFamily: theme.typography.mono,
+                    scale: theme.textScale,
+                  ),
+                  fillQuery: (v) {
+                    _searchController.text = v;
+                    setState(() => _query = v);
+                  },
+                  onClose: () => closeApps(ref),
+                ),
+              );
+
+              body = grid == null
+                  ? Expanded(child: extras)
+                  : Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          // _plainGrid is an Expanded of its own.
+                          grid,
+                          ConstrainedBox(
+                            constraints: BoxConstraints(
+                              maxHeight: constraints.maxHeight * 0.4,
+                            ),
+                            child: extras,
+                          ),
+                        ],
+                      ),
+                    );
+            } else if (theme.libraryGrouped) {
+              body = Expanded(
+                child: LibraryView(theme: theme, items: items),
+              );
+            } else if (mode == 'custom') {
+              // ── THE GRID FOLLOWS THE SCREEN, LIKE EVERY OTHER MODE ────────
+              //
+              // The row count came from `drawerSlotRows`, frozen when Custom was
+              // first entered, and was handed to the pager as `rowsOverride`. Two
+              // things went wrong with that and the second was mine.
+              //
+              // Custom rendered a different number of rows from alphabetical, so
+              // switching sort mode reshuffled the whole page. And once cells were
+              // sized to their contents the frozen count stopped fitting, at which
+              // point the pager's squeeze shrank the cells to make it fit, and
+              // shrinking a content-sized cell clips exactly one thing: the label
+              // on the last row.
+              //
+              // So the count is derived here with the SAME arithmetic the ordinary
+              // paged branch uses, and a stored arrangement whose shape no longer
+              // matches is re-packed onto the new one below.
+              final grid = ref.watch(drawerCustomGridProvider(gridKey));
+
+              // Persist the new shape once, post-frame, so the stored slots agree
+              // with what is on screen. Order survives; see DrawerSlots.reflow.
+              // Post-frame because a provider cannot be written during build, and
+              // guarded on a real difference so it settles after one pass.
+              if (theme.prefs.drawerSlotCols != columns ||
+                  theme.prefs.drawerSlotRows != rowsNow) {
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (!mounted) return;
+                  ref.read(prefsProvider(theme.spec.id).notifier).edit(
+                        (p) => DrawerSlots.reflow(
+                          p,
+                          cols: columns,
+                          rows: rowsNow,
+                          liveAppKeys: {
+                            for (final i in items)
+                              if (i is AppDrawerItem) i.entry.componentKey,
+                          },
+                          liveFolderIds: {
+                            for (final i in items)
+                              if (i is FolderDrawerItem) i.folder.id,
+                          },
+                        ),
+                      );
+                });
+              }
+
+              // ── RESERVED SLOT MIGRATION ──────────────────────────────────
+              //
+              // The reserved block grew from two cells to three when the Terminal
+              // entry landed, so anything stored at flat 2 is now inside it and
+              // would be skipped by the renderer: still in storage, gone from the
+              // screen. Nothing fails, an app just disappears.
+              //
+              // Guarded on the data rather than on a version flag, so it runs once
+              // and then never again on its own; see
+              // DrawerSlots.needsReservedMigration. Separate from the reflow above
+              // because it has to run even when the grid shape has not changed.
+              if (DrawerSlots.needsReservedMigration(theme.prefs)) {
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (!mounted) return;
+                  ref.read(prefsProvider(theme.spec.id).notifier).edit(
+                        (p) => DrawerSlots.migrateReserved(
+                          p,
+                          liveAppKeys: {
+                            for (final i in items)
+                              if (i is AppDrawerItem) i.entry.componentKey,
+                          },
+                          liveFolderIds: {
+                            for (final i in items)
+                              if (i is FolderDrawerItem) i.folder.id,
+                          },
+                        ),
+                      );
+                });
+              }
+
+              final per = grid.cols * grid.rows;
+              body = Expanded(
+                child: DrawerPager(
+                  showDots: theme.workspaceDots,
+                  itemCount: grid.cells.length,
+                  columns: grid.cols,
+                  aspectRatio: aspect,
+                  // The STYLE, not a boolean derived from it. `cube: style ==
+                  // 'cube'` threw away every value it did not recognise, so a
+                  // distro authoring `cylinder` rendered a plain slide with
+                  // nothing reporting a problem. `parse` degrades in one place.
+                  transition: DrawerTransition.parse(style),
+                  dragPaging: true,
+                  // Reported after layout, so the grid provider and the pager agree
+                  // on the row count from the second frame onward.
+                  onRows: (r) {
+                    if (_pagedRows != r && mounted) {
+                      setState(() => _pagedRows = r);
+                    }
+                  },
+                  topPadding: topGap,
+                  initialPage: ref.read(drawerPageProvider),
+                  onPage: (p) =>
+                      ref.read(drawerPageProvider.notifier).setPage(p),
+                  onAddPage: addPage,
+                  itemBuilder: (context, i) {
+                    final page = i ~/ per;
+                    final index = i % per;
+                    final item = grid.cells[i];
+                    if (item == null) {
+                      return _EmptySlot(
+                        key: ValueKey('empty-$page-$index'),
+                        theme: theme,
+                        page: page,
+                        index: index,
+                      );
+                    }
+                    return _tileFor(
+                      item,
+                      theme: theme,
+                      labelLines: labelLines,
+                      onFolderCreated: onFolderCreated,
+                      // The reserved cells are chrome: not draggable, not
+                      // reorder targets, exactly as in every other mode.
+                      slot: i < DrawerSlots.reservedSlots
+                          ? null
+                          : (page: page, index: index),
+                    );
+                  },
+                ),
+              );
+              // ─── EVERYTHING EXCEPT `vertical` IS PAGED ───────────────────────
+              //
+              // This read `style == 'pages' || style == 'cube'`, which was an
+              // exhaustive list of the paged styles right up until it was not. The
+              // four added alongside it would have fallen through to the vertical
+              // list: the setting would appear to save, the drawer would scroll,
+              // and nothing would say why the animation never arrived.
+              //
+              // Inverted rather than extended, because `vertical` is the value with
+              // the actual meaning here. It is the one style that is a different
+              // WIDGET rather than a different transform, and it is the only thing
+              // this branch is really asking about. A style added later is paged by
+              // default, which is the safe direction: it renders, and it renders as
+              // a slide until `DrawerTransition.parse` learns its name.
+            } else if (style != 'vertical') {
+              body = Expanded(
+                child: DrawerPager(
+                  showDots: theme.workspaceDots,
+                  itemCount: items.length,
+                  columns: columns,
+                  aspectRatio: aspect,
+                  // The STYLE, not a boolean derived from it. `cube: style ==
+                  // 'cube'` threw away every value it did not recognise, so a
+                  // distro authoring `cylinder` rendered a plain slide with
+                  // nothing reporting a problem. `parse` degrades in one place.
+                  transition: DrawerTransition.parse(style),
+                  topPadding: topGap,
+                  // Assigned without setState: the ordinary paged branch does not
+                  // rebuild on it, it is only read when Custom is entered to seed
+                  // the frozen count. The custom branch above DOES need a rebuild,
+                  // which is why it has its own handler.
+                  // ─── setState WHEN SOMETHING IS WAITING ON THIS ───────────
+                  //
+                  // The bare assignment here was correct while nothing read the row
+                  // count during build, and it silently broke Locate. `_pagedRows`
+                  // is null on a drawer's FIRST build, so `_locatePage` returns
+                  // null and no jump is requested; the real count then arrives here
+                  // post-layout, and without a rebuild `jumpToPage` is never
+                  // recomputed. A drawer that was closed when you hit Locate would
+                  // therefore open on the wrong page, forever.
+                  //
+                  // Rebuilding only when a target is pending keeps the original
+                  // reason for the bare assignment intact: the ordinary paged
+                  // drawer still does not rebuild on a row report.
+                  onRows: (r) {
+                    if (_pagedRows == r) return;
+                    _pagedRows = r;
+                    if (mounted && ref.read(locateTargetProvider) != null) {
+                      setState(() {});
+                    }
+                  },
+                  initialPage: ref.read(drawerPageProvider),
+                  onPage: (p) =>
+                      ref.read(drawerPageProvider.notifier).setPage(p),
+
+                  // ─── ONLY THE DRAWER CAN WORK THIS OUT ────────────────────
+                  //
+                  // Locate knows the app; the pager knows the geometry; neither
+                  // knows both. The page an item falls on is `index ~/ (rows *
+                  // columns)`, and `rows` is DERIVED at layout from the available
+                  // height, which is why it arrives here through `onRows` rather
+                  // than being something anyone can compute in advance.
+                  //
+                  // Null until `_pagedRows` has been reported at least once, which
+                  // is the first frame only. A jump on that frame would race the
+                  // layout that produces the number it depends on.
+                  jumpToPage: _locatePage(items, columns),
+                  itemBuilder: (context, i) => tileAt(i),
+                ),
+              );
+            } else if (groupAz) {
+              body = Expanded(
+                child: _AzList(
+                  // Null on a grid, an extent on rows. Threaded rather than read
+                  // from `theme` inside the list, so the one place that decides
+                  // the shape is the one place that decides the height.
+                  rowExtent: asRows ? rowExtent : null,
+                  items: items,
+                  theme: theme,
+                  columns: columns,
+                  aspect: aspect,
+                  topGap: topGap,
+                  // MEASURED, not re-derived. `tileH` is the number the grid
+                  // delegate actually produces from `cellW / aspect`, and the
+                  // index's scroll offsets are arithmetic on top of it. A second
+                  // derivation here is how the finger and the list would end up
+                  // disagreeing by a row per section.
+                  tileHeight: tileH,
+                  // Resolved off EffectiveTheme like everything around it. The
+                  // vertical and az preconditions are already true inside this
+                  // branch, so the only question left is which style.
+                  rail: IndexRail.parse(theme.drawerIndexRail),
+                  tileBuilder: (item) => _tileFor(
+                    item,
+                    theme: theme,
+                    labelLines: labelLines,
+                    shape: shape,
+                    expandable: expandable,
+                    onFolderCreated: onFolderCreated,
+                  ),
+                ),
+              );
+            } else if (asRows) {
+              body = _plainList(
+                items: items,
+                extent: rowExtent,
+                topGap: topGap,
+                tileAt: tileAt,
+              );
+            } else {
+              body = _plainGrid(
+                items: items,
+                columns: columns,
+                aspect: aspect,
+                topGap: topGap,
+                tileAt: tileAt,
+              );
+            }
+
+            final searchBar = _DrawerSearchBar(
+              theme: theme,
+              onOverflow: showOverflow,
+              inline: inline,
+              controller: _searchController,
+              focus: _searchFocus,
+              onChanged: (v) => setState(() => _query = v),
+              onClear: _clearQuery,
+            );
+
+            // The drawer paints its OWN backdrop. GNOME's Activities is a
+            // translucent wash over the wallpaper, not an opaque page — you can see
+            // your desktop behind it, which is most of why it reads as GNOME rather
+            // than as "an app list". The shell should mount this full-bleed and add
+            // no chrome of its own (no back arrow: GNOME closes Activities with the
+            // Super key or a swipe, and Android's back gesture already does that
+            // here via the shell's PopScope).
+            return FitLabelGroup(
+              // One size across the grid. A row has the width for its whole name.
+              size: asRows
+                  ? null
+                  : FitLabelGroup.sizeFor(
+                      context,
+                      [for (final item in items) item.label],
+                      style: _tileStyle(theme),
+                      width: cellW,
+                      maxLines: labelLines,
+                    ),
+              child: ColoredBox(
+                // The drawer's own setting, scaling the authored 0.92. This wash is
+                // what everything else on the shell is hidden behind while the
+                // drawer is open, which is exactly why it earns a separate slider.
+                // DEEPER WHILE FILTERING. The wash is what the results are read
+                // against, and at 0.92 a busy wallpaper competes with four tiles the
+                // way it never does with forty. It is also the only feedback that the
+                // grid is showing a subset, now that the dots are gone.
+                color: theme.palette.bgBottom.withValues(
+                  alpha: (filtering ? 0.97 : 0.92) * theme.drawerOpacity,
+                ),
+                child: SafeArea(
+                  // INSIDE the ColoredBox and outside the Column, so the wash still
+                  // runs edge to edge behind a translucent dock while nothing the
+                  // user has to read or tap does. A wash that stopped short of the
+                  // dock would draw a seam across the bottom of the screen.
+                  //
+                  // Around the whole Column rather than the grid alone, so a bar at
+                  // the bottom clears the dock too. That is the arrangement this was
+                  // in until an hour ago, and it did not work.
+                  child: Padding(
+                    padding: dockInset,
+                    child: Column(
+                      children: [
+                        if (showSearch && !searchAtBottom) searchBar,
+                        body,
+                        if (showSearch && searchAtBottom) searchBar,
+                      ],
+                    ),
+                  ),
                 ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
-    ),
     );
   }
 }
@@ -1336,6 +1369,15 @@ class _NoMatches extends StatelessWidget {
 /// be handed the same number the label is drawn at.
 const double _tileFontSize = 12;
 
+/// How a tile's name is drawn, and so how the grid measures it.
+TextStyle _tileStyle(EffectiveTheme theme) => TextStyle(
+      fontSize: _tileFontSize * theme.textScale,
+      // Explicit, and it has to match labelBlockFor's multiplier exactly.
+      height: GridMetrics.labelLineHeight,
+      color: theme.palette.onDark,
+      fontFamily: theme.typography.display,
+    );
+
 /// The label size in a ROW, where the name is the thing being read rather than
 /// a caption under a picture. 12 is legible centred under an icon at a glance;
 /// beside one, at the left margin, it reads as a footnote.
@@ -1409,14 +1451,15 @@ Widget _tileContent({
       icon,
       const SizedBox(width: 16),
       Expanded(
-        child: HighlightedText(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: _rowFontSize * theme.textScale,
-            color: theme.palette.onDark,
-            fontFamily: theme.typography.display,
+        child: Builder(
+          builder: (context) => FitLabel.line(
+            label,
+            spans: highlightSpans(context, label),
+            style: TextStyle(
+              fontSize: _rowFontSize * theme.textScale,
+              color: theme.palette.onDark,
+              fontFamily: theme.typography.display,
+            ),
           ),
         ),
       ),
@@ -1468,13 +1511,7 @@ class _TileLabel extends StatelessWidget {
         text,
         spans: highlightSpans(context, text),
         maxLines: labelLines,
-        style: TextStyle(
-          fontSize: fontSize,
-          // Explicit, and it has to match labelBlockFor's multiplier exactly.
-          height: GridMetrics.labelLineHeight,
-          color: theme.palette.onDark,
-          fontFamily: theme.typography.display,
-        ),
+        style: _tileStyle(theme),
       ),
     );
   }
@@ -1842,10 +1879,8 @@ class _AppTileState extends ConsumerState<_AppTile> {
         },
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Text(
+          child: FitLabel.line(
             entry.label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontSize: _rowFontSize * theme.textScale,
               color: theme.palette.onDark,

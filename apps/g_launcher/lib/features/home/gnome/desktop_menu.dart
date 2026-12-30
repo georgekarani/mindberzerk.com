@@ -322,11 +322,23 @@ class DesktopActionBar extends StatelessWidget {
 
     final row = Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          for (final a in actions) Expanded(child: a.withLabels(showLabels)),
-        ],
+      child: LayoutBuilder(
+        builder: (context, box) => FitLabelGroup(
+          // One size across the bar, set by its longest word.
+          size: FitLabelGroup.sizeFor(
+            context,
+            [for (final a in actions) a.label],
+            style: d.text.caption,
+            width: box.maxWidth / actions.length,
+            maxLines: 1,
+          ),
+          child: Row(
+            children: [
+              for (final a in actions)
+                Expanded(child: a.withLabels(showLabels)),
+            ],
+          ),
+        ),
       ),
     );
 
@@ -536,11 +548,8 @@ class DesktopAction extends StatelessWidget {
                   : Icon(icon, size: 24, color: d.colors.text),
               if (showLabel) ...[
                 const SizedBox(height: 7),
-                Text(
+                FitLabel(
                   label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
                   style: d.text.caption.copyWith(color: d.colors.text),
                 ),
               ],

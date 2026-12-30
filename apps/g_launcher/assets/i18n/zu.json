@@ -590,5 +590,7 @@
   "gestures.stopUsing": "Yeka ukuzisebenzisa",
   "gestures.barInOtherApps": "Ibha ye-{name} kwamanye ama-app",
   "gestures.inOtherAppsPaused": "Kwamanye ama-app: kumisiwe",
-  "gestures.turnOn": "Vula"
+  "gestures.turnOn": "Vula",
+  "settings.edgeHandle.middle": "Phakathi",
+  "setup.choice.middle": "Phakathi"
 }

@@ -3,6 +3,7 @@ import 'package:g_launcher/i18n/i18n.dart';
 
 import '../../engine/effective_theme.dart';
 import 'wallpaper_screen.dart' show previewWallpaperFor, wallpaperImageFor;
+import '../../design/components/fit_label.dart';
 
 /// The top of the Settings home: the desktop you are on, full width.
 ///
@@ -98,10 +99,8 @@ class SettingsDesktopHeader extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text(
+                              FitLabel.line(
                                 name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                   fontSize: 17,
                                   fontWeight: FontWeight.w700,

@@ -35,7 +35,7 @@
   "clock.fuzzy.t3": "kvartal forbi {h}",
   "clock.fuzzy.t4": "20 tidligere {h}",
   "clock.fuzzy.t5": "25 tidligere {h}",
-  "clock.fuzzy.t6": "halve forbi {h}",
+  "clock.fuzzy.t6": "halv {n}",
   "clock.fuzzy.t7": "25 til {n}",
   "clock.fuzzy.t8": "Tjue til {n}",
   "clock.fuzzy.t9": "kvartal til {n}",
